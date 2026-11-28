@@ -380,9 +380,20 @@ export class BallTracker {
     }
     // Ballgröße nur im Spiel prüfen (in der Einrichtung kann alles Mögliche ins Bild gehalten werden)
     const expected = this.useRegion ? this.expectedArea(w, h) : 0;
-    const list = candidates(img.data, w, h, color, this.mask, region, expected);
+    let list = candidates(img.data, w, h, color, this.mask, region, expected);
     this.follow ??= new BallFollower(w);
     this.follow.expected = expected;
+    // Rettung: Fehlt der Ball schon eine Weile, mit etwas weiterem Farbbereich suchen – aber nur nach
+    // runden Flecken in genau der erwarteten Ballgröße. Unter anderem Licht (z. B. weißer Boden) sieht
+    // der Ball für die Kamera oft etwas anders aus als beim Lernen.
+    this.lost = list.length ? 0 : (this.lost || 0) + 1;
+    this.widened = false;
+    if (expected && this.lost >= 4) {
+      const wide = { ...color, hTol: (color.hTol ?? 14) + 16, sMin: (color.sMin ?? 0.4) * 0.6, vMin: (color.vMin ?? 0.3) * 0.75 };
+      const alt = candidates(img.data, w, h, wide, this.mask, region, expected)
+        .filter((c) => c.round && c.area > expected * 0.4 && c.area < expected * 2.2);
+      if (alt.length === 1 || (alt.length > 1 && this.follow.last)) { list = alt; this.widened = true; }
+    }
     const b = this.follow.step(list);
     this.last = b;
     const rivals = b ? list.filter((c) => c !== b && c.area >= b.area * 0.3).length : 0;

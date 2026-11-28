@@ -236,3 +236,19 @@ test('bekannte Ballgröße: kleine Schlägerstücke in Ballfarbe zählen nicht',
   assert.equal(sized.length, 1);
   assert.ok(Math.abs(sized[0].x - 60) < 2);
 });
+
+test('Ball sieht unter anderem Licht anders aus: Rettung mit weiterem Farbbereich und bekannter Größe', async () => {
+  const { candidates } = await import('../src/tracker.js');
+  const w = 160, h = 100, img = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) { img[i * 4] = 110; img[i * 4 + 1] = 100; img[i * 4 + 2] = 120; img[i * 4 + 3] = 255; }
+  // gelb-grünlicher Ball (Farbton ~68°), gelernt war 53° ± 14°
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (Math.hypot(x - 80, y - 50) <= 12) { const i = (y * w + x) * 4; img[i] = 185; img[i + 1] = 205; img[i + 2] = 115; }
+  }
+  const learned = { h: 53, hTol: 14, sMin: 0.3, vMin: 0.32 };
+  const e = Math.PI * 144;
+  assert.equal(candidates(img, w, h, learned, undefined, null, e).length, 0);
+  const wide = { ...learned, hTol: 30, sMin: 0.18, vMin: 0.24 };
+  const found = candidates(img, w, h, wide, undefined, null, e).filter((c) => c.round);
+  assert.equal(found.length, 1);
+});
