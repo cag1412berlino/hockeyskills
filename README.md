@@ -110,7 +110,7 @@ Bei allen Übungen, in denen man selbst das Tempo bestimmt (Ziele, Wolke, Slalom
 
 ## Weißer Modus
 
-Unter Einstellungen → „Weißer Modus – heller Boden, dunkle Schrift“ ist der Boden weiß statt dunkel: weißer Hintergrund mit dezenter blauer Diagonale, das Vereinslogo als Wasserzeichen in Originalfarben und feine blau-weiße Streifen am Rand. Schrift, Symbole und der Ring um den Ball sind dunkel, kräftige Spielfarben werden so abgedunkelt, dass sie auf Weiß gut zu sehen sind (der Farbton bleibt, der Farbschutz zum Ball gilt weiter). Logo und Trainer-Figur bleiben in ihren Originalfarben. Der weiße Modus gilt für beide Designs. Idee: Der helle Boden beleuchtet den Ball, die Kamera bekommt mehr Licht (mehr Bilder pro Sekunde, schärferes Bild). Nach dem Umschalten einmal im Kamerabild auf den Ball klicken, damit die App seine Farbe unter dem neuen Licht lernt.
+Unter Einstellungen → „Weißer Modus – heller Boden, dunkle Schrift“ ist der Boden weiß statt dunkel: weißer Hintergrund mit dezenter blauer Diagonale, das Vereinslogo als Wasserzeichen in Originalfarben und feine blau-weiße Streifen am Rand. Schrift, Symbole und der Ring um den Ball sind dunkel, kräftige Spielfarben werden so abgedunkelt, dass sie auf Weiß gut zu sehen sind (der Farbton bleibt, der Farbschutz zum Ball gilt weiter). Logo und Trainer-Figur bleiben in ihren Originalfarben. Der weiße Modus gilt für beide Designs. Idee: Der helle Boden beleuchtet den Ball, die Kamera bekommt mehr Licht (mehr Bilder pro Sekunde, schärferes Bild). Die App merkt sich die gelernte Ballfarbe getrennt für den weißen und den dunklen Modus: Beim ersten Umschalten einmal im Kamerabild auf den Ball klicken, danach wechselt sie automatisch mit.
 
 ## Ballschweif
 
@@ -326,6 +326,8 @@ Ohne Ball geht das auch mit einem **Post-it in Neonfarbe**: auf den Boden legen,
 **Filmen** (Knopf unter „Fehlersuche“ oder Taste `V`, auch mitten im Spiel): nimmt bis zu 30 Sekunden auf. Der Film zeigt links das Kamerabild, in dem der Ball gesucht wird, und rechts die Projektion; darunter läuft eine Statuszeile mit. Dazu entsteht ein Protokoll (`.json`) mit Einstellungen, Kalibrierung und jeder einzelnen Messung. Beide Dateien landen im Download-Ordner und können zur Fehlersuche weitergegeben werden. **Kamerabild als Foto speichern** legt ein einzelnes Kamerabild in voller Auflösung ab.
 
 ## Wenn der Ball nicht zuverlässig erkannt wird
+
+**Verwischter Ball:** Bei wenigen Kamerabildern pro Sekunde ist ein schnell gerollter Ball ein verwischter Strich. Solche Flecken zählen, wenn sie genau dort liegen, wo der verfolgte Ball gerade sein muss – neu aufgenommen wird aber nur ein runder Fleck.
 
 **Ballgröße:** Im Spiel weiß die App aus Kalibrierung und eingestellter Feldhöhe, wie groß der Ball im Kamerabild sein muss. Flecken in Ballfarbe, die viel kleiner sind (Schlägerstücke, Klebeband, Kleidung) oder viel größer (Ball und Schläger zusammen), zählen nicht als Ball. Deshalb die Feldhöhe unter Einstellungen richtig einstellen.
 

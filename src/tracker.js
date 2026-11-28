@@ -103,6 +103,7 @@ export function detectBall(rgba, w, h, color, last = null, mask = new Uint8Array
   const list = candidates(rgba, w, h, color, mask, region);
   let best = null, bestScore = 0;
   for (const b of list) {
+    if (b.round === false) continue;
     let score = b.area * b.fill * b.fill;
     if (last && Math.hypot(b.x - last.x, b.y - last.y) < w * 0.15) score *= 2;
     if (score > bestScore) { bestScore = score; best = b; }
@@ -125,9 +126,14 @@ export function candidates(rgba, w, h, color, mask = new Uint8Array(w * h), regi
     // Bekannte Ballgröße (aus Kalibrierung und Feldgröße): viel kleinere Flecken sind Schlägerstücke oder
     // Kleidung, viel größere sind Ball und Schläger/Fuß zusammen. Der Bereich ist großzügig, falls die
     // eingestellte Feldgröße nicht genau stimmt.
-    if (expected && (b.area < expected * 0.22 || b.area > expected * 4.5)) continue;
+    if (expected && (b.area < expected * 0.15 || b.area > expected * 4.5)) continue;
     const fill = ballLike(b);
-    if (fill) out.push({ ...b, fill });
+    if (fill) { out.push({ ...b, fill, round: true }); continue; }
+    // Ein schnell gerollter Ball ist bei wenigen Kamerabildern pro Sekunde ein verwischter Strich.
+    // Solche Flecken zählen nur, wenn sie genau dort liegen, wo der verfolgte Ball gerade sein muss.
+    const aspect = Math.max(b.bw, b.bh) / Math.max(1, Math.min(b.bw, b.bh));
+    const loose = b.area / (b.bw * b.bh);
+    if (b.area >= 16 && aspect <= 4.5 && loose >= 0.28) out.push({ ...b, fill: loose * 0.5, round: false });
   }
   return out;
 }
@@ -160,7 +166,8 @@ export class BallFollower {
     // der dieser Größe am nächsten kommt, sonst der größte runde.
     const e = this.expected;
     const worth = (b) => (e ? b.fill * b.fill * Math.exp(-Math.abs(Math.log(b.area / e))) : b.area * b.fill * b.fill);
-    const best = (arr) => arr.reduce((a, b) => (!a || worth(b) > worth(a) ? b : a), null);
+    // neu aufnehmen nur runde Flecken; verwischte nur in der Nähe der Vorhersage (siehe unten)
+    const best = (arr) => arr.filter((b) => b.round !== false).reduce((a, b) => (!a || worth(b) > worth(a) ? b : a), null);
     if (!this.last) {
       const b = best(list);
       if (b) this.take(b, false);
@@ -174,7 +181,9 @@ export class BallFollower {
       if (d > gate) continue;
       // viel größer oder kleiner als der Ball bisher: eher Ball und Schläger/Fuß verschmolzen oder ein Stück davon
       const ratio = b.area / this.last.area;
-      if (this.last.area > 30 && (ratio > 2.5 || ratio < 0.3)) continue;
+      if (this.last.area > 30 && (ratio > 2.5 || ratio < (b.round === false ? 0.18 : 0.3))) continue;
+      // verwischt: nur ganz nah an der Vorhersage
+      if (b.round === false && d > gate * 0.6) continue;
       // nah an der Vorhersage und ähnlich groß wie bisher
       const size = Math.abs(Math.log(b.area / this.last.area));
       const score = -d / gate - size * 0.5 + b.fill * 0.3;

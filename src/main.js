@@ -646,7 +646,14 @@ function buildSetup() {
   toggle('#demos-on', 'demos');
   toggle('#fullscreen-on', 'autoFullscreen');
   toggle('#trail-on', 'trail');
-  toggle('#inverted-on', 'inverted');
+  // Unter weißem Licht sieht der Ball für die Kamera anders aus: Ballfarbe je Modus merken
+  toggle('#inverted-on', 'inverted', (on) => {
+    config[on ? 'ballDark' : 'ballLight'] = { ...config.ball };
+    const other = config[on ? 'ballLight' : 'ballDark'];
+    if (other) config.ball = { ...other };
+    refreshSetup();
+    setMessage(other ? '' : `${on ? 'Weißer' : 'Dunkler'} Modus: Bitte einmal im Kamerabild auf den Ball klicken, damit die App seine Farbe unter diesem Licht lernt.`);
+  });
   $('#theme').replaceChildren(new Option('Automatisch (wechselt)', 'auto'), ...THEME_IDS.map((id) => new Option(THEMES[id].name, id)));
   $('#theme').onchange = (e) => {
     config.theme = e.target.value;
