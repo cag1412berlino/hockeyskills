@@ -319,6 +319,8 @@ Ohne Ball geht das auch mit einem **Post-it in Neonfarbe**: auf den Boden legen,
 
 ## Wenn der Ball nicht zuverlässig erkannt wird
 
+**Ballgröße:** Im Spiel weiß die App aus Kalibrierung und eingestellter Feldhöhe, wie groß der Ball im Kamerabild sein muss. Flecken in Ballfarbe, die viel kleiner sind (Schlägerstücke, Klebeband, Kleidung) oder viel größer (Ball und Schläger zusammen), zählen nicht als Ball. Deshalb die Feldhöhe unter Einstellungen richtig einstellen.
+
 **Der wichtigste Schritt: im Kamerabild auf den Ball klicken.** Die festen Ballfarben (Gelb, Pink …) erwarten eine kräftige Farbe. Im echten Raum wirkt ein Ball oft viel blasser, besonders ein Filzball oder bei viel Licht. Beim Klick lernt die App die beleuchtete Seite des Balls; wirkt er blass, sucht sie nach „heller als die Umgebung und leicht in Ballfarbe“. Danach sagt sie, ob die Farbe auch woanders im Bild vorkommt.
 
 **Verzögerung:** Zwischen Ball und Ring vergeht immer etwas Zeit: Kamera (bei 30 Bildern pro Sekunde bis zu 33 ms Wartezeit aufs nächste Bild, dazu die Übertragung), Auswertung (meist unter 15 ms), Zeichnen und vor allem der Beamer (viele Beamer brauchen ohne Spielmodus 50–100 ms). So wird es weniger:

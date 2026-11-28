@@ -1,6 +1,6 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
 import { config, saveConfig, BRAND } from './config.js';
-import { Engine, setFieldMeters } from './engine.js';
+import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
 import { Camera } from './camera.js';
 import { SimCamera } from './simcam.js';
@@ -90,6 +90,9 @@ function updateRegion() {
   const mx = (c[0].x + c[2].x) / 2, my = (c[0].y + c[2].y) / 2;
   // mit gut 15 % Rand: Ein Ball knapp außerhalb des Felds wird weiter verfolgt
   tracker.setRegion(c.map((p) => applyHomography(back, mx + (p.x - mx) * 1.16, my + (p.y - my) * 1.16)));
+  // Ballgröße im Kamerabild: ein Balldurchmesser in der Feldmitte, zurückgerechnet ins Kamerabild
+  const r = (BALL_RADIUS * engine.field.scale) / engine.canvas.width;
+  tracker.setBallSize([applyHomography(back, mx - r, my), applyHomography(back, mx + r, my)]);
 }
 
 /** Der Test-Ball wird etwas dunkler gemalt als die reine Ballfarbe, damit die Kamera ihn nicht überbelichtet. */

@@ -217,3 +217,22 @@ test('Ball-Verfolgung: ein riesiger Fleck (Ball und Fuß verschmolzen) wird nich
   const back = f.step([{ x: 606, y: 401, area: 1480, fill: 0.78 }]);
   assert.ok(back && back.x === 606);
 });
+
+test('bekannte Ballgröße: kleine Schlägerstücke in Ballfarbe zählen nicht', async () => {
+  const { candidates } = await import('../src/tracker.js');
+  const w = 200, h = 120, img = new Uint8ClampedArray(w * h * 4);
+  const paint = (cx, cy, r, square = false) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const inside = square ? Math.abs(x - cx) <= r && Math.abs(y - cy) <= r : Math.hypot(x - cx, y - cy) <= r;
+      if (inside) { const i = (y * w + x) * 4; img[i] = 255; img[i + 1] = 20; img[i + 2] = 110; img[i + 3] = 255; }
+    }
+  };
+  paint(60, 60, 14);          // Ball: gut 600 Pixel
+  paint(150, 40, 3, true);    // Schlägerstück: 49 Pixel
+  const pink = { h: 330, hTol: 20, sMin: 0.4, vMin: 0.3 };
+  const all = candidates(img, w, h, pink);
+  const sized = candidates(img, w, h, pink, undefined, null, Math.PI * 14 * 14);
+  assert.equal(all.length, 2);
+  assert.equal(sized.length, 1);
+  assert.ok(Math.abs(sized[0].x - 60) < 2);
+});

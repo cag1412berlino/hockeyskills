@@ -113,7 +113,7 @@ export function detectBall(rgba, w, h, color, last = null, mask = new Uint8Array
 }
 
 /** Alle Flecken in Ballfarbe, die wie ein Ball aussehen (kompakt, nicht zu groß), mit Füllgrad. */
-export function candidates(rgba, w, h, color, mask = new Uint8Array(w * h), region = null) {
+export function candidates(rgba, w, h, color, mask = new Uint8Array(w * h), region = null, expected = 0) {
   colorMask(rgba, w, h, color, mask);
   // Nur im Spielfeld suchen: alles außerhalb (Möbel, Wände, Kleidung am Rand) zählt nicht.
   if (region) for (let i = 0; i < mask.length; i++) if (!region[i]) mask[i] = 0;
@@ -122,6 +122,10 @@ export function candidates(rgba, w, h, color, mask = new Uint8Array(w * h), regi
   const out = [];
   for (const b of findBlobs(mask, w, h, minArea)) {
     if (b.area > maxArea) continue;
+    // Bekannte Ballgröße (aus Kalibrierung und Feldgröße): viel kleinere Flecken sind Schlägerstücke oder
+    // Kleidung, viel größere sind Ball und Schläger/Fuß zusammen. Der Bereich ist großzügig, falls die
+    // eingestellte Feldgröße nicht genau stimmt.
+    if (expected && (b.area < expected * 0.22 || b.area > expected * 4.5)) continue;
     const fill = ballLike(b);
     if (fill) out.push({ ...b, fill });
   }
@@ -152,7 +156,11 @@ export class BallFollower {
   /** Nächstes Kamerabild: list = Kandidaten. Liefert den Ball oder null. */
   step(list) {
     const { w } = this;
-    const best = (arr) => arr.reduce((a, b) => (!a || b.area * b.fill * b.fill > a.area * a.fill * a.fill ? b : a), null);
+    // Ohne Verfolgung: der Fleck, der am ehesten wie der Ball aussieht – mit bekannter Ballgröße der,
+    // der dieser Größe am nächsten kommt, sonst der größte runde.
+    const e = this.expected;
+    const worth = (b) => (e ? b.fill * b.fill * Math.exp(-Math.abs(Math.log(b.area / e))) : b.area * b.fill * b.fill);
+    const best = (arr) => arr.reduce((a, b) => (!a || worth(b) > worth(a) ? b : a), null);
     if (!this.last) {
       const b = best(list);
       if (b) this.take(b, false);
@@ -272,6 +280,20 @@ export class BallTracker {
     this.regionKey = '';
     this.useRegion = false;
     this.view = { x: 0, y: 0, w: 1, h: 1 }; // welcher Teil des Kamerabilds im Auswertebild liegt (0..1)
+    this.ballSpan = null; // zwei Punkte im Kamerabild (0..1), die einen Balldurchmesser auseinanderliegen
+  }
+
+  /** Wie groß der Ball im Kamerabild ist: zwei Punkte (0..1) im Abstand eines Balldurchmessers, oder null. */
+  setBallSize(points) {
+    this.ballSpan = points;
+  }
+
+  /** Erwartete Ballfläche in Pixeln des Auswertebilds (0 = unbekannt). */
+  expectedArea(w, h) {
+    if (!this.ballSpan) return 0;
+    const [a, b] = this.ballSpan.map((p) => this.toFrame(p));
+    const d = Math.hypot((a.x - b.x) * w, (a.y - b.y) * h);
+    return d > 1 ? Math.PI * (d / 2) ** 2 : 0;
   }
 
   /** Legt fest, wo das Spielfeld im Kamerabild liegt (Ecken 0..1) – oder null für das ganze Bild. */
@@ -347,8 +369,11 @@ export class BallTracker {
       }
       region = this.region;
     }
-    const list = candidates(img.data, w, h, color, this.mask, region);
+    // Ballgröße nur im Spiel prüfen (in der Einrichtung kann alles Mögliche ins Bild gehalten werden)
+    const expected = this.useRegion ? this.expectedArea(w, h) : 0;
+    const list = candidates(img.data, w, h, color, this.mask, region, expected);
     this.follow ??= new BallFollower(w);
+    this.follow.expected = expected;
     const b = this.follow.step(list);
     this.last = b;
     const rivals = b ? list.filter((c) => c !== b && c.area >= b.area * 0.3).length : 0;
