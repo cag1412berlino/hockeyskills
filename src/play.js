@@ -286,7 +286,7 @@ export class PlayScene {
     if (this.banner && (this.banner.age += dt) > 1.4) this.banner = null;
     if (this.best > 0 && !this.beaten && this.score > this.best) {
       this.beaten = true;
-      this.banner = { str: 'Neuer Rekord!', age: 0, color: '#7dffb0' };
+      this.banner = { str: 'Neuer Rekord!', age: 0, color: '#ffffff' };
       this.app.sound.power?.();
       // Der große Moment: kurze Zeitlupe, heller Blitz, Konfetti
       this.slowmo = 0.7;
@@ -559,7 +559,7 @@ export class PlayScene {
         const pace = this.endless ? this.best : this.best * Math.min(1, this.elapsed / this.duration);
         const ahead = this.score >= pace;
         caption(ctx, this.beaten ? `Rekord ${Math.round(this.best)} geknackt!` : `Rekord ${Math.round(this.best)} · ${ahead ? '▲ du liegst vorn' : '▼ du liegst zurück'}`,
-          w / 2, this.endless ? 78 : 76, 18, this.beaten || ahead ? '#7dffb0' : 'rgba(255,255,255,0.65)', 'center');
+          w / 2, this.endless ? 78 : 76, 18, this.beaten || ahead ? '#ffffff' : 'rgba(255,255,255,0.65)', 'center');
       }
       text(ctx, Math.round(this.shownScore), 40, 118, 66 * (1 + 0.14 * (this.bump || 0)), '#fff', 'left', 8, 600);
       const mult = this.multiplier();
@@ -584,7 +584,7 @@ export class PlayScene {
         // Tempo der letzten Aufgabe: Sekunden und was sie gebracht haben
         const { secs, f, age } = this.tempo;
         ctx.globalAlpha = Math.min(1, (1.8 - age) * 3);
-        const color = f >= 1.2 ? '#7dffb0' : f <= 0.8 ? '#ff9a8a' : '#fff';
+        const color = f >= 1.2 ? '#ffffff' : f <= 0.8 ? '#ff9a8a' : '#fff';
         const label = `${secs.toFixed(1).replace('.', ',')} s · ${f >= 1.2 ? 'Tempo' : f <= 0.8 ? 'zu langsam' : 'okay'} x${f.toFixed(1).replace('.', ',')}`;
         text(ctx, label, w / 2, 118, 30 * (1 + 0.15 * Math.max(0, 1 - age * 4)), color, 'center', 6, 600);
         ctx.globalAlpha = 1;

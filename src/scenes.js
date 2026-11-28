@@ -202,10 +202,10 @@ export class MenuScene extends ButtonScene {
       const done = m.n >= m.target;
       ctx.beginPath();
       ctx.arc(w - 208 + i * 38, 950, 12, 0, Math.PI * 2);
-      ctx.fillStyle = done ? '#7dffb0' : 'rgba(255,255,255,0.12)';
+      ctx.fillStyle = done ? '#ffffff' : 'rgba(255,255,255,0.12)';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = done ? '#7dffb0' : 'rgba(255,255,255,0.5)';
+      ctx.strokeStyle = done ? '#ffffff' : 'rgba(255,255,255,0.5)';
       ctx.stroke();
       if (done) text(ctx, '✔', w - 208 + i * 38, 951, 15, '#0b1d4a', 'center', 0, 600);
     });
@@ -268,7 +268,7 @@ export class LevelScene extends ButtonScene {
     if (this.opts.free) {
       const on = !!this.app.freePlay;
       this.buttons.push(new DwellButton({
-        x: w / 2, y: 830, r: 70, color: on ? '#7dffb0' : colors[2], icon: icons.infinity,
+        x: w / 2, y: 830, r: 70, color: on ? '#ffffff' : colors[2], icon: icons.infinity,
         label: on ? 'Freies Spiel: an' : 'Freies Spiel: aus',
         onActivate: this.act(() => { this.app.freePlay = !on; this.layout(); }),
       }));
@@ -379,7 +379,7 @@ export class ResultScene extends ButtonScene {
     const held = this.held != null ? `${this.heldLabel ?? 'Durchgehalten'} ${Math.floor(this.held / 60)}:${String(Math.floor(this.held % 60)).padStart(2, '0')}` : null;
     const kmh = this.topSpeed > 3 ? `${this.speedRecord ? 'Tempo-Rekord' : 'Schnellster Ball'} ${this.topSpeed.toFixed(1).replace('.', ',')} km/h` : null;
     const facts = [held, this.best ? `Rekord ${this.best}` : null, kmh].filter(Boolean);
-    if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500, 20, this.speedRecord ? '#7dffb0' : tone(c[1], 80), 'center');
+    if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500, 20, this.speedRecord ? '#ffffff' : tone(c[1], 80), 'center');
 
     // Was es fürs Profil gab, erscheint Zeile für Zeile
     this.lines.forEach((line, i) => {

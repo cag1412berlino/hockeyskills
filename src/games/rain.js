@@ -11,13 +11,13 @@ import { hueGap } from '../themes.js';
 
 // Farbe für alles, was Punkte bringt: Gold, außer der Ball ist gelblich – dann ein kräftiges Grün.
 // Gefahren sind rot-weiß umrandet. So sieht man sofort, was man holen und was man meiden muss.
-const prizeHue = () => (hueGap(46) >= 60 ? 46 : 150);
+const prizeHue = () => (hueGap(46) >= 85 ? 46 : 160);
 const prize = (l = 60, a = 1) => hsl(prizeHue(), 100, l, a);
 // Gefahren bekommen eine kräftige eigene Farbe (pink, rot, lila oder blau) – nie die des Balls
 // und nie die der Punkte-Sachen. So heben sie sich klar vom dunklen Hintergrund ab.
 const HAZARD_HUES = [330, 0, 275, 215];
 function hazardHue() {
-  const ok = HAZARD_HUES.filter((h) => hueGap(h) >= 60 && Math.abs(((h - prizeHue() + 540) % 360) - 180) >= 60);
+  const ok = HAZARD_HUES.filter((h) => hueGap(h) >= 85 && Math.abs(((h - prizeHue() + 540) % 360) - 180) >= 60);
   const list = ok.length ? ok : HAZARD_HUES;
   return list[Math.floor(Math.random() * list.length)];
 }

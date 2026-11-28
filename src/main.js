@@ -264,6 +264,7 @@ function refreshSetup() {
   $('#music-on').checked = config.music;
   $('#demos-on').checked = config.demos;
   $('#fullscreen-on').checked = config.autoFullscreen !== false;
+  $('#trail-on').checked = !!config.trail;
   $('#theme').value = config.theme;
   $('#skin').value = config.skin || 'classic';
   $('#theme-field').hidden = config.skin === 'club';
@@ -643,6 +644,7 @@ function buildSetup() {
   toggle('#music-on', 'music', (on) => { music.enabled = on; if (!on) music.stop(); });
   toggle('#demos-on', 'demos');
   toggle('#fullscreen-on', 'autoFullscreen');
+  toggle('#trail-on', 'trail');
   $('#theme').replaceChildren(new Option('Automatisch (wechselt)', 'auto'), ...THEME_IDS.map((id) => new Option(THEMES[id].name, id)));
   $('#theme').onchange = (e) => {
     config.theme = e.target.value;

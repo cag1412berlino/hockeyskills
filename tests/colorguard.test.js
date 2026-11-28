@@ -18,7 +18,7 @@ test('liest gängige Farbschreibweisen', () => {
 test('pinker Ball: pinke Farben werden verschoben, andere bleiben', () => {
   setBallHue(320, 20);
   for (const c of ['#ff4fd8', 'hsl(330 90% 60%)', 'rgba(255,0,180,0.7)', 'hsl(300 80% 55% / 0.5)']) {
-    assert.ok(hueGap(hueOf(guardColor(c))) >= 54, `${c} -> ${guardColor(c)}`);
+    assert.ok(hueGap(hueOf(guardColor(c))) > 79, `${c} -> ${guardColor(c)}`);
   }
   assert.equal(guardColor('hsl(120 80% 50%)'), 'hsl(120 80% 50%)');
   assert.equal(guardColor('#ffffff'), '#ffffff'); // Weiß hat keinen Farbton
@@ -29,12 +29,17 @@ test('pinker Ball: pinke Farben werden verschoben, andere bleiben', () => {
 
 test('gelber Ball: Gelb wird verschoben; Wechsel der Ballfarbe wirkt sofort', () => {
   setBallHue(56, 20);
-  assert.ok(hueGap(hueOf(guardColor('#ffd700'))) >= 54);
-  setBallHue(320, 20);
-  assert.equal(guardColor('#ffd700'), '#ffd700');
+  assert.ok(hueGap(hueOf(guardColor('#ffd700'))) > 79);
+  setBallHue(220, 20);
+  assert.equal(guardColor('#ffd700'), '#ffd700'); // bei blauem Ball bleibt Gelb, wie es ist
 });
 
 test('breite Toleranz in der Erkennung vergrößert die Sperrzone', () => {
   setBallHue(200, 40);
-  assert.ok(hueGap(hueOf(guardColor('hsl(270 90% 50%)'))) >= 74);
+  assert.ok(hueGap(hueOf(guardColor('hsl(270 90% 50%)'))) > 99);
+});
+
+test('gelber Ball: Grün (projiziert oft gelblich) hält großen Abstand', () => {
+  setBallHue(56, 16);
+  assert.ok(hueGap(hueOf(guardColor('hsl(120 90% 55%)'))) >= 80);
 });

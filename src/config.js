@@ -23,6 +23,7 @@ const defaults = () => ({
   theme: 'auto',        // Themenwelt (nur Skin 'classic'): 'auto' wechselt je Runde
   demos: true,          // neue Übungen kurz vormachen
   autoFullscreen: true, // beim Start des Spiels in den Vollbildmodus
+  trail: false,         // Ballschweif (weiß) – aus, weil er die Ballerkennung stören kann
   custom: null,         // eigenes Training: { ids: [...], seconds }
 });
 

@@ -5,14 +5,17 @@
 // geschoben. Die Hintergründe bleiben dunkel; kräftige Farbe steckt in Figuren, Kanten und Effekten.
 
 const TAU = Math.PI * 2;
-let ZONE = 55; // so viele Grad um die Ballfarbe herum bleiben frei
+// So viele Grad um die Ballfarbe herum bleiben frei. Projiziertes Licht sieht im Kamerabild oft anders
+// aus als auf dem Bildschirm (Grün wirkt bei einem gelben Ball schnell gelblich), deshalb großzügig.
+let ZONE = 80;
+const BLEND = 60; // dahinter ein Übergangsbereich, in den die verschobenen Farben gestaucht werden
 
 let ballHue = 18;
 let version = 0;
 /** Ballfarbe (Farbton) und ihre Toleranz in der Erkennung: Je breiter die Toleranz, desto größer die Sperrzone. */
 export function setBallHue(h, tol = 20) {
   ballHue = h;
-  ZONE = Math.max(55, Math.min(80, tol + 35));
+  ZONE = Math.max(80, Math.min(110, tol + 60));
   version++;
 }
 /** Zählt jede Änderung der Sperrzone mit (für Zwischenspeicher). */
@@ -21,11 +24,17 @@ export const ballKey = () => version;
 /** Abstand eines Farbtons zur Ballfarbe in Grad (0 bis 180). */
 export const hueGap = (h) => Math.abs(((h - ballHue + 540) % 360) - 180);
 
-/** Farbton h, falls nötig aus der Sperrzone um die Ballfarbe herausgeschoben. */
+/**
+ * Farbton h, aus der Sperrzone um die Ballfarbe herausgeschoben. Farben in der Nähe des Balls werden
+ * in einen Streifen hinter der Sperrzone gestaucht (die Reihenfolge der Farben bleibt erhalten, sie
+ * sind nur nie zu nah am Ball). Weit entfernte Farben bleiben, wie sie sind.
+ */
 export function safeHue(h) {
   const d = ((h - ballHue + 540) % 360) - 180;
-  if (Math.abs(d) >= ZONE) return h;
-  return (ballHue + (d >= 0 ? ZONE : -ZONE) + 360) % 360;
+  const far = ZONE + BLEND;
+  if (Math.abs(d) >= far) return h;
+  const moved = ZONE + (Math.abs(d) / far) * BLEND;
+  return (ballHue + (d >= 0 ? moved : -moved) + 360) % 360;
 }
 
 /** Kräftige Spielfarbe zu einem Farbton (für Figuren und Kanten). */

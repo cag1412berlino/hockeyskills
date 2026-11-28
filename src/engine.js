@@ -324,12 +324,13 @@ export class Engine {
   drawBall(ctx) {
     const { ball, trail } = this;
     const color = 'hsl(200 100% 72%)';
-    const looks = trailColors(this.trailLook);
+    // Schweif nur auf Wunsch und nur in Weiß: farbige Schweife verwirren die Ballerkennung
+    const showTrail = !!this.config.trail;
+    const looks = ['#ffffff'];
     const fancy = !!this.trailLook;
     ctx.lineCap = 'round';
-    for (let i = 1; i < trail.length; i++) {
-      // Sammel-Schweife sind bunt gestreift, kräftiger und etwas breiter
-      ctx.strokeStyle = looks[(i + Math.floor(this.time * 10)) % looks.length];
+    for (let i = 1; showTrail && i < trail.length; i++) {
+      ctx.strokeStyle = looks[0];
       // Nicht auf den Ball selbst leuchten: farbiges Licht würde seine Farbe für die Kamera verfälschen.
       if (Math.hypot(trail[i].x - ball.x, trail[i].y - ball.y) < BALL_RADIUS * 2) continue;
       const k = i / trail.length;
@@ -342,7 +343,7 @@ export class Engine {
     }
     ctx.globalAlpha = 1;
     // Freigeschaltete Schweife: Funken oder Sternchen, die hinter dem Ball zurückbleiben
-    const sparkle = this.trailLook === 'stars' || this.trailLook === 'gold' ? 2 : this.trailStyle;
+    const sparkle = !showTrail ? 0 : this.trailLook === 'stars' || this.trailLook === 'gold' ? 2 : this.trailStyle;
     if (sparkle && Math.hypot(ball.vx, ball.vy) > 120 && Math.random() < 0.5) {
       this.sparks.push({ x: ball.x + (Math.random() - 0.5) * 50, y: ball.y + (Math.random() - 0.5) * 50, age: 0 });
     }
@@ -350,7 +351,7 @@ export class Engine {
     for (const q of this.sparks) {
       if (Math.hypot(q.x - ball.x, q.y - ball.y) < BALL_RADIUS * 2) continue;
       ctx.globalAlpha = 1 - q.age / 0.6;
-      if (sparkle >= 2) star(ctx, q.x, q.y, 9 * (1 - q.age), this.trailLook === 'gold' ? looks[0] : '#fff');
+      if (sparkle >= 2) star(ctx, q.x, q.y, 9 * (1 - q.age), '#fff');
       else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q.x, q.y, 4 * (1 - q.age) + 1, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.globalAlpha = 1;

@@ -17,16 +17,16 @@ export const hsl = (h, s, l, a = 1) => `hsl(${Math.round(safeHue(((h % 360) + 36
  * Materialfarbe (Backstein, Holz …): behält ihren natürlichen Farbton. Liegt er zu nah an der
  * Ballfarbe, wird sie so blass, dass die Kamera sie nicht für den Ball halten kann.
  */
-export const tint = (h, s, l, a = 1) => `hsl(${h} ${hueGap(h) < 55 ? Math.min(s, 18) : s}% ${l}% / ${a})`;
+export const tint = (h, s, l, a = 1) => `hsl(${h} ${hueGap(h) < 80 ? Math.min(s, 18) : s}% ${l}% / ${a})`;
 
 /**
  * Feuerfarbe: Ist der Ball selbst orange oder rot, brennt das Feuer blau – sonst könnte die
  * Kamera die Flammen mit dem Ball verwechseln.
  */
-export const fireHsl = (h, s, l, a = 1) => (hueGap(25) < 50 ? hsl(h + 190, s, l, a) : hsl(h, s, l, a));
+export const fireHsl = (h, s, l, a = 1) => (hueGap(25) < 80 ? hsl(h + 190, s, l, a) : hsl(h, s, l, a));
 
 /** Gold, oder Silber, wenn der Ball goldgelb ist. */
-export const gold = (l = 60) => (hueGap(46) < 55 ? `hsl(220 12% ${l + 15}%)` : hsl(46, 95, l));
+export const gold = (l = 60) => (hueGap(46) < 80 ? `hsl(220 12% ${l + 15}%)` : hsl(46, 95, l));
 
 /** Regenbogenfarbe Nummer i: aufeinanderfolgende Nummern sind deutlich verschieden. */
 export const rainbow = (i, l = 62) => hsl(i * 47, 95, l);

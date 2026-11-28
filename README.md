@@ -108,6 +108,10 @@ Im Menü führt „Karriere“ zu einer Karte mit 30 Stationen in drei Regionen:
 
 Bei allen Übungen, in denen man selbst das Tempo bestimmt (Ziele, Wolke, Slalom, Achter, Zeichnen, Tricks, Draht, Fangen, Ausweichen), zählt jede Aufgabe nach Sekunden: In der Richtzeit gibt es die normalen Punkte (x1), doppelt so schnell x2, halb so schnell nur noch die Hälfte – von x0,25 bis x2,5. Nach jeder Aufgabe steht kurz oben in der Mitte, wie viele Sekunden es waren und was sie gebracht haben („1,4 s · Tempo x1,8“ oder „6,0 s · zu langsam x0,4“). Die Richtzeit hängt von der Stufe ab (z. B. Slalom je Tor 2,6 / 2,1 / 1,7 s, beim Zeichnen und den Tricks von der Länge der Form). Danach wurden Punkte und Sterne-Schwellen dieser Übungen neu abgestimmt.
 
+## Ballschweif
+
+Der Schweif hinter dem Ball ist standardmäßig aus, weil farbiges Licht neben dem Ball die Erkennung stören kann. Unter Einstellungen → „Ballschweif (weiß)“ lässt er sich einschalten; er ist dann immer weiß (auch bei freigeschalteten Schweifen aus der Sammlung). Haken und „gut“-Anzeigen sind ebenfalls weiß statt grün.
+
 ## Vollbild
 
 Oben rechts auf der Startseite gibt es den Knopf **„⛶ Vollbild“** (oder Taste F). Beim Klick auf „Spielen“ schaltet die App außerdem automatisch in den Vollbildmodus; das lässt sich unter Einstellungen → „Beim Spielen automatisch Vollbild“ abschalten. Mit Esc oder F kommt man wieder heraus. Wichtig: Kalibrieren im selben Modus, in dem gespielt wird (also im Vollbild) – sonst passt das Feld nicht.
@@ -163,7 +167,7 @@ Jedes Rennen ist anders: Die Strecke führt durch wechselnde Zonen in zufällige
 
 Alle Effektfarben halten Abstand zur Ballfarbe, und was über das ganze Bild geht, spart den Ball aus.
 
-**Farbschutz für das ganze Feld:** Jede Farbe, die auf das Spielfeld gemalt wird – Figuren, Knöpfe, Texte, Effekte, Verläufe –, läuft durch einen Farbschutz (`src/colorguard.js`). Liegt sie zu nah an der Ballfarbe, wird ihr Farbton automatisch weggeschoben (mindestens 55° Abstand, bei breiter Toleranz in der Erkennung mehr). Das passt sich sofort an, wenn eine andere Ballfarbe gewählt oder gelernt wird: Bei einem pinken Ball gibt es nichts Pinkes auf dem Feld, bei einem gelben nichts Gelbes. Grau, Weiß und Schwarz bleiben unverändert. Ausgenommen sind nur die Kalibrierbilder und der Test-Ball. Ist der Ball orange oder rot, brennt das Feuer blau, damit die Kamera es nicht für den Ball hält.
+**Farbschutz für das ganze Feld:** Jede Farbe, die auf das Spielfeld gemalt wird – Figuren, Knöpfe, Texte, Effekte, Verläufe –, läuft durch einen Farbschutz (`src/colorguard.js`). Liegt sie zu nah an der Ballfarbe, wird ihr Farbton automatisch weggeschoben (mindestens 80° Abstand auf dem Farbkreis, bei breiter Toleranz in der Erkennung bis 110°; projiziertes Licht sieht im Kamerabild oft anders aus, z. B. wirkt Grün bei einem gelben Ball schnell gelblich). Das passt sich sofort an, wenn eine andere Ballfarbe gewählt oder gelernt wird: Bei einem pinken Ball gibt es nichts Pinkes auf dem Feld, bei einem gelben nichts Gelbes. Grau, Weiß und Schwarz bleiben unverändert. Ausgenommen sind nur die Kalibrierbilder und der Test-Ball. Ist der Ball orange oder rot, brennt das Feuer blau, damit die Kamera es nicht für den Ball hält.
 
 ## Steinschlag
 
