@@ -1,6 +1,7 @@
 // Alle Figuren: freundliche Wesen und Sammelstücke der Themenwelten, die Bösewichte
 // und der Trainer als Maskottchen.
 import { theme, glow, noGlow, tone, star } from './draw.js';
+import { pauseLight } from './colorguard.js';
 
 /** Zwei Augen, die in Richtung (lookX, lookY) schauen. */
 export function eyes(ctx, x, y, r, lookX, lookY, angry = false) {
@@ -443,7 +444,12 @@ export function drawHat(ctx, id, time = 0) {
  * mood: 'happy' = lächelt und winkt, 'cheer' = springt mit hochgerissenen Armen, 'sad' = lässt den Kopf hängen.
  * (x, y) ist die Mitte der Figur, r ihre halbe Höhe.
  */
-export function mascot(ctx, x, y, r, mood = 'happy', time = 0, look = null) {
+/** Die Trainer-Figur, immer in ihren Originalfarben (auch im weißen Modus). */
+export function mascot(...args) {
+  return pauseLight(() => drawMascot(...args));
+}
+
+function drawMascot(ctx, x, y, r, mood = 'happy', time = 0, look = null) {
   const INK = '#141a33', SKIN = '#f4b892', SKIN_DARK = '#e39b76', HAIR = '#cfd4dc', HAIR_DARK = '#9aa2ae';
   const JACKET = '#f7f9fd', JACKET_SHADE = '#dbe3f1', NAVY = '#1f2f6e', SHIRT = '#a8cdf0';
   const cheer = mood === 'cheer', sad = mood === 'sad';

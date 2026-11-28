@@ -414,6 +414,58 @@ export const THEMES = {
   },
 };
 
+/**
+ * Weißer Modus: weißer Boden mit dezentem Blau-Weiss (Diagonale, Logo als Wasserzeichen in
+ * Originalfarben, feine Streifen). Wird in Originalfarben gemalt (ohne Umrechnung).
+ */
+export const LIGHT_WORLD = {
+  name: 'Weiß',
+  brand: true,
+  hues: [214, 200, 228, 190],
+  step: 90,
+  paint(ctx, f, t, bloom) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, f.w, f.h);
+    // ganz zarte blaue Diagonale wie im Logo
+    ctx.save();
+    ctx.translate(f.w / 2, f.h / 2);
+    ctx.rotate(-0.55);
+    ctx.fillStyle = `rgba(31,70,160,${0.035 + 0.02 * bloom})`;
+    ctx.fillRect(-f.w, -170, f.w * 2, 340);
+    ctx.restore();
+    if (clubLogo?.complete && clubLogo.naturalWidth) {
+      const size = f.h * 0.62, k = size / Math.max(clubLogo.naturalWidth, clubLogo.naturalHeight);
+      ctx.globalAlpha = 0.07 + 0.03 * bloom;
+      ctx.drawImage(clubLogo, f.w / 2 - (clubLogo.naturalWidth * k) / 2, f.h * 0.56 - (clubLogo.naturalHeight * k) / 2, clubLogo.naturalWidth * k, clubLogo.naturalHeight * k);
+      ctx.globalAlpha = 1;
+    }
+    for (const side of [0, 1]) {
+      for (let i = 0; i < 5; i++) {
+        const x = side ? f.w - 18 - i * 14 : 18 + i * 14;
+        ctx.fillStyle = i % 2 ? 'rgba(31,70,160,0.05)' : 'rgba(31,70,160,0.12)';
+        ctx.fillRect(x - 4, 0, 8, f.h);
+      }
+    }
+    ctx.save();
+    ctx.translate(f.w - 100, f.h / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = '600 22px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(31,70,160,0.3)';
+    ctx.fillText('TC BLAU-WEISS 1899', 0, 0);
+    ctx.restore();
+  },
+  mark: (ball, n) => ({ x: ball.x, y: ball.y, life: 1.2, blue: n % 2 === 0 }),
+  drawMark(ctx, m, k) {
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, 14 + 34 * k, 0, TAU);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = m.blue ? `rgba(31,70,160,${0.45 * (1 - k)})` : `rgba(120,150,200,${0.4 * (1 - k)})`;
+    ctx.stroke();
+  },
+};
+
 /** Bunte Themenwelten (Skin „Bunt“); die Vereinswelt gehört zum Skin „Blau-Weiss“. */
 export const THEME_IDS = Object.keys(THEMES).filter((id) => !THEMES[id].brand);
 
@@ -443,7 +495,7 @@ export class Floor {
   }
 
   update(dt, ball, id) {
-    const world = THEMES[id] ?? THEMES.space;
+    const world = id === 'light' ? LIGHT_WORLD : THEMES[id] ?? THEMES.space;
     for (const m of this.marks) m.age += dt;
     this.marks = this.marks.filter((m) => m.age < m.life);
     if (!ball.visible) { this.last = null; return; }

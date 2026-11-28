@@ -96,8 +96,7 @@ function updateRegion() {
 }
 
 /** Der Test-Ball wird etwas dunkler gemalt als die reine Ballfarbe, damit die Kamera ihn nicht überbelichtet. */
-// Im hellen Modus wird das Bild umgekehrt: dann so malen, dass er nach dem Umkehren wieder so aussieht
-const fakeCss = () => `hsl(${config.ball.h} 100% ${config.inverted ? 58 : 42}%)`;
+const fakeCss = () => `hsl(${config.ball.h} 100% 42%)`;
 /** Die Farbe, nach der gerade gesucht wird. */
 const searchColor = () => (fakeBall && fakeColor) || config.ball;
 

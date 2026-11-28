@@ -8,6 +8,22 @@ import { safeHue, ballKey } from './themes.js';
 const cache = new Map();
 let key = -1; // Ballfarbe, für die der Zwischenspeicher gilt
 
+// Weißer Modus: Alles ist für einen dunklen Hintergrund gemalt. Im weißen Modus werden die Farben
+// beim Zeichnen umgerechnet: Weiß wird Schwarz, dunkle Flächen werden hell, kräftige Farben werden so
+// dunkel, dass sie auf Weiß gut zu sehen sind – der Farbton bleibt. Bilder (Logo) und die
+// Trainer-Figur bleiben in ihren Originalfarben (dafür pauseLight).
+let light = false;
+let paused = 0;
+export function setLight(on) {
+  if (light !== !!on) { light = !!on; cache.clear(); }
+}
+export const isLight = () => light;
+/** Zeichnet fn in Originalfarben (ohne Umrechnung für den weißen Modus). */
+export function pauseLight(fn) {
+  paused++;
+  try { return fn(); } finally { paused--; }
+}
+
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 function rgbToHsl(r, g, b) {
@@ -57,21 +73,39 @@ export function parseColor(str) {
  * Die sichere Fassung einer Farbe: Farbton aus der Sperrzone um den Ball geschoben.
  * Farben ohne nennenswerte Sättigung (Grau, Weiß, Schwarz) kommen unverändert zurück.
  */
-export function guardColor(str) {
+export function guardColor(str, kind = 'fill') {
   if (typeof str !== 'string') return str;
   if (key !== ballKey()) { cache.clear(); key = ballKey(); }
-  const hit = cache.get(str);
+  const lit = light && !paused;
+  const ck = lit ? `${kind}|${str}` : str;
+  const hit = cache.get(ck);
   if (hit !== undefined) return hit;
   let out = str;
-  const c = parseColor(str);
-  // nur kräftige, sichtbare Farben im Farbbereich des Balls werden verschoben
-  const safe = c && safeHue(c.h);
-  if (c && c.a > 0.04 && c.s > 0.18 && c.l > 0.08 && c.l < 0.95 && safe !== c.h) {
-    out = `hsl(${Math.round(safe)} ${Math.round(c.s * 100)}% ${Math.round(c.l * 100)}% / ${+c.a.toFixed(3)})`;
+  let c = parseColor(str);
+  if (c && lit) c = toLight(c, kind);
+  if (c === 'none') out = 'rgba(0,0,0,0)';
+  else if (c) {
+    // nur kräftige, sichtbare Farben im Farbbereich des Balls werden verschoben
+    const safe = safeHue(c.h);
+    const vivid = c.a > 0.04 && c.s > 0.18 && c.l > 0.08 && c.l < 0.95;
+    if ((vivid && safe !== c.h) || c.changed) {
+      const h = vivid ? safe : c.h;
+      out = `hsl(${Math.round(h)} ${Math.round(c.s * 100)}% ${Math.round(c.l * 100)}% / ${+c.a.toFixed(3)})`;
+    }
   }
   if (cache.size > 5000) cache.clear();
-  cache.set(str, out);
+  cache.set(ck, out);
   return out;
+}
+
+/** Umrechnung einer Farbe für den weißen Modus (siehe oben). Liefert 'none' für weglassen. */
+function toLight(c, kind) {
+  const neutral = c.s <= 0.18 || c.l >= 0.95 || c.l <= 0.06;
+  // helles Leuchten wäre auf Weiß ein schmutziger Schatten: weglassen; farbiges Leuchten bleibt
+  if (kind === 'shadow' && (neutral || c.l > 0.85)) return 'none';
+  if (neutral) return { ...c, l: 1 - c.l, changed: true };
+  if (c.l < 0.42) return { ...c, s: c.s * 0.35, l: 1 - c.l * 0.4, changed: true }; // dunkle, getönte Flächen werden hell
+  return { ...c, l: Math.min(c.l, 0.46), changed: true }; // kräftige Farben dunkler, damit sie auf Weiß leuchten
 }
 
 /**
@@ -88,7 +122,7 @@ export function guardContext(ctx) {
     Object.defineProperty(ctx, prop, {
       configurable: true,
       get() { return desc.get.call(this); },
-      set(v) { desc.set.call(this, control.on && typeof v === 'string' ? guardColor(v) : v); },
+      set(v) { desc.set.call(this, control.on && typeof v === 'string' ? guardColor(v, prop === 'shadowColor' ? 'shadow' : 'fill') : v); },
     });
   }
   for (const make of ['createLinearGradient', 'createRadialGradient', 'createConicGradient']) {

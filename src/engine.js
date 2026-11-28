@@ -3,8 +3,8 @@
 // Spiele rechnen in "Feld-Einheiten": Das Spielfeld ist immer 1000 hoch und
 // field.w breit (1000 beim Quadrat, breiter bei voller Projektionsfläche).
 import { theme, glow, noGlow, star } from './ui.js';
-import { THEMES, Floor, safeHue } from './themes.js';
-import { guardContext } from './colorguard.js';
+import { THEMES, Floor, safeHue, LIGHT_WORLD } from './themes.js';
+import { guardContext, setLight, pauseLight } from './colorguard.js';
 
 /**
  * Ballgröße in Feld-Einheiten, großzügig für Treffer-Abfragen. Sie hängt davon ab, wie groß
@@ -287,6 +287,14 @@ export class Engine {
   /** Gemalter Hintergrund der Themenwelt. Bleibt dunkel, damit er den Ball nicht überstrahlt. */
   drawBackground(ctx) {
     const f = this.field;
+    if (this.inverted) {
+      // weißer Modus: eigener weißer Boden in Originalfarben, ohne dunkle Ränder
+      pauseLight(() => {
+        LIGHT_WORLD.paint(ctx, f, this.time, this.bloom, this.dots);
+        this.floor.draw(ctx, this.ball, BALL_RADIUS * 2.4);
+      });
+      return;
+    }
     (THEMES[this.world] ?? THEMES.space).paint(ctx, f, this.time, this.bloom, this.dots);
     // Spuren des Balls; direkt um den Ball bleibt es frei, damit kein farbiges Licht auf ihn fällt
     this.floor.draw(ctx, this.ball, BALL_RADIUS * 2.4);
@@ -298,21 +306,10 @@ export class Engine {
     ctx.fillRect(0, 0, f.w, f.h);
   }
 
-  /**
-   * Heller Modus (Test): Das ganze Bild wird hell statt dunkel gezeigt – Hintergrund weiß, Figuren
-   * dunkel, die Farbtöne bleiben (Umkehren der Helligkeit, dann Farbton zurückdrehen). Gemacht mit
-   * einem Filter auf dem Bild, deshalb kostet es kaum Rechenzeit. Während Kalibrierung und Messung
-   * bleibt das Bild, wie es ist (die Messbilder brauchen helle Punkte auf Schwarz).
-   */
+  /** Weißer Modus ein/aus (aus den Einstellungen). */
   applyInvert() {
-    const on = !!this.config.inverted && !this.override;
-    const dim = on ? Math.min(0.7, this.config.dim || 0) : 0;
-    const filter = on ? `invert(1) hue-rotate(180deg)${dim ? ` brightness(${(1 - dim).toFixed(2)})` : ''}` : '';
-    if (filter !== this.filterNow) {
-      this.canvas.style.filter = filter;
-      this.filterNow = filter;
-    }
-    this.inverted = on;
+    setLight(!!this.config.inverted);
+    this.inverted = !!this.config.inverted;
   }
 
   /** Feiner Rahmen mit betonten Ecken. */
@@ -400,7 +397,7 @@ export class Engine {
     if (this.paused && !this.override && this.pace.tick++ % 6) return;
     this.updateBall(dt);
     this.bloom += (this.bloomGoal - this.bloom) * Math.min(1, dt * 1.5);
-    if (!this.paused) this.floor.update(dt, this.ball, this.world);
+    if (!this.paused) this.floor.update(dt, this.ball, this.inverted ? 'light' : this.world);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#000';
@@ -431,10 +428,13 @@ export class Engine {
       if (ball.visible) this.drawBall(ctx);
       ctx.restore();
       this.drawFrame(ctx);
-      if (this.config.dim > 0 && !this.inverted) {
+      if (this.config.dim > 0) {
         // Projektion abdunkeln: weniger Licht auf dem Ball, falls die Kamera ihn sonst schlecht erkennt
-        ctx.fillStyle = `rgba(0,0,0,${Math.min(0.7, this.config.dim)})`;
-        ctx.fillRect(0, 0, f.w, f.h);
+        // (auch im weißen Modus wirklich dunkler, deshalb ohne Umrechnung)
+        pauseLight(() => {
+          ctx.fillStyle = `rgba(0,0,0,${Math.min(0.7, this.config.dim)})`;
+          ctx.fillRect(0, 0, f.w, f.h);
+        });
       }
       if (this.fade > 0) {
         // weiche Überblendung nach einem Szenenwechsel
