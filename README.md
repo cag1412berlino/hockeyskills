@@ -108,6 +108,10 @@ Im Menü führt „Karriere“ zu einer Karte mit 30 Stationen in drei Regionen:
 
 Bei allen Übungen, in denen man selbst das Tempo bestimmt (Ziele, Wolke, Slalom, Achter, Zeichnen, Tricks, Draht, Fangen, Ausweichen), zählt jede Aufgabe nach Sekunden: In der Richtzeit gibt es die normalen Punkte (x1), doppelt so schnell x2, halb so schnell nur noch die Hälfte – von x0,25 bis x2,5. Nach jeder Aufgabe steht kurz oben in der Mitte, wie viele Sekunden es waren und was sie gebracht haben („1,4 s · Tempo x1,8“ oder „6,0 s · zu langsam x0,4“). Die Richtzeit hängt von der Stufe ab (z. B. Slalom je Tor 2,6 / 2,1 / 1,7 s, beim Zeichnen und den Tricks von der Länge der Form). Danach wurden Punkte und Sterne-Schwellen dieser Übungen neu abgestimmt.
 
+## Heller Modus (Test)
+
+Unter Einstellungen → „Heller Modus – weißer Hintergrund (Test)“ wird das ganze Bild umgekehrt: Hintergrund hell bis weiß, Figuren, Schrift und Ring dunkel, die Farbtöne bleiben ungefähr erhalten. Idee: Der helle Boden beleuchtet den Ball, die Kamera bekommt mehr Licht (mehr Bilder pro Sekunde, schärferes Bild), und der farbige Ball hebt sich vom fast farblosen Weiß gut ab. Kalibrierung und Verzögerungsmessung laufen weiter im normalen Bild. Nach dem Umschalten am besten einmal im Kamerabild auf den Ball klicken, damit die App seine Farbe unter dem neuen Licht lernt. „Abdunkeln“ macht im hellen Modus das ganze Bild etwas dunkler. Hinweis: Aufnahmen (Taste V) zeigen das Bild vor dem Umkehren.
+
 ## Ballschweif
 
 Der Schweif hinter dem Ball ist standardmäßig aus, weil farbiges Licht neben dem Ball die Erkennung stören kann. Unter Einstellungen → „Ballschweif (weiß)“ lässt er sich einschalten; er ist dann immer weiß (auch bei freigeschalteten Schweifen aus der Sammlung). Haken und „gut“-Anzeigen sind ebenfalls weiß statt grün.

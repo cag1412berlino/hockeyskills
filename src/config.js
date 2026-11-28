@@ -24,6 +24,7 @@ const defaults = () => ({
   demos: true,          // neue Übungen kurz vormachen
   autoFullscreen: true, // beim Start des Spiels in den Vollbildmodus
   trail: false,         // Ballschweif (weiß) – aus, weil er die Ballerkennung stören kann
+  inverted: false,      // heller Modus: weißer Hintergrund, dunkle Figuren (Test)
   custom: null,         // eigenes Training: { ids: [...], seconds }
 });
 

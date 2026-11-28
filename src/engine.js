@@ -298,6 +298,23 @@ export class Engine {
     ctx.fillRect(0, 0, f.w, f.h);
   }
 
+  /**
+   * Heller Modus (Test): Das ganze Bild wird hell statt dunkel gezeigt – Hintergrund weiß, Figuren
+   * dunkel, die Farbtöne bleiben (Umkehren der Helligkeit, dann Farbton zurückdrehen). Gemacht mit
+   * einem Filter auf dem Bild, deshalb kostet es kaum Rechenzeit. Während Kalibrierung und Messung
+   * bleibt das Bild, wie es ist (die Messbilder brauchen helle Punkte auf Schwarz).
+   */
+  applyInvert() {
+    const on = !!this.config.inverted && !this.override;
+    const dim = on ? Math.min(0.7, this.config.dim || 0) : 0;
+    const filter = on ? `invert(1) hue-rotate(180deg)${dim ? ` brightness(${(1 - dim).toFixed(2)})` : ''}` : '';
+    if (filter !== this.filterNow) {
+      this.canvas.style.filter = filter;
+      this.filterNow = filter;
+    }
+    this.inverted = on;
+  }
+
   /** Feiner Rahmen mit betonten Ecken. */
   drawFrame(ctx) {
     const f = this.field;
@@ -391,6 +408,7 @@ export class Engine {
 
     // Kalibrier- und Messbilder und der Test-Ball müssen genau so aussehen wie gewollt
     this.colors.on = !this.override;
+    this.applyInvert();
     if (this.override) {
       this.override(ctx, canvas.width, canvas.height);
     } else if (this.scene) {
@@ -413,7 +431,7 @@ export class Engine {
       if (ball.visible) this.drawBall(ctx);
       ctx.restore();
       this.drawFrame(ctx);
-      if (this.config.dim > 0) {
+      if (this.config.dim > 0 && !this.inverted) {
         // Projektion abdunkeln: weniger Licht auf dem Ball, falls die Kamera ihn sonst schlecht erkennt
         ctx.fillStyle = `rgba(0,0,0,${Math.min(0.7, this.config.dim)})`;
         ctx.fillRect(0, 0, f.w, f.h);

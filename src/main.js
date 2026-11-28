@@ -96,7 +96,8 @@ function updateRegion() {
 }
 
 /** Der Test-Ball wird etwas dunkler gemalt als die reine Ballfarbe, damit die Kamera ihn nicht überbelichtet. */
-const fakeCss = () => `hsl(${config.ball.h} 100% 42%)`;
+// Im hellen Modus wird das Bild umgekehrt: dann so malen, dass er nach dem Umkehren wieder so aussieht
+const fakeCss = () => `hsl(${config.ball.h} 100% ${config.inverted ? 58 : 42}%)`;
 /** Die Farbe, nach der gerade gesucht wird. */
 const searchColor = () => (fakeBall && fakeColor) || config.ball;
 
@@ -265,6 +266,7 @@ function refreshSetup() {
   $('#demos-on').checked = config.demos;
   $('#fullscreen-on').checked = config.autoFullscreen !== false;
   $('#trail-on').checked = !!config.trail;
+  $('#inverted-on').checked = !!config.inverted;
   $('#theme').value = config.theme;
   $('#skin').value = config.skin || 'classic';
   $('#theme-field').hidden = config.skin === 'club';
@@ -645,6 +647,7 @@ function buildSetup() {
   toggle('#demos-on', 'demos');
   toggle('#fullscreen-on', 'autoFullscreen');
   toggle('#trail-on', 'trail');
+  toggle('#inverted-on', 'inverted');
   $('#theme').replaceChildren(new Option('Automatisch (wechselt)', 'auto'), ...THEME_IDS.map((id) => new Option(THEMES[id].name, id)));
   $('#theme').onchange = (e) => {
     config.theme = e.target.value;
