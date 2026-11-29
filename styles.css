@@ -212,3 +212,13 @@ details.more[open] summary { margin-bottom: 12px; }
 
 /* Vollbild-Knopf oben rechts */
 .fs-btn { margin-left: auto; white-space: nowrap; }
+
+/* Kamerawerte unter dem Kamerabild */
+.cam-stats { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0; margin: 10px 0 0; }
+.cam-stats li { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+.cam-stats li span { font-size: 11px; color: var(--muted); }
+.cam-stats li b { font-size: 14px; font-weight: 600; color: #fff; }
+.cam-stats li.ok b { color: #8ff0bf; }
+.cam-stats li.bad { border-color: rgba(255, 140, 120, 0.5); }
+.cam-stats li.bad b { color: #ffab9c; }
+.note.warn { color: #ffcf9c; }

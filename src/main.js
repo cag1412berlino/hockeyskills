@@ -333,6 +333,33 @@ function quality() {
   return recent.length ? Math.round((recent.reduce((a, b) => a + b, 0) / recent.length) * 100) : 0;
 }
 
+/** Kamerawerte unter dem Kamerabild in der Einrichtung (wie in der Einblendung mit Taste D). */
+function showCamStats() {
+  const list = $('#cam-stats');
+  const w = source?.videoWidth || source?.width || 0, h = source?.videoHeight || source?.height || 0;
+  list.hidden = !source;
+  $('#cam-hint').hidden = true;
+  if (!source) return;
+  const items = [
+    ['Auflösung', `${w}×${h}`],
+    ['Kamera', `${fps.camera} Bilder/s`, fps.camera < 25 ? 'bad' : 'ok'],
+    ['Ball erkannt', `${quality()} %`, quality() < 70 ? 'bad' : 'ok'],
+    ['Ballgröße', detection ? `${detection.area} Pixel` : '–'],
+    ['Auswertung', `${(fps.work || 0).toFixed(1)} ms`],
+    ['Bild', `${fps.render} Bilder/s`],
+  ];
+  list.replaceChildren(...items.map(([k, v, cls]) => {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    li.innerHTML = `<span>${k}</span><b>${v}</b>`;
+    return li;
+  }));
+  if (fps.camera && fps.camera < 25) {
+    $('#cam-hint').hidden = false;
+    $('#cam-hint').textContent = `Die Kamera liefert nur ${fps.camera} Bilder pro Sekunde – meist ist es zu dunkel und sie belichtet länger. Mehr Licht oder in der Kamera-Software (z. B. Logi Options+ → BELICHTUNG) die Belichtungszeit kürzer stellen.`;
+  }
+}
+
 /** Zählt einmal pro Sekunde, wie viele Bilder gezeichnet und wie viele Kamerabilder ausgewertet wurden. */
 function countFps() {
   fps.frames++;
@@ -342,6 +369,7 @@ function countFps() {
   fps.camera = fps.tracked;
   fps.frames = fps.tracked = 0;
   fps.since = now;
+  if (!setupEl.hidden) showCamStats();
   if (!debugEl.hidden) {
     $('#debug-info').textContent =
       `Bild ${fps.render}/s · Kamera ${fps.camera}/s · Ball ${detection ? `${detection.area} Pixel` : 'nicht erkannt'} · erkannt in ${quality()} % der Bilder · Auswertung ${(fps.work || 0).toFixed(1)} ms · Kamera ${source?.videoWidth || source?.width || 0}×${source?.videoHeight || source?.height || 0}, ausgewertet ${tracker.frame?.width || 0}×${tracker.frame?.height || 0} · Qualität ${['voll', 'mittel', 'sparsam'][engine.quality]}`;
