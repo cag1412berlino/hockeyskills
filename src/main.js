@@ -251,6 +251,7 @@ function refreshSetup() {
   setBallHue(config.ball.h, config.ball.hTol); // Spielfarben meiden den Farbbereich um den Ball
   setFieldMeters(config.fieldMeters);
   $('#field-meters').value = String(config.fieldMeters);
+  $('#board-size').value = config.board || 'full';
   $('#latency').value = config.latency;
   $('#latency-value').textContent = config.latency ? `${config.latency} ms` : 'aus';
   if (config.latencyMeasured) $('#latency-measured').textContent = `Zuletzt gemessen: ${config.latencyMeasured} ms${config.latencyMeasured > 200 ? ' – viel, siehe Tipps unten' : ''}`;
@@ -703,6 +704,7 @@ function buildSetup() {
   };
 
   // Feinabstimmung für den Aufbau
+  $('#board-size').onchange = (e) => { config.board = e.target.value; saveConfig(); };
   $('#field-meters').onchange = (e) => { config.fieldMeters = Number(e.target.value); saveConfig(); refreshSetup(); };
   $('#camera-mode').value = config.cameraMode || 'sharp';
   $('#camera-mode').onchange = (e) => { config.cameraMode = e.target.value; saveConfig(); if (source === video) startCamera(config.cameraId); };

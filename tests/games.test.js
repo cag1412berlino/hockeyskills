@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PlayScene } from '../src/scenes.js';
-import { games, categories } from '../src/games/index.js';
+import { allGames as games, categories } from '../src/games/index.js';
 import { newProfile } from '../src/profile.js';
 import { makeFinale } from '../src/session.js';
 import { Bot, SKILLS, goals } from '../src/bots.js';
@@ -88,8 +88,10 @@ test('Training: Kurz nimmt eine Übung je Kategorie, Komplett alle', async () =>
   assert.equal(short.length, categories.length);
   categories.forEach((c, i) => assert.ok(c.games.includes(short[i]), 'eine Übung aus jeder Kategorie, reihum'));
   const full = sessionPlan('full');
-  assert.equal(full.length, games.length);
-  assert.equal(new Set(full).size, games.length, 'keine Übung doppelt');
+  const standard = categories.flatMap((c) => c.games); // ohne „Über Bande“ (braucht eine Bande)
+  assert.equal(full.length, standard.length);
+  assert.equal(new Set(full).size, standard.length, 'keine Übung doppelt');
+  assert.ok(full.every((g) => !g.board), 'keine Bandenübung im Training');
   assert.ok(sessionPlan('medium').length > short.length);
 });
 

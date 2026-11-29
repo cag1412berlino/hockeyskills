@@ -6,6 +6,8 @@
 // goals[id](spiel, ball) sagt, wo ein Spieler den Ball gerade hinhaben möchte:
 // { x, y } = dorthin, null = still liegen lassen, { x, y, roll: true } = anschieben und loslassen.
 
+import { bankShot, mirror, PASS_Y } from './games/bank.js';
+
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const ahead = (path, idx, n = 6) => path[Math.min(path.length - 1, idx + n)];
 
@@ -120,6 +122,57 @@ export const goals = {
     if (g.state === 'aim') return { x: g.target.x, y: g.target.y, roll: true };
     return null;
   },
+  // ----- Über Bande: hinter die Passlinie, dann so an die Bande spielen, dass der Ball zurückkommt -----
+  bandtor(g, ball) {
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 180 };
+    return bankShot(ball, mirror(ball, g.now().x));
+  },
+  bandvr(g, ball) {
+    if (g.state === 'receive' || g.watch.passing) return dist(ball, g.to) > g.to.r * 0.5 ? g.to : null;
+    if (dist(ball, g.from) > g.from.r * 0.6) return g.from;
+    return bankShot(ball, g.to);
+  },
+  bandstopp(g, ball) {
+    if (g.circle) return dist(ball, g.circle) > 12 ? g.circle : null;
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 200 };
+    return bankShot(ball, { x: ball.x, y: ball.y });
+  },
+  bandwinkel(g, ball) {
+    if (g.state === 'fly' || g.watch.passing) return null;
+    if (dist(ball, g.start) > g.start.r * 0.6) return g.start;
+    return bankShot(ball, g.target);
+  },
+  bandserie(g, ball) {
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 170 };
+    return bankShot(ball, { x: Math.max(200, Math.min(g.env.field.w - 200, ball.x)), y: ball.y });
+  },
+  banddoppel(g, ball) {
+    if (g.state === 'run') return g.watch.passing ? null : dist(ball, g.zone) > g.zone.r * 0.4 ? g.zone : null;
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 180 };
+    return bankShot(ball, g.zone);
+  },
+  bandfelder(g, ball) {
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 180 };
+    return bankShot(ball, mirror(ball, g.fields()[g.call].cx));
+  },
+  bandhart(g, ball) {
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 160 };
+    // hart: weit zurückrollen lassen (mehr Schwung), mit Gefühl: kurz
+    const back = g.mode === 'hard' ? g.env.field.h - 40 : ball.y;
+    return bankShot(ball, { x: ball.x, y: back });
+  },
+  bandduell(g, ball) {
+    if (g.watch.passing || g.state === 'cross') return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 180 };
+    const w = g.env.field.w;
+    return bankShot(ball, { x: ball.x < w / 2 ? w * 0.72 : w * 0.28, y: 760 });
+  },
   tricks(g) {
     if (g.state === 'show') return null;
     return g.state === 'ready' ? g.path[0] : ahead(g.path, g.idx, 9);
@@ -136,6 +189,9 @@ export const SKILLS = {
 const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 0.58;
 
 /** Ein simulierter Spieler, der den Ball mit begrenztem Tempo und Können zu seinen Zielen bewegt. */
+/** Wie viel Schwung der Ball beim Abprall an der Bande behält (simuliert). */
+const BOUNCE = 0.75;
+
 export class Bot {
   constructor(skill = SKILLS.medium, start = { x: 500, y: 600 }) {
     this.skill = skill;
@@ -154,19 +210,28 @@ export class Bot {
       if (nv === 0) { this.rolling = false; b.vx = b.vy = 0; this.aim = null; this.thinkIn = 0.6; return b; }
       b.vx *= nv / v; b.vy *= nv / v;
       b.x += b.vx * dt; b.y += b.vy * dt;
+      // Bande: Der Ball prallt ab und verliert dabei etwas Schwung
+      if (this.wall != null && b.y < this.wall && b.vy < 0) {
+        b.y = this.wall + (this.wall - b.y);
+        b.vy = -b.vy * BOUNCE;
+        b.vx *= BOUNCE;
+      }
       return b;
     }
     this.thinkIn -= dt;
     if (this.thinkIn <= 0) {
       this.thinkIn = s.react;
-      this.aim = goal && { x: goal.x + gauss() * s.noise, y: goal.y + gauss() * s.noise, roll: goal.roll };
+      this.aim = goal && { x: goal.x + gauss() * s.noise, y: goal.bank ? goal.y : goal.y + gauss() * s.noise, roll: goal.roll, bank: goal.bank };
     }
     let tx = 0, ty = 0;
     if (this.aim) {
       const d = dist(this.aim, b);
       if (this.aim.roll) {
-        // Anschieben: so viel Schwung, dass der Ball ungefähr im Ziel ausrollt
-        const v = Math.sqrt(2 * 320 * d) * (1 + (gauss() * s.noise) / 250);
+        // Anschieben: so viel Schwung, dass der Ball ungefähr im Ziel ausrollt.
+        // Über Bande: Weg bis zur Bande plus Rückweg (der nach dem Abprall mit weniger Schwung läuft).
+        const back = this.aim.bank ? dist(this.aim, this.aim.bank) / (BOUNCE * BOUNCE) : 0;
+        this.wall = this.aim.bank ? this.aim.y : null;
+        const v = Math.sqrt(2 * 320 * (d + back)) * (1 + (gauss() * s.noise) / 250);
         b.vx = ((this.aim.x - b.x) / d) * v;
         b.vy = ((this.aim.y - b.y) / d) * v;
         this.rolling = true;

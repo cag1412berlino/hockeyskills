@@ -3,7 +3,7 @@
 import { config, saveConfig, paletteFor, currentProfile } from './config.js';
 import { MenuScene, CategoryScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
 import { SessionSetupScene, IntermissionScene, SessionResultScene, DuelSetupScene, DuelResultScene, makeFinale, duelTotals } from './session.js';
-import { games, categories, SESSIONS, sessionPlan } from './games/index.js';
+import { games, categories, allCategories, allGames, SESSIONS, sessionPlan } from './games/index.js';
 import { rankOf, recordRound, recordEvent, dailyGame, dateString } from './profile.js';
 import { CollectionScene } from './collection.js';
 import { TrickMenuScene } from './trickmenu.js';
@@ -13,7 +13,7 @@ import { setMascotHat } from './ui.js';
 import { randomTheme, worldPalette, bright } from './themes.js';
 
 // Skin Blau-Weiss: Schwerpunkte in verschiedenen Blautönen, die Tricks in Weiß
-const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, tricks: null };
+const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, bande: 220, tricks: null };
 
 /** Drei zufällige, verschiedene Einträge einer Liste. */
 function pick3(list) {
@@ -30,6 +30,8 @@ function pick3(list) {
 export function createApp({ engine, sound, voice, music, onPlayerChange = () => {} }) {
   const app = {
     engine, config, sound, voice, music, games, categories,
+    /** Für das Menü: alle Schwerpunkte, auch „Über Bande“. */
+    menuCategories: allCategories, allGames,
     logo: null,    // Vereinslogo, sobald geladen
     session: null, // laufendes Training oder Duell
     freePlay: false, // freies Spiel: ohne Punkte, Herzen und Zeit (Schalter in der Stufenwahl)
@@ -43,7 +45,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
     /** Farbe des Schwerpunkts, zu dem eine Übung (oder der Schwerpunkt selbst) gehört; sonst null. */
     accentOf: (x) => {
       // auch für Abwandlungen einer Übung (z. B. Tricks-Dauertraining), die dieselbe id tragen
-      const cat = categories.find((c) => c === x || c.games.some((g) => g === x || g.id === x?.id));
+      const cat = allCategories.find((c) => c === x || c.games.some((g) => g === x || g.id === x?.id));
       if (!cat) return null;
       // Skin Blau-Weiss: jeder Schwerpunkt in einem eigenen Blau (oder Weiß)
       if (config.skin === 'club') return CLUB_ACCENTS[cat.id] == null ? 'hsl(212 45% 90%)' : `hsl(${CLUB_ACCENTS[cat.id]} 95% 66%)`;
@@ -77,7 +79,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
     },
     /** Stufenwahl für eine Übung (beim Tricktrainer für die Runde auf Zeit). */
     trickLevels: (game) => {
-      const cat = categories.find((c) => c.games.includes(game));
+      const cat = allCategories.find((c) => c.games.includes(game));
       app.levelsFor({
         title: game.name,
         color: app.accentOf(game),

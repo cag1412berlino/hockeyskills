@@ -8,7 +8,7 @@
 //   --only=slalom,tricks             nur diese Übungen
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PlayScene } from '../src/play.js';
-import { games } from '../src/games/index.js';
+import { allGames as games } from '../src/games/index.js';
 import { Bot, SKILLS, goals } from '../src/bots.js';
 import { newProfile } from '../src/profile.js';
 import { setFieldMeters } from '../src/engine.js';

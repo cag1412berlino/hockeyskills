@@ -107,7 +107,7 @@ export class MenuScene extends ButtonScene {
     const colors = app.palette();
     const daily = app.daily();
     const items = [
-      ...app.categories.map((cat) => ({
+      ...app.menuCategories.map((cat) => ({
         name: cat.name, icon: cat.games[0].icon, color: app.accentOf(cat),
         sub: cat.games.length > 1 ? `${cat.games.length} Übungen` : '',
         go: () => app.category(cat),

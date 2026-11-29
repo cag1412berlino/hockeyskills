@@ -25,6 +25,7 @@ const defaults = () => ({
   autoFullscreen: true, // beim Start des Spiels in den Vollbildmodus
   trail: false,         // Ballschweif (weiß) – aus, weil er die Ballerkennung stören kann
   inverted: false,      // heller Modus: weißer Hintergrund, dunkle Figuren (Test)
+  board: 'full',        // Über Bande: wie breit die Bande am oberen Rand ist (full, two3, half, third)
   custom: null,         // eigenes Training: { ids: [...], seconds }
 });
 

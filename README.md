@@ -28,6 +28,15 @@ Das Menü zeigt fünf Schwerpunkte, dazu „Training“, „Heute“ und „Duel
 | | Punktlandung | Den Ball genau auf der Zielscheibe zum Liegen bringen. |
 | | Zielrollen | Den Ball anschieben und loslassen, sodass er im Ziel ausrollt. Rückmeldung „zu kurz“ oder „zu weit“. |
 | **Tricks** | Tricks | Ein Geisterball zeigt eine Umspielbewegung um einen Verteidiger, das Kind macht sie nach: Seitzieher, Umlaufen, V-Zieher, Doppelzieher, Rückzieher, Zickzack, jeweils nach rechts und links. |
+| **Über Bande** | Bandentor | Von hinter der Passlinie an die Bande spielen, genau ins leuchtende Tor; ab Mittel wandert es, auf Schwer mit Torwart. |
+| | Rückhand – Vorhand | Aus dem Rückhandfeld an die Bande, im Vorhandfeld annehmen – dann andersherum; die Felder wechseln ständig. |
+| | Annehmen und Stoppen | Nach dem Abprall erscheint ein Stoppkreis – den Ball darin ruhig hinlegen. |
+| | Billard | Aus dem Startfeld schräg an die Bande, sodass der Ball im Zielfeld auf der anderen Seite ankommt. |
+| | Bandenserie | So viele Pässe an die Bande wie möglich, jeder von hinter der Passlinie – schneller gibt mehr. |
+| | Doppelpass | Das Annahmefeld liegt woanders: passen, loslaufen, annehmen. |
+| | Bandenfelder | Die App ruft eine Nummer – genau dieses Feld an der Bande treffen. |
+| | Passhärte | Tempo jedes Passes in km/h: Runden „Hart!“ und „Gefühl!“ (halb so hart wie der härteste Pass). |
+| | Banden-Pingpong | Zu zweit: abwechselnd an die Bande, der andere nimmt in seiner Hälfte an. |
 
 ### Training
 
@@ -357,6 +366,10 @@ Ohne Ball geht das auch mit einem **Post-it in Neonfarbe**: auf den Boden legen,
 4. Schwankt die Erkennung, wenn das projizierte Bild heller oder dunkler wird: **Kamera-Automatik sperren** einschalten. Das geht nicht mit jeder Webcam.
 5. **Projektion abdunkeln** (Feinabstimmung) erhöhen, wenn der Ball nur im hellen Beamerbild verloren geht.
 6. Raum weiter abdunkeln. Farbiges Beamerlicht verfälscht die Ballfarbe weniger, wenn kein Tageslicht dazukommt.
+
+## Über Bande
+
+Für diese Kategorie liegt eine Bande (Brett, umgedrehte Turnbank, Kantholz) quer am **oberen Rand** des Lichtbilds, am besten mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht. Wie breit die Bande ist (ganze Breite, zwei Drittel, halbe Breite, ein Drittel – jeweils mittig), stellt man unter Einrichten → Feinabstimmung → „Bande“ ein. Den Anschlag erkennt die App daran, dass der Ball nach oben läuft, dicht an den oberen Rand kommt und zurückläuft; dabei misst sie, wo er angeschlagen hat, von wo der Pass kam und wie hart er war. Die meisten Spiele verlangen, dass der Pass von hinter der gestrichelten Passlinie kommt. Weil man eine Bande braucht, kommen diese Spiele nicht in Training, Duell, Karriere, „Heute“ und den Tagesaufgaben vor – nur über das Menü.
 
 ## Datenschutz
 
