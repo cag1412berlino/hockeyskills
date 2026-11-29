@@ -257,7 +257,11 @@ function refreshSetup() {
   $('#dim-value').textContent = config.dim ? `${Math.round(config.dim * 100)} %` : 'aus';
   renderChecklist();
   $('#tolerance').value = config.ball.hTol;
-  $('#tolerance-value').textContent = `±${config.ball.hTol}°`;
+  const tol = config.ball.hTol;
+  $('#tolerance-value').textContent = `${tol <= 10 ? 'sehr genau' : tol <= 18 ? 'normal' : tol <= 26 ? 'großzügig' : 'sehr großzügig'} (±${tol}°)`;
+  // Welche Ballfarbe gerade gesucht wird
+  const learned = config.ball.preset === 'custom';
+  $('#ball-learned').innerHTML = `<span class="swatch" style="background:hsl(${Math.round(config.ball.h)} 90% 55%)"></span>${learned ? 'Gelernte Ballfarbe' : `Voreinstellung „${BALL_PRESETS[config.ball.preset]?.name ?? config.ball.preset}“ – besser einmal auf den Ball klicken`}`;
   $('#rotation').value = String(config.rotation);
   $('#sound-on').checked = !config.muted;
   $('#voice-on').checked = config.voice;

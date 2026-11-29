@@ -101,9 +101,10 @@
 
             <article class="card step" id="step-ball">
               <header><span class="num">2</span><h3>Ball</h3><span class="state"></span></header>
-              <p class="lead">Ball ins Bild legen und <b>im Kamerabild auf den Ball klicken</b>. Er leuchtet dann türkis.</p>
-              <div id="ball-presets" class="row"></div>
-              <label class="field">Toleranz <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
+              <p class="lead">Ball ins Feld legen und <b>im Kamerabild rechts auf den Ball klicken</b>. Die App lernt dann seine Farbe selbst – der Ball leuchtet im Kamerabild türkis. Eine Farbe auswählen muss man nicht.</p>
+              <p class="note" id="ball-learned"></p>
+              <label class="field">Farbspielraum <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
+              <p class="note">Wie genau die Farbe passen muss. <b>Kleiner</b>: nur genau der Ball – weniger Verwechslungen mit Schläger oder Kleidung. <b>Größer</b>: auch ähnliche Töne – hilft, wenn der Ball im Schatten oder unter anderem Licht verloren geht. Meist passt der Wert nach dem Klick auf den Ball.</p>
               <div class="row">
                 <button id="btn-test">Erkennung testen</button>
                 <span class="muted">11 Sekunden: erst still liegen lassen, dann bewegen</span>
@@ -115,12 +116,17 @@
                 <ul id="test-result"></ul>
               </div>
               <details class="more">
+                <summary>Klicken klappt nicht? Farbe von Hand wählen</summary>
+                <p class="note">Nur nötig, wenn der Klick auf den Ball nicht funktioniert: ungefähre Ballfarbe wählen, danach trotzdem einmal auf den Ball klicken.</p>
+                <div id="ball-presets" class="row"></div>
+              </details>
+              <details class="more">
                 <summary>Tipps zur Ballfarbe</summary>
                 <ul class="tips">
                   <li>Ball und Schläger brauchen <b>verschiedene Farben</b> – sonst werden sie verwechselt.</li>
                   <li>Neonpink oder Neonorange werden am sichersten erkannt.</li>
                   <li>Noch kein Ball da? Ein Post-it in Neonfarbe geht zum Ausprobieren.</li>
-                  <li>Toleranz höher, wenn der Ball flackert; niedriger, wenn anderes türkis aufleuchtet.</li>
+                  <li>Farbspielraum größer stellen, wenn der Ball im Kamerabild flackert; kleiner, wenn außer dem Ball noch anderes türkis aufleuchtet.</li>
                 </ul>
               </details>
             </article>

@@ -222,3 +222,5 @@ details.more[open] summary { margin-bottom: 12px; }
 .cam-stats li.bad { border-color: rgba(255, 140, 120, 0.5); }
 .cam-stats li.bad b { color: #ffab9c; }
 .note.warn { color: #ffcf9c; }
+
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid rgba(255,255,255,0.4); }
