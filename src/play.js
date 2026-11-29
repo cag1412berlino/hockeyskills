@@ -168,7 +168,7 @@ export class PlayScene {
 
   layout() {
     this.exit = new DwellButton({
-      x: this.app.engine.field.w - 72, y: 108, r: 36, dwell: 1.5, icon: icons.close,
+      x: this.app.engine.field.w - 86, y: 118, r: 52, dwell: 1.5, icon: icons.close,
       // Im Dauertraining heißt „X“: fertig für heute – dann wird abgerechnet.
       onActivate: () => {
         this.app.sound.select();

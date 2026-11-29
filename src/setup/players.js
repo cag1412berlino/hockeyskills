@@ -101,7 +101,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
     const data = JSON.stringify({ app: BRAND.name, saved: new Date().toISOString(), current: config.current, profiles: config.profiles }, null, 2);
     const link = Object.assign(document.createElement('a'), {
       href: URL.createObjectURL(new Blob([data], { type: 'application/json' })),
-      download: `skiller-academy-spielstaende-${new Date().toISOString().slice(0, 10)}.json`,
+      download: `skill-academy-spielstaende-${new Date().toISOString().slice(0, 10)}.json`,
     });
     link.click();
     URL.revokeObjectURL(link.href);

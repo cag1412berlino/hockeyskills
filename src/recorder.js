@@ -92,7 +92,7 @@ export class Recorder {
   /** Beendet die Aufnahme und lädt Film und Protokoll herunter. */
   async stop() {
     if (!this.active) return;
-    const log = this.log, media = this.media, name = `skiller-aufnahme-${stamp()}`;
+    const log = this.log, media = this.media, name = `skill-academy-aufnahme-${stamp()}`;
     this.log = null;
     this.media = null;
     if (media) {
@@ -112,6 +112,6 @@ export function saveSnapshot(source) {
   if (!w || !h) return false;
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
   c.getContext('2d').drawImage(source, 0, 0);
-  c.toBlob((blob) => download(blob, `skiller-kamerabild-${stamp()}.png`), 'image/png');
+  c.toBlob((blob) => download(blob, `skill-academy-kamerabild-${stamp()}.png`), 'image/png');
   return true;
 }

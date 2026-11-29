@@ -183,7 +183,7 @@ export class MenuScene extends ButtonScene {
       ctx.drawImage(logo, cx - 330 - size / 2 - lw / 2, 118 - lh / 2, lw, lh);
     }
     title(ctx, 'Blau-Weiss', cx, 78, 66, '#fff');
-    title(ctx, 'Skiller Academy', cx, 160, 66, c[0]);
+    title(ctx, 'Skill Academy', cx, 160, 66, c[0]);
     const crown = weekLeader(app.config.profiles, app.today()) === app.profile ? '♛ ' : '';
     caption(ctx, `${BRAND.club}  ·  ${crown}${app.profile.name}, ${rankOf(app.profile.xp).name}`, cx, 222, 19, tone(c[3], 82), 'center');
 

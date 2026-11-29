@@ -48,7 +48,8 @@ class BankBF {
     if (this.state === 'start') {
       if (hit) {
         const f = this.from;
-        if (Math.hypot(hit.from.x - f.x, hit.from.y - f.y) > f.r * 1.7) {
+        // großzügig: Die Kamera sieht den Pass erst, wenn der Ball schon unterwegs ist
+        if (Math.hypot(hit.from.x - f.x, hit.from.y - f.y) > f.r * 1.7 + 160) {
           fx.text(hit.x, 160, `Aus dem ${this.side === 'back' ? 'Rückhand' : 'Vorhand'}-Feld passen!`, '#fff', 38);
           return;
         }

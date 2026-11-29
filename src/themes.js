@@ -439,20 +439,17 @@ export const LIGHT_WORLD = {
       ctx.drawImage(clubLogo, f.w / 2 - (clubLogo.naturalWidth * k) / 2, f.h * 0.56 - (clubLogo.naturalHeight * k) / 2, clubLogo.naturalWidth * k, clubLogo.naturalHeight * k);
       ctx.globalAlpha = 1;
     }
-    for (const side of [0, 1]) {
-      for (let i = 0; i < 5; i++) {
-        const x = side ? f.w - 18 - i * 14 : 18 + i * 14;
-        ctx.fillStyle = i % 2 ? 'rgba(31,70,160,0.05)' : 'rgba(31,70,160,0.12)';
-        ctx.fillRect(x - 4, 0, 8, f.h);
-      }
-    }
+    // nur noch ein feiner blauer Strich an jedem Rand (kein Schal) und der Vereinsname ganz dezent
+    ctx.fillStyle = 'rgba(31,70,160,0.08)';
+    ctx.fillRect(14, 0, 4, f.h);
+    ctx.fillRect(f.w - 18, 0, 4, f.h);
     ctx.save();
-    ctx.translate(f.w - 100, f.h / 2);
+    ctx.translate(f.w - 44, f.h / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.font = '600 22px Fredoka, sans-serif';
+    ctx.font = '600 18px Fredoka, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(31,70,160,0.3)';
+    ctx.fillStyle = 'rgba(31,70,160,0.16)';
     ctx.fillText('TC BLAU-WEISS 1899', 0, 0);
     ctx.restore();
   },

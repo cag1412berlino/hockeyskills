@@ -1,4 +1,4 @@
-# Blau-Weiss Skiller Academy
+# Blau-Weiss Skill Academy
 
 Interaktive Hockey-Übungen als Videospiel auf dem Fußboden: Ein Beamer projiziert das Spielfeld auf den Boden, eine Webcam filmt es, und die App erkennt den Hockeyball. Kinder steuern die Spiele mit Schläger und Ball.
 
@@ -366,6 +366,10 @@ Ohne Ball geht das auch mit einem **Post-it in Neonfarbe**: auf den Boden legen,
 4. Schwankt die Erkennung, wenn das projizierte Bild heller oder dunkler wird: **Kamera-Automatik sperren** einschalten. Das geht nicht mit jeder Webcam.
 5. **Projektion abdunkeln** (Feinabstimmung) erhöhen, wenn der Ball nur im hellen Beamerbild verloren geht.
 6. Raum weiter abdunkeln. Farbiges Beamerlicht verfälscht die Ballfarbe weniger, wenn kein Tageslicht dazukommt.
+
+## Beamer einstellen
+
+Unter Hilfe → „Beamer einstellen“ steht eine Schritt-für-Schritt-Anleitung: Helligkeit ganz hoch und Eco-Modus aus (kleine Beamer sind oft nicht sehr hell – Raum abdunkeln, notfalls das Bild etwas kleiner machen); die Bild- bzw. Farbmodi des Beamers durchprobieren und den nehmen, bei dem Farben auf dem eigenen Boden kräftig sind und „Ball erkannt“ (unter dem Kamerabild) am höchsten ist; ein heller, matter Boden ist ideal (bei dunklem Boden den weißen Modus probieren); automatische Trapezkorrektur aus oder einmal einstellen und nicht mehr ändern; Laptop per HDMI-Kabel statt per WLAN; Fokus am Beamer scharf stellen und die Feldhöhe eintragen.
 
 ## Über Bande
 

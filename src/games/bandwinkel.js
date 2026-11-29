@@ -50,7 +50,7 @@ class BankAngle {
     const hit = this.watch.update(dt, ball);
     if (this.state === 'aim') {
       if (!hit) return;
-      if (Math.hypot(hit.from.x - this.start.x, hit.from.y - this.start.y) > this.start.r * 1.8) {
+      if (Math.hypot(hit.from.x - this.start.x, hit.from.y - this.start.y) > this.start.r * 1.8 + 160) {
         fx.text(hit.x, 150, 'Aus dem Startfeld spielen!', '#fff', 38);
         return;
       }
