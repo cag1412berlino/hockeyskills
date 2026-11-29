@@ -253,6 +253,7 @@ function refreshSetup() {
   $('#field-meters').value = String(config.fieldMeters);
   $('#latency').value = config.latency;
   $('#latency-value').textContent = config.latency ? `${config.latency} ms` : 'aus';
+  if (config.latencyMeasured) $('#latency-measured').textContent = `Zuletzt gemessen: ${config.latencyMeasured} ms${config.latencyMeasured > 200 ? ' – viel, siehe Tipps unten' : ''}`;
   $('#dim').value = Math.round(config.dim * 100);
   $('#dim-value').textContent = config.dim ? `${Math.round(config.dim * 100)} %` : 'aus';
   renderChecklist();
@@ -522,10 +523,11 @@ async function measureLatency() {
   results.sort((a, b) => a - b);
   const median = results[Math.floor(results.length / 2)];
   // Voll vorhalten: Die Begrenzung im Engine verhindert weites Überschießen bei Richtungswechseln.
-  config.latency = Math.max(0, Math.min(250, Math.round(median / 10) * 10));
+  config.latency = Math.max(0, Math.min(350, Math.round(median / 10) * 10));
+  config.latencyMeasured = Math.round(median);
   saveConfig();
   refreshSetup();
-  setMessage(`Gemessene Verzögerung: ${Math.round(median)} ms (Kamera + Beamer + Rechnen). Vorhalt auf ${config.latency} ms gestellt.${median > 150 ? ' Das ist viel – am Beamer den Spielmodus (Game Mode) einschalten und Bildverbesserungen ausschalten, und den Kamera-Modus „Schnell“ probieren.' : ''}`);
+  setMessage(`Gemessene Verzögerung: ${Math.round(median)} ms (Kamera + Beamer + Rechnen). Vorhalt auf ${config.latency} ms gestellt.${median > 150 ? ' Das ist viel – Tipps unter „So wird die Verzögerung kleiner“ (Feinabstimmung): vor allem Kamera auf 30 Bilder pro Sekunde und am Beamer den Spielmodus.' : ''}`);
 }
 
 async function startCamera(deviceId) {

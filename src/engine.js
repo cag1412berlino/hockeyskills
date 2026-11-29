@@ -66,7 +66,9 @@ const QUALITY = [
 export class Engine {
   constructor(canvas, config) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    // desynchronized: Chrome zeigt das Bild ohne den Umweg über die Fensterzusammensetzung – spart ein
+    // bis zwei Bildschirmbilder Verzögerung (wirkt vor allem im Vollbild). alpha: false spart zusätzlich Arbeit.
+    this.ctx = canvas.getContext('2d', { desynchronized: true, alpha: false });
     // Farbschutz: nichts auf dem Feld bekommt die Farbe des Balls
     this.colors = guardContext(this.ctx);
     this.config = config;

@@ -331,7 +331,7 @@ Ohne Ball geht das auch mit einem **Post-it in Neonfarbe**: auf den Boden legen,
 
 **Rettung bei anderem Licht:** Fehlt der Ball ein paar Kamerabilder lang, sucht die App mit etwas weiterem Farbbereich – aber nur nach einem runden Fleck in genau der erwarteten Ballgröße. So wird der Ball auch gefunden, wenn er unter anderem Licht (z. B. im weißen Modus) etwas anders aussieht als beim Lernen. Besser ist trotzdem, die Farbe im jeweiligen Modus einmal zu lernen.
 
-**Ballgröße:** Im Spiel weiß die App aus Kalibrierung und eingestellter Feldhöhe, wie groß der Ball im Kamerabild sein muss. Flecken in Ballfarbe, die viel kleiner sind (Schlägerstücke, Klebeband, Kleidung) oder viel größer (Ball und Schläger zusammen), zählen nicht als Ball. Deshalb die Feldhöhe unter Einstellungen richtig einstellen.
+**Ballgröße:** Im Spiel weiß die App aus Kalibrierung und eingestellter Feldhöhe (kurze Seite des projizierten Felds, mit dem Maßband gemessen), wie groß der Ball im Kamerabild sein muss. Flecken in Ballfarbe, die viel kleiner sind (Schlägerstücke, Klebeband, Kleidung) oder viel größer (Ball und Schläger zusammen), zählen nicht als Ball. Deshalb die Feldhöhe unter Einstellungen richtig einstellen.
 
 **Der wichtigste Schritt: im Kamerabild auf den Ball klicken.** Die festen Ballfarben (Gelb, Pink …) erwarten eine kräftige Farbe. Im echten Raum wirkt ein Ball oft viel blasser, besonders ein Filzball oder bei viel Licht. Beim Klick lernt die App die beleuchtete Seite des Balls; wirkt er blass, sucht sie nach „heller als die Umgebung und leicht in Ballfarbe“. Danach sagt sie, ob die Farbe auch woanders im Bild vorkommt.
 

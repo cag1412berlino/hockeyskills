@@ -170,12 +170,25 @@
 
             <article class="card">
               <header class="card-head"><h3>Feinabstimmung</h3></header>
-              <label class="field">Feldgröße
-                <select id="field-meters"><option value="1.5">1,5 m</option><option value="2">2 m</option><option value="2.5">2,5 m</option><option value="3">3 m</option></select>
+              <label class="field">Feldhöhe
+                <select id="field-meters"><option value="1">1 m</option><option value="1.25">1,25 m</option><option value="1.5">1,5 m</option><option value="1.75">1,75 m</option><option value="2">2 m</option><option value="2.25">2,25 m</option><option value="2.5">2,5 m</option><option value="2.75">2,75 m</option><option value="3">3 m</option><option value="3.5">3,5 m</option></select>
               </label>
-              <p class="note">Höhe der Projektion – für Ballgröße und Tempo-Messung.</p>
-              <label class="field">Vorhalt <input type="range" id="latency" min="0" max="250" step="10"> <span id="latency-value"></span></label>
-              <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted">Feld blitzt kurz auf, Vorhalt wird gesetzt</span></div>
+              <p class="note">Die <b>kurze Seite</b> des Spielfelds auf dem Boden (von der oberen bis zur unteren Kante des Lichtbilds), am besten mit dem Maßband messen. Daraus rechnet die App, wie groß Ball und Ziele sind und wie schnell der Ball war.</p>
+              <label class="field">Vorhalt <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
+              <p class="note">Kamera und Beamer brauchen einen Moment – ohne Ausgleich hinkt der Ring dem Ball hinterher. Der Vorhalt schiebt den Ring um diese Zeit in Bewegungsrichtung voraus. Am einfachsten messen lassen:</p>
+              <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted" id="latency-measured">Feld blitzt kurz auf, Vorhalt wird gesetzt</span></div>
+              <details class="more">
+                <summary>So wird die Verzögerung kleiner</summary>
+                <ul class="tips">
+                  <li><b>Kamera auf 30 Bilder pro Sekunde bringen</b> (Wert „Kamera“ beim Kamerabild): Bei 15 Bildern wartet jedes Bild doppelt so lange. Meist ist es zu dunkel – mehr Licht oder in Logi Options+ → BELICHTUNG die Belichtungszeit kürzer stellen.</li>
+                  <li><b>Beamer: Spielmodus (Game Mode) einschalten</b> und Bildverbesserungen (Rauschfilter, Zwischenbilder, Trapezkorrektur) ausschalten. Das allein spart oft 50–100 ms.</li>
+                  <li><b>Beamer per HDMI-Kabel direkt</b> anschließen, kein Funk-Adapter (AirPlay, Chromecast) und möglichst kein Mehrfach-Adapter.</li>
+                  <li><b>Bildschirm erweitern statt spiegeln</b> und das Spiel im Vollbild auf dem Beamer laufen lassen.</li>
+                  <li><b>Laptop am Strom</b>, andere Programme und Browser-Tabs schließen, Chrome verwenden.</li>
+                  <li>Kamera-Modus <b>„Schnell“</b> nur, wenn die Kamera wirklich 60 Bilder schafft (die C920 nicht – dann „Scharf“).</li>
+                  <li>Danach <b>„Verzögerung messen“</b> wiederholen – der Wert sollte deutlich unter 200 ms liegen.</li>
+                </ul>
+              </details>
               <label class="field">Abdunkeln <input type="range" id="dim" min="0" max="60" step="5"> <span id="dim-value"></span></label>
               <p class="note">Hilft, wenn der Ball im hellen Beamerbild schlechter erkannt wird.</p>
             </article>
