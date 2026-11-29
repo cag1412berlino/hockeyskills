@@ -358,6 +358,10 @@ Ohne Ball geht das auch mit einem **Post-it in Neonfarbe**: auf den Boden legen,
 5. **Projektion abdunkeln** (Feinabstimmung) erhöhen, wenn der Ball nur im hellen Beamerbild verloren geht.
 6. Raum weiter abdunkeln. Farbiges Beamerlicht verfälscht die Ballfarbe weniger, wenn kein Tageslicht dazukommt.
 
+## Datenschutz
+
+Auf der Startseite steht ein Hinweis „Alles bleibt auf diesem Gerät“. Das stimmt technisch so: Die App schickt keine Daten ins Internet (kein Server, keine Analyse, keine externen Schriften). Das Kamerabild wird nur im Browser ausgewertet und nicht gespeichert; Aufnahme und Foto (Fehlersuche) landen nur, wenn man sie selbst startet, im eigenen Download-Ordner. Namen und Spielstände liegen im Speicher dieses Browsers (localStorage) auf diesem Gerät. Beim TC Blau-Weiss kommt nichts an. Nur die App selbst wird einmal von GitHub Pages geladen.
+
 ## Läuft nur im Browser
 
 Die App braucht kein Programm, keine Installation und keinen eigenen Server: Kamera, Ballerkennung, Spiel, Ton und Spielstände laufen vollständig im Browser des Laptops. Aus dem Netz kommen nur die Dateien der Seite selbst.
