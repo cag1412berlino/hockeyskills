@@ -152,6 +152,28 @@
               </div>
               <p id="calib-status" class="muted"></p>
             </article>
+
+            <article class="card">
+              <header class="card-head"><h3>Feinabstimmung</h3></header>
+              <label class="field">Feldgröße
+                <select id="field-meters"><option value="1.5">1,5 m</option><option value="2">2 m</option><option value="2.5">2,5 m</option><option value="3">3 m</option></select>
+              </label>
+              <p class="note">Höhe der Projektion – für Ballgröße und Tempo-Messung.</p>
+              <label class="field">Vorhalt <input type="range" id="latency" min="0" max="250" step="10"> <span id="latency-value"></span></label>
+              <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted">Feld blitzt kurz auf, Vorhalt wird gesetzt</span></div>
+              <label class="field">Abdunkeln <input type="range" id="dim" min="0" max="60" step="5"> <span id="dim-value"></span></label>
+              <p class="note">Hilft, wenn der Ball im hellen Beamerbild schlechter erkannt wird.</p>
+            </article>
+
+            <article class="card">
+              <header class="card-head"><h3>Fehlersuche</h3></header>
+              <div class="stack">
+                <button id="btn-fake">Test-Ball (Maus malt den Ball)</button>
+                <button id="btn-record">Aufnahme starten</button>
+                <button id="btn-snapshot">Kamerabild als Foto</button>
+              </div>
+              <p class="note">Aufnahme: 30 Sekunden Film und Messwerte in den Download-Ordner (auch im Spiel mit Taste V).</p>
+            </article>
           </div>
 
           <aside class="card preview-card">
@@ -211,18 +233,6 @@
             <p class="note" id="skin-note" hidden>Alles in Blau und Weiß mit Vereinslogo. Am besten mit einem orangen, pinken oder gelben Ball – ein blauer Ball hebt sich hier nicht ab.</p>
           </div>
 
-          <div class="card">
-            <header class="card-head"><h3>Feinabstimmung</h3></header>
-            <label class="field">Feldgröße
-              <select id="field-meters"><option value="1.5">1,5 m</option><option value="2">2 m</option><option value="2.5">2,5 m</option><option value="3">3 m</option></select>
-            </label>
-            <p class="note">Höhe der Projektion – für Ballgröße und Tempo-Messung.</p>
-            <label class="field">Vorhalt <input type="range" id="latency" min="0" max="250" step="10"> <span id="latency-value"></span></label>
-            <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted">Feld blitzt kurz auf, Vorhalt wird gesetzt</span></div>
-            <label class="field">Abdunkeln <input type="range" id="dim" min="0" max="60" step="5"> <span id="dim-value"></span></label>
-            <p class="note">Hilft, wenn der Ball im hellen Beamerbild schlechter erkannt wird.</p>
-          </div>
-
           <div class="card wide">
             <header class="card-head"><h3>Eigenes Training</h3><span class="muted">Ankreuzen, was im Training „Eigenes“ drankommt.</span></header>
             <div id="custom-games"></div>
@@ -231,15 +241,6 @@
             </label>
           </div>
 
-          <div class="card">
-            <header class="card-head"><h3>Fehlersuche</h3></header>
-            <div class="stack">
-              <button id="btn-fake">Test-Ball (Maus malt den Ball)</button>
-              <button id="btn-record">Aufnahme starten</button>
-              <button id="btn-snapshot">Kamerabild als Foto</button>
-            </div>
-            <p class="note">Aufnahme: 30 Sekunden Film und Messwerte in den Download-Ordner (auch im Spiel mit Taste V).</p>
-          </div>
         </div>
       </section>
 

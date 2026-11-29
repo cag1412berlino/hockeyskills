@@ -257,9 +257,9 @@ Die Startseite hat fünf Reiter:
 | Reiter | Inhalt |
 | --- | --- |
 | **Start** | Spielen, ohne Kamera ausprobieren, was noch einzurichten ist, kurze Anleitung und Animation |
-| **Einrichten** | vier Schritte – Kamera, Ball, Spielfeld, Kalibrieren – mit dem Kamerabild daneben; erledigte Schritte bekommen einen Haken |
+| **Einrichten** | vier Schritte – Kamera, Ball, Spielfeld, Kalibrieren – mit dem Kamerabild und den Kamerawerten daneben; erledigte Schritte bekommen einen Haken. Darunter Feinabstimmung (Feldgröße, Vorhalt, Abdunkeln) und Fehlersuche (Test-Ball, Aufnahme, Foto) |
 | **Spieler** | Spieler mit Alter und Linkshänder, Verlauf, Spielstände sichern und laden |
-| **Einstellungen** | Ton und Aussehen, Feinabstimmung (Feldgröße, Vorhalt, Abdunkeln), eigenes Training, Fehlersuche |
+| **Einstellungen** | Ton und Aussehen (Design, weißer Modus, Vollbild, Ballschweif), eigenes Training |
 | **Hilfe** | Kurzanleitung, Tasten, was tun, wenn der Ball nicht erkannt wird |
 
 Oben rechts zeigen drei Punkte, ob Kamera, Ball und Kalibrierung bereit sind. Seltener gebrauchte Optionen (Belichtung, Schärfe, Tipps zur Ballfarbe) stecken aufklappbar unter den Schritten.
