@@ -46,6 +46,17 @@ export class Camera {
     return this.stream.getVideoTracks()[0].getSettings();
   }
 
+  /**
+   * Weichzeichner des Betriebssystems (macOS „Porträt“, Windows „Hintergrundunschärfe“): true, wenn
+   * er für diesen Browser eingeschaltet ist. Ohne Person im Bild macht er das ganze Kamerabild
+   * unscharf. Der Browser kann ihn nur melden, nicht abschalten. null = unbekannt.
+   */
+  blurred() {
+    const track = this.stream?.getVideoTracks()[0];
+    const on = track?.getSettings?.().backgroundBlur;
+    return typeof on === 'boolean' ? on : null;
+  }
+
 
   /**
    * Schaltet Belichtungs-, Weißabgleich- und Fokus-Automatik aus (oder wieder ein).

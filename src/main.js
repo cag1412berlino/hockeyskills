@@ -361,6 +361,12 @@ function showCamStats() {
     li.innerHTML = `<span>${k}</span><b>${v}</b>`;
     return li;
   }));
+  if (camera.blurred?.()) {
+    // wichtiger als alles andere: Das ganze Kamerabild ist weichgezeichnet
+    $('#cam-hint').hidden = false;
+    $('#cam-hint').textContent = 'Das Kamerabild wird vom Betriebssystem weichgezeichnet (Videoeffekt „Porträt“ bzw. Hintergrundunschärfe). Bitte ausschalten: am Mac oben in der Menüleiste auf das grüne Kamerasymbol klicken und „Porträt“ abwählen; unter Windows in den Kamera-Einstellungen die Hintergrundeffekte ausschalten.';
+    return;
+  }
   if (fps.camera && fps.camera < 25) {
     $('#cam-hint').hidden = false;
     $('#cam-hint').textContent = `Die Kamera liefert nur ${fps.camera} Bilder pro Sekunde – meist ist es zu dunkel und sie belichtet länger. Mehr Licht oder in der Kamera-Software (z. B. Logi Options+ → BELICHTUNG) die Belichtungszeit kürzer stellen.`;
