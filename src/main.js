@@ -904,6 +904,9 @@ window.addEventListener('unhandledrejection', (e) => reportError(e.reason));
 
 // ---------- Start ----------
 
+// Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
+engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
+
 // Vereinslogo: assets/logo.svg oder assets/logo.png. Fehlt die Datei, bleibt der Platz leer.
 (function loadLogo([src, ...rest]) {
   if (!src) return;

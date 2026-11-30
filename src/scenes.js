@@ -102,6 +102,8 @@ export function drawRank(ctx, profile, x, y, width, colors) {
 }
 
 export class MenuScene extends ButtonScene {
+  backdrop = true; // Bild der Vereinsanlage als Hintergrund
+
   layout() {
     const { app } = this;
     const { w } = this.field;
@@ -224,6 +226,8 @@ export class MenuScene extends ButtonScene {
 
 /** Die Übungen eines Schwerpunkts. */
 export class CategoryScene extends ButtonScene {
+  backdrop = true;
+
   constructor(app, cat) {
     super(app);
     this.cat = cat;
@@ -249,6 +253,8 @@ export class CategoryScene extends ButtonScene {
 
 /** Stufenwahl. opts: title, sub(level) = Zeile unter dem Button, onPick(level), onBack(). */
 export class LevelScene extends ButtonScene {
+  backdrop = true;
+
   constructor(app, opts) {
     super(app);
     this.opts = opts;

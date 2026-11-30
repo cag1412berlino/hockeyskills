@@ -286,9 +286,31 @@ export class Engine {
     }
   }
 
+  /**
+   * Bild der Vereinsanlage hinter Menü und Übungsauswahl (Szenen mit backdrop = true). Es füllt das
+   * Feld und wird kräftig abgedunkelt (im weißen Modus aufgehellt), damit Aufnäher und Schrift klar
+   * lesbar bleiben und kein buntes Licht die Ballerkennung stört.
+   */
+  drawBackdrop(ctx) {
+    const img = this.backdrop, f = this.field;
+    if (!this.scene?.backdrop || !img?.complete || !img.naturalWidth) return false;
+    const k = Math.max(f.w / img.naturalWidth, f.h / img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    ctx.drawImage(img, (f.w - w) / 2, (f.h - h) / 2, w, h);
+    pauseLight(() => {
+      ctx.fillStyle = this.inverted ? 'rgba(255,255,255,0.72)' : 'rgba(4,9,26,0.66)';
+      ctx.fillRect(0, 0, f.w, f.h);
+    });
+    return true;
+  }
+
   /** Gemalter Hintergrund der Themenwelt. Bleibt dunkel, damit er den Ball nicht überstrahlt. */
   drawBackground(ctx) {
     const f = this.field;
+    if (this.drawBackdrop(ctx)) {
+      this.floor.draw(ctx, this.ball, BALL_RADIUS * 2.4);
+      return;
+    }
     if (this.inverted) {
       // weißer Modus: eigener weißer Boden in Originalfarben, ohne dunkle Ränder
       pauseLight(() => {
