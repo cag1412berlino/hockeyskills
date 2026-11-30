@@ -337,17 +337,14 @@ export class Engine {
     this.inverted = !!this.config.inverted;
   }
 
-  /** Rahmen: eine weiße Naht rund um das Feld. */
+  /** Rahmen: eine ruhige, durchgezogene weiße Linie rund um das Feld. */
   drawFrame(ctx) {
     const f = this.field;
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'butt';
+    ctx.lineWidth = 4;
     ctx.strokeStyle = '#ffffff';
-    ctx.setLineDash([26, 16]);
     ctx.beginPath();
-    ctx.roundRect(10, 10, f.w - 20, f.h - 20, 18);
+    ctx.roundRect(8, 8, f.w - 16, f.h - 16, 18);
     ctx.stroke();
-    ctx.setLineDash([]);
   }
 
   /** Leuchtschweif und Ring um den Ball: zeigt, dass die Kamera ihn sieht. */

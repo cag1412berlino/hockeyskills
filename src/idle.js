@@ -88,7 +88,7 @@ export class IdleScene {
     } else {
       title(ctx, 'TC Blau-Weiss 1899', w / 2, 400, w > 1200 ? 84 : 58, '#fff');
     }
-    // Tabellenstand: je Mannschaft ein blauer Aufnäher mit Naht
+    // Tabellenstand: je Mannschaft eine blaue Tafel
     const n = teams.length;
     const gap = 40, pw = Math.min(620, (w - 120 - gap * (n - 1)) / Math.max(1, n)), ph = 290, top = 520;
     teams.forEach((t, i) => {
@@ -101,12 +101,6 @@ export class IdleScene {
         ctx.lineWidth = 6;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
-        ctx.beginPath();
-        ctx.roundRect(x + 16, top + 16, pw - 32, ph - 32, 16);
-        ctx.setLineDash([18, 12]);
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.setLineDash([]);
         text(ctx, t.name, x + 44, top + 62, 44, '#fff', 'left', 0, 600);
         text(ctx, t.liga, x + 44, top + 108, 26, '#fff', 'left', 0, 500);
         text(ctx, `${t.platz}.`, x + 44, top + 182, 86, '#fff', 'left', 0, 600);

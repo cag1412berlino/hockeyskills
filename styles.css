@@ -21,7 +21,7 @@
   --bg: #050a1a;
   --card: rgba(12, 26, 68, 0.84);
   --card-border: rgba(160, 190, 255, 0.22);
-  --line: rgba(190, 210, 255, 0.3);
+  --line: rgba(190, 210, 255, 0.22);
   --control: #071233;
   --control-border: rgba(170, 200, 255, 0.45);
   --control-hover: #16307a;
@@ -80,8 +80,6 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .chips li::before { content: ''; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
 .chips li.done { color: #d6ffe6; border-color: rgba(111, 240, 168, 0.4); background: rgba(111, 240, 168, 0.08); }
 .chips li.done::before { background: var(--ok); }
-.chips li { border-style: dashed; border-color: var(--line); }
-.chips li.done { border-style: solid; }
 .fs-btn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .fs-btn .ico { flex: none; opacity: 0.85; }
 
@@ -102,7 +100,7 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .card p:empty { display: none; }
 .card-head { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 16px; }
 h3 { margin: 0; font: 600 19px/1.25 "Fredoka", system-ui, sans-serif; color: #fff; text-wrap: balance; }
-h4.sub { margin: 20px 0 12px; padding-top: 18px; border-top: 2px dashed var(--line); font: 600 15px/1.3 "Fredoka", system-ui, sans-serif; color: var(--accent-2); }
+h4.sub { margin: 20px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); font: 600 15px/1.3 "Fredoka", system-ui, sans-serif; color: var(--accent-2); }
 h4.sub:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
 .lead { margin: 0 0 16px; color: var(--text-2); font-size: 15px; line-height: 1.5; max-width: 72ch; }
 .note { margin: 6px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; max-width: 78ch; }
@@ -167,7 +165,7 @@ input[type=range] { width: 200px; max-width: 100%; accent-color: var(--accent); 
 .segmented input:checked + span { background: #fff; color: var(--ink); font-weight: 500; }
 .segmented input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-details.more { margin-top: 4px; border-top: 2px dashed var(--line); }
+details.more { margin-top: 4px; border-top: 1px solid var(--line); }
 details.more summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-2); font-size: 14px; list-style: none; padding: 12px 0; border-radius: 6px; }
 details.more summary:hover { color: #fff; }
 details.more summary::-webkit-details-marker { display: none; }
@@ -183,7 +181,7 @@ details.more + details.more { margin-top: 0; }
 /* ---------- Start ---------- */
 .start-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
 .start-grid .card { margin-bottom: 0; }
-.hero { padding: 32px; background: var(--royal); border-color: var(--royal); outline: 2px dashed rgba(255, 255, 255, 0.7); outline-offset: -10px; display: flex; flex-direction: column; justify-content: center; }
+.hero { padding: 32px; background: var(--royal); border-color: var(--royal); display: flex; flex-direction: column; justify-content: center; }
 .hero .lead, .hero .muted { color: #fff; }
 .hero button.ghost { border-color: rgba(255, 255, 255, 0.75); }
 .hero button.ghost:hover { background-color: rgba(255, 255, 255, 0.14); border-color: #fff; }
@@ -244,7 +242,7 @@ details.more + details.more { margin-top: 0; }
 .settings-grid .card { margin-bottom: 0; }
 .settings-grid .wide { grid-column: 1 / -1; }
 .toggles { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
-.player { display: flex; gap: 10px 12px; align-items: center; padding: 12px 0; border-bottom: 2px dashed var(--line); flex-wrap: wrap; }
+.player { display: flex; gap: 10px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .player:first-child { padding-top: 0; }
 .player input[type=text] { flex: 1 1 160px; }
 .player .rank { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }

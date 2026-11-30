@@ -391,7 +391,8 @@ function stitchMark(at) {
   const from = lastStitch && Math.hypot(at.x - lastStitch.x, at.y - lastStitch.y) < 240 ? lastStitch : null;
   const angle = from ? Math.atan2(at.y - from.y, at.x - from.x) : 0;
   lastStitch = { x: at.x, y: at.y };
-  return { x: at.x, y: at.y, angle, life: 1, skip: !from };
+  // Die Spur ist abgeschaltet (skip): Die Strichel hinter dem Ball machten das Bild unruhig.
+  return { x: at.x, y: at.y, angle, life: 0.1, skip: true };
 }
 function drawStitch(ctx, m, color) {
   if (m.skip) return;

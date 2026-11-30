@@ -206,7 +206,7 @@ export class DwellButton {
   }
 
   /**
-   * Aufnäher: flache, volle Fläche mit weißer Kante und gestrichelter Naht. Schwerpunkte sind blau mit
+   * Aufnäher: flache, volle Fläche mit weißer Kante, ohne weitere Linien. Schwerpunkte sind blau mit
    * weißem Symbol, die übrigen weiß mit blauem Symbol. Keine Verläufe, kein Schein – auf dem Boden
    * zählt nur der Kontrast.
    */
@@ -233,17 +233,8 @@ export class DwellButton {
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
     }
-    // Naht innen
-    ctx.beginPath();
-    ctx.arc(x, y, r * (white ? 0.88 : 0.83), 0, Math.PI * 2);
-    ctx.setLineDash([r * 0.11, r * 0.09]);
-    ctx.lineCap = 'butt';
-    ctx.lineWidth = Math.max(2.5, r * 0.03);
-    ctx.strokeStyle = white ? `hsl(${INK})` : '#ffffff';
-    ctx.stroke();
-    ctx.setLineDash([]);
     if (this.progress > 0) {
-      // Fortschritt: ein grüner Faden läuft einmal um den Aufnäher
+      // Fortschritt: ein grüner Bogen läuft einmal um den Aufnäher
       ctx.beginPath();
       ctx.arc(x, y, r + 14, -Math.PI / 2, -Math.PI / 2 + this.progress * Math.PI * 2);
       ctx.lineWidth = 11;
