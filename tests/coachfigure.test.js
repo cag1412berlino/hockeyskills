@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { guardPixels, talkTime, CoachFigure, POSES } from '../src/coachfigure.js';
+import { SHOUTS, SHOUT_POSE } from '../src/coach.js';
+import { parseColor } from '../src/colorguard.js';
+import { setBallHue, safeHue } from '../src/themes.js';
+
+const px = (...rgba) => new Uint8ClampedArray(rgba);
+const satOf = (d) => parseColor(`rgb(${d[0]}, ${d[1]}, ${d[2]})`).s;
+
+test('oranger Ball: Hautfarbe wird blass statt grün, Jacke und Weiß bleiben', () => {
+  setBallHue(18, 20);
+  const skin = px(244, 184, 146, 255);
+  assert.equal(guardPixels(skin, safeHue), 1);
+  assert.ok(satOf(skin) <= 0.19, `Sättigung ${satOf(skin)}`);
+  const h = parseColor(`rgb(${skin[0]}, ${skin[1]}, ${skin[2]})`).h;
+  assert.ok(Math.abs(h - 23) < 8, `Farbton bleibt warm (${h})`); // nicht ins Grüne geschoben
+  const rest = px(31, 47, 110, 255, 255, 255, 255, 255, 20, 20, 20, 255);
+  assert.equal(guardPixels(rest, safeHue), 0); // Vereinsblau, Weiß, Schwarz
+});
+
+test('durchsichtige Bildpunkte bleiben unberührt', () => {
+  setBallHue(18, 20);
+  const clear = px(255, 120, 0, 0);
+  guardPixels(clear, safeHue);
+  assert.deepEqual([...clear], [255, 120, 0, 0]);
+});
+
+test('blauer Ball: die blaue Jacke wird gedämpft, die Haut bleibt', () => {
+  setBallHue(225, 20);
+  const navy = px(31, 47, 140, 255), skin = px(244, 184, 146, 255);
+  assert.equal(guardPixels(navy, safeHue), 1);
+  assert.equal(guardPixels(skin, safeHue), 0);
+  setBallHue(18, 20);
+});
+
+test('jeder Zuruf hat eine Geste, die es als Bild gibt', () => {
+  for (const kind of Object.keys(SHOUTS)) assert.ok(POSES.includes(SHOUT_POSE[kind]), kind);
+});
+
+test('Sprechdauer wächst mit dem Satz und bleibt in Grenzen', () => {
+  assert.ok(talkTime('Stark!') < talkTime('Gib Gas, der Rekord ist noch drin!'));
+  assert.equal(talkTime(''), 0.9);
+  assert.equal(talkTime('x'.repeat(500)), 6);
+});
+
+test('Gesten: kehren nach der Haltezeit zur neutralen Pose zurück', () => {
+  const f = new CoachFigure();
+  let t = 10;
+  f.now = () => t;
+  f.say('Treffer!', 'jubel', 1.2);
+  assert.equal(f.pose, 'jubel');
+  assert.ok(f.talkUntil > t + 1.2);
+  f.sayOnce('Treffer!', 'jubel');           // gleicher Satz: nichts Neues
+  assert.equal(f.pose, 'jubel');
+  t = 10.5;
+  f.update();
+  assert.equal(f.pose, 'jubel');
+  t = 11.3;
+  f.update();
+  assert.equal(f.pose, 'neutral');
+  assert.ok(t < f.talkUntil); // spricht danach mit neutraler Pose weiter (Mund bewegt sich)
+  assert.equal(f.ready, false);              // Bilder gibt es in Node nicht: das Maskottchen springt ein
+});
+
+test('Geste ohne Ende wird beim nächsten Auftritt zurückgesetzt', () => {
+  const f = new CoachFigure();
+  let t = 5;
+  f.now = () => t;
+  f.say('Rekord geknackt!', 'jubel', Infinity);
+  t = 5.3; f.update();
+  assert.equal(f.pose, 'jubel');
+  t = 20; f.update(); // lange nicht gezeichnet: neuer Auftritt
+  assert.equal(f.pose, 'neutral');
+});

@@ -1,5 +1,6 @@
 // Training und Duell: mehrere Übungen hintereinander, mit Pausen und Gesamtwertung.
-import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, mascot, Confetti } from './ui.js';
+import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, Confetti } from './ui.js';
+import { coachFigure } from './coachfigure.js';
 import { ButtonScene } from './scenebase.js';
 import { SESSIONS } from './games/index.js';
 import { initial, rewardLines } from './scenes.js';
@@ -166,7 +167,8 @@ export class IntermissionScene extends ButtonScene {
     ctx.restore();
     title(ctx, game.name, w / 2, 545, 70, this.app.accentOf(game) ?? c[1]);
     if (game.hint) text(ctx, game.hint, w / 2, 622, 28, 'rgba(255,255,255,0.85)', 'center', 0, 400);
-    mascot(ctx, 120, 800, 56, 'happy', this.time, this.look);
+    if (!this.reacted) { coachFigure.react('daumen', 1.8); this.reacted = true; }
+    coachFigure.draw(ctx, 120, 1000, 470, { crop: 0.56 });
     super.draw(ctx);
   }
 }
@@ -225,7 +227,8 @@ export class SessionResultScene extends ButtonScene {
       text(ctx, r.score, x + colW - 20, y, size * 0.85, tone(c[3], 82), 'right', 0, 600);
     });
     this.lines.forEach((line, i) => text(ctx, line, 180, 800 + i * 38, 28, i ? '#fff' : tone(c[3], 82), 'left', 0));
-    mascot(ctx, 90, 880, 54, 'cheer', this.time, this.look);
+    if (!this.reacted) { coachFigure.react('klatschen', 2.5); this.reacted = true; }
+    coachFigure.draw(ctx, 90, 1000, 400, { crop: 0.56 });
     super.draw(ctx);
     this.party.draw(ctx);
   }
@@ -312,7 +315,8 @@ export class DuelResultScene extends ButtonScene {
         text(ctx, r?.score ?? 0, xs[who], y, 32, r && other && r.score > other.score ? '#fff' : 'rgba(255,255,255,0.55)', 'center', 0, 600);
       });
     });
-    mascot(ctx, 110, 880, 56, 'cheer', this.time, this.look);
+    if (!this.reacted) { coachFigure.react('jubel', 2.5); this.reacted = true; }
+    coachFigure.draw(ctx, 110, 1000, 420, { crop: 0.56 });
     super.draw(ctx);
     this.party.draw(ctx);
   }

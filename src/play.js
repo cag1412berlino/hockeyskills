@@ -2,8 +2,9 @@
 // Vormachen, Countdown, Zeit, Punkte, Serien, steigende und sich anpassende Schwierigkeit,
 // Zufallsereignisse, Pause und die Abrechnung am Ende.
 import { BALL_RADIUS } from './engine.js';
-import { DwellButton, clickButtons, icons, text, title, caption, heart, star, orb, glow, noGlow, tone, mascot, bubble, Confetti } from './ui.js';
-import { shout, cheerful } from './coach.js';
+import { DwellButton, clickButtons, icons, text, title, caption, heart, star, orb, glow, noGlow, tone, bubble, Confetti } from './ui.js';
+import { shout, SHOUT_POSE } from './coach.js';
+import { coachFigure } from './coachfigure.js';
 import { Show } from './games/spectacle.js';
 import { SPEEDS, scoreKey, medals } from './scenebase.js';
 import { Bot, SKILLS, goals } from './bots.js';
@@ -235,6 +236,7 @@ export class PlayScene {
     this.shouted.add(kind);
     this.lastShout = this.elapsed;
     this.coach = { kind, str, age: 0 };
+    coachFigure.say(str, SHOUT_POSE[kind] ?? 'neutral', Infinity);
     this.app.voice?.say?.(str);
   }
 
@@ -614,14 +616,13 @@ export class PlayScene {
     this.party?.draw(ctx);
     this.show.draw(ctx, this.app.engine.field, this.app.engine.ball);
     if (this.coach) {
-      // Der Trainer schaut kurz unten links herein und ruft etwas zu
+      // Der Trainer taucht kurz unten links am Feldrand auf (nur Oberkörper) und ruft etwas zu
       const a = this.coach.age;
-      const slide = Math.min(1, a / 0.2) * Math.min(1, (2.6 - a) / 0.3);
+      const fade = Math.max(0, Math.min(1, a / 0.15, (2.6 - a) / 0.3));
+      coachFigure.draw(ctx, 92, 1000, 380, { crop: 0.55, alpha: fade });
       ctx.save();
-      ctx.globalAlpha = Math.max(0, slide);
-      ctx.translate(0, (1 - slide) * 90);
-      mascot(ctx, 62, 925, 44, cheerful(this.coach.kind) ? 'cheer' : 'happy', this.elapsed, null);
-      bubble(ctx, this.coach.str, 122, 905, 24);
+      ctx.globalAlpha = fade;
+      bubble(ctx, this.coach.str, 196, 846, 24);
       ctx.restore();
     }
     if (this.banner) {

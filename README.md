@@ -77,7 +77,8 @@ Jede Übung dauert 30 bis 60 Sekunden. Dazwischen liegen 7 Sekunden Pause, in de
 - **Die Welt blüht auf:** Mit steigender Serie wird der Hintergrund farbiger und lebendiger, nach einem Fehler verblasst er wieder.
 - **Farben nach Schwerpunkt:** Treffen ist Pink, Führen Grün, Wechsel Violett, Stoppen Türkis, Tricks Zitronengelb. Menü, Rahmen und Maskottchen bleiben blau-weiß.
 - **Musik:** Eine leise, im Browser erzeugte Begleitung, die mit der Serie schneller und voller wird.
-- **Der Trainer:** Die Comic-Figur unten links (graue Haare, Brille, weiße Vereinsjacke) begrüßt im Menü, blinzelt, winkt, schaut dem Ball nach und jubelt im Ergebnis mit. Sie ist in `src/characters.js` gezeichnet.
+- **Der Trainer:** Eine gemalte Figur (graue Haare, Brille, weiße Vereinsjacke mit Logo) steht unten links am Feldrand: im Menü, im Leerlauf, nach der Runde, bei Training und Duell und für die Zurufe während der Runde. Er kommt von unten herein, atmet, blinzelt, bewegt beim Sprechen den Mund und zeigt Gesten: jubeln, Daumen hoch, klatschen, aufs Feld zeigen, nachdenken. Die Bilder liegen in `assets/coach/` (sechs Posen und kleine Ausschnitte für Mund und Augen), gezeichnet wird in `src/coachfigure.js`. Auf der Karriere-Karte und in der Sammlung (mit Mützen) bleibt die gezeichnete Comic-Figur aus `src/characters.js`; sie springt auch ein, solange die Bilder laden.
+- **Trainer und Farbschutz:** Bilder laufen nicht durch den normalen Farbschutz. Die Figur wird deshalb beim Laden und bei jeder neuen Ballfarbe Bildpunkt für Bildpunkt geprüft: Kräftige Farben in der Sperrzone um den Ball werden auf 18 % Sättigung gedämpft statt im Farbton verschoben. Bei orangem, pinkem oder gelbem Ball wirkt die Haut dadurch blass, wird aber nie grün; bei blauem Ball bleibt sie natürlich, dafür wird die Jacke blasser.
 
 Sprachansagen, Musik, Vormachen und Themenwelt lassen sich in der Einrichtung unter „Ton, Stimme und Aussehen“ abschalten oder einstellen.
 
@@ -460,7 +461,7 @@ Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus: reines HTML, CSS 
 | `src/draw.js`, `src/characters.js`, `src/ui.js` | Schrift und Leuchten; Wesen, Sammelstücke, Bösewichte, Maskottchen; Buttons und Symbole. `ui.js` reicht alles weiter, ein Import genügt. |
 | `src/themes.js` | Die vier Themenwelten, die Farbregel zur Ballfarbe und der reagierende Boden |
 | `src/career.js`, `src/trickmenu.js` | Karriere-Karte; Auswahl im Tricktrainer |
-| `src/coach.js` | Zurufe des Trainers und seine Erinnerungen im Menü |
+| `src/coach.js`, `src/coachfigure.js` | Zurufe des Trainers, seine Erinnerungen im Menü und die Geste dazu; die gemalte Trainer-Figur (Posen, Mund, Blinzeln, Farbschutz für Bilder) |
 | `src/quests.js`, `src/goals.js`, `src/collection.js` | Tagesaufgaben, Schatzkiste und Sammelstücke; nächste Ziele und Krone der Woche; Bildschirm „Sammlung“ |
 | `src/profile.js` | Spielerprofile, Rang, Abzeichen, Verlauf, Übung des Tages |
 | `src/bots.js` | Simulierte Spieler fürs Vormachen und Austarieren |
