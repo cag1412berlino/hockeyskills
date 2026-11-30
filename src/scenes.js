@@ -395,9 +395,10 @@ export class ResultScene extends ButtonScene {
       if (this.time < 1.2 + i * 0.5) return;
       text(ctx, line, cx, 562 + i * 40, i ? 28 : 26, i ? '#fff' : tone(c[3], 82), 'center', 0, i ? 500 : 400);
     });
-    drawRank(ctx, this.app.profile, 230, 800, 300, c);
-    mascot(ctx, 110, 860, 62, this.stars >= 2 || this.record ? 'cheer' : this.stars ? 'happy' : 'sad', this.time, this.look);
-    if (this.goals.length && this.time > 2) bubble(ctx, this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length], 190, 738, 22);
+    // Der Trainer steht groß unten links, Rang und Sprechblase rechts neben ihm
+    drawRank(ctx, this.app.profile, 420, 880, 300, c);
+    mascot(ctx, 205, 765, 150, this.stars >= 2 || this.record ? 'cheer' : this.stars ? 'happy' : 'sad', this.time, this.look);
+    if (this.goals.length && this.time > 2) bubble(ctx, this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length], 410, 650, 24);
     super.draw(ctx);
     this.party?.draw(ctx);
   }
