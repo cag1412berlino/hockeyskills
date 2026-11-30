@@ -15,13 +15,13 @@ Audience and job: a child at home playing on a projected floor image, steering o
 
 THESIS: The game is sewn club kit: felt patches on a dark cloth. Every shape is a solid, flat field with a stitched edge, so it survives a weak projector. Refused: the dark arcade default of thin glowing rings, gradients, particles and translucent text.
 
-OWN-WORLD: Near-black navy ground, flat. Solid royal-blue and solid white patches, white edge, dashed white running stitch inside the edge. One accent, signal yellow, reserved for progress and reward. No glow, no gradients, no haze. Fredoka at 500–600 only, text at full strength. White mode is the same cloth turned inside out.
+OWN-WORLD: Near-black navy ground, flat. Solid royal-blue and solid white patches, white edge, dashed white running stitch inside the edge. One accent, thread green, reserved for dwell progress (yellow sits in the camera's ball-hue exclusion zone for the usual orange and yellow balls, so the colour guard would shift it). No glow, no gradients, no haze. Fredoka at 500–600 only, text at full strength. White mode is the same cloth turned inside out.
 
-STORY: The child sees big sewn badges, rests the ball on one, watches a yellow thread run round it, and is in the drill. Nothing on the floor competes with the ball.
+STORY: The child sees big sewn badges, rests the ball on one, watches a green thread run round it, and is in the drill. Nothing on the floor competes with the ball.
 
 FIRST VIEWPORT: Main menu: crest and name top centre; two rows of five round patches filling the width, six royal blue (focus areas) and four white (Karriere, Training, Heute, Duell) with navy icons; labels in solid white beneath; coach and speech bubble bottom left; a dashed stitch frames the field.
 
-Signature interaction: dwell progress is a thick yellow thread sewn round the patch; the rolling ball leaves a white running stitch. Motion grammar: cuts between scenes, no drifting or blooming.
+Signature interaction: dwell progress is a thick green thread sewn round the patch; the rolling ball leaves a white running stitch. Motion grammar: cuts between scenes, no drifting or blooming.
 
 FORM: felt pennant and sewn patches, position 5 of 7; seed:9ee7a2dfa7a20a59. Raises kept: three-dye discipline and rank-by-inversion (depot blind), cuts instead of fades (painted hoarding), the ball's path drawn as a line (event display).
 

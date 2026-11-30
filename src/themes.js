@@ -351,7 +351,7 @@ export const THEMES = {
     paint(ctx, f) {
       ctx.fillStyle = 'hsl(224 70% 6%)';
       ctx.fillRect(0, 0, f.w, f.h);
-      watermark(ctx, f, 0.13);
+      watermark(ctx, f, 0.2);
     },
     // Boden: Der Ball näht eine weiße Steppnaht hinter sich her.
     mark: stitchMark,
@@ -417,7 +417,7 @@ export const LIGHT_WORLD = {
   paint(ctx, f) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, f.w, f.h);
-    watermark(ctx, f, 0.07);
+    watermark(ctx, f, 0.12);
   },
   mark: stitchMark,
   drawMark(ctx, m, k) {

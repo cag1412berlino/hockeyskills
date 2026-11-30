@@ -11,6 +11,7 @@ import { CareerScene, careerRecord } from './career.js';
 import { topicGame } from './games/tricks.js';
 import { setMascotHat } from './ui.js';
 import { randomTheme, worldPalette, bright } from './themes.js';
+import { IdleScene } from './idle.js';
 
 // Skin Blau-Weiss: Schwerpunkte in verschiedenen Blautönen, die Tricks in Weiß
 const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, bande: 220, tricks: null };
@@ -70,6 +71,8 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       music.stop();
       app.show(new MenuScene(app));
     },
+    /** Leerlauf: Vereinslogo, nächstes Spiel und Tabellenstand, bis wieder ein Ball rollt. */
+    idle: () => app.show(new IdleScene(app)),
     category: (cat) => (cat.games.length > 1 ? app.show(new CategoryScene(app, cat)) : app.levels(cat.games[0])),
     levelsFor: (opts) => app.show(new LevelScene(app, opts)),
     levels: (game) => {

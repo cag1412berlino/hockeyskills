@@ -170,6 +170,7 @@ export const icons = {
 // Vereinsblau als Tinte auf weißen Aufnähern und der grüne Faden für Fortschritt.
 // Grün liegt weit weg von den üblichen Ballfarben (Orange, Pink, Gelb) und bleibt deshalb, wie es ist.
 const INK = '222 80% 16%';
+const ROYAL = 'hsl(222 85% 40%)';
 const THREAD = 'hsl(150 90% 55%)';
 
 /** Runder Aufnäher als Button. Löst aus, wenn der Ball `dwell` Sekunden darauf liegt (oder per Mausklick). */
@@ -224,7 +225,8 @@ export class DwellButton {
     const r = this.r * (1 + 0.04 * this.progress);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = white ? '#ffffff' : tone(this.color, 40, 85);
+    // Vereinsdesign: ein einziges Königsblau für alle blauen Aufnäher, die Symbole unterscheiden sie
+    ctx.fillStyle = white ? '#ffffff' : theme.world === 'club' ? ROYAL : tone(this.color, 40, 85);
     ctx.fill();
     if (!white) {
       ctx.lineWidth = Math.max(4, r * 0.06);

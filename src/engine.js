@@ -443,12 +443,15 @@ export class Engine {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const nw = ctx.measureText(note).width + 36;
-        ctx.fillStyle = 'rgba(8,14,36,0.82)';
-        ctx.beginPath();
-        ctx.roundRect(f.w / 2 - nw / 2, f.h - 44, nw, 34, 17);
-        ctx.fill();
-        ctx.fillStyle = '#ffd76a';
-        ctx.fillText(note, f.w / 2, f.h - 26);
+        // in beiden Modi gleich: dunkles Schild, helle Schrift
+        pauseLight(() => {
+          ctx.fillStyle = '#0a1230';
+          ctx.beginPath();
+          ctx.roundRect(f.w / 2 - nw / 2, f.h - 44, nw, 34, 17);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(note, f.w / 2, f.h - 26);
+        });
       }
       ctx.restore();
       // Test-Ball: ein gemalter „Ball“ an der Maus, den die Kamera wie einen echten Ball filmt

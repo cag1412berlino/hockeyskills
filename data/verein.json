@@ -1,0 +1,32 @@
+{
+  "stand": "2026-11-30",
+  "quelle": "ohv.hockey.de und hockeybundesliga.de",
+  "teams": [
+    {
+      "name": "1. Damen",
+      "liga": "Regionalliga Ost",
+      "seite": "https://ohv.hockey.de/feldsaison/erwachsene/rl-damen",
+      "platz": 3,
+      "von": 8,
+      "spiele": 7,
+      "punkte": 11,
+      "tore": "15:17",
+      "letztes": null,
+      "naechste": []
+    },
+    {
+      "name": "1. Herren",
+      "liga": "2. Bundesliga Süd",
+      "seite": "https://www.hockeybundesliga.de/match-center/2-bundesliga-1/herren",
+      "platz": 8,
+      "von": 10,
+      "spiele": 8,
+      "punkte": 6,
+      "tore": "11:20",
+      "letztes": null,
+      "naechste": [
+        { "datum": "2027-04-03T15:00", "gegner": "Zehlendorfer Wespen", "heim": false }
+      ]
+    }
+  ]
+}

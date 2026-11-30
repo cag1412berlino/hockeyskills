@@ -7,6 +7,7 @@ import { nextGoals, weekLeader } from './goals.js';
 import { memories } from './coach.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
+import { IdleWatch } from './idle.js';
 
 export { PlayScene } from './play.js';
 export { medals } from './scenebase.js';
@@ -145,6 +146,13 @@ export class MenuScene extends ButtonScene {
       x: w - 82, y: 84, r: 50, color: colors[3], icon: initial(app.profile.name),
       onActivate: this.act(() => app.profileScene()),
     }));
+  }
+
+  update(dt, ball) {
+    super.update(dt, ball);
+    // 20 Sekunden ohne Ballbewegung: Leerlauf mit Vereinslogo und Spielplan
+    this.idle ??= new IdleWatch();
+    if (this.idle.update(dt, ball)) this.app.idle();
   }
 
   /** Was der Trainer gerade sagt: wechselt alle paar Sekunden. */

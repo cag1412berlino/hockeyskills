@@ -10,6 +10,7 @@ import { autoCalibrate, manualCalibrate, toGray, calibOk } from './calibration.j
 import { createApp } from './app.js';
 import { MenuScene } from './scenes.js';
 import { THEMES, THEME_IDS, randomTheme, setBallHue, setClubLogo } from './themes.js';
+import { loadClub } from './idle.js';
 import { VERSION } from './version.js';
 import { initTabs } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
@@ -925,6 +926,7 @@ for (const weight of [400, 500, 600]) document.fonts?.load(`${weight} 20px "Fred
 if (config.calib && !calibOk(config.calib)) { config.calib = null; saveConfig(); } // verunglückte alte Kalibrierung verwerfen
 setBallHue(config.ball.h, config.ball.hTol);
 setFieldMeters(config.fieldMeters);
+loadClub(); // Spielplan und Tabellenstand für den Leerlauf
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
 $('#version').textContent = `Version ${VERSION}`;
 initTabs();
