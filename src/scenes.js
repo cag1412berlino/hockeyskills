@@ -1,10 +1,11 @@
 // Die Bildschirme rund ums Spielen: Hauptmenü, Schwerpunkt, Stufenwahl, Ergebnis, Profil.
-import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, mascot, bubble, Confetti } from './ui.js';
+import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bubble, Confetti } from './ui.js';
 import { BRAND } from './config.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader } from './goals.js';
 import { memories } from './coach.js';
+import { coachFigure } from './coachfigure.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
 import { IdleWatch } from './idle.js';
@@ -157,25 +158,25 @@ export class MenuScene extends ButtonScene {
     if (this.idle.update(dt, ball)) this.app.idle();
   }
 
-  /** Was der Trainer gerade sagt: wechselt alle paar Sekunden. */
+  /** Was der Trainer gerade sagt, mit Geste: wechselt alle paar Sekunden. Liefert [Satz, Geste]. */
   line() {
     const { app } = this;
     const p = app.profile;
     const today = app.today();
     // Begrüßung und Erinnerungen an das letzte Training, dann der Hinweis zur Bedienung
     this.memo ??= memories(p, app.games, app.categories, today, new Date().getHours());
-    const lines = [this.memo[0], 'Lege den Ball auf einen Kreis', ...this.memo.slice(1, 3)];
+    const lines = [[this.memo[0], 'daumen'], ['Lege den Ball auf einen Kreis', 'zeigt'], ...this.memo.slice(1, 3).map((m) => [m, 'neutral'])];
     // Montags (oder beim ersten Start der Woche): Wer hat die letzte Woche gewonnen?
-    if (this.champion) lines.unshift(`Sieger der letzten Woche: ${this.champion.name}!`);
-    if (this.news) lines.unshift(...this.news);
+    if (this.champion) lines.unshift([`Sieger der letzten Woche: ${this.champion.name}!`, 'klatschen']);
+    if (this.news) lines.unshift(...this.news.map((n) => [n, 'neutral']));
     const quest = todaysMissions(p, app.categories, today);
-    if (quest.chest) lines.push('Alle Aufgaben geschafft – morgen gibt es neue!');
-    else for (const m of quest.list) if (m.n < m.target) lines.push(`Aufgabe: ${m.text}${m.target > 1 && m.n ? ` (${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')})` : ''}`);
+    if (quest.chest) lines.push(['Alle Aufgaben geschafft – morgen gibt es neue!', 'daumen']);
+    else for (const m of quest.list) if (m.n < m.target) lines.push([`Aufgabe: ${m.text}${m.target > 1 && m.n ? ` (${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')})` : ''}`, 'neutral']);
     const leader = weekLeader(app.config.profiles, today);
-    if (leader === p) lines.push('Du trägst die Krone der Woche!');
-    else if (leader) lines.push(`${leader.name} führt diese Woche – hol dir die Krone!`);
-    if (p.daily !== today) lines.push(`Heute doppelte Punkte bei „${app.daily().name}“`);
-    if (p.days.streak >= 2) lines.push(`${p.days.streak} Tage in Folge – stark!`);
+    if (leader === p) lines.push(['Du trägst die Krone der Woche!', 'jubel']);
+    else if (leader) lines.push([`${leader.name} führt diese Woche – hol dir die Krone!`, 'neutral']);
+    if (p.daily !== today) lines.push([`Heute doppelte Punkte bei „${app.daily().name}“`, 'daumen']);
+    if (p.days.streak >= 2) lines.push([`${p.days.streak} Tage in Folge – stark!`, 'klatschen']);
     return lines[Math.floor(this.time / 4) % lines.length];
   }
 
@@ -200,8 +201,11 @@ export class MenuScene extends ButtonScene {
 
     // Die Aufnäher stehen ruhig in zwei Reihen (kein Schweben: das machte das Bild unruhig)
     this.buttons.forEach((b) => b.draw(ctx));
-    mascot(ctx, 70, 932, 54, 'happy', this.time, this.look);
-    bubble(ctx, this.line(), 138, 918, 26);
+    // Der Trainer schaut unten links über den Feldrand (unter den Aufnähern ist nur ein flacher Streifen frei)
+    const [say, pose] = this.line();
+    coachFigure.sayOnce(say, pose);
+    coachFigure.draw(ctx, 92, 1000, 420, { crop: 0.42 });
+    bubble(ctx, say, 196, 910, 26);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
     quest.list.forEach((m, i) => {
@@ -395,10 +399,17 @@ export class ResultScene extends ButtonScene {
       if (this.time < 1.2 + i * 0.5) return;
       text(ctx, line, cx, 562 + i * 40, i ? 28 : 26, i ? '#fff' : tone(c[3], 82), 'center', 0, i ? 500 : 400);
     });
-    // Der Trainer steht groß unten links, Rang und Sprechblase rechts neben ihm
+    // Der Trainer steht groß unten links, Rang und Sprechblase rechts neben ihm.
+    // Er reagiert aufs Ergebnis und spricht dann die nächsten Ziele an.
     drawRank(ctx, this.app.profile, 420, 880, 300, c);
-    mascot(ctx, 205, 765, 150, this.stars >= 2 || this.record ? 'cheer' : this.stars ? 'happy' : 'sad', this.time, this.look);
-    if (this.goals.length && this.time > 2) bubble(ctx, this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length], 410, 650, 24);
+    if (!this.reacted) {
+      coachFigure.react(this.stars >= 2 || this.record ? 'klatschen' : this.stars ? 'daumen' : 'nachdenklich', 2);
+      this.reacted = true;
+    }
+    const goal = this.goals.length && this.time > 2 ? this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length] : null;
+    if (goal) coachFigure.sayOnce(goal);
+    coachFigure.draw(ctx, 205, 1000, 700, { crop: 0.56 });
+    if (goal) bubble(ctx, goal, 410, 650, 24);
     super.draw(ctx);
     this.party?.draw(ctx);
   }

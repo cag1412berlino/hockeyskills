@@ -1,7 +1,8 @@
 // Leerlauf: Rollt im Menü 20 Sekunden lang kein Ball, zeigt das Feld das Vereinslogo, das nächste
 // Spiel und den Tabellenstand der ersten Mannschaften. Sobald sich ein Ball bewegt, ist das Menü
 // wieder da. Die Daten stehen in data/verein.json (Stand und Quelle werden mit angezeigt).
-import { text, title, caption, mascot, bubble } from './ui.js';
+import { text, title, caption, bubble } from './ui.js';
+import { coachFigure } from './coachfigure.js';
 import { pauseLight } from './colorguard.js';
 
 export const IDLE_AFTER = 20; // Sekunden ohne Ballbewegung im Menü
@@ -116,7 +117,13 @@ export class IdleScene {
       caption(ctx, `Stand ${Number(d)}.${Number(m)}.${y} · ${club.quelle ?? ''}`, w / 2, top + ph + 44, 22, '#fff', 'center');
     }
     // Einladung zum Spielen
-    mascot(ctx, 76, h - 82, 62, 'happy', this.time, null);
-    bubble(ctx, 'Roll den Ball ins Feld – dann geht’s los!', 150, h - 100, 28);
+    // Der Trainer lädt ein: zeigt aufs Feld, spricht, und winkt alle paar Sekunden mit einer Geste
+    const invite = 'Roll den Ball ins Feld – dann geht’s los!';
+    coachFigure.sayOnce(invite, 'zeigt', 1.6);
+    const beat = Math.floor(this.time / 9);
+    if (beat > 0 && beat !== this.beat) coachFigure.react(beat % 2 ? 'klatschen' : 'zeigt', 1.6);
+    this.beat = beat;
+    coachFigure.draw(ctx, 118, h, 470, { crop: 0.56 });
+    bubble(ctx, invite, 248, h - 96, 28);
   }
 }

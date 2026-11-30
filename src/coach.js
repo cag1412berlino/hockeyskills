@@ -1,6 +1,6 @@
 /**
  * Was der Trainer sagt: kurze Zurufe während der Runde und Sätze im Menü, die sich an das
- * erinnern, was der Spieler zuletzt gemacht hat. Nur Texte, kein Bildschirm und kein Ton.
+ * erinnern, was der Spieler zuletzt gemacht hat. Nur Texte und die passende Geste; gezeichnet wird in coachfigure.js.
  */
 
 /** Zurufe während der Runde, je Anlass mehrere zur Abwechslung. */
@@ -13,6 +13,12 @@ export const SHOUTS = {
   endspurt: ['Endspurt!', 'Die letzten Sekunden – alles geben!'],
   misses: ['Ruhig bleiben, das wird!', 'Kein Problem, weiter geht’s!', 'Schau auf den Ball!'],
   life: ['Aufpassen!', 'Kopf hoch, weiter!'],
+};
+
+/** Geste der Trainer-Figur zu einem Zuruf (siehe coachfigure.js); neutral heißt: er spricht. */
+export const SHOUT_POSE = {
+  streak3: 'daumen', streak4: 'jubel', record: 'jubel', ahead: 'daumen',
+  behind: 'klatschen', endspurt: 'klatschen', misses: 'neutral', life: 'neutral',
 };
 
 /** Stimmung des Trainers zu einem Zuruf: jubelnd oder aufmunternd. */
