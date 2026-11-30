@@ -228,3 +228,13 @@ details.more[open] summary { margin-bottom: 12px; }
 /* Datenschutz-Hinweis auf der Startseite */
 .privacy { margin-top: 16px; }
 .privacy h3 { margin: 4px 0 8px; font: 600 20px "Fredoka", system-ui, sans-serif; color: #fff; }
+
+/* Feinschliff */
+label.check { align-items: flex-start; line-height: 1.35; }
+label.check input { flex: none; margin-top: 1px; }
+.toggles.single { grid-template-columns: 1fr; gap: 12px; }
+h4.sub { margin: 18px 0 8px; font: 600 12px "Fredoka", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-2); }
+h4.sub:first-of-type { margin-top: 4px; }
+.howsteps span, .tips li, .note { max-width: 78ch; }
+.fs-btn { display: inline-flex; align-items: center; gap: 8px; }
+.fs-btn .ico { font-size: 15px; line-height: 1; opacity: 0.85; }

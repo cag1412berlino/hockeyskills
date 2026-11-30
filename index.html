@@ -21,7 +21,7 @@
           <p class="tagline">Hockey-Training mit Beamer, Kamera und Ball</p>
         </div>
         <ul id="checklist" class="chips" aria-label="Stand der Einrichtung"></ul>
-        <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)">⛶ Vollbild</button>
+        <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)"><span class="ico">⛶</span><span class="lbl">Vollbild</span></button>
       </header>
 
       <nav class="tabs" role="tablist">
@@ -170,10 +170,16 @@
 
             <article class="card">
               <header class="card-head"><h3>Feinabstimmung</h3></header>
+              <h4 class="sub">Spielfeld</h4>
               <label class="field">Feldhöhe
                 <select id="field-meters"><option value="1">1 m</option><option value="1.25">1,25 m</option><option value="1.5">1,5 m</option><option value="1.75">1,75 m</option><option value="2">2 m</option><option value="2.25">2,25 m</option><option value="2.5">2,5 m</option><option value="2.75">2,75 m</option><option value="3">3 m</option><option value="3.5">3,5 m</option></select>
               </label>
               <p class="note">Die <b>kurze Seite</b> des Spielfelds auf dem Boden (von der oberen bis zur unteren Kante des Lichtbilds), am besten mit dem Maßband messen. Daraus rechnet die App, wie groß Ball und Ziele sind und wie schnell der Ball war.</p>
+              <label class="field">Bande
+                <select id="board-size"><option value="full">ganze Breite</option><option value="two3">zwei Drittel (Mitte)</option><option value="half">halbe Breite (Mitte)</option><option value="third">ein Drittel (Mitte)</option></select>
+              </label>
+              <p class="note">Für „Über Bande“: Wie breit ist die Bande, die am oberen Rand des Lichtbilds liegt? Am besten liegt sie mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht.</p>
+              <h4 class="sub">Verzögerung</h4>
               <label class="field">Vorhalt <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
               <p class="note">Kamera und Beamer brauchen einen Moment – ohne Ausgleich hinkt der Ring dem Ball hinterher. Der Vorhalt schiebt den Ring um diese Zeit in Bewegungsrichtung voraus. Am einfachsten messen lassen:</p>
               <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted" id="latency-measured">Feld blitzt kurz auf, Vorhalt wird gesetzt</span></div>
@@ -189,17 +195,14 @@
                   <li>Danach <b>„Verzögerung messen“</b> wiederholen – der Wert sollte deutlich unter 200 ms liegen.</li>
                 </ul>
               </details>
-              <label class="field">Bande
-                <select id="board-size"><option value="full">ganze Breite</option><option value="two3">zwei Drittel (Mitte)</option><option value="half">halbe Breite (Mitte)</option><option value="third">ein Drittel (Mitte)</option></select>
-              </label>
-              <p class="note">Für „Über Bande“: Wie breit ist die Bande, die am oberen Rand des Lichtbilds liegt? Am besten liegt sie mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht.</p>
+              <h4 class="sub">Helligkeit</h4>
               <label class="field">Abdunkeln <input type="range" id="dim" min="0" max="60" step="5"> <span id="dim-value"></span></label>
               <p class="note">Hilft, wenn der Ball im hellen Beamerbild schlechter erkannt wird.</p>
             </article>
 
             <article class="card">
               <header class="card-head"><h3>Fehlersuche</h3></header>
-              <div class="stack">
+              <div class="row">
                 <button id="btn-fake">Test-Ball (Maus malt den Ball)</button>
                 <button id="btn-record">Aufnahme starten</button>
                 <button id="btn-snapshot">Kamerabild als Foto</button>
@@ -250,15 +253,21 @@
       <section class="tab-panel" data-panel="settings" hidden>
         <div class="settings-grid">
           <div class="card">
-            <header class="card-head"><h3>Ton und Aussehen</h3></header>
-            <div class="toggles">
+            <header class="card-head"><h3>Ton und Ablauf</h3></header>
+            <div class="toggles single">
               <label class="check"><input type="checkbox" id="sound-on"> Ton</label>
               <label class="check"><input type="checkbox" id="voice-on"> Sprachansagen</label>
               <label class="check"><input type="checkbox" id="music-on"> Musik</label>
               <label class="check"><input type="checkbox" id="demos-on"> Neue Übungen vormachen</label>
               <label class="check"><input type="checkbox" id="fullscreen-on"> Beim Spielen automatisch Vollbild</label>
-              <label class="check"><input type="checkbox" id="trail-on"> Ballschweif (weiß)</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <header class="card-head"><h3>Aussehen</h3></header>
+            <div class="toggles single">
               <label class="check"><input type="checkbox" id="inverted-on"> Weißer Modus – heller Boden, dunkle Schrift</label>
+              <label class="check"><input type="checkbox" id="trail-on"> Ballschweif (weiß)</label>
             </div>
             <label class="field">Design <select id="skin"><option value="classic">Bunt – wechselnde Themenwelten</option><option value="club">Blau-Weiss – Vereinsdesign</option></select></label>
             <label class="field" id="theme-field">Themenwelt <select id="theme"></select></label>

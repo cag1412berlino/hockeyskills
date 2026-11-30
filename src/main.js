@@ -719,7 +719,7 @@ function buildSetup() {
   // Beschriftung folgt dem Zustand (auch wenn man mit Esc oder F11 wechselt)
   document.addEventListener('fullscreenchange', () => {
     const on = !!document.fullscreenElement;
-    $('#btn-fullscreen-top').textContent = on ? '⛶ Vollbild beenden' : '⛶ Vollbild';
+    $('#btn-fullscreen-top .lbl').textContent = on ? 'Vollbild beenden' : 'Vollbild';
     $('#btn-fullscreen').textContent = on ? 'Vollbild beenden' : 'Vollbild';
   });
   $('#btn-auto').onclick = () => calibrate('auto');
