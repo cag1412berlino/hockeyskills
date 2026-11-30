@@ -30,7 +30,7 @@ export class StatsScene extends ButtonScene {
       [t.hits || '–', 'Wechsel und Treffer'],
       [t.topSpeed ? String(t.topSpeed).replace('.', ',') : '–', 'km/h schnellster Ball'],
       [t.maxMult > 1 ? `x${t.maxMult}` : '–', 'längste Serie'],
-      [app.profile.xp, 'Punkte'],
+      [t.minutes, 'Minuten gespielt'],
     ];
     this.lines = [
       fav ? `Lieblingsübung: ${fav.game.name} (${fav.rounds.length} Runden)` : 'Noch keine Übung gespielt – los geht’s!',

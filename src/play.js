@@ -460,7 +460,7 @@ export class PlayScene {
     const career = this.opts.career != null && !this.session ? app.careerRecord?.(this.opts.career, stars) ?? null : null;
     const hitGoal = this.hitGoal(); // vor dem Verbuchen: danach wäre der neue Bestwert schon das Ziel
     const rewards = app.record(
-      { game, level, score: this.score, stars, maxMult: this.maxMult, hits: this.hits, lives: this.endless ? 0 : game.lives ?? 0, livesLeft: this.lives ?? 0, topSpeed: this.topSpeed },
+      { game, level, score: this.score, stars, maxMult: this.maxMult, hits: this.hits, seconds: this.elapsed, lives: this.endless ? 0 : game.lives ?? 0, livesLeft: this.lives ?? 0, topSpeed: this.topSpeed },
       this.player(),
     );
     if (this.session) {

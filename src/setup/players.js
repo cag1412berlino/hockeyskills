@@ -119,6 +119,53 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
     return svg;
   }
 
+  /**
+   * Tagesdiagramm über die letzten zwölf Wochen: Balken (Runden) oder Linie mit Punkten (Schnitt).
+   * Beide Diagramme haben dieselbe Zeitachse und stehen untereinander – so braucht keines zwei Skalen.
+   */
+  function dayChart(list, { title, value, bars, unit }) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 640, H = 140, L = 46, R = 16, T = 14, B = 26;
+    const played = list.filter((d) => d.rounds > 0);
+    const max = Math.max(1, ...played.map(value));
+    const step = (W - L - R) / list.length;
+    const x = (i) => L + (i + 0.5) * step;
+    const y = (v) => T + (1 - v / max) * (H - T - B);
+    const out = el('p', { className: 'status', textContent: 'Mit der Maus auf einen Tag zeigen.' });
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('class', 'score-chart');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${title}, letzte zwölf Wochen, höchster Wert ${max}`);
+    const add = (tag, attrs, text) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text != null) n.textContent = text;
+      svg.append(n);
+      return n;
+    };
+    add('line', { x1: L, y1: y(0), x2: W - R, y2: y(0), class: 'axis' });
+    add('line', { x1: L, y1: y(max), x2: W - R, y2: y(max), class: 'axis' });
+    add('text', { x: L - 8, y: y(0) + 4, class: 'tick', 'text-anchor': 'end' }, '0');
+    add('text', { x: L - 8, y: y(max) + 4, class: 'tick', 'text-anchor': 'end' }, num(max));
+    add('text', { x: L, y: H - 6, class: 'tick' }, niceDate(list[0].date));
+    add('text', { x: W - R, y: H - 6, class: 'tick', 'text-anchor': 'end' }, niceDate(list[list.length - 1].date));
+    const pts = list.map((d, i) => ({ d, i })).filter((q) => q.d.rounds > 0);
+    if (!bars && pts.length > 1) add('polyline', { points: pts.map((q) => `${x(q.i).toFixed(1)},${y(value(q.d)).toFixed(1)}`).join(' '), class: 'line' });
+    for (const q of pts) {
+      const v = value(q.d);
+      const label = `${niceDate(q.d.date)}: ${unit(v)}`;
+      const mark = bars
+        ? add('rect', { x: x(q.i) - Math.max(1.5, step * 0.32), y: y(v), width: Math.max(3, step * 0.64), height: Math.max(2, y(0) - y(v)), rx: 2, class: 'bar', tabindex: 0 })
+        : add('circle', { cx: x(q.i), cy: y(v), r: 4.5, class: 'dot', tabindex: 0 });
+      mark.append(Object.assign(document.createElementNS(NS, 'title'), { textContent: label }));
+      const show = () => { out.textContent = label; };
+      mark.addEventListener('mouseenter', show);
+      mark.addEventListener('focus', show);
+    }
+    return el('figure', { className: 'day-chart' }, el('figcaption', { textContent: title }), svg, out);
+  }
+
   /** Aufgeklappte Übung: Kennzahlen, Verlaufskurve und die letzten Runden als Liste. */
   function gameDetail(g) {
     const kpi = g.game.kpi ?? 'Aktionen';
@@ -153,6 +200,8 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       ['Trainingstage', num(t.days)],
       ['Tage in Folge', num(t.streak)],
       ['Runden', num(t.rounds)],
+      ['Minuten gespielt', num(t.minutes)],
+      ['Ø Punkte je Runde', t.rounds ? num(t.avgScore) : '–'],
       ['Sterne', num(t.stars)],
       ['Wechsel und Treffer', t.hits ? num(t.hits) : '–'],
       ['Schnellster Ball', t.topSpeed ? `${String(t.topSpeed).replace('.', ',')} km/h` : '–'],
@@ -168,13 +217,20 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       ...a.weeks.map((week) => el('div', { className: 'cal-week' }, ...week.map((d) => {
         const level = d.future ? 'f' : d.rounds >= 6 ? 3 : d.rounds >= 3 ? 2 : d.rounds >= 1 ? 1 : 0;
         const label = d.future ? '' : d.rounds
-          ? `${niceDate(d.date)}: ${d.rounds} ${d.rounds === 1 ? 'Runde' : 'Runden'}, ${num(d.points)} Punkte, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
+          ? `${niceDate(d.date)}: ${d.rounds} ${d.rounds === 1 ? 'Runde' : 'Runden'}, ${d.minutes} Minuten, Ø ${num(d.avg)} Punkte je Runde, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
           : `${niceDate(d.date)}: nicht gespielt`;
         const cell = el('i', { className: `c${level}`, title: label });
         if (!d.future) cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
         return cell;
       }))),
     );
+
+    // Zwei Diagramme über dieselben zwölf Wochen: Runden je Tag und Ø Punkte je Runde an dem Tag
+    const dayList = a.weeks.flat().filter((d) => !d.future);
+    $('#day-charts').replaceChildren(...(t.rounds ? [
+      dayChart(dayList, { title: 'Runden je Tag', value: (d) => d.rounds, bars: true, unit: (v) => `${v} ${v === 1 ? 'Runde' : 'Runden'}` }),
+      dayChart(dayList, { title: 'Ø Punkte je Runde, je Tag', value: (d) => d.avg, bars: false, unit: (v) => `Ø ${num(v)} Punkte` }),
+    ] : []));
 
     // Übungen: eine Zeile je Übung, aufklappbar
     const list = $('#history');

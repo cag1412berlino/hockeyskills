@@ -40,7 +40,7 @@ export function newProfile(name) {
     highscores: {},
     badges: {},        // Abzeichen-id -> Datum
     seen: {},          // Übungen, die schon einmal vorgemacht wurden
-    history: [],       // { d: Datum, g: Übung, l: Stufe, s: Punkte, st: Sterne, n: Aktionen (Wechsel, Treffer …) }
+    history: [],       // { d: Datum, g: Übung, l: Stufe, s: Punkte, st: Sterne, n: Aktionen (Wechsel, Treffer …), t: Sekunden }
     days: { last: null, streak: 0 },
     daily: null,       // Datum, an dem der Tagesbonus zuletzt geholt wurde
     missions: null,    // Tagesaufgaben: { day, list, chest } (siehe quests.js)
@@ -273,7 +273,8 @@ export function recordRound(p, r, categories, day = dateString()) {
     const n = Math.max(0, Math.round(r.hits || 0));
     s.hits = (s.hits || 0) + n;
     if (n > (s.bestHits[`${r.gameId}:${r.level}`] || 0)) s.bestHits[`${r.gameId}:${r.level}`] = n;
-    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars, n });
+    const t = Math.max(0, Math.round(r.seconds || 0));
+    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars, n, ...(t ? { t } : {}) });
     if (p.history.length > 400) p.history.splice(0, p.history.length - 400);
   }
   // Tagesaufgaben: erledigte melden, bei allen dreien geht die Schatzkiste auf
@@ -317,11 +318,15 @@ export function summarize(p, games) {
  */
 export function analyze(p, games, today = dateString()) {
   const history = p.history ?? [];
+  // Spielzeit einer Runde: gemessen (ab Fassung 116), sonst die übliche Länge der Übung
+  const length = Object.fromEntries(games.map((g) => [g.id, g.duration ?? 60]));
+  const secondsOf = (h) => h.t || length[h.g] || 60;
   const days = {};
   for (const h of history) {
-    const d = (days[h.d] ??= { rounds: 0, points: 0, stars: 0, hits: 0 });
-    d.rounds++; d.points += h.s || 0; d.stars += h.st || 0; d.hits += h.n || 0;
+    const d = (days[h.d] ??= { rounds: 0, points: 0, stars: 0, hits: 0, seconds: 0 });
+    d.rounds++; d.points += h.s || 0; d.stars += h.st || 0; d.hits += h.n || 0; d.seconds += secondsOf(h);
   }
+  for (const d of Object.values(days)) { d.avg = Math.round(d.points / d.rounds); d.minutes = Math.round(d.seconds / 60); }
   const dates = Object.keys(days).sort();
   // Kalender: die letzten zwölf Wochen, jede Woche von Montag bis Sonntag
   const end = new Date(`${today}T12:00:00`);
@@ -332,7 +337,7 @@ export function analyze(p, games, today = dateString()) {
     for (let d = 0; d < 7; d++) {
       const date = new Date(monday); date.setDate(monday.getDate() + w * 7 + d);
       const key = dateString(date);
-      week.push({ date: key, future: key > today, ...(days[key] ?? { rounds: 0, points: 0, stars: 0, hits: 0 }) });
+      week.push({ date: key, future: key > today, ...(days[key] ?? { rounds: 0, points: 0, stars: 0, hits: 0, seconds: 0, minutes: 0, avg: 0 }) });
     }
     weeks.push(week);
   }
@@ -363,6 +368,8 @@ export function analyze(p, games, today = dateString()) {
       points: history.reduce((n, h) => n + (h.s || 0), 0),
       stars: history.reduce((n, h) => n + (h.st || 0), 0),
       hits: history.reduce((n, h) => n + (h.n || 0), 0),
+      minutes: Math.round(history.reduce((n, h) => n + secondsOf(h), 0) / 60),
+      avgScore: history.length ? Math.round(history.reduce((n, h) => n + (h.s || 0), 0) / history.length) : 0,
       streak: p.days?.streak ?? 0,
       topSpeed: p.stats?.topSpeed ?? 0,
       maxMult: p.stats?.maxMult ?? 0,

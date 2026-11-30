@@ -297,6 +297,14 @@ test('Auswertung: Trainingstage, Aktionen und Verbesserung je Übung', async () 
   assert.equal(a.totals.days, 3);
   assert.equal(a.totals.rounds, 6);
   assert.equal(a.totals.hits, 100);
+  // Spielzeit: ohne Messung zählt die übliche Rundenlänge (60 s), mit Messung die echte
+  assert.equal(a.totals.minutes, 6);
+  assert.equal(a.totals.avgScore, 150);
+  assert.equal(a.days['2026-11-22'].avg, 100);
+  assert.equal(a.days['2026-11-22'].minutes, 3);
+  recordRound(p, { gameId: 'taps', level: 1, score: 50, stars: 0, hits: 0, seconds: 30 }, cats, '2026-11-26');
+  assert.equal(analyze(p, games, '2026-11-30').days['2026-11-26'].seconds, 30);
+  p.history.pop(); p.stats.rounds--;
   assert.equal(a.days['2026-11-22'].rounds, 3);
   assert.equal(a.perGame.length, 1);
   const g = a.perGame[0];

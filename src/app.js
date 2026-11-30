@@ -128,7 +128,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       if (!profile || app.practice()) return { xp: 0, badges: [], practice: app.practice() };
       const rewards = recordRound(profile, {
         gameId: r.game.id, level: r.level, score: r.score, stars: r.stars, maxMult: r.maxMult,
-        lives: r.lives, livesLeft: r.livesLeft, topSpeed: r.topSpeed, hits: r.hits,
+        lives: r.lives, livesLeft: r.livesLeft, topSpeed: r.topSpeed, hits: r.hits, seconds: r.seconds,
         daily: r.game === app.daily(), counts: !r.game.finale,
       }, categories);
       saveConfig();
