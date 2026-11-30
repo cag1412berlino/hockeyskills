@@ -427,39 +427,66 @@ function renderChecklist() {
 
 
 
+let maskCanvas = null;
 function drawPreview(target) {
   const frame = tracker.frame;
   if (!frame) return;
   const { width: w, height: h } = frame;
-  if (target.width !== w || target.height !== h) {
-    target.width = w;
-    target.height = h;
-  }
-  const out = new ImageData(new Uint8ClampedArray(frame.data), w, h);
-  const mask = tracker.mask;
-  for (let i = 0; i < mask.length; i++) {
-    if (!mask[i]) continue;
-    out.data[i * 4] = 0;
-    out.data[i * 4 + 1] = 255;
-    out.data[i * 4 + 2] = 255;
-  }
   const ctx = target.getContext('2d');
-  ctx.putImageData(out, 0, 0);
+  // Die Erkennung rechnet auf einem verkleinerten Bild. In der Einrichtung wird stattdessen das
+  // Kamerabild in voller Schärfe gezeigt (bis 1280 breit) und die erkannte Ballfarbe darübergelegt.
+  const sharp = target === preview && source;
+  const SW = sharp ? source.videoWidth || source.width : 0, SH = sharp ? source.videoHeight || source.height : 0;
+  let tw = w, th = h;
+  if (sharp && SW && SH) {
+    const v = tracker.view ?? { x: 0, y: 0, w: 1, h: 1 };
+    const k = Math.min(1, 1280 / (v.w * SW));
+    tw = Math.max(w, Math.round(v.w * SW * k));
+    th = Math.max(h, Math.round(v.h * SH * k));
+    if (target.width !== tw || target.height !== th) { target.width = tw; target.height = th; }
+    ctx.drawImage(source, v.x * SW, v.y * SH, v.w * SW, v.h * SH, 0, 0, tw, th);
+    maskCanvas ??= document.createElement('canvas');
+    if (maskCanvas.width !== w || maskCanvas.height !== h) { maskCanvas.width = w; maskCanvas.height = h; }
+    const over = new ImageData(w, h);
+    const mask = tracker.mask;
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      over.data[i * 4 + 1] = 255;
+      over.data[i * 4 + 2] = 255;
+      over.data[i * 4 + 3] = 255;
+    }
+    maskCanvas.getContext('2d').putImageData(over, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(maskCanvas, 0, 0, tw, th);
+    ctx.imageSmoothingEnabled = true;
+  } else {
+    if (target.width !== w || target.height !== h) { target.width = w; target.height = h; }
+    const out = new ImageData(new Uint8ClampedArray(frame.data), w, h);
+    const mask = tracker.mask;
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      out.data[i * 4] = 0;
+      out.data[i * 4 + 1] = 255;
+      out.data[i * 4 + 2] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+  const line = Math.max(2, (2 * tw) / w);
   if (tracker.regionPoints) {
     // Spielfeld, wie es die Kalibrierung im Kamerabild gefunden hat
     ctx.strokeStyle = '#ffe14a';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = line;
     ctx.beginPath();
-    tracker.regionPoints.map((q) => tracker.toFrame(q)).forEach((p, i) => (i ? ctx.lineTo(p.x * w, p.y * h) : ctx.moveTo(p.x * w, p.y * h)));
+    tracker.regionPoints.map((q) => tracker.toFrame(q)).forEach((p, i) => (i ? ctx.lineTo(p.x * tw, p.y * th) : ctx.moveTo(p.x * tw, p.y * th)));
     ctx.closePath();
     ctx.stroke();
   }
   if (detection) {
     const d = tracker.toFrame(detection);
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = line;
     ctx.beginPath();
-    ctx.arc(d.x * w, d.y * h, 14, 0, Math.PI * 2);
+    ctx.arc(d.x * tw, d.y * th, (14 * tw) / w, 0, Math.PI * 2);
     ctx.stroke();
   }
   if (target === preview) {
