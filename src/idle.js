@@ -83,14 +83,14 @@ export class IdleScene {
     }
     // Ankündigung
     if (lines) {
-      title(ctx, lines[0], w / 2, 372, w > 1200 ? 92 : 64, '#fff');
-      text(ctx, lines[1], w / 2, 462, w > 1200 ? 46 : 32, '#fff', 'center', 0, 600);
+      title(ctx, lines[0], w / 2, 362, w > 1200 ? 88 : 60, '#fff');
+      text(ctx, lines[1], w / 2, 448, w > 1200 ? 46 : 32, '#fff', 'center', 0, 600);
     } else {
       title(ctx, 'TC Blau-Weiss 1899', w / 2, 400, w > 1200 ? 84 : 58, '#fff');
     }
     // Tabellenstand: je Mannschaft ein blauer Aufnäher mit Naht
     const n = teams.length;
-    const gap = 40, pw = Math.min(620, (w - 120 - gap * (n - 1)) / Math.max(1, n)), ph = 250, top = 540;
+    const gap = 40, pw = Math.min(620, (w - 120 - gap * (n - 1)) / Math.max(1, n)), ph = 290, top = 520;
     teams.forEach((t, i) => {
       const x = w / 2 - (n * pw + (n - 1) * gap) / 2 + i * (pw + gap);
       pauseLight(() => {
@@ -114,7 +114,7 @@ export class IdleScene {
         const nx = x + 44 + ctx.measureText(`${t.platz}.`).width + 18;
         text(ctx, `von ${t.von} Mannschaften`, nx, top + 166, 28, '#fff', 'left', 0, 500);
         text(ctx, `${t.punkte} Punkte · ${t.spiele} Spiele`, nx, top + 204, 28, '#fff', 'left', 0, 500);
-        if (t.letztes) text(ctx, `${t.letztes.heim ? 'Heim' : 'Auswärts'} ${t.letztes.tore} gegen ${t.letztes.gegner}`, x + pw - 44, top + 62, 26, '#fff', 'right', 0, 500);
+        if (t.letztes) text(ctx, `Zuletzt ${t.letztes.tore} ${t.letztes.heim ? 'gegen' : 'bei'} ${t.letztes.gegner}`, x + 44, top + 246, 26, '#fff', 'left', 0, 500);
       });
     });
     if (club?.stand) {

@@ -11,8 +11,34 @@
       "spiele": 7,
       "punkte": 11,
       "tore": "15:17",
-      "letztes": null,
-      "naechste": []
+      "letztes": {
+        "datum": "2026-10-17T00:00",
+        "gegner": "Osternienburger HC",
+        "heim": false,
+        "tore": "4:2"
+      },
+      "naechste": [
+        {
+          "datum": "2027-04-25T12:00",
+          "gegner": "Osternienburger HC",
+          "heim": true
+        },
+        {
+          "datum": "2027-05-23T11:00",
+          "gegner": "Berliner HC 2",
+          "heim": true
+        },
+        {
+          "datum": "2027-05-30T14:00",
+          "gegner": "Mariendorfer HC",
+          "heim": false
+        },
+        {
+          "datum": "2027-06-06T11:00",
+          "gegner": "SC Charlottenburg",
+          "heim": true
+        }
+      ]
     },
     {
       "name": "1. Herren",
@@ -23,9 +49,33 @@
       "spiele": 8,
       "punkte": 6,
       "tore": "11:20",
-      "letztes": null,
+      "letztes": {
+        "datum": "2026-10-18T00:00",
+        "gegner": "HC Ludwigsburg",
+        "heim": false,
+        "tore": "1:2"
+      },
       "naechste": [
-        { "datum": "2027-04-03T15:00", "gegner": "Zehlendorfer Wespen", "heim": false }
+        {
+          "datum": "2027-04-03T15:00",
+          "gegner": "Zehlendorfer Wespen",
+          "heim": false
+        },
+        {
+          "datum": "2027-04-11T12:00",
+          "gegner": "HTC Stuttgarter Kickers",
+          "heim": true
+        },
+        {
+          "datum": "2027-04-17T15:00",
+          "gegner": "Nürnberger HTC",
+          "heim": false
+        },
+        {
+          "datum": "2027-04-18T11:00",
+          "gegner": "ASV München",
+          "heim": false
+        }
       ]
     }
   ]

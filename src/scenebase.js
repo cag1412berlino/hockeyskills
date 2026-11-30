@@ -56,7 +56,7 @@ export function grid(items, w, make, cols = null) {
   // Zwei Reihen mit je fünf Kreisen: etwas kleiner und enger, damit die Beschriftung der oberen Reihe
   // nicht an die untere stößt und unten Platz für den Trainer bleibt
   const dense = rows === 2 && cols >= 5;
-  const step = rows > 2 ? 222 : dense ? 300 : 320;
+  const step = rows > 2 ? 222 : dense ? 310 : 320;
   const r = rows > 2 ? 66 : rows > 1 ? Math.min(dense ? 96 : 112, cell * (cols >= 5 ? 0.36 : 0.32)) : Math.min(150, cell * 0.3);
   return items.map((item, i) => {
     const row = Math.floor(i / cols);

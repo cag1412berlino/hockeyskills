@@ -120,7 +120,7 @@ export class MenuScene extends ButtonScene {
     ];
     // Oben die fünf Schwerpunkte, darunter Karriere, Training, Heute und Duell
     this.buttons = grid(items, w, (item, x, y, r, i) => new DwellButton({
-      x, y: y + 10, r,
+      x, y, r,
       color: item.white ? '#fff' : item.color ?? colors[i % colors.length],
       icon: item.icon, label: item.name, sub: item.sub,
       onActivate: this.act(item.go),
@@ -184,7 +184,8 @@ export class MenuScene extends ButtonScene {
     const { w } = this.field;
     const c = app.palette();
     const size = 150;
-    const cx = logo ? w / 2 + size / 2 + 10 : w / 2;
+    // Logo und Schriftzug zusammen stehen mittig auf der Feldachse
+    const cx = logo ? w / 2 + 110 : w / 2;
     if (logo) {
       const k = Math.min(size / logo.width, size / logo.height);
       const lw = logo.width * k, lh = logo.height * k;
@@ -193,17 +194,12 @@ export class MenuScene extends ButtonScene {
     title(ctx, 'Blau-Weiss', cx, 78, 66, '#fff');
     title(ctx, 'Skill Academy', cx, 160, 66, c[0]);
     const crown = weekLeader(app.config.profiles, app.today()) === app.profile ? '♛ ' : '';
-    caption(ctx, `${BRAND.club}  ·  ${crown}${app.profile.name}, ${rankOf(app.profile.xp).name}`, cx, 222, 19, tone(c[3], 82), 'center');
+    caption(ctx, `${BRAND.club}  ·  ${crown}${app.profile.name}, ${rankOf(app.profile.xp).name}`, cx, 222, 22, '#fff', 'center');
 
-    // Buttons leicht versetzt schweben lassen (der Spieler-Button oben rechts bleibt ruhig)
-    this.buttons.forEach((b, i) => {
-      ctx.save();
-      if (i < this.buttons.length - 1) ctx.translate(0, Math.sin(this.time * 1.6 + i * 1.1) * 5);
-      b.draw(ctx);
-      ctx.restore();
-    });
-    mascot(ctx, 76, 918, 62, 'happy', this.time, this.look);
-    bubble(ctx, this.line(), 150, 900, 26);
+    // Die Aufnäher stehen ruhig in zwei Reihen (kein Schweben: das machte das Bild unruhig)
+    this.buttons.forEach((b) => b.draw(ctx));
+    mascot(ctx, 70, 932, 54, 'happy', this.time, this.look);
+    bubble(ctx, this.line(), 138, 918, 26);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
     quest.list.forEach((m, i) => {

@@ -51,10 +51,11 @@ function disc(ctx, u, v, r, fill, stroke, width = 3) {
 }
 
 function room(ctx) {
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#081226'); g.addColorStop(0.42, '#0b1a3a'); g.addColorStop(0.43, '#101f3f'); g.addColorStop(1, '#0a1530');
-  ctx.fillStyle = g;
+  // Wand und Boden als zwei flache Töne
+  ctx.fillStyle = '#071230';
   ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0c1a44';
+  ctx.fillRect(0, H * 0.43, W, H * 0.57);
   ctx.strokeStyle = 'rgba(140,175,255,0.18)';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(W, 200); ctx.stroke(); // Kante Wand/Boden
@@ -129,9 +130,7 @@ function fieldFloor(ctx, alpha) {
   if (alpha > 0) {
     ctx.globalAlpha = alpha;
     quad(ctx);
-    const g = ctx.createLinearGradient(0, Q[0][1], 0, Q[2][1]);
-    g.addColorStop(0, '#12338f'); g.addColorStop(1, '#1d54d8');
-    ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = '#1848c8'; ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.stroke();
   }
   ctx.restore();
@@ -162,9 +161,8 @@ function ball(ctx, u, v, ring) {
 /** Punkt, der an einer Linie entlangläuft (Datenfluss). */
 function pulse(ctx, a, b, k, color) {
   if (k < 0 || k > 1) return;
-  ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 12;
-  ctx.beginPath(); ctx.arc(lerp(a.x, b.x, k), lerp(a.y, b.y, k), 6, 0, Math.PI * 2); ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(lerp(a.x, b.x, k), lerp(a.y, b.y, k), 7, 0, Math.PI * 2); ctx.fill();
 }
 
 function star(ctx, x, y, r, color) {
@@ -291,7 +289,7 @@ function drawStep(ctx, i, t, time) {
 function caption(ctx, i, t) {
   const s = STEPS[i], a = clamp(t / 0.5) * clamp((s.t - t) / 0.4);
   // Textband unten: Schrittnummer, Überschrift, Erklärzeile
-  ctx.fillStyle = 'rgba(6,14,34,0.9)'; ctx.fillRect(0, H - 72, W, 72);
+  ctx.fillStyle = '#050a1a'; ctx.fillRect(0, H - 72, W, 72);
   ctx.save();
   ctx.globalAlpha = a;
   ctx.fillStyle = '#ffffff';
@@ -300,7 +298,7 @@ function caption(ctx, i, t) {
   ctx.fillText(String(i + 1), 42, H - 28);
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `600 23px ${FONT}`;
   ctx.fillText(s.title, 78, H - 42, W - 190);
-  ctx.fillStyle = '#c3d3f7'; ctx.font = `400 16px ${FONT}`;
+  ctx.fillStyle = '#ffffff'; ctx.font = `500 16px ${FONT}`;
   ctx.fillText(s.sub, 78, H - 18, W - 190);
   ctx.restore();
   // Fortschritt

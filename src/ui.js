@@ -2,7 +2,7 @@
 // indem man den Ball kurz darauf liegen lässt, Sprechblase und Konfetti.
 // Zeichen-Grundlagen und Figuren werden von hier aus weitergereicht, damit ein Import genügt.
 import { theme, glow, noGlow, tone, text, star } from './draw.js';
-import { withInk, pauseLight } from './colorguard.js';
+import { withInk, pauseLight, isLight } from './colorguard.js';
 
 export * from './draw.js';
 export * from './characters.js';
@@ -248,8 +248,9 @@ export class DwellButton {
       ctx.arc(x, y, r + 14, -Math.PI / 2, -Math.PI / 2 + this.progress * Math.PI * 2);
       ctx.lineWidth = 11;
       ctx.lineCap = 'round';
-      ctx.strokeStyle = THREAD;
-      ctx.stroke();
+      // auf weißem Boden ein dunkleres Grün, sonst verschwindet der Faden
+      const thread = isLight() ? 'hsl(150 90% 28%)' : THREAD;
+      pauseLight(() => { ctx.strokeStyle = thread; ctx.stroke(); });
     }
     if (this.icon) {
       ctx.save();
