@@ -273,6 +273,8 @@ details.more + details.more { margin-top: 0; }
 .logi { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; align-items: start; margin-bottom: 16px; }
 .logi figure { margin: 0; }
 .logi img { width: 100%; height: auto; border-radius: var(--radius-inner); display: block; }
+/* kleines Bild zu einem Schritt der Anleitung */
+.hint-img { display: block; width: 300px; max-width: 100%; height: auto; margin-top: 10px; border-radius: var(--radius-inner); border: 1px solid var(--card-border); }
 .logi figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; }
 
 @media (max-width: 860px) {
