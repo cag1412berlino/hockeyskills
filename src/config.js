@@ -19,7 +19,7 @@ const defaults = () => ({
   current: null,        // id des aktiven Profils
   voice: true,          // Sprachansagen
   music: true,          // Hintergrundmusik
-  skin: 'classic',      // Aussehen: 'classic' = bunte Themenwelten, 'club' = Blau-Weiss-Vereinsdesign
+  skin: 'club',         // Aussehen: 'club' = Blau-Weiss-Vereinsdesign, 'classic' = bunte Themenwelten
   theme: 'auto',        // Themenwelt (nur Skin 'classic'): 'auto' wechselt je Runde
   demos: true,          // neue Übungen kurz vormachen
   autoFullscreen: true, // beim Start des Spiels in den Vollbildmodus
@@ -47,6 +47,13 @@ config.rotation = 0;
 if (!config.wideDefault) {
   config.fieldShape = 'full';
   config.wideDefault = true;
+}
+
+// Einmalig: Das Vereinsdesign ist jetzt der Standard (kontrastreicher auf dem Beamer).
+// Wer lieber die bunten Welten möchte, stellt es in den Einstellungen zurück.
+if (!config.clubDefault) {
+  config.skin = 'club';
+  config.clubDefault = true;
 }
 
 // Gespeicherte Profile auf den aktuellen Stand bringen.

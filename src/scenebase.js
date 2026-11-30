@@ -39,7 +39,7 @@ export class ButtonScene {
     return () => { this.app.sound.select(); fn(); };
   }
   /** Langsam pulsierende Deckkraft für Hinweistexte. */
-  pulse() { return 0.6 + 0.4 * Math.sin(this.time * 4); }
+  pulse() { return 0.8 + 0.2 * Math.sin(this.time * 4); }
 }
 
 /**

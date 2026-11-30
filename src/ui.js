@@ -2,6 +2,7 @@
 // indem man den Ball kurz darauf liegen lässt, Sprechblase und Konfetti.
 // Zeichen-Grundlagen und Figuren werden von hier aus weitergereicht, damit ein Import genügt.
 import { theme, glow, noGlow, tone, text, star } from './draw.js';
+import { withInk, pauseLight } from './colorguard.js';
 
 export * from './draw.js';
 export * from './characters.js';
@@ -19,7 +20,7 @@ export function heart(ctx, x, y, size, color) {
 
 const stroke = (ctx, r) => {
   ctx.strokeStyle = '#fff';
-  ctx.lineWidth = r * 0.055;
+  ctx.lineWidth = r * 0.07;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 };
@@ -166,7 +167,12 @@ export const icons = {
   },
 };
 
-/** Runder Leucht-Button. Löst aus, wenn der Ball `dwell` Sekunden darauf liegt (oder per Mausklick). */
+// Vereinsblau als Tinte auf weißen Aufnähern und der grüne Faden für Fortschritt.
+// Grün liegt weit weg von den üblichen Ballfarben (Orange, Pink, Gelb) und bleibt deshalb, wie es ist.
+const INK = '222 80% 16%';
+const THREAD = 'hsl(150 90% 55%)';
+
+/** Runder Aufnäher als Button. Löst aus, wenn der Ball `dwell` Sekunden darauf liegt (oder per Mausklick). */
 export class DwellButton {
   constructor({ x, y, r, dwell = 1, color = '#fff', icon = null, label = '', sub = '', onActivate }) {
     Object.assign(this, { x, y, r, dwell, color, icon, label, sub, onActivate });
@@ -198,54 +204,58 @@ export class DwellButton {
     return true;
   }
 
+  /**
+   * Aufnäher: flache, volle Fläche mit weißer Kante und gestrichelter Naht. Schwerpunkte sind blau mit
+   * weißem Symbol, die übrigen weiß mit blauem Symbol. Keine Verläufe, kein Schein – auf dem Boden
+   * zählt nur der Kontrast.
+   */
   draw(ctx) {
-    const { x, y } = this;
-    const r = this.r * (1 + 0.05 * this.progress);
     const white = this.color === '#fff';
-    // Glasfläche: dunkler Verlauf, oben etwas heller
-    const g = ctx.createRadialGradient(x, y - r * 0.45, r * 0.1, x, y, r * 1.05);
-    g.addColorStop(0, white ? 'rgba(70,80,120,0.55)' : tone(this.color, 26, 55));
-    g.addColorStop(1, white ? 'rgba(14,18,40,0.9)' : tone(this.color, 6, 60));
+    // Blaue Aufnäher bleiben auch im weißen Modus blau mit weißem Symbol (ohne Umrechnung);
+    // weiße Aufnäher werden dort dunkel mit hellem Symbol.
+    if (white) this.patch(ctx, true);
+    else pauseLight(() => this.patch(ctx, false));
+    if (this.label) text(ctx, this.label, this.x, this.y + this.r + 42, Math.min(40, 26 + this.r * 0.12), '#fff', 'center', 0, 600);
+    if (this.sub) text(ctx, this.sub, this.x, this.y + this.r + 80, 24, 'rgba(255,255,255,0.9)', 'center', 0, 500);
+  }
+
+  patch(ctx, white) {
+    const { x, y } = this;
+    const r = this.r * (1 + 0.04 * this.progress);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = g;
+    ctx.fillStyle = white ? '#ffffff' : tone(this.color, 40, 85);
     ctx.fill();
-    // feiner Leuchtring
-    ctx.lineWidth = Math.max(2, r * 0.028);
-    ctx.strokeStyle = white ? 'rgba(255,255,255,0.9)' : tone(this.color, 66);
-    glow(ctx, this.color, 22);
-    ctx.stroke();
-    noGlow(ctx);
-    // Haarlinie innen und Lichtkante oben
-    ctx.beginPath();
-    ctx.arc(x, y, r * 0.9, 0, Math.PI * 2);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x, y, r * 0.9, Math.PI * 1.2, Math.PI * 1.8);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-    ctx.stroke();
-    if (this.progress > 0) {
-      // Fortschritt: feiner heller Bogen außen
-      ctx.beginPath();
-      ctx.arc(x, y, r + 9, -Math.PI / 2, -Math.PI / 2 + this.progress * Math.PI * 2);
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#fff';
-      glow(ctx, '#fff', 14);
+    if (!white) {
+      ctx.lineWidth = Math.max(4, r * 0.06);
+      ctx.strokeStyle = '#ffffff';
       ctx.stroke();
-      noGlow(ctx);
+    }
+    // Naht innen
+    ctx.beginPath();
+    ctx.arc(x, y, r * (white ? 0.88 : 0.83), 0, Math.PI * 2);
+    ctx.setLineDash([r * 0.11, r * 0.09]);
+    ctx.lineCap = 'butt';
+    ctx.lineWidth = Math.max(2.5, r * 0.03);
+    ctx.strokeStyle = white ? `hsl(${INK})` : '#ffffff';
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (this.progress > 0) {
+      // Fortschritt: ein grüner Faden läuft einmal um den Aufnäher
+      ctx.beginPath();
+      ctx.arc(x, y, r + 14, -Math.PI / 2, -Math.PI / 2 + this.progress * Math.PI * 2);
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = THREAD;
+      ctx.stroke();
     }
     if (this.icon) {
       ctx.save();
       ctx.translate(x, y);
-      this.icon(ctx, r);
+      if (white) withInk(INK, () => this.icon(ctx, r));
+      else this.icon(ctx, r);
       ctx.restore();
     }
-    if (this.label) text(ctx, this.label, x, y + this.r + 40, Math.min(38, 24 + this.r * 0.12), white ? '#fff' : tone(this.color, 80), 'center', 0, 500);
-    if (this.sub) text(ctx, this.sub, x, y + this.r + 78, 23, 'rgba(255,255,255,0.6)', 'center', 0, 400);
   }
 }
 

@@ -536,8 +536,8 @@ export class PlayScene {
     const frac = this.endless ? 0 : Math.max(0, this.timeLeft / this.duration);
     const bw = w - 80;
     ctx.lineCap = 'round';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     if (!this.endless) { ctx.beginPath(); ctx.moveTo(40, 36); ctx.lineTo(40 + bw, 36); ctx.stroke(); }
     if (frac > 0) {
       const bar = frac < 0.15 ? '#fff' : tone(this.accent, 68);
@@ -546,8 +546,8 @@ export class PlayScene {
       ctx.beginPath(); ctx.moveTo(40, 36); ctx.lineTo(40 + bw * frac, 36); ctx.stroke();
       noGlow(ctx);
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    if (!this.endless) for (let i = 1; i < STAGES; i++) ctx.fillRect(40 + bw * (1 - i / STAGES) - 1, 46, 2, 8);
+    ctx.fillStyle = '#ffffff';
+    if (!this.endless) for (let i = 1; i < STAGES; i++) ctx.fillRect(40 + bw * (1 - i / STAGES) - 2, 48, 4, 10);
 
     if (this.free) {
       caption(ctx, 'Freies Spiel', 42, 76, 18);

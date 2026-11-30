@@ -24,6 +24,15 @@ export function pauseLight(fn) {
   try { return fn(); } finally { paused--; }
 }
 
+// Tinte: Symbole sind in Weiß gezeichnet. Auf einem weißen Aufnäher werden sie stattdessen in
+// Vereinsblau gebraucht – withInk malt alles Weiße, das fn zeichnet, in der angegebenen Farbe.
+let ink = null;
+export function withInk(hsl, fn) {
+  const before = ink;
+  ink = hsl;
+  try { return fn(); } finally { ink = before; }
+}
+
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 function rgbToHsl(r, g, b) {
@@ -76,6 +85,10 @@ export function parseColor(str) {
 export function guardColor(str, kind = 'fill') {
   if (typeof str !== 'string') return str;
   if (key !== ballKey()) { cache.clear(); key = ballKey(); }
+  if (ink) {
+    const w = parseColor(str);
+    if (w && w.s <= 0.18 && w.l >= 0.8) str = `hsl(${ink} / ${+w.a.toFixed(3)})`;
+  }
   const lit = light && !paused;
   const ck = lit ? `${kind}|${str}` : str;
   const hit = cache.get(ck);

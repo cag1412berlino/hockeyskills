@@ -300,7 +300,8 @@ export class Engine {
     (THEMES[this.world] ?? THEMES.space).paint(ctx, f, this.time, this.bloom, this.dots);
     // Spuren des Balls; direkt um den Ball bleibt es frei, damit kein farbiges Licht auf ihn fällt
     this.floor.draw(ctx, this.ball, BALL_RADIUS * 2.4);
-    // Ränder weich abdunkeln
+    // Ränder weich abdunkeln (nicht im flachen Vereinsdesign: dort bleibt der Boden ein einziger Ton)
+    if ((THEMES[this.world] ?? THEMES.space).flat) return;
     const v = ctx.createRadialGradient(f.w / 2, f.h / 2, f.h * 0.45, f.w / 2, f.h / 2, Math.hypot(f.w, f.h) / 2);
     v.addColorStop(0, 'rgba(0,0,8,0)');
     v.addColorStop(1, 'rgba(0,0,8,0.55)');
@@ -314,26 +315,17 @@ export class Engine {
     this.inverted = !!this.config.inverted;
   }
 
-  /** Feiner Rahmen mit betonten Ecken. */
+  /** Rahmen: eine weiße Naht rund um das Feld. */
   drawFrame(ctx) {
     const f = this.field;
-    const edge = 'hsl(212 100% 66%)';
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = edge;
-    glow(ctx, edge, 22);
-    ctx.strokeRect(5, 5, f.w - 10, f.h - 10);
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#fff';
-    const L = 44;
-    for (const [cx, cy, sx, sy] of [[5, 5, 1, 1], [f.w - 5, 5, -1, 1], [f.w - 5, f.h - 5, -1, -1], [5, f.h - 5, 1, -1]]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + sx * L, cy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx, cy + sy * L);
-      ctx.stroke();
-    }
-    noGlow(ctx);
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#ffffff';
+    ctx.setLineDash([26, 16]);
+    ctx.beginPath();
+    ctx.roundRect(10, 10, f.w - 20, f.h - 20, 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   /** Leuchtschweif und Ring um den Ball: zeigt, dass die Kamera ihn sieht. */
@@ -372,14 +364,14 @@ export class Engine {
     }
     ctx.globalAlpha = 1;
     const r = BALL_RADIUS + 13;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3.5;
     ctx.strokeStyle = '#fff';
     glow(ctx, color, 16);
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2);
     ctx.stroke();
     // zwei kreisende Bögen
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     for (const o of [0, Math.PI]) {
       ctx.beginPath();
@@ -439,10 +431,10 @@ export class Engine {
         });
       }
       if (this.fade > 0) {
-        // weiche Überblendung nach einem Szenenwechsel
+        // Szenenwechsel: ein kurzer Schnitt, keine lange Blende
         ctx.fillStyle = `rgba(2,4,14,${this.fade})`;
         ctx.fillRect(0, 0, f.w, f.h);
-        this.fade = Math.max(0, this.fade - dt * 4);
+        this.fade = Math.max(0, this.fade - dt * 12);
       }
       const note = this.note?.();
       if (note) {
