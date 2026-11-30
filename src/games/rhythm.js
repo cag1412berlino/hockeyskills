@@ -92,6 +92,8 @@ export default {
   id: 'rhythm',
   hint: 'Leg den Ball in den Kreis, wenn die Kugel ankommt!',
   name: 'Rhythmus',
+  kpi: 'Treffer',
+  kpiGoal: [15, 22, 30],
   duration: 60,
   scale: 0.45,
   medals: [[260, 950, 1330], [80, 540, 1280], [30, 340, 1170]],

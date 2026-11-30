@@ -9,6 +9,7 @@ import { coachFigure } from './coachfigure.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
 import { IdleWatch } from './idle.js';
+import { barsIcon } from './stats.js';
 
 export { PlayScene } from './play.js';
 export { medals } from './scenebase.js';
@@ -391,7 +392,8 @@ export class ResultScene extends ButtonScene {
     text(ctx, Math.round(this.score * Math.min(1, this.time / 1.2)), cx, 395, 150, '#fff', 'center', 10, 600);
     const held = this.held != null ? `${this.heldLabel ?? 'Durchgehalten'} ${Math.floor(this.held / 60)}:${String(Math.floor(this.held % 60)).padStart(2, '0')}` : null;
     const kmh = this.topSpeed > 3 ? `${this.speedRecord ? 'Tempo-Rekord' : 'Schnellster Ball'} ${this.topSpeed.toFixed(1).replace('.', ',')} km/h` : null;
-    const facts = [held, this.best ? `Rekord ${this.best}` : null, kmh].filter(Boolean);
+    const kpi = this.game.kpi && this.hits ? `${this.hits} ${this.game.kpi}${this.hits >= this.hitGoal ? ' – Ziel geschafft!' : ''}` : null;
+    const facts = [kpi, held, this.best ? `Rekord ${this.best}` : null, kmh].filter(Boolean);
     if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500, 20, this.speedRecord ? '#ffffff' : tone(c[1], 80), 'center');
 
     // Was es fürs Profil gab, erscheint Zeile für Zeile
@@ -439,6 +441,11 @@ export class ProfileScene extends ButtonScene {
     this.buttons.push(new DwellButton({
       x: 70, y: 74, r: 42, color: colors[0], icon: icons.chest,
       onActivate: this.act(() => this.app.collection()),
+    }));
+    // Statistik: Trainingstage, Runden, Wechsel und mehr in großen Zahlen
+    this.buttons.push(new DwellButton({
+      x: w - 70, y: 190, r: 42, color: colors[1], icon: barsIcon,
+      onActivate: this.act(() => this.app.stats()),
     }));
     // Album: acht Abzeichen je Reihe
     const cols = 8, cell = Math.min(150, (w - 64) / cols);

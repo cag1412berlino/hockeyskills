@@ -1,6 +1,6 @@
 // Reiter „Spieler“ und das eigene Training: Spielerliste, Verlauf, Spielstände sichern und laden.
 // main.js übergibt, was gebraucht wird (Einstellungen, App, Rückmeldungen).
-import { newProfile, completeProfile, rankOf, summarize, ageOf } from '../profile.js';
+import { newProfile, completeProfile, rankOf, analyze, ageOf } from '../profile.js';
 import { games, categories } from '../games/index.js';
 
 const $ = (s) => document.querySelector(s);
@@ -71,23 +71,126 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
     ]));
   }
 
-  /** Verlaufstabelle des aktiven Spielers: Runden, Bestwert, Schnitt der letzten fünf, Tendenz. */
+  const el = (tag, props = {}, ...kids) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...kids);
+    return node;
+  };
+  const DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const niceDate = (d) => { const [y, m, day] = d.split('-'); return `${DAYS[new Date(`${d}T12:00:00`).getDay()]}, ${Number(day)}.${Number(m)}.${y}`; };
+  const num = (n) => Number(n).toLocaleString('de-DE');
+  let openGame = null; // welche Übung gerade aufgeklappt ist
+
+  /** Verlaufskurve einer Übung: Punkte Runde für Runde, mit Bestwert-Linie und Punkten zum Antippen. */
+  function scoreChart(rounds, info) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 640, H = 150, L = 46, R = 16, T = 14, B = 26;
+    const max = Math.max(1, ...rounds.map((h) => h.s || 0));
+    const x = (i) => L + (rounds.length < 2 ? (W - L - R) / 2 : (i / (rounds.length - 1)) * (W - L - R));
+    const y = (v) => T + (1 - v / max) * (H - T - B);
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('class', 'score-chart');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Punkte je Runde, ${rounds.length} Runden, Bestwert ${max}`);
+    const add = (tag, attrs, text) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text != null) n.textContent = text;
+      svg.append(n);
+      return n;
+    };
+    // Grundlinie und Bestwert als ruhige Hilfslinien, beschriftet in Textfarbe
+    add('line', { x1: L, y1: y(0), x2: W - R, y2: y(0), class: 'axis' });
+    add('line', { x1: L, y1: y(max), x2: W - R, y2: y(max), class: 'axis' });
+    add('text', { x: L - 8, y: y(0) + 4, class: 'tick', 'text-anchor': 'end' }, '0');
+    add('text', { x: L - 8, y: y(max) + 4, class: 'tick', 'text-anchor': 'end' }, num(max));
+    add('text', { x: L, y: H - 6, class: 'tick' }, niceDate(rounds[0].d));
+    if (rounds.length > 1) add('text', { x: W - R, y: H - 6, class: 'tick', 'text-anchor': 'end' }, niceDate(rounds[rounds.length - 1].d));
+    if (rounds.length > 1) add('polyline', { points: rounds.map((h, i) => `${x(i).toFixed(1)},${y(h.s || 0).toFixed(1)}`).join(' '), class: 'line' });
+    rounds.forEach((h, i) => {
+      const dot = add('circle', { cx: x(i), cy: y(h.s || 0), r: rounds.length > 40 ? 3 : 4.5, class: 'dot', tabindex: 0 });
+      const label = `${niceDate(h.d)} · ${['', 'Leicht', 'Mittel', 'Schwer'][h.l] ?? ''} · ${num(h.s || 0)} Punkte · ${h.st || 0} Sterne${h.n ? ` · ${h.n} ${info.kpi}` : ''}`;
+      dot.append(Object.assign(document.createElementNS(NS, 'title'), { textContent: label }));
+      const show = () => { info.out.textContent = label; };
+      dot.addEventListener('mouseenter', show);
+      dot.addEventListener('focus', show);
+    });
+    return svg;
+  }
+
+  /** Aufgeklappte Übung: Kennzahlen, Verlaufskurve und die letzten Runden als Liste. */
+  function gameDetail(g) {
+    const kpi = g.game.kpi ?? 'Aktionen';
+    const out = el('p', { className: 'status', textContent: 'Mit der Maus auf einen Punkt zeigen: die Runde im Einzelnen.' });
+    const facts = [
+      ['Runden', num(g.rounds.length)],
+      ['Bestwert', num(g.best)],
+      ['Erste 5 Runden', g.first == null ? '–' : `Ø ${num(g.first)}`],
+      ['Letzte 5 Runden', g.recent == null ? '–' : `Ø ${num(g.recent)}`],
+      ['Verbesserung', g.gain == null ? 'ab 6 Runden' : `${g.gain > 0 ? '+' : ''}${g.gain} %`, g.gain == null ? '' : g.gain > 0 ? 'ok' : g.gain < 0 ? 'bad' : ''],
+      ...(g.game.kpi ? [[`Meiste ${kpi}`, g.bestHits == null ? '–' : num(g.bestHits)], [`Ø ${kpi} letzte 5`, g.avgHits == null ? '–' : num(g.avgHits)]] : []),
+    ];
+    const tiles = el('ul', { className: 'cam-stats tiles' }, ...facts.map(([k, v, cls]) => el('li', { className: cls ?? '' }, el('span', { textContent: k }), el('b', { textContent: v }))));
+    const last = [...g.rounds].reverse().slice(0, 12);
+    const table = el('table', { className: 'rounds' },
+      el('tr', {}, ...['Datum', 'Stufe', 'Punkte', 'Sterne', ...(g.game.kpi ? [kpi] : [])].map((t) => el('th', { textContent: t }))),
+      ...last.map((h) => el('tr', {},
+        el('td', { textContent: niceDate(h.d) }), el('td', { textContent: ['', 'Leicht', 'Mittel', 'Schwer'][h.l] ?? '' }),
+        el('td', { textContent: num(h.s || 0) }), el('td', { textContent: '★'.repeat(h.st || 0) || '–' }), ...(g.game.kpi ? [el('td', { textContent: h.n ? num(h.n) : '–' })] : []))));
+    return el('div', { className: 'game-detail' }, tiles, scoreChart(g.rounds, { kpi, out }), out,
+      el('div', { className: 'table-wrap' }, table),
+      g.rounds.length > 12 ? el('p', { className: 'note', textContent: `Die Liste zeigt die letzten 12 von ${g.rounds.length} Runden; die Kurve zeigt alle.` }) : '');
+  }
+
+  /** Verlauf und Auswertung des aktiven Spielers: Kennzahlen, Trainingstage, je Übung der Verlauf. */
   function renderHistory() {
     const p = app.profile;
-    $('#history-title').textContent = `${p.name}: ${rankOf(p.xp).name}, ${p.xp} Punkte, ${p.stats.rounds} Übungen gespielt`;
-    const rows = summarize(p, games).filter((r) => r.rounds);
-    const cell = (tag, textContent, className = '') => Object.assign(document.createElement(tag), { textContent, className });
-    const head = document.createElement('tr');
-    head.append(...['Übung', 'Runden', 'Bestwert', 'Schnitt letzte 5', 'Tendenz'].map((t) => cell('th', t)));
-    $('#history').replaceChildren(head, ...rows.map((r) => {
-      const tr = document.createElement('tr');
-      tr.append(
-        cell('td', r.game.name), cell('td', r.rounds), cell('td', r.best), cell('td', r.recent),
-        cell('td', r.trend > 0 ? '↑ besser' : r.trend < 0 ? '↓ schwächer' : '→ gleich', r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : ''),
-      );
-      return tr;
+    const a = analyze(p, games);
+    const t = a.totals;
+    $('#history-title').textContent = `${p.name}: ${rankOf(p.xp).name}, ${num(p.xp)} Punkte`;
+    $('#stat-tiles').replaceChildren(...[
+      ['Trainingstage', num(t.days)],
+      ['Tage in Folge', num(t.streak)],
+      ['Runden', num(t.rounds)],
+      ['Sterne', num(t.stars)],
+      ['Wechsel und Treffer', t.hits ? num(t.hits) : '–'],
+      ['Schnellster Ball', t.topSpeed ? `${String(t.topSpeed).replace('.', ',')} km/h` : '–'],
+      ['Längste Serie', t.maxMult > 1 ? `x${t.maxMult}` : '–'],
+      ['Zuletzt gespielt', t.lastDay ? niceDate(t.lastDay) : '–'],
+    ].map(([k, v]) => el('li', {}, el('span', { textContent: k }), el('b', { textContent: v }))));
+
+    // Kalender: zwölf Wochen als Spalten, Montag oben
+    const cal = $('#calendar');
+    cal.setAttribute('aria-label', `Trainingstage der letzten zwölf Wochen: ${t.days} Tage insgesamt`);
+    cal.replaceChildren(
+      el('div', { className: 'cal-days' }, ...['Mo', '', 'Mi', '', 'Fr', '', 'So'].map((d) => el('span', { textContent: d }))),
+      ...a.weeks.map((week) => el('div', { className: 'cal-week' }, ...week.map((d) => {
+        const level = d.future ? 'f' : d.rounds >= 6 ? 3 : d.rounds >= 3 ? 2 : d.rounds >= 1 ? 1 : 0;
+        const label = d.future ? '' : d.rounds
+          ? `${niceDate(d.date)}: ${d.rounds} ${d.rounds === 1 ? 'Runde' : 'Runden'}, ${num(d.points)} Punkte, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
+          : `${niceDate(d.date)}: nicht gespielt`;
+        const cell = el('i', { className: `c${level}`, title: label });
+        if (!d.future) cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
+        return cell;
+      }))),
+    );
+
+    // Übungen: eine Zeile je Übung, aufklappbar
+    const list = $('#history');
+    if (!a.perGame.length) { list.replaceChildren(el('p', { className: 'muted', textContent: 'Noch keine Übung gespielt.' })); return; }
+    const head = el('div', { className: 'game-row head' }, ...['Übung', 'Runden', 'Bestwert', 'Ø letzte 5', 'Verbesserung'].map((x) => el('span', { textContent: x })));
+    list.replaceChildren(head, ...a.perGame.map((g) => {
+      const gain = g.gain == null ? '–' : `${g.gain > 0 ? '+' : ''}${g.gain} %`;
+      const row = el('button', { className: 'game-row', type: 'button' },
+        el('span', { textContent: g.game.name }), el('span', { textContent: num(g.rounds.length) }), el('span', { textContent: num(g.best) }),
+        el('span', { textContent: g.recent == null ? '–' : num(g.recent) }),
+        el('span', { textContent: gain, className: g.gain > 0 ? 'up' : g.gain < 0 ? 'down' : '' }));
+      const open = openGame === g.game.id;
+      row.setAttribute('aria-expanded', String(open));
+      row.onclick = () => { openGame = open ? null : g.game.id; renderHistory(); };
+      return el('div', { className: 'game-item' }, row, open ? gameDetail(g) : '');
     }));
-    if (!rows.length) $('#history').append(Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="5">Noch keine Übung gespielt.</td>' }));
   }
 
   $('#btn-reset-scores').onclick = () => {

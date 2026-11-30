@@ -164,6 +164,8 @@ export default {
   id: 'pendulum',
   hint: 'Zieh den Ball im Takt hin und her!',
   name: 'Pendel',
+  kpi: 'Wechsel',
+  kpiGoal: [25, 35, 45],
   duration: 60,
   scale: 0.8,
   medals: [[200, 860, 1690], [120, 520, 1330], [60, 320, 870]],

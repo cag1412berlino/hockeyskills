@@ -12,6 +12,7 @@ import { topicGame } from './games/tricks.js';
 import { setMascotHat } from './ui.js';
 import { randomTheme, worldPalette, bright } from './themes.js';
 import { IdleScene } from './idle.js';
+import { StatsScene } from './stats.js';
 
 // Skin Blau-Weiss: Schwerpunkte in verschiedenen Blautönen, die Tricks in Weiß
 const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, bande: 220, tricks: null };
@@ -127,7 +128,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       if (!profile || app.practice()) return { xp: 0, badges: [], practice: app.practice() };
       const rewards = recordRound(profile, {
         gameId: r.game.id, level: r.level, score: r.score, stars: r.stars, maxMult: r.maxMult,
-        lives: r.lives, livesLeft: r.livesLeft, topSpeed: r.topSpeed,
+        lives: r.lives, livesLeft: r.livesLeft, topSpeed: r.topSpeed, hits: r.hits,
         daily: r.game === app.daily(), counts: !r.game.finale,
       }, categories);
       saveConfig();
@@ -136,6 +137,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
 
     // ----- Profil -----
     profileScene: () => app.show(new ProfileScene(app)),
+    stats: () => app.show(new StatsScene(app)),
     playerPick: () => app.show(new PlayerPickScene(app)),
     leaderboard: () => app.show(new LeaderboardScene(app)),
     collection: () => app.show(new CollectionScene(app)),

@@ -223,6 +223,7 @@ class Rain {
 
 export default {
   id: 'rain',
+  kpi: 'Treffer',
   hint: 'Bleib unten in der Zone und weich aus – mal ein Stück, mal ganz weit!',
   name: 'Steinschlag',
   duration: 60,

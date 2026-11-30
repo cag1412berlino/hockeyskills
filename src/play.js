@@ -57,6 +57,7 @@ export class PlayScene {
     this.streakLeft = 0;     // Sekunden, bis die Serie verfällt
     this.streakWindow = 1;
     this.maxMult = 1;
+    this.hits = 0;           // gezählte Aktionen dieser Runde (Wechsel, Treffer …)
     this.banner = null;      // große Einblendung in der Bildmitte
     this.away = 0;           // Sekunden, seit der Ball zuletzt gesehen wurde
     this.paused = false;     // automatisch, wenn der Ball länger fehlt
@@ -181,6 +182,12 @@ export class PlayScene {
     });
   }
 
+  /** Zielwert für die gezählten Aktionen: der eigene Bestwert auf dieser Stufe, sonst ein Einstiegswert. */
+  hitGoal() {
+    const best = this.player()?.stats?.bestHits?.[`${this.game.id}:${this.level}`] || 0;
+    return best ? best + 1 : this.game.kpiGoal?.[this.level - 1] ?? 20;
+  }
+
   /** Ereignis-Bonus: Goldregen x3, doppelte Punkte x2. */
   bonus() {
     return this.gold > 0 ? 3 : this.double > 0 ? 2 : 1;
@@ -193,6 +200,7 @@ export class PlayScene {
   combo(points, window, tempo = null) {
     const speed = tempo ? this.tempoFactor(tempo) : 1;
     const before = this.multiplier();
+    this.hits++;
     this.streak = this.streakLeft > 0 ? this.streak + 1 : 1;
     this.streakLeft = this.streakWindow = window;
     const mult = this.multiplier();
@@ -202,6 +210,11 @@ export class PlayScene {
     if (mult > before) {
       this.maxMult = Math.max(this.maxMult, mult);
       this.app.sound.streak(mult);
+      // Serien knallen: erst Glut am Ball, dann Feuerwerk, bei x4 schlägt eine Feuerwand hoch
+      const f = this.app.engine.field, b = this.app.engine.ball;
+      if (mult === 2 && b?.visible) this.show.sparkle(b.x, b.y, 'ember', 26, 90);
+      if (mult === 3) this.show.fireworks(f, 4);
+      if (mult >= 4) { this.show.burn(1.4); this.show.fireworks(f, 6); }
       if (mult === 3) this.shoutOnce('streak3');
       if (mult >= 4) {
         this.shoutOnce('streak4');
@@ -294,6 +307,7 @@ export class PlayScene {
       this.slowmo = 0.7;
       this.flash = 1;
       this.celebrate();
+      this.show.fireworks(this.app.engine.field, 7);
       this.shoutOnce('record');
     }
     this.flash = Math.max(0, this.flash - dt * 2.5);
@@ -444,8 +458,9 @@ export class PlayScene {
     const stars = this.steady ? (this.elapsed < 20 ? 0 : medals(game, this.score, level, this.elapsed)) : medals(game, this.score, level, this.endless ? Math.max(game.duration ?? 60, this.elapsed) : this.duration);
     // Karriere zuerst verbuchen, damit ein Karriere-Abzeichen gleich mit dieser Runde kommt
     const career = this.opts.career != null && !this.session ? app.careerRecord?.(this.opts.career, stars) ?? null : null;
+    const hitGoal = this.hitGoal(); // vor dem Verbuchen: danach wäre der neue Bestwert schon das Ziel
     const rewards = app.record(
-      { game, level, score: this.score, stars, maxMult: this.maxMult, lives: this.endless ? 0 : game.lives ?? 0, livesLeft: this.lives ?? 0, topSpeed: this.topSpeed },
+      { game, level, score: this.score, stars, maxMult: this.maxMult, hits: this.hits, lives: this.endless ? 0 : game.lives ?? 0, livesLeft: this.lives ?? 0, topSpeed: this.topSpeed },
       this.player(),
     );
     if (this.session) {
@@ -468,7 +483,7 @@ export class PlayScene {
       app.profile.highscores[key] = this.score;
       app.save();
     }
-    app.result({ game, level, score: this.score, best: record ? this.score : best, record, stars, rewards, career, held: this.endless ? this.elapsed : null, heldLabel: this.steady ? 'Geübt' : 'Durchgehalten', topSpeed: this.topSpeed, speedRecord });
+    app.result({ game, level, hits: this.hits, hitGoal, score: this.score, best: record ? this.score : best, record, stars, rewards, career, held: this.endless ? this.elapsed : null, heldLabel: this.steady ? 'Geübt' : 'Durchgehalten', topSpeed: this.topSpeed, speedRecord });
   }
 
   onClick(x, y) { clickButtons([this.exit], x, y); }
@@ -564,6 +579,12 @@ export class PlayScene {
           w / 2, this.endless ? 78 : 76, 18, this.beaten || ahead ? '#ffffff' : 'rgba(255,255,255,0.65)', 'center');
       }
       text(ctx, Math.round(this.shownScore), 40, 118, 66 * (1 + 0.14 * (this.bump || 0)), '#fff', 'left', 8, 600);
+      if (this.game.kpi && !this.demo) {
+        // Zielwert: so viele Wechsel (oder Treffer) wie möglich – der eigene Bestwert ist das Ziel
+        const goal = this.hitGoal();
+        const done = this.hits >= goal;
+        caption(ctx, `${this.game.kpi} ${this.hits} · ${done ? 'Ziel geschafft!' : `Ziel ${goal}`}`, 42, 236, 24, done ? '#ffd76a' : '#fff');
+      }
       const mult = this.multiplier();
       if (mult > 1) {
         // Serien-Anzeige mit ablaufendem Ring

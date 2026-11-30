@@ -4,6 +4,8 @@
 // "Leicht": ruhige Linie, kurze Wege. Ab "Mittel" liegen die Marken weiter auseinander (längere
 // Zieher), die Linie wandert ständig und schwenkt, und es gibt Überraschungen: Drehung, Sprung,
 // Goldlinie (doppelte Punkte). Auf "Schwer" atmet zusätzlich der Abstand der Marken.
+// Auf jeder Stufe kommt immer wieder die Phase "Breit ziehen!": Die Marken rücken weit auseinander
+// (gut ein halber Meter von Marke zu Marke) – große Vorhand-Rückhand-Züge, dafür doppelte Punkte.
 import { glow, noGlow, text, tone } from '../ui.js';
 import { Fx } from './common.js';
 import { gold } from './spectacle.js';
@@ -17,6 +19,9 @@ const LEVELS = {
 };
 const REACH = 360;      // so weit von der Linienmitte zählt ein Wechsel noch
 const MOVE_EVERY = 12;  // nach so vielen Wechseln zieht die Linie um (Leicht)
+const WIDE_EVERY = 14;  // nach so vielen Wechseln beginnt eine breite Phase
+const WIDE_TAPS = 8;    // so viele breite Züge dauert sie
+const WIDE_GAP = 2.3;   // so viel weiter liegen die Marken dann auseinander
 const SURPRISES = [
   { id: 'turn', name: 'Drehung!' },
   { id: 'jump', name: 'Sprung!' },
@@ -33,6 +38,8 @@ class Taps {
     this.side = 0;     // auf welcher Seite der Ball zuletzt die Marke erreicht hat
     this.fx = new Fx();
     this.goldLeft = 0; // Sekunden Goldlinie
+    this.wideLeft = 0; // breite Züge, die noch ausstehen
+    this.wide = 0;     // 0..1: wie weit die Marken gerade auseinandergefahren sind
     this.sign = null;
     this.last = null;
     // Mitte und Richtung der Linie, jeweils aktuell und Ziel (für weiches Umziehen)
@@ -80,7 +87,8 @@ class Taps {
     now.x = Math.max(300, Math.min(field.w - 300, c.x + p.drift[0] * Math.sin(t * 0.45)));
     now.y = Math.max(330, Math.min(field.h - 230, c.y + p.drift[1] * Math.sin(t * 0.7 + 1)));
     now.a = c.a + p.sway * Math.sin(t * 0.6);
-    now.gap = p.gap + (env.level >= 3 ? 25 * Math.sin(t * 0.9) : 0);
+    this.wide += ((this.wideLeft > 0 ? 1 : 0) - this.wide) * Math.min(1, 5 * dt);
+    now.gap = (p.gap + (env.level >= 3 ? 25 * Math.sin(t * 0.9) : 0)) * (1 + (WIDE_GAP - 1) * this.wide);
     if (!ball.visible) return;
     if (Math.hypot(ball.x - now.x, ball.y - now.y) > REACH) { this.side = 0; return; }
 
@@ -90,12 +98,22 @@ class Taps {
     if (!side || side === this.side) return;
     if (this.side) {
       this.count++;
-      const base = this.since <= p.fast ? 3 : this.since <= p.fast * 1.8 ? 2 : 1;
-      const points = env.combo(base * (this.goldLeft > 0 ? 2 : 1), p.fast * 3.5);
+      // Breite Züge dauern länger: mehr Zeit für „schnell“ und doppelte Punkte
+      const wide = this.wideLeft > 0;
+      const fast = p.fast * (wide ? 1.9 : 1);
+      const base = (this.since <= fast ? 3 : this.since <= fast * 1.8 ? 2 : 1) * (wide ? 2 : 1);
+      const points = env.combo(base * (this.goldLeft > 0 ? 2 : 1), fast * 3.5);
       env.sound.pop(Math.min(5, env.mult + 1));
       fx.text(ball.x, ball.y, `+${points}`, this.goldLeft > 0 ? gold(65) : env.palette[1], 40);
       this.since = 0;
-      if (p.every && this.count % p.every === 0) this.surprise();
+      if (wide && --this.wideLeft === 0) { this.sign = { str: 'Wieder eng!', age: 0 }; env.say('Wieder eng'); }
+      else if (!wide && this.count % WIDE_EVERY === 0) {
+        this.wideLeft = WIDE_TAPS;
+        this.sign = { str: 'Breit ziehen – doppelte Punkte!', age: 0 };
+        env.say('Breit ziehen');
+        env.sound.power();
+        fx.burst(now.x, now.y, env.palette[1], 30);
+      } else if (p.every && this.count % p.every === 0) this.surprise();
       else if (!p.every && env.stage >= 1 && this.count % MOVE_EVERY === 0) this.relocate();
     }
     this.side = side;
@@ -110,20 +128,20 @@ class Taps {
     ctx.translate(now.x, now.y);
     ctx.rotate(now.a);
     // Marken links und rechts der Linie
-    ctx.setLineDash([12, 14]);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = golden ? gold(70) : 'rgba(255,255,255,0.4)';
+    // die beiden Marken: kräftige weiße Linien, in der breiten Phase noch dicker
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 6 + 6 * this.wide;
+    ctx.strokeStyle = golden ? gold(70) : '#ffffff';
     for (const s of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(-230, s * now.gap);
-      ctx.lineTo(230, s * now.gap);
+      ctx.moveTo(-250, s * now.gap);
+      ctx.lineTo(250, s * now.gap);
       ctx.stroke();
     }
-    ctx.setLineDash([]);
     ctx.beginPath();
-    ctx.moveTo(-260, 0);
-    ctx.lineTo(260, 0);
-    ctx.lineWidth = golden ? 9 : 6;
+    ctx.moveTo(-280, 0);
+    ctx.lineTo(280, 0);
+    ctx.lineWidth = golden ? 14 : 10;
     ctx.lineCap = 'round';
     ctx.strokeStyle = line;
     glow(ctx, line, golden ? 40 : 26);
@@ -136,7 +154,7 @@ class Taps {
     if (this.sign) {
       const a = this.sign.age, k = a < 0.25 ? a / 0.25 : a > 1.4 ? (1.8 - a) / 0.4 : 1;
       ctx.globalAlpha = Math.max(0, k);
-      text(ctx, this.sign.str, env.field.w / 2, 200, 46, '#fff', 'center', 12, 600);
+      text(ctx, this.sign.str, env.field.w / 2, 132, 46, '#fff', 'center', 12, 600);
       ctx.globalAlpha = 1;
     }
     this.fx.draw(ctx, env.field);
@@ -145,8 +163,10 @@ class Taps {
 
 export default {
   id: 'taps',
-  hint: 'Zieh den Ball so oft du kannst über die Linie – ab Mittel wandert sie!',
+  hint: 'Zieh den Ball so oft du kannst über die Linie – bei „Breit ziehen“ ganz weit!',
   name: 'Tippen',
+  kpi: 'Wechsel',
+  kpiGoal: [30, 40, 50],
   duration: 60,
   scale: 0.4,
   medals: [[140, 530, 950], [110, 550, 1210], [70, 360, 950]],

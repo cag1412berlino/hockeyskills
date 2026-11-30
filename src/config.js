@@ -6,7 +6,7 @@ const KEY = 'hockeyskills.v1';
 
 const defaults = () => ({
   cameraId: null,
-  ball: { preset: 'orange', ...BALL_PRESETS.orange },
+  ball: { preset: 'yellow', ...BALL_PRESETS.yellow }, // empfohlen: gelber Ball
   fieldShape: 'full',   // 'full' = ganze Projektionsfläche (Standard), 'square' = Quadrat in der Mitte
   speed: 1,             // Tempo: 0 = langsam, 1 = normal, 2 = schnell
   fieldMeters: 2,       // tatsächliche Kantenlänge des projizierten Felds in Metern

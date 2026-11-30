@@ -108,7 +108,7 @@
 
             <article class="card step" id="step-ball">
               <header><span class="num">2</span><h3>Ball</h3><span class="state"></span></header>
-              <p class="lead">Ball ins Feld legen und <b>im Kamerabild rechts auf den Ball klicken</b>. Die App lernt dann seine Farbe selbst – der Ball leuchtet im Kamerabild türkis. Eine Farbe auswählen muss man nicht.</p>
+              <p class="lead"><b>Am besten funktioniert ein gelber Ball</b> – er hebt sich vom blauen Vereinsdesign am deutlichsten ab. Ball ins Feld legen und <b>im Kamerabild rechts auf den Ball klicken</b>. Die App lernt dann seine Farbe selbst – der Ball leuchtet im Kamerabild türkis. Eine Farbe auswählen muss man nicht.</p>
               <p class="note" id="ball-learned"></p>
               <label class="field">Farbspielraum <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
               <p class="note">Wie genau die Farbe passen muss. <b>Kleiner</b>: nur genau der Ball – weniger Verwechslungen mit Schläger oder Kleidung. <b>Größer</b>: auch ähnliche Töne – hilft, wenn der Ball im Schatten oder unter anderem Licht verloren geht. Meist passt der Wert nach dem Klick auf den Ball.</p>
@@ -131,7 +131,7 @@
                 <summary>Tipps zur Ballfarbe</summary>
                 <ul class="tips">
                   <li>Ball und Schläger brauchen <b>verschiedene Farben</b> – sonst werden sie verwechselt.</li>
-                  <li>Neonpink oder Neonorange werden am sichersten erkannt.</li>
+                  <li><b>Gelb (Neongelb, Tennisball-Gelb) wird am sichersten erkannt</b>, weil im Spiel fast alles blau und weiß ist. Neonpink und Neonorange gehen auch.</li>
                   <li>Noch kein Ball da? Ein Post-it in Neonfarbe geht zum Ausprobieren.</li>
                   <li>Farbspielraum größer stellen, wenn der Ball im Kamerabild flackert; kleiner, wenn außer dem Ball noch anderes türkis aufleuchtet.</li>
                 </ul>
@@ -233,8 +233,17 @@
           <p class="note">Alter für faire Ranglisten nach Altersklasse. „Linkshänder“ spiegelt Vorhand und Rückhand im Tricktrainer.</p>
         </div>
         <div class="card">
-          <header class="card-head"><h3>Verlauf</h3><span class="muted" id="history-title"></span></header>
-          <div class="table-wrap"><table id="history"></table></div>
+          <header class="card-head"><h3>Verlauf und Auswertung</h3><span class="muted" id="history-title"></span></header>
+          <ul id="stat-tiles" class="cam-stats tiles"></ul>
+          <h4 class="sub">Trainingstage</h4>
+          <div class="cal-wrap">
+            <div id="calendar" class="calendar" role="img"></div>
+            <p class="muted cal-legend">weniger <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i> mehr Runden am Tag · letzte zwölf Wochen</p>
+            <p class="status" id="calendar-info">Mit der Maus auf einen Tag zeigen: was an dem Tag gespielt wurde.</p>
+          </div>
+          <h4 class="sub">Übungen</h4>
+          <p class="note">Auf eine Übung klicken: Verlauf aller Runden, Verbesserung und gezählte Wechsel oder Treffer.</p>
+          <div id="history" class="games-list"></div>
         </div>
         <div class="card">
           <header class="card-head"><h3>Spielstände</h3><span class="muted">Liegen nur in diesem Browser.</span></header>
@@ -269,7 +278,7 @@
             </div>
             <label class="field">Design <select id="skin"><option value="club">Blau-Weiss – Vereinsdesign</option><option value="classic">Bunt – wechselnde Themenwelten</option></select></label>
             <label class="field" id="theme-field">Themenwelt <select id="theme"></select></label>
-            <p class="note" id="skin-note" hidden>Dunkler Boden, kräftige Flächen in Blau und Weiß – am besten zu erkennen auf dem Beamer. Am besten mit einem orangen, pinken oder gelben Ball – ein blauer Ball hebt sich hier nicht ab.</p>
+            <p class="note" id="skin-note" hidden>Dunkler Boden, kräftige Flächen in Blau und Weiß – am besten zu erkennen auf dem Beamer. Am besten mit einem gelben Ball; Orange und Pink gehen auch – ein blauer Ball hebt sich hier nicht ab.</p>
           </div>
 
           <div class="card wide">
@@ -350,6 +359,7 @@
           <div class="card wide">
             <header class="card-head"><h3>Wenn der Ball nicht erkannt wird</h3></header>
             <ul class="tips">
+              <li>Am besten einen <b>gelben Ball</b> nehmen: Er hebt sich vom blauen Vereinsdesign am deutlichsten ab.</li>
               <li>Im Kamerabild direkt auf den Ball klicken – das lernt seine Farbe.</li>
               <li>„Erkennung testen“ sagt, was nicht passt, und gibt Tipps.</li>
               <li>Ball und Schläger in verschiedenen Farben; nichts anderes in Ballfarbe im Feld.</li>

@@ -40,13 +40,13 @@ export function newProfile(name) {
     highscores: {},
     badges: {},        // Abzeichen-id -> Datum
     seen: {},          // Übungen, die schon einmal vorgemacht wurden
-    history: [],       // { d: Datum, g: Übung, l: Stufe, s: Punkte, st: Sterne }
+    history: [],       // { d: Datum, g: Übung, l: Stufe, s: Punkte, st: Sterne, n: Aktionen (Wechsel, Treffer …) }
     days: { last: null, streak: 0 },
     daily: null,       // Datum, an dem der Tagesbonus zuletzt geholt wurde
     missions: null,    // Tagesaufgaben: { day, list, chest } (siehe quests.js)
     items: {},         // Sammelstücke aus der Schatzkiste: id -> Datum
     gear: { trail: null, hat: null }, // was davon gerade angelegt ist
-    stats: { rounds: 0, stars: 0, maxMult: 0, played: {}, best: {}, hard3: false, flawless: 0, sessions: {}, dailyCount: 0, duelWins: 0, maxScore: 0, hardPlayed: {}, topSpeed: 0 },
+    stats: { rounds: 0, stars: 0, maxMult: 0, played: {}, best: {}, hard3: false, flawless: 0, sessions: {}, dailyCount: 0, duelWins: 0, maxScore: 0, hardPlayed: {}, topSpeed: 0, hits: 0, bestHits: {} },
   };
 }
 
@@ -61,7 +61,7 @@ export function completeProfile(saved) {
   p.stats = { ...fresh.stats, ...saved?.stats };
   p.gear = { ...fresh.gear, ...saved?.gear };
   for (const key of ['highscores', 'badges', 'seen', 'items']) if (!p[key] || typeof p[key] !== 'object') p[key] = {};
-  for (const key of ['played', 'best', 'sessions', 'hardPlayed']) if (!p.stats[key] || typeof p.stats[key] !== 'object') p.stats[key] = {};
+  for (const key of ['played', 'best', 'sessions', 'hardPlayed', 'bestHits']) if (!p.stats[key] || typeof p.stats[key] !== 'object') p.stats[key] = {};
   if (!Array.isArray(p.history)) p.history = [];
   if (!Number.isFinite(p.xp)) p.xp = 0;
   if (!Number.isFinite(p.birthYear)) p.birthYear = null;
@@ -270,7 +270,10 @@ export function recordRound(p, r, categories, day = dateString()) {
     if (r.level === 3) s.hardPlayed[r.gameId] = 1;
     s.maxScore = Math.max(s.maxScore, Math.round(r.score));
     if (r.lives && r.livesLeft === r.lives) s.flawless++;
-    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars });
+    const n = Math.max(0, Math.round(r.hits || 0));
+    s.hits = (s.hits || 0) + n;
+    if (n > (s.bestHits[`${r.gameId}:${r.level}`] || 0)) s.bestHits[`${r.gameId}:${r.level}`] = n;
+    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars, n });
     if (p.history.length > 400) p.history.splice(0, p.history.length - 400);
   }
   // Tagesaufgaben: erledigte melden, bei allen dreien geht die Schatzkiste auf
@@ -304,4 +307,65 @@ export function summarize(p, games) {
       trend: recent == null || earlier == null ? 0 : recent > earlier * 1.08 ? 1 : recent < earlier * 0.92 ? -1 : 0,
     };
   });
+}
+
+/**
+ * Volle Auswertung eines Spielers für die Einrichtung: an welchen Tagen gespielt wurde, Kennzahlen
+ * über alles und je Übung der Verlauf (Runden mit Datum, Punkten, Sternen und Aktionen).
+ * „Aktionen“ sind die gezählten Wechsel, Treffer oder Kontakte einer Runde (erst seit Fassung 115
+ * gespeichert, ältere Runden haben keine). today als Text JJJJ-MM-TT.
+ */
+export function analyze(p, games, today = dateString()) {
+  const history = p.history ?? [];
+  const days = {};
+  for (const h of history) {
+    const d = (days[h.d] ??= { rounds: 0, points: 0, stars: 0, hits: 0 });
+    d.rounds++; d.points += h.s || 0; d.stars += h.st || 0; d.hits += h.n || 0;
+  }
+  const dates = Object.keys(days).sort();
+  // Kalender: die letzten zwölf Wochen, jede Woche von Montag bis Sonntag
+  const end = new Date(`${today}T12:00:00`);
+  const monday = new Date(end); monday.setDate(end.getDate() - ((end.getDay() + 6) % 7) - 11 * 7);
+  const weeks = [];
+  for (let w = 0; w < 12; w++) {
+    const week = [];
+    for (let d = 0; d < 7; d++) {
+      const date = new Date(monday); date.setDate(monday.getDate() + w * 7 + d);
+      const key = dateString(date);
+      week.push({ date: key, future: key > today, ...(days[key] ?? { rounds: 0, points: 0, stars: 0, hits: 0 }) });
+    }
+    weeks.push(week);
+  }
+  const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
+  const perGame = games.map((game) => {
+    const rounds = history.filter((h) => h.g === game.id);
+    const scores = rounds.map((h) => h.s || 0);
+    const counted = rounds.filter((h) => h.n > 0).map((h) => h.n);
+    const first = avg(scores.slice(0, 5)), recent = avg(scores.slice(-5));
+    return {
+      game, rounds,
+      best: scores.length ? Math.max(...scores) : null,
+      first, recent,
+      // Verbesserung: Schnitt der letzten fünf gegenüber den ersten fünf Runden, in Prozent
+      gain: rounds.length >= 6 && first ? Math.round(((recent - first) / first) * 100) : null,
+      bestHits: counted.length ? Math.max(...counted) : null,
+      avgHits: avg(counted.slice(-5)),
+      lastDay: rounds.length ? rounds[rounds.length - 1].d : null,
+    };
+  }).filter((g) => g.rounds.length);
+  return {
+    days, weeks, perGame,
+    totals: {
+      days: dates.length,
+      firstDay: dates[0] ?? null,
+      lastDay: dates[dates.length - 1] ?? null,
+      rounds: history.length,
+      points: history.reduce((n, h) => n + (h.s || 0), 0),
+      stars: history.reduce((n, h) => n + (h.st || 0), 0),
+      hits: history.reduce((n, h) => n + (h.n || 0), 0),
+      streak: p.days?.streak ?? 0,
+      topSpeed: p.stats?.topSpeed ?? 0,
+      maxMult: p.stats?.maxMult ?? 0,
+    },
+  };
 }

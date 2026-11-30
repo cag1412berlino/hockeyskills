@@ -284,3 +284,31 @@ test('Karriere: 30 Stationen, Ziel freischalten, Prüfungen brauchen drei Sterne
   assert.equal(careerState(p, categories).current, 10);
   assert.equal(p.career.done, 10);
 });
+
+test('Auswertung: Trainingstage, Aktionen und Verbesserung je Übung', async () => {
+  const { analyze } = await import('../src/profile.js');
+  const p = newProfile('Test');
+  const games = [{ id: 'taps', name: 'Tippen' }, { id: 'cloud', name: 'Wolke' }];
+  const cats = [{ id: 'x', games }];
+  // sechs Runden an drei Tagen, die Punkte steigen
+  [['2026-11-20', 100, 10], ['2026-11-20', 100, 12], ['2026-11-22', 100, 14], ['2026-11-22', 100, 16], ['2026-11-22', 100, 18], ['2026-11-25', 400, 30]]
+    .forEach(([day, score, hits]) => recordRound(p, { gameId: 'taps', level: 1, score, stars: 1, hits }, cats, day));
+  const a = analyze(p, games, '2026-11-30');
+  assert.equal(a.totals.days, 3);
+  assert.equal(a.totals.rounds, 6);
+  assert.equal(a.totals.hits, 100);
+  assert.equal(a.days['2026-11-22'].rounds, 3);
+  assert.equal(a.perGame.length, 1);
+  const g = a.perGame[0];
+  assert.equal(g.bestHits, 30);
+  assert.equal(g.first, 100);
+  assert.equal(g.recent, 160);
+  assert.equal(g.gain, 60);
+  assert.equal(p.stats.bestHits['taps:1'], 30);
+  // Kalender: zwölf Wochen zu sieben Tagen, heute enthalten, Zukunft markiert
+  assert.equal(a.weeks.length, 12);
+  const flat = a.weeks.flat();
+  assert.equal(flat.find((d) => d.date === '2026-11-22').rounds, 3);
+  assert.equal(flat.find((d) => d.date === '2026-11-30').future, false);
+  assert.equal(flat[flat.length - 1].future, flat[flat.length - 1].date > '2026-11-30');
+});

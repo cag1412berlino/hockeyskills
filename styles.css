@@ -256,15 +256,45 @@ details.more + details.more { margin-top: 0; }
 #custom-games b:first-child { margin-top: 0; }
 #custom-games label { font-size: 14px; color: var(--text-2); cursor: pointer; }
 .table-wrap { overflow-x: auto; }
-#history { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-#history th, #history td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-#history tr:last-child td { border-bottom: 0; }
-#history th:first-child, #history td:first-child { text-align: left; padding-left: 0; }
-#history th:last-child, #history td:last-child { padding-right: 0; }
-#history th { color: var(--muted); font-weight: 500; font-size: 13px; }
-#history td[colspan] { color: var(--muted); padding: 18px 0 4px; }
-#history .up { color: var(--ok); }
-#history .down { color: #ffb38a; }
+/* Auswertung: Kennzahlen, Trainingstage, Übungen */
+.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 20px; }
+.game-detail .tiles { margin: 8px 0 0; }
+.cal-wrap { margin-bottom: 4px; }
+.calendar { display: flex; gap: 4px; align-items: flex-start; }
+.cal-days, .cal-week { display: grid; grid-template-rows: repeat(7, 18px); gap: 4px; }
+.cal-days span { font-size: 12px; line-height: 18px; color: var(--muted); padding-right: 6px; }
+.cal-week i, .cal-legend i { display: block; width: 18px; height: 18px; border-radius: 5px; background: rgba(255, 255, 255, 0.07); }
+/* eine Farbe, heller = mehr Runden */
+.calendar .c1, .cal-legend .c1 { background: #2a4fae; }
+.calendar .c2, .cal-legend .c2 { background: #4f7ff2; }
+.calendar .c3, .cal-legend .c3 { background: #b4cdff; }
+.calendar .cf { background: transparent; }
+.cal-week i:not(.cf):hover { outline: 2px solid #fff; outline-offset: 1px; }
+.cal-legend { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; flex-wrap: wrap; }
+.cal-legend i { width: 14px; height: 14px; border-radius: 4px; }
+.games-list { font-size: 14px; font-variant-numeric: tabular-nums; }
+.game-row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; width: 100%; padding: 10px 0; text-align: right; }
+.game-row > span:first-child { text-align: left; }
+.game-row.head { color: var(--muted); font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--line); }
+button.game-row { min-height: 44px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 10px 0; font-size: 14px; }
+button.game-row:hover { background-color: rgba(255, 255, 255, 0.05); }
+button.game-row > span:first-child { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+button.game-row[aria-expanded="true"] { border-bottom-color: transparent; }
+button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2); }
+.game-row .up { color: var(--ok); }
+.game-row .down { color: #ffb38a; }
+.game-detail { padding: 6px 0 18px; border-bottom: 1px solid var(--line); }
+.score-chart { display: block; width: 100%; max-width: 760px; height: auto; margin-top: 12px; }
+.score-chart .axis { stroke: var(--line); stroke-width: 1; }
+.score-chart .tick { fill: var(--muted); font-size: 12px; font-family: inherit; }
+.score-chart .line { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.score-chart .dot { fill: var(--accent-2); stroke: var(--card); stroke-width: 2; cursor: pointer; }
+.score-chart .dot:hover, .score-chart .dot:focus { fill: #fff; outline: none; }
+.rounds { width: 100%; max-width: 760px; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.rounds th, .rounds td { padding: 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rounds th:first-child, .rounds td:first-child { text-align: left; padding-left: 0; }
+.rounds th { color: var(--muted); font-weight: 500; font-size: 13px; }
+.rounds tr:last-child td { border-bottom: 0; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; font-size: 14px; }
 .keys dt { font-weight: 600; min-width: 34px; padding: 3px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--control-border); text-align: center; color: #fff; }
 .keys dd { margin: 0; color: var(--text-2); align-self: center; }
@@ -301,7 +331,9 @@ details.more + details.more { margin-top: 0; }
   .hero-title { font-size: 28px; }
   button.big { font-size: 20px; padding: 14px 36px; }
   .media { padding: 10px 10px 14px; }
-  .cam-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cam-stats, .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-row { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
+  .game-row > span:nth-child(4) { display: none; }
   input[type=range] { flex: 1 1 140px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {

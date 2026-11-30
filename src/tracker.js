@@ -2,8 +2,9 @@
 // zusammenhängende Flecken bilden, den passendsten Fleck als Ball nehmen.
 
 export const BALL_PRESETS = {
+  // Gelb zuerst: Es hebt sich vom blauen Vereinsdesign am deutlichsten ab (empfohlen).
+  yellow: { name: 'Gelb (empfohlen)', h: 64, hTol: 16, sMin: 0.5, vMin: 0.5, css: '#d8ff00' },
   orange: { name: 'Orange', h: 18, hTol: 14, sMin: 0.5, vMin: 0.45, css: '#ff6a00' },
-  yellow: { name: 'Gelb', h: 64, hTol: 16, sMin: 0.5, vMin: 0.5, css: '#d8ff00' },
   green: { name: 'Grün', h: 115, hTol: 22, sMin: 0.5, vMin: 0.45, css: '#39ff14' },
   pink: { name: 'Pink', h: 325, hTol: 18, sMin: 0.45, vMin: 0.45, css: '#ff2d9b' },
 };
