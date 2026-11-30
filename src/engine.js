@@ -350,16 +350,6 @@ export class Engine {
     this.inverted = !!this.config.inverted;
   }
 
-  /** Rahmen: eine ruhige, durchgezogene weiße Linie rund um das Feld. */
-  drawFrame(ctx) {
-    const f = this.field;
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(8, 8, f.w - 16, f.h - 16, 18);
-    ctx.stroke();
-  }
-
   /** Leuchtschweif und Ring um den Ball: zeigt, dass die Kamera ihn sieht. */
   drawBall(ctx) {
     const { ball, trail } = this;
@@ -453,7 +443,6 @@ export class Engine {
       this.scene.draw(ctx);
       if (ball.visible) this.drawBall(ctx);
       ctx.restore();
-      this.drawFrame(ctx);
       if (this.config.dim > 0) {
         // Projektion abdunkeln: weniger Licht auf dem Ball, falls die Kamera ihn sonst schlecht erkennt
         // (auch im weißen Modus wirklich dunkler, deshalb ohne Umrechnung)
