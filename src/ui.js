@@ -189,6 +189,11 @@ export class DwellButton {
   /** Gibt true zurück, wenn der Button gerade ausgelöst hat. */
   update(dt, ball) {
     const inside = ball.visible && this.contains(ball.x, ball.y);
+    // Wo der Ball auf oder dicht am Aufnäher liegt, wird ein weißer Fleck gemalt (siehe patch).
+    // Geht der Ball dort kurz verloren, bleibt der Fleck noch stehen, damit die Kamera ihn wiederfindet.
+    const reach = this.r + theme.ballRadius * 2.5;
+    if (ball.visible) this.under = Math.hypot(ball.x - this.x, ball.y - this.y) < reach ? { x: ball.x, y: ball.y, t: 1.5 } : null;
+    else if (this.under && (this.under.t -= dt) <= 0) this.under = null;
     if (!this.armed) {
       if (!inside) this.armed = true;
       return false;
@@ -232,6 +237,18 @@ export class DwellButton {
       ctx.lineWidth = Math.max(4, r * 0.06);
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
+    }
+    if (this.under) {
+      // Farbiges Licht verfälscht die Ballfarbe für die Kamera (auf Blau ging der Ball verloren):
+      // Unter dem Ball bleibt der Aufnäher deshalb weiß – weißes Licht zeigt den Ball, wie er ist.
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.arc(this.under.x, this.under.y, theme.ballRadius * 1.8, 0, Math.PI * 2);
+      pauseLight(() => { ctx.fillStyle = '#ffffff'; ctx.fill(); });
+      ctx.restore();
     }
     if (this.progress > 0) {
       // Fortschritt: ein grüner Bogen läuft einmal um den Aufnäher

@@ -3,7 +3,7 @@
 // Spiele rechnen in "Feld-Einheiten": Das Spielfeld ist immer 1000 hoch und
 // field.w breit (1000 beim Quadrat, breiter bei voller Projektionsfläche).
 import { theme, glow, noGlow, star } from './ui.js';
-import { THEMES, Floor, safeHue, LIGHT_WORLD } from './themes.js';
+import { THEMES, Floor, safeHue, LIGHT_WORLD, hueGap, ballKey } from './themes.js';
 import { guardContext, setLight, pauseLight } from './colorguard.js';
 
 /**
@@ -32,6 +32,7 @@ export function trailColors(look) {
 export function setFieldMeters(meters) {
   METERS = meters || 2;
   BALL_RADIUS = Math.round(70 / Math.max(1, meters));
+  theme.ballRadius = BALL_RADIUS;
   // Ziele, Tore und Zonen sind für ein Feld von 1,5 m Höhe gemacht. Auf größeren Feldern wären sie
   // in echt riesig – deshalb werden sie im Spiel kleiner, damit sie in Zentimetern etwa gleich bleiben.
   SIZE = Math.max(0.5, Math.min(1, 1.5 / Math.max(1, meters)));
@@ -294,9 +295,21 @@ export class Engine {
   drawBackdrop(ctx) {
     const img = this.backdrop, f = this.field;
     if (!this.scene?.backdrop || !img?.complete || !img.naturalWidth) return false;
+    // Wiese und Wege des Bilds liegen farblich nah an gelben, grünen und orangen Bällen. Dann wird das
+    // Bild grau gezeigt, damit die Kamera nichts davon mit dem Ball verwechselt. Einmal vorbereiten.
+    const grey = hueGap(95) < 75 || hueGap(25) < 50;
+    const key = `${ballKey()}|${grey}|${img.src}`;
+    if (this.backdropKey !== key) {
+      const c = this.backdropCanvas ??= document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d');
+      g.filter = grey ? 'grayscale(1)' : 'none';
+      g.drawImage(img, 0, 0);
+      this.backdropKey = key;
+    }
     const k = Math.max(f.w / img.naturalWidth, f.h / img.naturalHeight);
     const w = img.naturalWidth * k, h = img.naturalHeight * k;
-    ctx.drawImage(img, (f.w - w) / 2, (f.h - h) / 2, w, h);
+    ctx.drawImage(this.backdropCanvas, (f.w - w) / 2, (f.h - h) / 2, w, h);
     pauseLight(() => {
       ctx.fillStyle = this.inverted ? 'rgba(255,255,255,0.72)' : 'rgba(4,9,26,0.66)';
       ctx.fillRect(0, 0, f.w, f.h);
