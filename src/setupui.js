@@ -7,7 +7,11 @@ export function initTabs() {
   const tabs = [...document.querySelectorAll('[data-tab]')];
   const panels = [...document.querySelectorAll('[data-panel]')];
   const show = (id) => {
-    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === id));
+    for (const t of tabs) {
+      t.setAttribute('aria-selected', String(t.dataset.tab === id));
+      // schmale Bildschirme: der gewählte Reiter bleibt in der Leiste sichtbar
+      if (t.dataset.tab === id) t.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
     for (const p of panels) p.hidden = p.dataset.panel !== id;
     try { localStorage.setItem(KEY, id); } catch { /* ohne Speicher geht es auch */ }
   };

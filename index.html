@@ -21,10 +21,10 @@
           <p class="tagline">Hockey-Training mit Beamer, Kamera und Ball</p>
         </div>
         <ul id="checklist" class="chips" aria-label="Stand der Einrichtung"></ul>
-        <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)"><span class="ico">⛶</span><span class="lbl">Vollbild</span></button>
+        <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Vollbild</span></button>
       </header>
 
-      <nav class="tabs" role="tablist">
+      <nav class="tabs" role="tablist" aria-label="Bereiche">
         <button role="tab" data-tab="start">Start</button>
         <button role="tab" data-tab="setup">Einrichten</button>
         <button role="tab" data-tab="players">Spieler</button>
@@ -38,7 +38,6 @@
       <section class="tab-panel" data-panel="start">
         <div class="start-grid">
           <div class="card hero">
-            <p class="eyebrow">Training</p>
             <h2 class="hero-title">Bereit, <span id="start-player">los</span>?</h2>
             <p class="lead" id="start-note">Einmal einrichten, dann nur noch spielen.</p>
             <div class="actions">
@@ -51,7 +50,7 @@
             </div>
           </div>
           <div class="card steps-card">
-            <p class="eyebrow">So geht's</p>
+            <header class="card-head"><h3>So geht’s</h3></header>
             <ol class="howsteps">
               <li><b>Aufbauen</b><span>Beamer wirft das Feld auf den Boden, die Kamera schaut darauf.</span></li>
               <li><b>Einrichten</b><span>Kamera, Ball und Feld – einmalig, rund zwei Minuten.</span></li>
@@ -64,8 +63,7 @@
           <p class="caption">Klick auf die Animation: nächster Schritt.</p>
         </div>
         <div class="card privacy">
-          <p class="eyebrow">Datenschutz</p>
-          <h3>Alles bleibt auf diesem Gerät</h3>
+          <header class="card-head"><h3>Alles bleibt auf diesem Gerät</h3><span class="muted">Datenschutz</span></header>
           <ul class="tips">
             <li>Die App läuft <b>komplett im Browser</b>. Sie schickt nichts ins Internet – <b>weder Namen noch Kamerabilder noch Spielstände</b>. Beim TC Blau-Weiss kommt nichts an, auch sonst bei niemandem.</li>
             <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme oder ein Foto startet (Fehlersuche), landet die Datei im eigenen Download-Ordner.</li>
@@ -212,7 +210,7 @@
           </div>
 
           <aside class="card preview-card">
-            <p class="eyebrow">Kamerabild</p>
+            <header class="card-head"><h3>Kamerabild</h3></header>
             <canvas id="preview" width="480" height="270"></canvas>
             <p id="track-status" class="status">Kamera ist aus.</p>
             <ul id="cam-stats" class="cam-stats" hidden></ul>
