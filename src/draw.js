@@ -5,6 +5,7 @@ export const theme = {
   px: 1, // Bildschirm-Pixel pro Feld-Einheit (für den Leuchteffekt)
   glow: 1, // Stärke des Leuchtens, 0 = aus (die App nimmt es zurück, wenn das Bild ruckelt)
   world: 'space', // aktuelle Themenwelt: bestimmt, wie Wesen und Sammelstücke aussehen
+  figures: 'classic', // Figuren im Spiel: 'classic' = Kugeln und Sterne, 'garden' = Blumen und Schmetterlinge
   ballRadius: 35, // Ballradius in Feld-Einheiten (die Engine trägt den aktuellen Wert ein)
 };
 

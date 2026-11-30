@@ -43,7 +43,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
     practice: () => false,
     palette: () => paletteFor(),
     /** Die bunten Spielfarben der gerade gezeigten Themenwelt. */
-    worldPalette: () => worldPalette(engine.theme),
+    worldPalette: () => worldPalette(engine.theme, config.figures),
     /** Farbe des Schwerpunkts, zu dem eine Übung (oder der Schwerpunkt selbst) gehört; sonst null. */
     accentOf: (x) => {
       // auch für Abwandlungen einer Übung (z. B. Tricks-Dauertraining), die dieselbe id tragen

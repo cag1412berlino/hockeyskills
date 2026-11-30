@@ -36,7 +36,60 @@ export function eyes(ctx, x, y, r, lookX, lookY, angry = false) {
 }
 
 /** Leuchtende Kugel mit weichem Verlauf, Randlicht und Glanz; mit look = {x, y} bekommt sie Augen. */
+/** Verspielt: Blume mit sechs runden Blütenblättern in der Farbe color und heller Mitte (mit Augen, wenn sie schaut). */
+export function flower(ctx, x, y, r, color, look = null) {
+  const sway = Math.sin(performance.now() / 600 + x * 0.01) * 0.12;
+  ctx.fillStyle = color;
+  for (let i = 0; i < 6; i++) {
+    const a = sway + (i * Math.PI) / 3;
+    ctx.beginPath();
+    ctx.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.46, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  if (look) eyes(ctx, x, y + r * 0.02, r * 0.62, look.x, look.y);
+}
+
+/** Verspielt: Schmetterling, der mit den Flügeln schlägt. */
+export function butterfly(ctx, x, y, r, color, look = null) {
+  const flap = 0.5 + 0.5 * Math.abs(Math.sin(performance.now() / 140 + x * 0.02));
+  ctx.save();
+  ctx.translate(x, y);
+  for (const side of [-1, 1]) {
+    // oberer und unterer Flügel
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(side * r * 0.5 * flap, -r * 0.22, r * 0.52 * flap, r * 0.62, side * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = tone(color, 74);
+    ctx.beginPath();
+    ctx.ellipse(side * r * 0.4 * flap, r * 0.44, r * 0.38 * flap, r * 0.4, side * -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    // weißer Tupfen
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(side * r * 0.56 * flap, -r * 0.3, r * 0.14 * flap, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Körper und Fühler
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(3, r * 0.16);
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.5); ctx.lineTo(0, r * 0.62); ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, r * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.5); ctx.quadraticCurveTo(-r * 0.12, -r * 0.9, -r * 0.3, -r * 0.95);
+  ctx.moveTo(0, -r * 0.5); ctx.quadraticCurveTo(r * 0.12, -r * 0.9, r * 0.3, -r * 0.95);
+  ctx.stroke();
+  ctx.restore();
+  if (look) eyes(ctx, x, y - r * 0.3, r * 0.4, look.x, look.y);
+}
+
 export function orb(ctx, x, y, r, color, look = null) {
+  if (theme.figures === 'garden') return flower(ctx, x, y, r, color, look);
   const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.34, r * 0.05, x, y, r);
   g.addColorStop(0, tone(color, 84));
   g.addColorStop(0.35, tone(color, 62));
@@ -98,6 +151,7 @@ export function hazard(ctx, x, y, r, rot = 0, look = null) {
  * im Nachtwald ein Glühkäfer. Der Körper ist immer eine Kugel mit Radius r in der Farbe color.
  */
 export function creature(ctx, x, y, r, color, look = null, time = 0) {
+  if (theme.figures === 'garden') return butterfly(ctx, x, y, r * 1.15, color, look);
   const light = tone(color, 74), dark = tone(color, 34);
   ctx.lineCap = 'round';
   if (theme.world === 'sea') {
@@ -159,6 +213,7 @@ export function creature(ctx, x, y, r, color, look = null, time = 0) {
  * Kristall (Eis) oder Blüte (Nachtwald). rot dreht bzw. bewegt es.
  */
 export function collectible(ctx, x, y, r, color, rot = 0) {
+  if (theme.figures === 'garden') return butterfly(ctx, x, y, r * 1.2, color);
   if (theme.world === 'sea') {
     // Muschel: Fächer mit Rillen
     ctx.beginPath();

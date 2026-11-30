@@ -213,7 +213,8 @@ export class PlayScene {
       // Serien knallen: erst Glut am Ball, dann Feuerwerk, bei x4 schlägt eine Feuerwand hoch
       const f = this.app.engine.field, b = this.app.engine.ball;
       if (mult === 2 && b?.visible) this.show.sparkle(b.x, b.y, 'ember', 26, 90);
-      if (mult === 3) this.show.fireworks(f, 4);
+      const playful = this.app.config?.figures === 'garden';
+      if (mult === 3) { if (playful) this.show.rainbow(3); else this.show.fireworks(f, 4); }
       if (mult >= 4) { this.show.burn(1.4); this.show.fireworks(f, 6); }
       if (mult === 3) this.shoutOnce('streak3');
       if (mult >= 4) {
@@ -308,6 +309,7 @@ export class PlayScene {
       this.flash = 1;
       this.celebrate();
       this.show.fireworks(this.app.engine.field, 7);
+      if (this.app.config?.figures === 'garden') this.show.rainbow(4);
       this.shoutOnce('record');
     }
     this.flash = Math.max(0, this.flash - dt * 2.5);

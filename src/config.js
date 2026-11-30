@@ -19,6 +19,7 @@ const defaults = () => ({
   current: null,        // id des aktiven Profils
   voice: true,          // Sprachansagen
   music: true,          // Hintergrundmusik
+  figures: 'classic',   // Figuren im Spiel: 'classic' = Kugeln und Sterne, 'garden' = verspielt (Blumen, Schmetterlinge, Regenbogen)
   skin: 'club',         // Aussehen: 'club' = Blau-Weiss-Vereinsdesign, 'classic' = bunte Themenwelten
   theme: 'auto',        // Themenwelt (nur Skin 'classic'): 'auto' wechselt je Runde
   demos: true,          // neue Übungen kurz vormachen

@@ -37,6 +37,16 @@ export function safeHue(h) {
   return (ballHue + (d >= 0 ? moved : -moved) + 360) % 360;
 }
 
+/**
+ * n Regenbogenfarben, gleichmäßig über alle Farbtöne verteilt, die weit genug von der Ballfarbe weg
+ * sind. Bei gelbem Ball reicht der Bogen so von Grün über Blau und Violett bis Pink, statt dass
+ * mehrere Bänder auf denselben Ton zusammenfallen.
+ */
+export function rainbowHues(n = 6) {
+  const from = ZONE + 8, span = 360 - 2 * from;
+  return Array.from({ length: n }, (_, i) => (ballHue + from + (i * span) / (n - 1)) % 360);
+}
+
 /** Kräftige Spielfarbe zu einem Farbton (für Figuren und Kanten). */
 export const bright = (h) => `hsl(${Math.round(safeHue(h))} 90% 58%)`;
 
@@ -347,6 +357,8 @@ export const THEMES = {
     flat: true,
     hues: [214, 200, 228, 190],
     palette: () => ['hsl(214 100% 62%)', '#ffffff', 'hsl(198 95% 68%)', 'hsl(228 85% 76%)'],
+    // Verspielte Figuren (Blumen, Schmetterlinge) sind bunt – der Boden bleibt dunkel und ruhig
+    gardenPalette: () => [330, 48, 280, 140].map(bright),
     step: 70,
     paint(ctx, f) {
       ctx.fillStyle = 'hsl(224 70% 6%)';
@@ -434,8 +446,9 @@ export function randomTheme() {
 }
 
 /** Die vier Spielfarben einer Welt, an die Ballfarbe angepasst. */
-export function worldPalette(id) {
+export function worldPalette(id, figures = 'classic') {
   const world = THEMES[id] ?? THEMES.space;
+  if (figures === 'garden') return (THEMES.club.gardenPalette)();
   return world.palette ? world.palette() : world.hues.map(bright);
 }
 

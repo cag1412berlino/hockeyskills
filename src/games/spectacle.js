@@ -5,7 +5,7 @@
 // Kamera-Regel: Alle kräftigen Farben laufen durch safeHue und halten so Abstand zur Ballfarbe.
 // Was über das ganze Bild geht, lässt um den Ball ein Loch frei, damit kein farbiges Licht auf ihn fällt.
 import { BALL_RADIUS } from '../engine.js';
-import { safeHue, hueGap } from '../themes.js';
+import { safeHue, hueGap, rainbowHues } from '../themes.js';
 import { glow, noGlow, star, text } from '../ui.js';
 
 const TAU = Math.PI * 2;
@@ -196,6 +196,8 @@ export class Show {
     this.burnTotal = 1;
     this.boost = 0;     // Sekunden Turbo (Speedlinien)
     this.rockets = [];  // Feuerwerk, das noch zündet
+    this.bow = 0;       // Sekunden Regenbogen
+    this.bowTotal = 1;
     this.time = 0;
   }
 
@@ -231,6 +233,11 @@ export class Show {
     this.burning = this.burnTotal = seconds;
   }
 
+  /** Ein Regenbogen spannt sich über das Feld und verblasst wieder. */
+  rainbow(seconds = 3) {
+    this.bow = this.bowTotal = seconds;
+  }
+
   /** Feuerwerk: n Raketen, die kurz nacheinander zünden. */
   fireworks(field, n = 5) {
     for (let i = 0; i < n; i++) {
@@ -254,6 +261,7 @@ export class Show {
     this.time += dt;
     this.burning = Math.max(0, this.burning - dt);
     this.boost = Math.max(0, this.boost - dt);
+    this.bow = Math.max(0, this.bow - dt);
     for (const c of this.chunks) {
       c.age += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 1300 * dt; c.rot += c.spin * dt;
     }
@@ -279,7 +287,7 @@ export class Show {
   }
 
   get busy() {
-    return this.burning > 0 || this.chunks.length > 0 || this.sparks.length > 0 || this.boost > 0;
+    return this.burning > 0 || this.chunks.length > 0 || this.sparks.length > 0 || this.boost > 0 || this.bow > 0;
   }
 
   draw(ctx, field, ball) {
@@ -299,6 +307,29 @@ export class Show {
         ctx.lineWidth = 2 + wobble(i, 3) * 3;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 90 + wobble(i, 4) * 80); ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // Regenbogen: sechs Bögen, die sich von links nach rechts aufspannen und dann verblassen.
+    // Die Farben laufen durch den Farbschutz; der Bogen nahe am Ball wird ausgelassen.
+    if (this.bow > 0) {
+      const k = 1 - this.bow / this.bowTotal;
+      const grow = Math.min(1, k / 0.35), fade = Math.min(1, this.bow / 0.6);
+      // groß und am Rand entlang, damit die Mitte des Felds zum Spielen frei bleibt
+      const cx = field.w / 2, cy = field.h * 1.06, R = Math.min(field.w * 0.495, field.h * 0.98), band = 22;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = band;
+      rainbowHues(6).reverse().forEach((hue, i) => {
+        const r = R - i * band;
+        const dist = keep ? Math.abs(Math.hypot(keep.x - cx, keep.y - cy) - r) : Infinity;
+        if (dist < keep?.r) return;
+        ctx.strokeStyle = `hsl(${Math.round(hue)} 95% 58%)`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, Math.PI, Math.PI + Math.PI * grow);
+        ctx.stroke();
+      });
       ctx.restore();
     }
 

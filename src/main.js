@@ -11,6 +11,7 @@ import { createApp } from './app.js';
 import { MenuScene } from './scenes.js';
 import { THEMES, THEME_IDS, randomTheme, setBallHue, setClubLogo } from './themes.js';
 import { loadClub } from './idle.js';
+import { theme } from './draw.js';
 import { VERSION } from './version.js';
 import { initTabs } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
@@ -277,6 +278,7 @@ function refreshSetup() {
   $('#skin').value = config.skin || 'classic';
   $('#theme-field').hidden = config.skin === 'club';
   $('#skin-note').hidden = config.skin !== 'club';
+  $('#figures').value = config.figures || 'classic';
   playersPanel.render();
   const c = config.calib;
   $('#calib-status').textContent = !c
@@ -730,6 +732,12 @@ function buildSetup() {
     engine.theme = worldNow();
   };
   // Design: bunte Themenwelten oder Blau-Weiss-Vereinsdesign
+  $('#figures').onchange = (e) => {
+    config.figures = e.target.value;
+    theme.figures = config.figures;
+    saveConfig();
+    app.menu();
+  };
   $('#skin').onchange = (e) => {
     config.skin = e.target.value;
     saveConfig();
@@ -962,6 +970,7 @@ for (const weight of [400, 500, 600]) document.fonts?.load(`${weight} 20px "Fred
 if (config.calib && !calibOk(config.calib)) { config.calib = null; saveConfig(); } // verunglückte alte Kalibrierung verwerfen
 setBallHue(config.ball.h, config.ball.hTol);
 setFieldMeters(config.fieldMeters);
+theme.figures = config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
 loadClub(); // Spielplan und Tabellenstand für den Leerlauf
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
 $('#version').textContent = `Version ${VERSION}`;
