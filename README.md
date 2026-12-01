@@ -377,6 +377,16 @@ Unter Hilfe → „Beamer einstellen“ steht eine Schritt-für-Schritt-Anleitun
 
 Für diese Kategorie liegt eine Bande (Brett, umgedrehte Turnbank, Kantholz) quer am **oberen Rand** des Lichtbilds, am besten mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht. Wie breit die Bande ist (ganze Breite, zwei Drittel, halbe Breite, ein Drittel – jeweils mittig), stellt man unter Einrichten → Feinabstimmung → „Bande“ ein. Den Anschlag erkennt die App daran, dass der Ball nach oben läuft, dicht an den oberen Rand kommt und zurückläuft; dabei misst sie, wo er angeschlagen hat, von wo der Pass kam und wie hart er war. Die meisten Spiele verlangen, dass der Pass von hinter der gestrichelten Passlinie kommt. Weil man eine Bande braucht, kommen diese Spiele nicht in Training, Duell, Karriere, „Heute“ und den Tagesaufgaben vor – nur über das Menü.
 
+## Eigener Server bei Hetzner
+
+Im Ordner `deploy/` liegt alles für einen eigenen Server unter `hockeyacademy.tc1899.de`:
+
+1. In der Hetzner Cloud Console einen Server anlegen: Ubuntu 24.04, Typ CX22, Firewall mit Ports 22, 80 und 443. Ins Feld **„Cloud config“** den Inhalt von `deploy/hetzner-cloud-init.yaml` einfügen.
+2. Beim Domain-Anbieter von `tc1899.de` einen A-Eintrag `hockeyacademy` → IPv4 des Servers (und einen AAAA-Eintrag → IPv6) anlegen.
+3. Ein paar Minuten warten: Der Server installiert Caddy und die App selbst und holt das HTTPS-Zertifikat, sobald die Domain auf ihn zeigt. Alle 10 Minuten zieht er den neuesten Stand (auch den täglichen Spielplan) von GitHub.
+
+Spielerdaten liegen je Adresse im Browser: vor dem Umzug unter „Spieler → Sichern“ eine Sicherung ziehen und auf der neuen Adresse laden.
+
 ## Datenschutz
 
 Auf der Startseite steht ein Hinweis „Alles bleibt auf diesem Gerät“. Das stimmt technisch so: Die App schickt keine Daten ins Internet (kein Server, keine Analyse, keine externen Schriften). Das Kamerabild wird nur im Browser ausgewertet und nicht gespeichert; Aufnahme und Foto (Fehlersuche) landen nur, wenn man sie selbst startet, im eigenen Download-Ordner. Namen und Spielstände liegen im Speicher dieses Browsers (localStorage) auf diesem Gerät. Beim TC Blau-Weiss kommt nichts an. Nur die App selbst wird einmal von GitHub Pages geladen.

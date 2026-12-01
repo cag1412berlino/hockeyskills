@@ -1,0 +1,10 @@
+# Webserver für die Skill Academy. Caddy holt das HTTPS-Zertifikat selbst (ohne HTTPS keine Kamera).
+hockeyacademy.tc1899.de {
+	root * /srv/hockeyskills
+	encode gzip
+	header /sw.js Cache-Control "no-cache"
+	# Werkzeuge, Tests und Git-Daten nicht ausliefern
+	@intern path /.git/* /.github/* /tools/* /tests/* /deploy/*
+	respond @intern 404
+	file_server
+}
