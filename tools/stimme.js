@@ -31,9 +31,32 @@ if (existsSync(join(root, '.env'))) {
 
 const VOICE = {
   id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TNjZEcp', // Roger – Laid-Back, Casual, Resonant
-  model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
+  model: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
+
+/**
+ * Prüft, ob die eingestellte Stimme im ElevenLabs-Konto verfügbar ist. Wenn nicht, wird eine Stimme
+ * aus dem Konto genommen: zuerst eine mit dem Namen aus ELEVENLABS_VOICE_NAME (Standard "Roger"),
+ * sonst eine deutsche, sonst die erste. So scheitert die Aufnahme nicht an einer fehlenden Stimme.
+ */
+async function resolveVoice(key) {
+  const get = async (path) => {
+    const res = await fetch(`https://api.elevenlabs.io${path}`, { headers: { 'xi-api-key': key } });
+    return { ok: res.ok, status: res.status, body: res.ok ? await res.json() : await res.text() };
+  };
+  if ((await get(`/v1/voices/${VOICE.id}`)).ok) return;
+  if (process.env.ELEVENLABS_VOICE_ID) throw new Error(`Stimme ${VOICE.id} (ELEVENLABS_VOICE_ID) gibt es in diesem Konto nicht.`);
+  const list = await get('/v1/voices');
+  if (!list.ok) throw new Error(`Stimme ${VOICE.id} nicht gefunden, und die Stimmenliste ist nicht lesbar (${list.status}). ELEVENLABS_VOICE_ID setzen oder dem Schlüssel das Recht "Voices: Read" geben.`);
+  const voices = list.body.voices ?? [];
+  if (!voices.length) throw new Error('Im ElevenLabs-Konto ist keine Stimme verfügbar.');
+  const want = (process.env.ELEVENLABS_VOICE_NAME || 'Roger').toLowerCase();
+  const german = (v) => /german|deutsch|\bde\b/i.test(JSON.stringify([v.labels, v.verified_languages ?? []]));
+  const pick = voices.find((v) => v.name?.toLowerCase().startsWith(want)) ?? voices.find(german) ?? voices[0];
+  console.log(`Stimme ${VOICE.id} nicht verfügbar – nehme "${pick.name}" (${pick.voice_id}).`);
+  VOICE.id = pick.voice_id;
+}
 
 /** Alle Ansagen, die die App machen kann (soweit ohne Namen und Zahlen vorhersehbar). */
 async function collect() {
@@ -132,6 +155,8 @@ async function record(text, key) {
 }
 
 const lines = await collect();
+const key = process.env.ELEVENLABS_API_KEY;
+if (key && !args.has('--liste')) await resolveVoice(key);
 mkdirSync(out, { recursive: true });
 const index = Object.fromEntries(lines.map((t) => [t, fileName(t)]));
 // Bisherige Aufnahmen behalten (gleiche Stimme, gleiches Modell), außer beim Aufräumen
@@ -147,7 +172,6 @@ if (args.has('--liste')) {
   process.exit(0);
 }
 
-const key = process.env.ELEVENLABS_API_KEY;
 if (missing.length && !key) {
   console.error('ELEVENLABS_API_KEY fehlt (Umgebungsvariable oder .env).');
   process.exit(1);
@@ -162,7 +186,8 @@ for (const [i, text] of missing.entries()) {
     failed++;
     delete index[text];
     console.error(`Fehler bei "${text}": ${e.message}`);
-    if (/40[13]/.test(e.message)) break; // Schlüssel falsch oder Guthaben leer: nicht weiter versuchen
+    // Schlüssel falsch, Guthaben leer, Stimme oder Modell unbekannt: nicht weiter versuchen
+    if (/ElevenLabs (401|403|404)|model/i.test(e.message)) break;
   }
 }
 
