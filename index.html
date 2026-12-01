@@ -376,7 +376,15 @@
 
   <!-- ===================== Begrüßungsseite ===================== -->
   <div id="welcome" hidden>
-    <section class="w-hero">
+    <nav class="w-nav" aria-label="Abschnitte der Seite">
+      <a class="w-nav-home" href="#w-top">TC Blau-Weiss 1899</a>
+      <a href="#w-ablauf">So funktioniert es</a>
+      <a href="#w-spende">Spenden</a>
+      <button class="primary w-enter">Zur App</button>
+    </nav>
+
+    <section class="w-hero" id="w-top">
+      <div class="w-hero-bg" aria-hidden="true"></div>
       <div class="w-inner w-brand">
         <img class="w-logo" alt="Vereinslogo" hidden>
         <div>
@@ -393,20 +401,18 @@
       </div>
     </section>
 
-    <section class="w-section">
-      <div class="w-inner w-split">
-        <div>
-          <h2>So funktioniert es</h2>
-          <ol class="howsteps">
-            <li><b>Aufbauen</b><span>Beamer auf den Boden richten, Webcam darauf, Laptop dazu.</span></li>
-            <li><b>Einrichten</b><span>Einmalig, rund zwei Minuten.</span></li>
-            <li><b>Spielen</b><span>Der Ball ist die Steuerung. <span id="w-count"></span></span></li>
-          </ol>
+    <section class="w-film" id="w-ablauf">
+      <div class="w-film-pin">
+        <div class="w-inner w-film-grid">
+          <div class="w-film-text">
+            <h2>So funktioniert es</h2>
+            <ol class="w-steps" id="w-steps"></ol>
+            <p class="w-note" id="w-count"></p>
+          </div>
+          <figure class="w-media">
+            <canvas id="howto" width="880" height="500" aria-label="Animation: Der Beamer wirft das Spielfeld auf den Boden, die Kamera erkennt den Ball, der Laptop rechnet und der Beamer zeichnet das Spiel."></canvas>
+          </figure>
         </div>
-        <figure class="w-media">
-          <canvas id="howto" width="880" height="500" aria-label="Animation: Der Beamer wirft das Spielfeld auf den Boden, die Kamera erkennt den Ball, der Laptop rechnet und der Beamer zeichnet das Spiel."></canvas>
-          <figcaption>Klick auf die Animation: nächster Schritt.</figcaption>
-        </figure>
       </div>
     </section>
 

@@ -16,7 +16,7 @@ import { initWelcome } from './welcome.js';
 import { VERSION } from './version.js';
 import { initTabs } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
-import { startHowTo } from './howto.js';
+import { startHowTo, HOWTO_TEXT } from './howto.js';
 import { Recorder, saveSnapshot, MAX_SECONDS } from './recorder.js';
 import { RecognitionTest, STILL_SECONDS, MOVE_SECONDS } from './trackingtest.js';
 
@@ -948,8 +948,10 @@ window.addEventListener('unhandledrejection', (e) => reportError(e.reason));
 
 // Begrüßungsseite: Erklärung und Spendenaufruf, vor der App (einmal je Sitzung)
 let logoReady = () => {};
-const openWelcome = initWelcome({ categories: app.menuCategories ?? app.categories, logo: new Promise((done) => { logoReady = done; }) });
-$('#btn-about').onclick = openWelcome;
+let welcome = null;
+const howto = startHowTo($('#howto'), { onStep: (i) => welcome?.mark(i) });
+welcome = initWelcome({ categories: app.menuCategories ?? app.categories, logo: new Promise((done) => { logoReady = done; }), howto, steps: HOWTO_TEXT });
+$('#btn-about').onclick = welcome.open;
 
 // Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
 engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
@@ -987,7 +989,6 @@ voice.enabled = config.voice;
 music.enabled = config.music;
 buildSetup();
 app.menu();
-startHowTo($('#howto'));
 showSetup(true);
 engine.start();
 if (SIM) {

@@ -315,31 +315,56 @@ export function drawHowTo(ctx, step, t, time = t) {
 }
 
 export const HOWTO_STEPS = STEPS.length;
+/** Überschrift und Erklärzeile je Schritt (für die Begrüßungsseite, die sie neben der Animation zeigt). */
+export const HOWTO_TEXT = STEPS.map(({ title, sub }) => ({ title, sub }));
 
-/** Startet die Animation auf einer Zeichenfläche. Sie pausiert von selbst, solange sie nicht zu sehen ist. */
-export function startHowTo(canvas) {
+/**
+ * Startet die Animation auf einer Zeichenfläche. Sie pausiert von selbst, solange sie nicht zu sehen ist.
+ * Liefert eine Steuerung: drive(p) koppelt den Ablauf an einen Fortschritt 0..1 (z. B. die Scrollposition),
+ * release() lässt sie wieder von selbst laufen, go(i) springt zu einem Schritt. onStep meldet Schrittwechsel.
+ */
+export function startHowTo(canvas, { onStep = null } = {}) {
   const ctx = canvas.getContext('2d');
   let step = 0, t = 0, time = 0, last = 0;
+  let driven = null;  // { step, t }, solange der Ablauf von außen gesteuert wird
+  let shown = -1;
   const fit = () => {
     // so fein wie die Anzeige: Bildschirmdichte mal Vergrößerung der Zeichenfläche auf der Seite
-    const shown = canvas.clientWidth || W;
-    const scale = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, shown / W));
+    const width = canvas.clientWidth || W;
+    const scale = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, width / W));
     canvas.width = W * scale; canvas.height = H * scale;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
   };
   fit();
   window.addEventListener('resize', fit);
   let seen = canvas.clientWidth;
-  canvas.addEventListener('click', () => { step = (step + 1) % STEPS.length; t = 0; });
+  canvas.addEventListener('click', () => { if (!driven) { step = (step + 1) % STEPS.length; t = 0; } });
   const frame = (now) => {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000 || 0);
     last = now;
     if (!canvas.offsetParent) return; // unsichtbar (Spiel läuft oder zugeklappt)
     if (canvas.clientWidth !== seen) { seen = canvas.clientWidth; fit(); } // Reiter gewechselt: Größe jetzt bekannt
-    t += dt; time += dt;
+    time += dt;
+    if (driven) {
+      // gesteuert: ohne Textband, den Text zeigt die Seite daneben
+      drawStep(ctx, driven.step, driven.t, time);
+      if (driven.step !== shown) onStep?.((shown = driven.step));
+      return;
+    }
+    t += dt;
     if (t >= STEPS[step].t) { step = (step + 1) % STEPS.length; t = 0; }
     drawHowTo(ctx, step, t, time);
+    if (step !== shown) onStep?.((shown = step));
   };
   requestAnimationFrame(frame);
+  return {
+    drive(p) {
+      const x = Math.max(0, Math.min(0.9999, p)) * STEPS.length;
+      const i = Math.floor(x);
+      driven = { step: i, t: (x - i) * STEPS[i].t };
+    },
+    release() { if (driven) { step = driven.step; t = driven.t; driven = null; } },
+    go(i) { step = ((i % STEPS.length) + STEPS.length) % STEPS.length; t = 0; },
+  };
 }
