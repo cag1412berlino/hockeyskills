@@ -321,17 +321,22 @@ export function startHowTo(canvas) {
   const ctx = canvas.getContext('2d');
   let step = 0, t = 0, time = 0, last = 0;
   const fit = () => {
-    const scale = Math.min(2, window.devicePixelRatio || 1);
+    // so fein wie die Anzeige: Bildschirmdichte mal Vergrößerung der Zeichenfläche auf der Seite
+    const shown = canvas.clientWidth || W;
+    const scale = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, shown / W));
     canvas.width = W * scale; canvas.height = H * scale;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
   };
   fit();
+  window.addEventListener('resize', fit);
+  let seen = canvas.clientWidth;
   canvas.addEventListener('click', () => { step = (step + 1) % STEPS.length; t = 0; });
   const frame = (now) => {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000 || 0);
     last = now;
     if (!canvas.offsetParent) return; // unsichtbar (Spiel läuft oder zugeklappt)
+    if (canvas.clientWidth !== seen) { seen = canvas.clientWidth; fit(); } // Reiter gewechselt: Größe jetzt bekannt
     t += dt; time += dt;
     if (t >= STEPS[step].t) { step = (step + 1) % STEPS.length; t = 0; }
     drawHowTo(ctx, step, t, time);

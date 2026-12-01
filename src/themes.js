@@ -385,9 +385,11 @@ function watermark(ctx, f, alpha) {
   if (!clubLogo?.complete || !clubLogo.naturalWidth) return;
   if (!greyLogo) {
     // einmal in Grau umrechnen und merken
-    const size = 720, k = size / Math.max(clubLogo.naturalWidth, clubLogo.naturalHeight);
+    // groß genug für feine Auflösung: das Wasserzeichen füllt fast die ganze Feldhöhe
+    const size = 1500, k = size / Math.max(clubLogo.naturalWidth, clubLogo.naturalHeight);
     greyLogo = Object.assign(document.createElement('canvas'), { width: Math.round(clubLogo.naturalWidth * k), height: Math.round(clubLogo.naturalHeight * k) });
     const g = greyLogo.getContext('2d');
+    g.imageSmoothingQuality = 'high';
     g.filter = 'grayscale(1)';
     g.drawImage(clubLogo, 0, 0, greyLogo.width, greyLogo.height);
   }

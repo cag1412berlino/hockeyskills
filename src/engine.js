@@ -56,11 +56,12 @@ export function predict(pos, vel, seconds, limit = 150) {
   const k = d > limit ? limit / d : 1;
   return { x: pos.x + dx * k, y: pos.y + dy * k };
 }
-// Qualitätsstufen: höchste Bildhöhe in Pixeln und Stärke des Leuchtens. Leuchten bei hoher Auflösung
-// ist das Teuerste am ganzen Bild. Ruckelt es, schaltet die App von selbst eine Stufe herunter.
+// Qualitätsstufen: höchste Bildhöhe in Pixeln. Seit es kein Leuchten mehr gibt, ist das Zeichnen
+// billig – deshalb beginnt die App mit feiner Auflösung (auch auf Retina-Bildschirmen und 4K-Beamern
+// scharf). Ruckelt es, schaltet sie von selbst eine Stufe herunter.
 const QUALITY = [
-  { height: 1080, glow: 1 },
-  { height: 900, glow: 0.6 },
+  { height: 1620, glow: 1 },
+  { height: 1080, glow: 0.6 },
   { height: 720, glow: 0 },
 ];
 
@@ -117,6 +118,11 @@ export class Engine {
     const dpr = Math.min(window.devicePixelRatio || 1, q.height / window.innerHeight);
     const cw = (this.canvas.width = Math.round(window.innerWidth * dpr));
     const ch = (this.canvas.height = Math.round(window.innerHeight * dpr));
+    // Bilder (Logo, Trainer, Hintergrund) in bester Güte skalieren, Linien mit runden Ecken;
+    // die Einstellungen gehen beim Ändern der Größe verloren und werden deshalb hier gesetzt
+    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = 'high';
+    this.ctx.lineJoin = 'round';
     const f = this.field;
     const full = this.config.fieldShape === 'full';
     const side = Math.min(cw, ch);
@@ -298,22 +304,25 @@ export class Engine {
     // Wiese und Wege des Bilds liegen farblich nah an gelben, grünen und orangen Bällen. Dann wird das
     // Bild grau gezeigt, damit die Kamera nichts davon mit dem Ball verwechselt. Einmal vorbereiten.
     const grey = hueGap(95) < 75 || hueGap(25) < 50;
-    const key = `${ballKey()}|${grey}|${img.src}`;
+    // Einmal in genau der Größe des Felds vorbereiten (beste Güte beim Skalieren, Abdunklung gleich mit):
+    // schärfer als jedes Bild neu zu skalieren, und schneller.
+    const pw = Math.round(f.pw), ph = Math.round(f.ph);
+    const key = `${ballKey()}|${grey}|${img.src}|${pw}x${ph}|${this.inverted}`;
     if (this.backdropKey !== key) {
       const c = this.backdropCanvas ??= document.createElement('canvas');
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.width = pw; c.height = ph;
       const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
       g.filter = grey ? 'grayscale(1)' : 'none';
-      g.drawImage(img, 0, 0);
+      const k = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
+      const w = img.naturalWidth * k, h = img.naturalHeight * k;
+      g.drawImage(img, (pw - w) / 2, (ph - h) / 2, w, h);
+      g.filter = 'none';
+      g.fillStyle = this.inverted ? 'rgba(255,255,255,0.72)' : 'rgba(4,9,26,0.66)';
+      g.fillRect(0, 0, pw, ph);
       this.backdropKey = key;
     }
-    const k = Math.max(f.w / img.naturalWidth, f.h / img.naturalHeight);
-    const w = img.naturalWidth * k, h = img.naturalHeight * k;
-    ctx.drawImage(this.backdropCanvas, (f.w - w) / 2, (f.h - h) / 2, w, h);
-    pauseLight(() => {
-      ctx.fillStyle = this.inverted ? 'rgba(255,255,255,0.72)' : 'rgba(4,9,26,0.66)';
-      ctx.fillRect(0, 0, f.w, f.h);
-    });
+    ctx.drawImage(this.backdropCanvas, 0, 0, f.w, f.h);
     return true;
   }
 

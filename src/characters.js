@@ -39,17 +39,26 @@ export function eyes(ctx, x, y, r, lookX, lookY, angry = false) {
 /** Verspielt: Blume mit sechs runden Blütenblättern in der Farbe color und heller Mitte (mit Augen, wenn sie schaut). */
 export function flower(ctx, x, y, r, color, look = null) {
   const sway = Math.sin(performance.now() / 600 + x * 0.01) * 0.12;
-  ctx.fillStyle = color;
   for (let i = 0; i < 6; i++) {
     const a = sway + (i * Math.PI) / 3;
+    const px = x + Math.cos(a) * r * 0.6, py = y + Math.sin(a) * r * 0.6;
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.44, 0, Math.PI * 2);
+    ctx.arc(px, py, r * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+    // helleres Inneres und eine feine Ader geben jedem Blütenblatt Form
+    ctx.fillStyle = tone(color, 76);
+    ctx.beginPath();
+    ctx.ellipse(x + Math.cos(a) * r * 0.66, y + Math.sin(a) * r * 0.66, r * 0.24, r * 0.15, a, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.beginPath();
   ctx.arc(x, y, r * 0.46, 0, Math.PI * 2);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
+  ctx.lineWidth = Math.max(1.5, r * 0.05);
+  ctx.strokeStyle = tone(color, 34);
+  ctx.stroke();
   if (look) eyes(ctx, x, y + r * 0.02, r * 0.62, look.x, look.y);
 }
 
@@ -68,10 +77,18 @@ export function butterfly(ctx, x, y, r, color, look = null) {
     ctx.beginPath();
     ctx.ellipse(side * r * 0.4 * flap, r * 0.44, r * 0.38 * flap, r * 0.4, side * -0.3, 0, Math.PI * 2);
     ctx.fill();
-    // weißer Tupfen
+    // Zeichnung auf dem Flügel: dunkler Rand außen, weißer Tupfen und ein kleiner zweiter
+    ctx.strokeStyle = tone(color, 36);
+    ctx.lineWidth = Math.max(1.5, r * 0.05);
+    ctx.beginPath();
+    ctx.ellipse(side * r * 0.5 * flap, -r * 0.22, r * 0.52 * flap, r * 0.62, side * 0.35, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(side * r * 0.56 * flap, -r * 0.3, r * 0.14 * flap, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(side * r * 0.42 * flap, r * 0.46, r * 0.08 * flap, 0, Math.PI * 2);
     ctx.fill();
   }
   // Körper und Fühler
