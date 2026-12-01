@@ -23,29 +23,6 @@ export function initWelcome({ categories, logo }) {
   const total = categories.reduce((n, c) => n + c.games.length, 0);
   $('#w-count').textContent = `${total} Übungen in ${categories.length} Schwerpunkten.`;
 
-  // Bild-Anleitung: Die Schritte 1 bis 3 erscheinen von selbst, sobald ihre Bilder in assets/anleitung/ liegen
-  const early = {
-    1: ['Webseite öffnen', 'Laptop starten und die Skill-Academy-Seite im Browser öffnen.'],
-    2: ['Kamera einstecken', 'Webcam oben auf das Stativ setzen und per USB mit dem Laptop verbinden.'],
-    3: ['Webcam ausrichten', 'Kamera nach unten kippen, bis die ganze Spielfläche im Bild ist. Sie steht leicht hinter der Fläche, etwa zwei Meter hoch.'],
-  };
-  const guide = $('#w-guide');
-  for (const [n, [name, desc]] of Object.entries(early)) {
-    const img = Object.assign(new Image(), { width: 1376, height: 768, alt: `Schritt ${n}: ${name}. ${desc}`.trim() });
-    img.onload = () => {
-      const li = Object.assign(document.createElement('li'), {});
-      li.dataset.step = n;
-      const h = document.createElement('h3');
-      h.append(Object.assign(document.createElement('span'), { textContent: n }), name);
-      li.append(img, h);
-      if (desc) li.append(Object.assign(document.createElement('p'), { textContent: desc }));
-      // an der richtigen Stelle einsortieren
-      const after = [...guide.children].find((el) => Number(el.dataset.step) > Number(n));
-      guide.insertBefore(li, after ?? null);
-    };
-    img.src = `assets/anleitung/schritt-${n}.webp`;
-  }
-
   logo?.then?.((src) => { if (src) { $('.w-logo').src = src; $('.w-logo').hidden = false; } });
 
   // Spendenangaben: Knopf und QR-Code erscheinen erst, wenn ein Link eingetragen ist
