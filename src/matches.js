@@ -6,7 +6,7 @@
 // Format von data/spiele.csv (Trennzeichen Semikolon oder Komma, erste Zeile = Überschriften):
 //   Datum;Uhrzeit;Mannschaft;Gegner;Heim;Aussprache
 //   06.12.2026;14:30;Herren;BRC;ja;B R C
-// Mannschaft: Herren oder Damen. Heim: ja (bei uns auf der Anlage) oder nein (auswärts).
+// Mannschaft: Herren oder Damen. Heim: ja (bei uns in der Halle) oder nein (auswärts).
 // Aussprache (freiwillig): wie die Stimme den Gegner sagen soll, z. B. „B R C“ für Buchstaben.
 
 const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
