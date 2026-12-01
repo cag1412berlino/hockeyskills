@@ -30,8 +30,8 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const VOICE = {
-  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TNjZEcp', // Roger – Laid-Back, Casual, Resonant
-  model: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
+  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TQ4Fs17', // Roger – Laid-Back, Casual, Resonant
+  model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
 
@@ -48,7 +48,7 @@ async function resolveVoice(key) {
   const own = await get(`/v1/voices/${VOICE.id}`);
   if (own.ok) return;
   // Schlüssel darf Stimmen nicht lesen: einfach mit der eingestellten Stimme versuchen
-  if (own.status === 401 && process.env.ELEVENLABS_VOICE_ID) return;
+  if (own.status === 401) return;
   if (process.env.ELEVENLABS_VOICE_ID) throw new Error(`Stimme ${VOICE.id} (ELEVENLABS_VOICE_ID) gibt es in diesem Konto nicht.`);
   const list = await get('/v1/voices');
   if (!list.ok) throw new Error(`Stimme ${VOICE.id} nicht gefunden, und die Stimmenliste ist nicht lesbar (${list.status}). In ElevenLabs beim API-Schlüssel das Recht "Voices: Read" erlauben oder ELEVENLABS_VOICE_ID setzen.`);
@@ -159,14 +159,22 @@ async function record(text, key) {
 
 const lines = await collect();
 const key = process.env.ELEVENLABS_API_KEY;
-if (key && !args.has('--liste')) await resolveVoice(key);
 mkdirSync(out, { recursive: true });
-const index = Object.fromEntries(lines.map((t) => [t, fileName(t)]));
-// Bisherige Aufnahmen behalten (gleiche Stimme, gleiches Modell), außer beim Aufräumen
-if (!args.has('--aufraeumen') && existsSync(join(out, 'index.json'))) {
-  for (const t of Object.keys(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')))) index[t] ??= fileName(t);
+function plan() {
+  const index = Object.fromEntries(lines.map((t) => [t, fileName(t)]));
+  // Bisherige Aufnahmen behalten (gleiche Stimme, gleiches Modell), außer beim Aufräumen
+  if (!args.has('--aufraeumen') && existsSync(join(out, 'index.json'))) {
+    for (const t of Object.keys(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')))) index[t] ??= fileName(t);
+  }
+  return { index, missing: Object.keys(index).filter((t) => !existsSync(join(out, index[t]))) };
 }
-const missing = Object.keys(index).filter((t) => !existsSync(join(out, index[t])));
+let { index, missing } = plan();
+// Stimme nur prüfen, wenn wirklich etwas aufzunehmen ist; ändert sie sich, neu planen
+if (key && missing.length && !args.has('--liste')) {
+  const before = VOICE.id;
+  await resolveVoice(key);
+  if (VOICE.id !== before) ({ index, missing } = plan());
+}
 
 if (args.has('--liste')) {
   for (const t of lines) console.log(`${missing.includes(t) ? 'FEHLT' : 'ok   '}  ${t}`);
