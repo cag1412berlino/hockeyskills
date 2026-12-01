@@ -424,16 +424,27 @@ button.big:active { transform: scale(0.96); }
 #w-count { display: inline; }
 .w-media figcaption, .w-qr figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
 .w-needs-band { padding-top: 0; }
-.w-needs { display: grid; grid-template-columns: max-content minmax(0, 1fr); max-width: 900px; margin: 0; border-top: 1px solid var(--line); }
-.w-needs dt, .w-needs dd { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.w-needs dt { padding-right: 40px; font: 600 19px/1.45 "Fredoka", system-ui, sans-serif; color: #fff; }
-.w-needs dd { font-size: 16px; line-height: 1.55; color: var(--text-2); }
+/* Was man braucht: fünf Aufnäher wie die Knöpfe im Spiel. Zeigt man darauf, werden sie weiß –
+   so wie im Spiel, wenn der Ball auf einem Knopf liegt. */
+.w-needs { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 36px 28px; margin: 32px 0 0; padding: 0; }
+.w-needs li { text-align: center; }
+.w-patch { display: grid; place-items: center; width: min(100%, 148px); aspect-ratio: 1; margin: 0 auto 18px; border-radius: 50%; background: var(--royal); border: 6px solid #fff; color: #fff; transition: background-color 0.2s, color 0.2s; }
+.w-patch svg { width: 58%; height: 58%; transition: transform 0.45s var(--ease); }
+.w-ball { fill: #ffe14a; stroke: #ffe14a; }
+.w-needs li:hover .w-patch { background: #fff; color: var(--ink); }
+.w-needs li:hover .w-patch svg { transform: scale(1.1) rotate(-5deg); }
+.w-needs h3 { margin: 0 0 6px; font: 600 21px/1.25 "Fredoka", system-ui, sans-serif; color: #fff; }
+.w-needs p { margin: 0 auto; max-width: 26ch; font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
 .w-needs b { font-weight: 600; color: #fff; }
-@media (max-width: 560px) {
-  .w-needs { grid-template-columns: minmax(0, 1fr); }
-  .w-needs dt { padding: 14px 0 0; border-bottom: 0; }
-  .w-needs dd { padding-top: 4px; }
+@media (max-width: 900px) {
+  /* schmal: Aufnäher links, Text rechts daneben */
+  .w-needs { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .w-needs li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 18px; align-items: center; text-align: left; }
+  .w-patch { grid-row: span 2; width: 84px; margin: 0; border-width: 4px; }
+  .w-needs h3 { align-self: end; margin-bottom: 2px; font-size: 19px; }
+  .w-needs p { align-self: start; margin: 0; max-width: none; }
 }
+@media (prefers-reduced-motion: reduce) { .w-needs li:hover .w-patch svg { transform: none; } }
 .w-note { margin: 18px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--text-2); }
 .w-foot { padding: 28px 0 36px; }
 .w-foot .w-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
