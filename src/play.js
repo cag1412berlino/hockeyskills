@@ -170,7 +170,8 @@ export class PlayScene {
 
   layout() {
     this.exit = new DwellButton({
-      x: this.app.engine.field.w - 86, y: 118, r: 52, dwell: 1.5, icon: icons.close,
+      // Über Bande: unter der Bande, damit Tor und Bandenfelder frei bleiben
+      x: this.app.engine.field.w - 86, y: (this.game.id ?? '').startsWith('band') ? 210 : 118, r: 52, dwell: 1.5, icon: icons.close,
       // Im Dauertraining heißt „X“: fertig für heute – dann wird abgerechnet.
       onActivate: () => {
         this.app.sound.select();
@@ -584,8 +585,10 @@ export class PlayScene {
     const frac = this.endless ? 0 : Math.max(0, this.timeLeft / this.duration);
     // Über Bande liegt oben die Bande mit Tor: Dort rückt die Zeitleiste darunter, neben die Punkte
     const low = (this.game.id ?? '').startsWith('band');
-    const bx = low ? 330 : 40, by = low ? 128 : 36;
-    const bw = w - (low ? 510 : 80);
+    const bx = 40, by = low ? 128 : 36;
+    const bw = w - 80;
+    // Über Bande: Punktzahl unter die Zeitleiste, damit Tor und Bandenfelder oben frei bleiben
+    const sy = low ? 100 : 0;
     ctx.lineCap = 'round';
     ctx.lineWidth = 12;
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
@@ -601,18 +604,18 @@ export class PlayScene {
     if (!this.endless) for (let i = 1; i < STAGES; i++) ctx.fillRect(bx + bw * (1 - i / STAGES) - 2, by + 12, 4, 10);
 
     if (this.free) {
-      caption(ctx, 'Freies Spiel', 42, 76, 18);
-      text(ctx, 'ohne Punkte', 40, 112, 30, 'rgba(255,255,255,0.75)', 'left', 6, 600);
+      caption(ctx, 'Freies Spiel', 42, 76 + sy, 18);
+      text(ctx, 'ohne Punkte', 40, 112 + sy, 30, 'rgba(255,255,255,0.75)', 'left', 6, 600);
     } else {
-      caption(ctx, 'Punkte', 42, 76, 18);
+      caption(ctx, 'Punkte', 42, 76 + sy, 18);
       if (this.best > 0) {
         // Liegt man gerade vor oder hinter dem Tempo des eigenen Rekords?
         const pace = this.endless ? this.best : this.best * Math.min(1, this.elapsed / this.duration);
         const ahead = this.score >= pace;
         caption(ctx, this.beaten ? `Rekord ${Math.round(this.best)} geknackt!` : `Rekord ${Math.round(this.best)} · ${ahead ? '▲ du liegst vorn' : '▼ du liegst zurück'}`,
-          w / 2, this.endless ? 78 : 76, 18, this.beaten || ahead ? '#ffffff' : 'rgba(255,255,255,0.65)', 'center');
+          w / 2, (this.endless ? 78 : 76) + sy, 18, this.beaten || ahead ? '#ffffff' : 'rgba(255,255,255,0.65)', 'center');
       }
-      text(ctx, Math.round(this.shownScore), 40, 118, 66 * (1 + 0.14 * (this.bump || 0)), '#fff', 'left', 8, 600);
+      text(ctx, Math.round(this.shownScore), 40, 118 + sy, 66 * (1 + 0.14 * (this.bump || 0)), '#fff', 'left', 8, 600);
       if (this.game.kpi && !this.demo) {
         // Zielwert: so viele Wechsel (oder Treffer) wie möglich – der eigene Bestwert ist das Ziel
         const goal = this.hitGoal();
@@ -622,7 +625,7 @@ export class PlayScene {
       const mult = this.multiplier();
       if (mult > 1) {
         // Serien-Anzeige mit ablaufendem Ring
-        const x = 262, y = 112;
+        const x = 262, y = 112 + sy;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.arc(x, y, 34, 0, Math.PI * 2);
@@ -644,14 +647,14 @@ export class PlayScene {
         const color = f >= 1.2 ? '#ffffff' : f <= 0.8 ? '#ff9a8a' : '#fff';
         const label = `${secs.toFixed(1).replace('.', ',')} s · ${f >= 1.2 ? 'Tempo' : f <= 0.8 ? 'zu langsam' : 'okay'} x${f.toFixed(1).replace('.', ',')}`;
         // bei Über Bande liegt die Zeitleiste auf dieser Höhe – dann etwas tiefer
-        const ty = (this.game.id ?? '').startsWith('band') ? 182 : 118;
+        const ty = low ? 232 : 118;
         text(ctx, label, w / 2, ty, 30 * (1 + 0.15 * Math.max(0, 1 - age * 4)), color, 'center', 6, 600);
         ctx.globalAlpha = 1;
       }
     }
-    if (this.gold > 0) caption(ctx, 'Goldregen x3', 42, 172, 18, '#ffd76a');
-    else if (this.double > 0) caption(ctx, 'Doppelte Punkte', 42, 172, 18, '#fff');
-    if (this.slow > 0) caption(ctx, 'Zeitlupe', 42, this.double > 0 ? 200 : 172, 18, tone(c[3], 82));
+    if (this.gold > 0) caption(ctx, 'Goldregen x3', 42, 172 + sy, 18, '#ffd76a');
+    else if (this.double > 0) caption(ctx, 'Doppelte Punkte', 42, 172 + sy, 18, '#fff');
+    if (this.slow > 0) caption(ctx, 'Zeitlupe', 42, (this.double > 0 ? 200 : 172) + sy, 18, tone(c[3], 82));
     if (this.lives != null) {
       for (let i = 0; i < (this.endless ? this.game.endless.lives : this.game.lives ?? 0); i++) {
         const on = i < this.lives;
