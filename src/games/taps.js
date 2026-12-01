@@ -161,7 +161,7 @@ class Taps {
     if (this.sign) {
       const a = this.sign.age, k = a < 0.25 ? a / 0.25 : a > 1.4 ? (1.8 - a) / 0.4 : 1;
       ctx.globalAlpha = Math.max(0, k);
-      text(ctx, this.sign.str, env.field.w / 2, 132, 46, '#fff', 'center', 12, 600);
+      text(ctx, this.sign.str, env.field.w / 2, 200, 46, '#fff', 'center', 12, 600);
       ctx.globalAlpha = 1;
     }
     this.fx.draw(ctx, env.field);

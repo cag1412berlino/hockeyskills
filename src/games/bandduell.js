@@ -90,8 +90,8 @@ class BankDuel {
     ctx.restore();
     text(ctx, `Links ${this.score[0]}`, field.w * 0.25, 640, 56, c0, 'center', 8, 600);
     text(ctx, `Rechts ${this.score[1]}`, field.w * 0.75, 640, 56, c1, 'center', 8, 600);
-    text(ctx, this.state === 'pass' ? `${this.turn ? 'Rechts' : 'Links'} ist dran` : 'Annehmen!', field.w / 2, 300, 44, '#fff', 'center', 8, 600);
-    if (this.rally > 1) text(ctx, `Ballwechsel ${this.rally}`, field.w / 2, 370, 26, 'rgba(255,255,255,0.7)', 'center', 0, 600);
+    text(ctx, this.state === 'pass' ? `${this.turn ? 'Rechts' : 'Links'} ist dran` : 'Annehmen!', field.w / 2, 410, 44, '#fff', 'center', 8, 600);
+    if (this.rally > 1) text(ctx, `Ballwechsel ${this.rally}`, field.w / 2, 465, 26, 'rgba(255,255,255,0.7)', 'center', 0, 600);
     this.fx.draw(ctx, field);
   }
 }

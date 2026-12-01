@@ -491,7 +491,7 @@ class Run {
     this.show.draw(ctx, field, this.look ? { visible: true, ...this.look } : null);
     // Kette oben rechts: so viele Perlen in Folge
     if (this.chain >= 2) {
-      text(ctx, `Perlenkette ${this.chain}`, field.w / 2, 130, 26, rainbow(this.gemSeq), 'center', 8, 600);
+      text(ctx, `Perlenkette ${this.chain}`, field.w / 2, 172, 26, rainbow(this.gemSeq), 'center', 8, 600);
     }
     if (this.sign) drawSign(ctx, field, this.sign.str, this.sign.age, this.sign.color);
   }

@@ -214,7 +214,7 @@ class Rain {
         text(ctx, '+', it.x + 40, it.y - 34, 34, prize(75), 'center', 6, 700);
       }
     }
-    if (this.dodged >= 3) text(ctx, `${this.dodged} ausgewichen`, field.w / 2, 130, 24, rainbow(this.dodged), 'center', 6, 600);
+    if (this.dodged >= 3) text(ctx, `${this.dodged} ausgewichen`, field.w / 2, 172, 24, rainbow(this.dodged), 'center', 6, 600);
     this.fx.draw(ctx, field);
     this.show.draw(ctx, field, this.look ? { visible: true, ...this.look } : null);
     this.guard.draw(ctx, field);

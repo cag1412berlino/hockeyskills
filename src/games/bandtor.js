@@ -93,7 +93,7 @@ class BankGoal {
       text(ctx, 'Torwart', g.keeper.x, 120, 18, c0, 'center', 0, 600);
     }
     ctx.restore();
-    text(ctx, `${this.goals}`, field.w / 2, 300, 90, 'rgba(255,255,255,0.18)', 'center', 0, 600);
+    text(ctx, `${this.goals}`, field.w / 2, 420, 90, 'rgba(255,255,255,0.18)', 'center', 0, 600);
     this.fx.draw(ctx, field);
   }
 }

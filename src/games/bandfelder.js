@@ -78,7 +78,7 @@ class BankFields {
       text(ctx, i + 1, q.cx, 64, on ? 70 : 44, on ? '#fff' : 'rgba(255,255,255,0.5)', 'center', on ? 12 : 0, 600);
     });
     const c = this.fields()[this.call];
-    text(ctx, `Feld ${this.call + 1}!`, field.w / 2, 300, 80, rainbow(this.call), 'center', 12, 600);
+    text(ctx, `Feld ${this.call + 1}!`, field.w / 2, 430, 72, rainbow(this.call), 'center', 12, 600);
     ctx.beginPath();
     ctx.moveTo(c.x0 + 10, 118);
     ctx.lineTo(c.x0 + 10 + (c.x1 - c.x0 - 20) * Math.max(0, this.left / (this.p.time / env.ramp)), 118);

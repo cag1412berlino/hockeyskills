@@ -38,8 +38,8 @@ class BankSeries {
     const { field } = env;
     drawBoard(ctx, field, this.time);
     drawPassLine(ctx, field, this.time);
-    text(ctx, this.count, field.w / 2, 330, 120, rainbow(this.count), 'center', 12, 600);
-    text(ctx, 'Pässe', field.w / 2, 410, 26, 'rgba(255,255,255,0.6)', 'center', 0, 500);
+    text(ctx, this.count, field.w / 2, 420, 100, rainbow(this.count), 'center', 12, 600);
+    text(ctx, 'Pässe', field.w / 2, 485, 24, 'rgba(255,255,255,0.6)', 'center', 0, 500);
     this.fx.draw(ctx, field);
   }
 }

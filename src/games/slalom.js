@@ -402,8 +402,8 @@ class Slalom {
     }
     this.fx.draw(ctx, env.field);
     this.show.draw(ctx, env.field, this.prev ? { visible: true, ...this.prev } : null);
-    if (this.chainN >= 2) text(ctx, `${this.chainN} Tore in Folge`, env.field.w / 2, 130, 24, rainbow(this.chainN), 'center', 8, 600);
-    else if (this.mode !== 'order') text(ctx, MODES[this.mode].name, env.field.w / 2, 130, 22, 'rgba(255,255,255,0.7)', 'center', 6, 600);
+    if (this.chainN >= 2) text(ctx, `${this.chainN} Tore in Folge`, env.field.w / 2, 172, 24, rainbow(this.chainN), 'center', 8, 600);
+    else if (this.mode !== 'order') text(ctx, MODES[this.mode].name, env.field.w / 2, 172, 22, 'rgba(255,255,255,0.7)', 'center', 6, 600);
     if (this.sign) drawSign(ctx, env.field, this.sign.str, this.sign.age, this.kind.mat === 'fire' ? fireHsl(30, 100, 65) : this.kind.mat === 'ice' ? 'hsl(195 90% 80%)' : '#fff');
   }
 }

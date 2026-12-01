@@ -67,9 +67,9 @@ class BankPower {
     drawBoard(ctx, field, this.time);
     drawPassLine(ctx, field, this.time);
     const hard = this.mode === 'hard';
-    text(ctx, hard ? 'Hart!' : `Gefühl: ${fmt(this.goal)} km/h`, field.w / 2, 230, hard ? 80 : 60, env.palette[hard ? 0 : 1], 'center', 12, 600);
-    if (this.last != null) text(ctx, `${fmt(this.last)} km/h`, field.w / 2, 340, 64, '#fff', 'center', 8, 600);
-    if (this.best > 0) text(ctx, `Härtester Pass: ${fmt(this.best)} km/h`, field.w / 2, 420, 24, 'rgba(255,255,255,0.6)', 'center', 0, 500);
+    text(ctx, hard ? 'Hart!' : `Gefühl: ${fmt(this.goal)} km/h`, field.w / 2, 395, hard ? 64 : 50, env.palette[hard ? 0 : 1], 'center', 12, 600);
+    if (this.last != null) text(ctx, `${fmt(this.last)} km/h`, field.w / 2, 455, 46, '#fff', 'center', 8, 600);
+    if (this.best > 0) text(ctx, `Härtester Pass: ${fmt(this.best)} km/h`, field.w / 2, 498, 20, 'rgba(255,255,255,0.6)', 'center', 0, 500);
     this.fx.draw(ctx, field);
   }
 }

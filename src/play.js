@@ -643,7 +643,9 @@ export class PlayScene {
         ctx.globalAlpha = Math.min(1, (1.8 - age) * 3);
         const color = f >= 1.2 ? '#ffffff' : f <= 0.8 ? '#ff9a8a' : '#fff';
         const label = `${secs.toFixed(1).replace('.', ',')} s · ${f >= 1.2 ? 'Tempo' : f <= 0.8 ? 'zu langsam' : 'okay'} x${f.toFixed(1).replace('.', ',')}`;
-        text(ctx, label, w / 2, 118, 30 * (1 + 0.15 * Math.max(0, 1 - age * 4)), color, 'center', 6, 600);
+        // bei Über Bande liegt die Zeitleiste auf dieser Höhe – dann etwas tiefer
+        const ty = (this.game.id ?? '').startsWith('band') ? 182 : 118;
+        text(ctx, label, w / 2, ty, 30 * (1 + 0.15 * Math.max(0, 1 - age * 4)), color, 'center', 6, 600);
         ctx.globalAlpha = 1;
       }
     }
