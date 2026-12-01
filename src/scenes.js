@@ -6,7 +6,7 @@ import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
 import { memories } from './coach.js';
 import { cheer } from './cheers.js';
-import { pickInvitation } from './matches.js';
+import { pickInvitation, weekday, clock } from './matches.js';
 import { coachFigure } from './coachfigure.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
@@ -374,14 +374,78 @@ export class ResultScene extends ButtonScene {
     // Was als Nächstes in Reichweite liegt – und fast immer noch ein Blau-Weiss-Spruch obendrauf
     const goal = rw.badges?.length ? '' : spokenGoal(app.profile, app.config.profiles, { score: r.score, stars: r.stars, thresholds: thresholds(r.game, r.level) }, app.today());
     if (goal) said.push(goal);
-    // Ab und zu: Einladung zum nächsten Spiel der ersten Herren oder Damen (data/spiele.csv)
+    // Ab und zu: Einladung zum nächsten Spiel der ersten Herren oder Damen (data/spiele.csv).
+    // Dann ist die Ansage davor ganz kurz, und eine Spielankündigung fliegt ins Bild.
     const invite = pickInvitation(app.matches ?? []);
-    if (invite) { said.push(invite.say); this.goals = [invite.show, ...this.goals].slice(0, 3); }
-    else if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
+    if (invite) {
+      said.length = 0;
+      said.push(r.record ? 'Neuer Rekord!' : r.stars ? ['Ein Stern!', 'Zwei Sterne!', 'Drei Sterne!'][Math.min(3, r.stars) - 1] : 'Geschafft!', invite.say);
+      this.invite = invite.match;
+    } else if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
     // nach jeder zehnten Übung ganz zum Schluss der Leitspruch
     if (mottoDue(app, 1)) said.push(cheer('motto'));
     app.voice.say(said.filter(Boolean).join(' '));
   }
+  /** Spielankündigung: Karte fliegt von rechts ins Bild, mit Logo, Gegner, Tag und Uhrzeit. */
+  drawInvite(ctx) {
+    const m = this.invite;
+    const t = this.time - 0.8;
+    if (t <= 0) return;
+    const { w } = this.field;
+    const e = 1 - (1 - Math.min(1, t / 0.7)) ** 3;          // weich hereinfliegen
+    const cw = 500, ch = 250, x = w - 290 + (1 - e) * 600, y = 470;
+    if (t > 0.5 && !this.inviteParty) this.inviteParty = new Confetti(w, ['#ffffff', '#2a63d4', '#9fc0ff'], 60);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(this.time * 1.6) * 0.012 - (1 - e) * 0.2);
+    // Karte
+    ctx.beginPath();
+    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 26);
+    const g = ctx.createLinearGradient(0, -ch / 2, 0, ch / 2);
+    g.addColorStop(0, '#2a63d4');
+    g.addColorStop(1, '#122f7a');
+    ctx.fillStyle = g;
+    glow(ctx, '#9fc0ff', 30);
+    ctx.fill();
+    noGlow(ctx);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    // Schild oben: HEIMSPIEL oder AUSWÄRTSSPIEL, pulsiert
+    const label = m.home ? 'HEIMSPIEL' : 'AUSWÄRTSSPIEL';
+    const s = 1 + 0.05 * Math.sin(this.time * 6);
+    ctx.save();
+    ctx.translate(0, -ch / 2);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.roundRect(-130, -24, 260, 48, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    text(ctx, label, 0, 1, 28, '#122f7a', 'center', 0, 700);
+    ctx.restore();
+    // Logo – gegen – Gegner
+    const logo = this.app.logo;
+    if (logo) pauseLight(() => { const k = 92 / Math.max(logo.width, logo.height); ctx.drawImage(logo, -cw / 2 + 28, -62, logo.width * k, logo.height * k); });
+    text(ctx, `Erste ${m.team}`, 40, -36, 34, '#ffffff', 'center', 0, 700);
+    text(ctx, `gegen ${m.opponent}`, 40, 6, 34, '#ffffff', 'center', 0, 700);
+    text(ctx, `${weekday(m)} · ${clock(m)}`, 0, 62, 28, '#dbe6ff', 'center', 0, 600);
+    text(ctx, m.home ? 'bei uns in der Halle – komm vorbei!' : 'auswärts – Daumen drücken!', 0, 98, 24, '#dbe6ff', 'center', 0, 500);
+    // ein Hockeyball rollt an der Unterkante hin und her
+    const bx = Math.sin(this.time * 1.8) * (cw / 2 - 40), by = ch / 2 + 2;
+    ctx.beginPath();
+    ctx.arc(bx, by, 13, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#122f7a';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(bx, by, 7, this.time * 6, this.time * 6 + 2);
+    ctx.stroke();
+    ctx.restore();
+    if (this.inviteParty) { this.inviteParty.update(1 / 60); this.inviteParty.draw(ctx); }
+  }
+
   layout() {
     const { w } = this.field;
     const colors = this.app.palette();
@@ -447,7 +511,8 @@ export class ResultScene extends ButtonScene {
     const goal = this.goals.length && this.time > 2 ? this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length] : null;
     if (goal) { if (!this.spoke) { coachFigure.sayOnce(goal); this.spoke = true; } else coachFigure.note(goal); }
     coachFigure.draw(ctx, 205, 1000, 700, { crop: 0.56 });
-    if (goal) bubble(ctx, goal, 410, 650, 24);
+    if (goal && !this.invite) bubble(ctx, goal, 410, 650, 24);
+    if (this.invite) this.drawInvite(ctx);
     super.draw(ctx);
     this.party?.draw(ctx);
   }

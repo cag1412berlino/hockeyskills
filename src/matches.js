@@ -42,7 +42,10 @@ export function upcoming(list, now = new Date(), days = 7) {
   return list.filter((m) => { const k = kickoff(m); return k > now && k - now <= days * 86400000; });
 }
 
-const clock = (m) => (m.minute ? `${m.hour}:${String(m.minute).padStart(2, '0')} Uhr` : `${m.hour} Uhr`);
+/** Wochentag eines Spiels. */
+export const weekday = (m) => WEEKDAYS[kickoff(m).getDay()];
+
+export const clock = (m) => (m.minute ? `${m.hour}:${String(m.minute).padStart(2, '0')} Uhr` : `${m.hour} Uhr`);
 
 /**
  * Die Einladungen zu einem Spiel. say = true: mit der Aussprache des Gegners (für die Stimme),
@@ -72,7 +75,7 @@ export function pickInvitation(list, now = new Date(), chance = 0.35, rnd = Math
   if (!next.length || rnd() > chance) return null;
   const m = next[Math.floor(rnd() * next.length)];
   const i = Math.floor(rnd() * invitations(m).length);
-  return { show: shortInvitation(m), say: invitations(m, true)[i] };
+  return { show: shortInvitation(m), say: invitations(m, true)[i], match: m };
 }
 
 /** Kurzfassung für die Sprechblase (eine Zeile). */
