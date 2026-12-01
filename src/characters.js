@@ -106,7 +106,8 @@ export function butterfly(ctx, x, y, r, color, look = null) {
 }
 
 export function orb(ctx, x, y, r, color, look = null) {
-  if (theme.figures === 'garden') return flower(ctx, x, y, r, color, look);
+  const motif = MOTIFS[theme.figures];
+  if (motif) return motif.orb(ctx, x, y, r, color, look);
   const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.34, r * 0.05, x, y, r);
   g.addColorStop(0, tone(color, 84));
   g.addColorStop(0.35, tone(color, 62));
@@ -167,8 +168,15 @@ export function hazard(ctx, x, y, r, rot = 0, look = null) {
  * im Weltraum ein kleiner Außerirdischer, unter Wasser ein Fisch, im Eis ein Schneewesen,
  * im Nachtwald ein Glühkäfer. Der Körper ist immer eine Kugel mit Radius r in der Farbe color.
  */
-export function creature(ctx, x, y, r, color, look = null, time = 0) {
-  if (theme.figures === 'garden') return butterfly(ctx, x, y, r * 1.15, color, look);
+export function creature(...args) {
+  const motif = MOTIFS[theme.figures];
+  if (motif?.creature) return motif.creature(...args);
+  // Motive, die eine vorhandene Themenwelt nutzen (Weltraum, Dschungel): deren Wesen zeichnen
+  if (motif?.world) return asWorld(motif.world, () => worldCreature(...args));
+  return worldCreature(...args);
+}
+
+function worldCreature(ctx, x, y, r, color, look = null, time = 0) {
   const light = tone(color, 74), dark = tone(color, 34);
   ctx.lineCap = 'round';
   if (theme.world === 'sea') {
@@ -229,8 +237,14 @@ export function creature(ctx, x, y, r, color, look = null, time = 0) {
  * Sammelstück der aktuellen Welt: Stern (Weltraum), Muschel (Unterwasser),
  * Kristall (Eis) oder Blüte (Nachtwald). rot dreht bzw. bewegt es.
  */
-export function collectible(ctx, x, y, r, color, rot = 0) {
-  if (theme.figures === 'garden') return butterfly(ctx, x, y, r * 1.2, color);
+export function collectible(...args) {
+  const motif = MOTIFS[theme.figures];
+  if (motif?.collectible) return motif.collectible(...args);
+  if (motif?.world) return asWorld(motif.world, () => worldCollectible(...args));
+  return worldCollectible(...args);
+}
+
+function worldCollectible(ctx, x, y, r, color, rot = 0) {
   if (theme.world === 'sea') {
     // Muschel: Fächer mit Rillen
     ctx.beginPath();
@@ -724,4 +738,138 @@ function drawMascot(ctx, x, y, r, mood = 'happy', time = 0, look = null) {
       ctx.lineWidth = Math.max(1.5, r * 0.04); ctx.lineCap = 'round'; ctx.strokeStyle = '#fff3a0'; ctx.stroke();
     }
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Motive für die Spielfiguren (Einstellungen → Aussehen → Figuren). Jedes Motiv zeichnet drei Dinge:
+// orb = das Ziel (sonst eine Kugel), creature = das freundliche Wesen, collectible = das Sammelstück.
+// Die Farbe kommt immer vom Spiel und hält Abstand zur Ballfarbe – darum sind Kürbisse und
+// Christbaumkugeln hier auch mal pink oder türkis.
+
+function asWorld(world, fn) {
+  const saved = theme.world;
+  theme.world = world;
+  try { return fn(); } finally { theme.world = saved; }
+}
+const ink = (ctx, r, w = 0.06) => { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, r * w); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; };
+const disc = (ctx, x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
+const wob = (x, speed = 400) => Math.sin(performance.now() / speed + x * 0.01);
+
+/** Weltraum: Planet mit Ring. */
+function planet(ctx, x, y, r, color, look) {
+  disc(ctx, x, y, r * 0.86, color);
+  disc(ctx, x - r * 0.3, y - r * 0.28, r * 0.2, tone(color, 76));
+  disc(ctx, x + r * 0.28, y + r * 0.3, r * 0.13, tone(color, 34));
+  ink(ctx, r, 0.09);
+  ctx.beginPath(); ctx.ellipse(x, y, r * 1.25, r * 0.36, -0.35 + wob(x, 900) * 0.08, 0.15, Math.PI - 0.15); ctx.stroke();
+  if (look) eyes(ctx, x, y - r * 0.05, r * 0.7, look.x, look.y);
+}
+/** Dschungel: Frucht mit Blatt. */
+function fruit(ctx, x, y, r, color, look) {
+  disc(ctx, x, y + r * 0.06, r * 0.9, color);
+  disc(ctx, x - r * 0.3, y - r * 0.26, r * 0.22, tone(color, 78));
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(x + r * 0.3, y - r * 0.92, r * 0.4, r * 0.17, -0.6 + wob(x) * 0.15, 0, Math.PI * 2); ctx.fill();
+  ink(ctx, r, 0.08); ctx.beginPath(); ctx.moveTo(x, y - r * 0.8); ctx.lineTo(x + r * 0.05, y - r * 1.05); ctx.stroke();
+  if (look) eyes(ctx, x, y + r * 0.05, r * 0.75, look.x, look.y);
+}
+/** Monster: zotteliges Einauge mit Hörnern und Zähnen. */
+function monster(ctx, x, y, r, color, look) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, rr = r * (i % 2 ? 0.82 : 0.98) + wob(x + i * 40, 260) * r * 0.02; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * r * 0.42, y - r * 0.74); ctx.lineTo(x + s * r * 0.72, y - r * 1.22); ctx.lineTo(x + s * r * 0.74, y - r * 0.6); ctx.closePath(); ctx.fill(); }
+  disc(ctx, x, y - r * 0.18, r * 0.36, '#ffffff');
+  const dx = look ? Math.max(-1, Math.min(1, (look.x - x) / 300)) : 0, dy = look ? Math.max(-1, Math.min(1, (look.y - y) / 300)) : 0;
+  disc(ctx, x + dx * r * 0.14, y - r * 0.18 + dy * r * 0.14, r * 0.17, '#141a33');
+  // Mund mit zwei Zähnen
+  ctx.fillStyle = '#141a33'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.42, r * 0.42, r * 0.2, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x - r * 0.24, y + r * 0.42, r * 0.14, r * 0.13); ctx.fillRect(x + r * 0.1, y + r * 0.42, r * 0.14, r * 0.13);
+}
+/** Monster-Sammelstück: Glibber-Tropfen. */
+function slime(ctx, x, y, r, color) {
+  const s = 1 + wob(x, 300) * 0.06;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(x, y - r * 1.05 * s); ctx.bezierCurveTo(x + r * 1.1, y - r * 0.1, x + r * 0.8, y + r * 0.9, x, y + r * 0.9); ctx.bezierCurveTo(x - r * 0.8, y + r * 0.9, x - r * 1.1, y - r * 0.1, x, y - r * 1.05 * s); ctx.fill();
+  disc(ctx, x - r * 0.25, y + r * 0.1, r * 0.16, '#ffffff');
+}
+/** Halloween: Kürbis mit Gesicht. */
+function pumpkin(ctx, x, y, r, color, look) {
+  ctx.fillStyle = color;
+  for (const o of [-0.5, 0.5, 0]) { ctx.beginPath(); ctx.ellipse(x + o * r, y + r * 0.08, r * (o ? 0.52 : 0.62), r * 0.82, 0, 0, Math.PI * 2); ctx.fill(); }
+  ink(ctx, r, 0.05); ctx.strokeStyle = tone(color, 34);
+  for (const o of [-0.34, 0.34]) { ctx.beginPath(); ctx.ellipse(x + o * r, y + r * 0.08, r * 0.3, r * 0.8, 0, -1.2, 1.2, o < 0); ctx.stroke(); }
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x - r * 0.08, y - r * 1.0, r * 0.16, r * 0.26);
+  // Gesicht: zwei Dreiecke und ein Zackenmund
+  ctx.fillStyle = '#141a33';
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * r * 0.5, y - r * 0.02); ctx.lineTo(x + s * r * 0.16, y - r * 0.02); ctx.lineTo(x + s * r * 0.33, y - r * 0.36); ctx.closePath(); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(x - r * 0.48, y + r * 0.3);
+  for (let i = 0; i <= 6; i++) ctx.lineTo(x - r * 0.48 + (i / 6) * r * 0.96, y + r * (i % 2 ? 0.52 : 0.3) + (i > 0 && i < 6 ? r * 0.06 : 0));
+  ctx.lineTo(x + r * 0.3, y + r * 0.62); ctx.lineTo(x - r * 0.3, y + r * 0.62); ctx.closePath(); ctx.fill();
+}
+/** Halloween: Gespenst, das auf und ab schwebt. */
+function ghost(ctx, x, y, r, color, look) {
+  const yy = y + wob(x, 350) * r * 0.08;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(x, yy - r * 0.15, r * 0.78, Math.PI, 0);
+  ctx.lineTo(x + r * 0.78, yy + r * 0.85);
+  for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(x + r * (0.78 - 0.195 - i * 0.39), yy + r * (i % 2 ? 0.95 : 0.6), x + r * (0.78 - 0.39 * (i + 1)), yy + r * 0.85);
+  ctx.closePath(); ctx.fill();
+  ink(ctx, r, 0.07); ctx.strokeStyle = color; ctx.stroke();
+  eyes(ctx, x, yy - r * 0.1, r * 0.7, look?.x ?? x, look?.y ?? y);
+}
+/** Halloween-Sammelstück: Bonbon. */
+function candy(ctx, x, y, r, color, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(rot) * 0.5);
+  ctx.fillStyle = '#ffffff';
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.5, 0); ctx.lineTo(s * r * 1.15, -r * 0.48); ctx.lineTo(s * r * 1.15, r * 0.48); ctx.closePath(); ctx.fill(); }
+  disc(ctx, 0, 0, r * 0.62, color);
+  ink(ctx, r, 0.1); ctx.beginPath(); ctx.arc(0, 0, r * 0.3, -0.6, 2.2); ctx.stroke();
+  ctx.restore();
+}
+/** Weihnachten: Christbaumkugel mit Aufhänger und Streifen. */
+function bauble(ctx, x, y, r, color, look) {
+  const swing = wob(x, 500) * 0.08;
+  ctx.save(); ctx.translate(x, y - r); ctx.rotate(swing); ctx.translate(0, r);
+  disc(ctx, 0, r * 0.06, r * 0.88, color);
+  disc(ctx, -r * 0.3, -r * 0.22, r * 0.2, tone(color, 80));
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * 0.2, -r * 0.98, r * 0.4, r * 0.2);
+  ink(ctx, r, 0.07); ctx.beginPath(); ctx.arc(0, -r * 1.08, r * 0.12, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-r * 0.8, r * 0.28); ctx.quadraticCurveTo(0, r * 0.62, r * 0.8, r * 0.28); ctx.stroke();
+  ctx.restore();
+  if (look) eyes(ctx, x, y - r * 0.05, r * 0.7, look.x, look.y);
+}
+/** Weihnachten: Schneemann mit Hut. */
+function snowman(ctx, x, y, r, color, look) {
+  disc(ctx, x, y + r * 0.42, r * 0.62, '#ffffff');
+  disc(ctx, x, y - r * 0.32, r * 0.44, '#ffffff');
+  ctx.fillStyle = color; ctx.fillRect(x - r * 0.46, y - r * 0.74, r * 0.92, r * 0.1); ctx.fillRect(x - r * 0.28, y - r * 1.18, r * 0.56, r * 0.46);
+  ctx.fillRect(x - r * 0.46, y + r * 0.02, r * 0.92, r * 0.14);
+  eyes(ctx, x, y - r * 0.34, r * 0.42, look?.x ?? x, look?.y ?? y);
+  disc(ctx, x, y + r * 0.34, r * 0.06, '#141a33'); disc(ctx, x, y + r * 0.58, r * 0.06, '#141a33');
+}
+/** Weihnachten-Sammelstück: Geschenk mit Schleife. */
+function gift(ctx, x, y, r, color, rot = 0) {
+  const s = 1 + Math.sin(rot * 2) * 0.05;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x - r * 0.8 * s, y - r * 0.5, r * 1.6 * s, r * 1.3, r * 0.12); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x - r * 0.12, y - r * 0.5, r * 0.24, r * 1.3); ctx.fillRect(x - r * 0.8 * s, y - r * 0.02, r * 1.6 * s, r * 0.22);
+  ink(ctx, r, 0.1);
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + d * r * 0.3, y - r * 0.72, r * 0.3, r * 0.2, d * 0.4, 0, Math.PI * 2); ctx.stroke(); }
+}
+
+/** Alle Motive: Name für die Einstellungen und die drei Zeichner (world = Wesen einer vorhandenen Themenwelt). */
+export const MOTIFS = {
+  garden: { name: 'Garten – Blumen und Schmetterlinge', orb: flower, creature: (ctx, x, y, r, c, look) => butterfly(ctx, x, y, r * 1.15, c, look), collectible: (ctx, x, y, r, c) => butterfly(ctx, x, y, r * 1.2, c) },
+  space: { name: 'Weltraum – Planeten und Außerirdische', orb: planet, world: 'space' },
+  jungle: { name: 'Dschungel – Früchte und Glühkäfer', orb: fruit, world: 'jungle' },
+  monster: { name: 'Monster – Einaugen und Glibber', orb: monster, creature: (ctx, x, y, r, c, look) => monster(ctx, x, y, r, c, look), collectible: slime },
+  halloween: { name: 'Halloween – Kürbisse, Gespenster, Bonbons', orb: pumpkin, creature: ghost, collectible: candy },
+  xmas: { name: 'Weihnachten – Kugeln, Schneemänner, Geschenke', orb: bauble, creature: snowman, collectible: gift },
+};
+/** Sucht ein zufälliges Motiv aus (für die Einstellung „Zufall“), möglichst nicht das letzte. */
+export function randomMotif(not = null) {
+  const ids = Object.keys(MOTIFS).filter((id) => id !== not);
+  return ids[Math.floor(Math.random() * ids.length)];
 }

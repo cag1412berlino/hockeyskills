@@ -5,15 +5,28 @@ import { qrSvg } from './qr.js';
 
 const SEEN = 'skill-academy-begruesst';
 /** Richtet die Begrüßungsseite ein. Liefert open(), um sie später wieder zu zeigen. */
-export function initWelcome({ categories, logo }) {
+export function initWelcome({ categories, logo, stats = null, goto = null }) {
   const root = document.querySelector('#welcome');
   const $ = (q) => root.querySelector(q);
   const close = () => {
     root.hidden = true;
     try { sessionStorage.setItem(SEEN, '1'); } catch { /* ohne Speicher erscheint sie eben wieder */ }
   };
-  const open = () => { root.hidden = false; root.scrollTop = 0; };
-  for (const b of root.querySelectorAll('.w-enter')) b.onclick = close;
+  /** Zahlen des aktuellen Spielers (falls er schon gespielt hat). */
+  const showStats = () => {
+    const s = stats?.();
+    const list = $('#w-stats');
+    list.hidden = !s;
+    if (!s) return;
+    $('#w-stats-text').textContent = `So steht es bei ${s.name}. Kalender, Verlauf und jede einzelne Übung stehen in der App unter „Spieler“.`;
+    list.replaceChildren(...s.tiles.map(([k, v]) => {
+      const li = document.createElement('li');
+      li.append(Object.assign(document.createElement('span'), { textContent: k }), Object.assign(document.createElement('b'), { textContent: v }));
+      return li;
+    }));
+  };
+  const open = () => { root.hidden = false; root.scrollTop = 0; showStats(); };
+  for (const b of root.querySelectorAll('.w-enter')) b.onclick = () => { close(); if (b.dataset.open) goto?.(b.dataset.open); };
   root.querySelector('.w-link').onclick = (e) => {
     e.preventDefault();
     $('#w-spende').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

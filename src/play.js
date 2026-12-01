@@ -229,7 +229,7 @@ export class PlayScene {
       // Serien knallen: erst Glut am Ball, dann Feuerwerk, bei x4 schlägt eine Feuerwand hoch
       const f = this.app.engine.field, b = this.app.engine.ball;
       if (mult === 2 && b?.visible) this.show.sparkle(b.x, b.y, 'ember', 26, 90);
-      const playful = this.app.config?.figures === 'garden';
+      const playful = (this.app.config?.figures ?? 'classic') !== 'classic';
       // Alles Feiern bleibt am Feldrand: In der Mitte muss man jederzeit sehen, wo Ball und Kugel sind.
       if (mult === 3) { this.show.edgeBurst(f, 8); if (playful) this.show.rim(2.5); }
       if (mult >= 4) { this.show.edgeBurst(f, 14, 1.4); this.show.rim(2.5); }

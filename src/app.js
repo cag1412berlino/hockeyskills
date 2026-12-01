@@ -9,7 +9,7 @@ import { CollectionScene } from './collection.js';
 import { TrickMenuScene } from './trickmenu.js';
 import { CareerScene, careerRecord } from './career.js';
 import { topicGame } from './games/tricks.js';
-import { setMascotHat } from './ui.js';
+import { setMascotHat, theme, randomMotif } from './ui.js';
 import { randomTheme, worldPalette, bright } from './themes.js';
 import { IdleScene } from './idle.js';
 import { StatsScene } from './stats.js';
@@ -43,7 +43,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
     practice: () => false,
     palette: () => paletteFor(),
     /** Die bunten Spielfarben der gerade gezeigten Themenwelt. */
-    worldPalette: () => worldPalette(engine.theme, config.figures),
+    worldPalette: () => worldPalette(engine.theme, theme.figures),
     /** Farbe des Schwerpunkts, zu dem eine Übung (oder der Schwerpunkt selbst) gehört; sonst null. */
     accentOf: (x) => {
       // auch für Abwandlungen einer Übung (z. B. Tricks-Dauertraining), die dieselbe id tragen
@@ -111,6 +111,8 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
      * Spielbildschirm gebaut, damit er gleich die Farben und Wesen dieser Welt bekommt.
      */
     playScene: (make) => {
+      // „Zufall“: jede Runde ein anderes Motiv für die Spielfiguren
+      if (config.figures === 'random') theme.figures = randomMotif(theme.figures);
       if (config.skin === 'club') engine.theme = 'club';
       else if (config.theme === 'auto') engine.theme = randomTheme();
       engine.setScene(make());

@@ -432,6 +432,8 @@ export function randomTheme() {
 export function worldPalette(id, figures = 'classic') {
   const world = THEMES[id] ?? THEMES.space;
   if (figures === 'garden') return (THEMES.club.gardenPalette)();
+  // jedes andere Motiv: die bunten vier Farben, egal in welcher Themenwelt
+  if (figures && figures !== 'classic') return THEMES.club.palette();
   return world.palette ? world.palette() : world.hues.map(bright);
 }
 

@@ -12,7 +12,9 @@ import { MenuScene } from './scenes.js';
 import { THEMES, THEME_IDS, randomTheme, setBallHue, setClubLogo } from './themes.js';
 import { loadClub } from './idle.js';
 import { theme } from './draw.js';
+import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
+import { analyze } from './profile.js';
 import { VERSION } from './version.js';
 import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
@@ -738,9 +740,11 @@ function buildSetup() {
     engine.theme = worldNow();
   };
   // Design: bunte Themenwelten oder Blau-Weiss-Vereinsdesign
+  $('#figures').replaceChildren(new Option('Sportlich – Kugeln und Sterne', 'classic'), ...Object.entries(MOTIFS).map(([id, m]) => new Option(m.name, id)), new Option('Zufall – jede Runde ein anderes Motiv', 'random'));
+  $('#figures').value = config.figures || 'classic';
   $('#figures').onchange = (e) => {
     config.figures = e.target.value;
-    theme.figures = config.figures;
+    theme.figures = config.figures === 'random' ? randomMotif() : config.figures;
     saveConfig();
     app.menu();
   };
@@ -953,7 +957,20 @@ window.addEventListener('unhandledrejection', (e) => reportError(e.reason));
 
 // Begrüßungsseite: Erklärung und Spendenaufruf, vor der App (einmal je Sitzung)
 let logoReady = () => {};
-const openWelcome = initWelcome({ categories: app.menuCategories ?? app.categories, logo: new Promise((done) => { logoReady = done; }) });
+let showTab = () => {};
+const openWelcome = initWelcome({
+  categories: app.menuCategories ?? app.categories,
+  logo: new Promise((done) => { logoReady = done; }),
+  goto: (tab) => showTab(tab),
+  // Kennzahlen des aktuellen Spielers für die Begrüßungsseite (erst, wenn er gespielt hat)
+  stats: () => {
+    const p = app.profile;
+    if (!p?.history?.length) return null;
+    const t = analyze(p, app.games).totals;
+    const n = (v) => Number(v).toLocaleString('de-DE');
+    return { name: p.name, tiles: [['Trainingstage', n(t.days)], ['Runden', n(t.rounds)], ['Minuten gespielt', n(t.minutes)], ['Sterne', n(t.stars)], ['Wechsel und Treffer', t.hits ? n(t.hits) : '–'], ['Schnellster Ball', t.topSpeed ? `${String(t.topSpeed).replace('.', ',')} km/h` : '–']] };
+  },
+});
 $('#btn-about').onclick = openWelcome;
 
 // Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
@@ -982,11 +999,11 @@ for (const weight of [400, 500, 600]) document.fonts?.load(`${weight} 20px "Fred
 if (config.calib && !calibOk(config.calib)) { config.calib = null; saveConfig(); } // verunglückte alte Kalibrierung verwerfen
 setBallHue(config.ball.h, config.ball.hTol);
 setFieldMeters(config.fieldMeters);
-theme.figures = config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
+theme.figures = config.figures === 'random' ? randomMotif() : config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
 loadClub(); // Spielplan und Tabellenstand für den Leerlauf
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
 $('#version').textContent = `Version ${VERSION}`;
-initTabs();
+showTab = initTabs();
 sound.muted = config.muted;
 voice.enabled = config.voice;
 music.enabled = config.music;
