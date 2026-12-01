@@ -30,7 +30,7 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const VOICE = {
-  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TQ4Fs17', // Roger – Laid-Back, Casual, Resonant
+  id: process.env.ELEVENLABS_VOICE_ID || 'UWIS1FSyElVr3TaO2JYD', // deutsche Stimme aus der Voice Library
   model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
