@@ -1,5 +1,6 @@
 // Die App als Ganzes: Wechsel zwischen den Bildschirmen, Abrechnung der Runden,
 // Training und Duell. Die Bildschirme rufen nur diese Funktionen auf und kennen einander nicht.
+import { track } from './track.js';
 import { config, saveConfig, paletteFor, currentProfile } from './config.js';
 import { MenuScene, CategoryScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
 import { SessionSetupScene, IntermissionScene, SessionResultScene, DuelSetupScene, DuelResultScene, makeFinale, duelTotals } from './session.js';
@@ -134,7 +135,9 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
         daily: r.game === app.daily(), counts: !r.game.finale,
       }, categories);
       saveConfig();
-      return rewards;
+      track('game_result', { game_id: r.game.id, level: r.level, stars: r.stars, score: Math.round(r.score) });
+      for (const b of rewards.badges ?? []) track('badge_earned', { badge_id: b.id, badge_name: b.name });
+      if (rewards.rankUp) track('rank_up', { rank: rankOf(profile.xp).name });
     },
 
     // ----- Profil -----
@@ -171,6 +174,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       plan.push({ game: makeFinale(pick3(list)) });
       app.freshRound?.();
       app.session = { kind, level, plan, i: 0, results: [], seconds: app.sessionDef(kind).seconds, names: [] };
+      track('training_start', { kind, level, games: plan.length });
       app.show(new IntermissionScene(app, app.session));
     },
 
@@ -188,6 +192,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
         names: players.map((p) => (p ? p.name : 'Gast')),
         plan: picks.flatMap((game) => [{ game, who: 0 }, { game, who: 1 }]),
       };
+      track('duel_start', { level });
       app.show(new IntermissionScene(app, app.session));
     },
 
@@ -222,6 +227,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
           if (counts && total > best) app.profile.highscores[key] = total;
           const badges = counts ? recordEvent(app.profile, s.kind, categories) : [];
           saveConfig();
+          track('training_end', { kind: s.kind, level: s.level, score: total });
           app.show(new SessionResultScene(app, s, Math.max(best, total), counts && total > best, badges));
         },
       }, duel ? { player: s.players[who] } : {}));

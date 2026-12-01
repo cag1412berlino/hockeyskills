@@ -391,7 +391,11 @@ Spielerdaten liegen je Adresse im Browser: vor dem Umzug unter „Spieler → Si
 
 ## Datenschutz
 
-Auf der Startseite steht ein Hinweis „Alles bleibt auf diesem Gerät“. Das stimmt technisch so: Die App schickt keine Daten ins Internet (kein Server, keine Analyse, keine externen Schriften). Das Kamerabild wird nur im Browser ausgewertet und nicht gespeichert; Aufnahme und Foto (Fehlersuche) landen nur, wenn man sie selbst startet, im eigenen Download-Ordner. Namen und Spielstände liegen im Speicher dieses Browsers (localStorage) auf diesem Gerät. Beim TC Blau-Weiss kommt nichts an. Nur die App selbst wird einmal von GitHub Pages geladen.
+Auf der Startseite steht ein Hinweis „Alles bleibt auf diesem Gerät“. Namen, Kamerabilder und Spielstände verlassen das Gerät nie.
+
+**Nutzungsstatistik (nur mit Zustimmung).** Beim ersten Öffnen fragt eine Leiste, ob anonym gezählt werden darf, welche Übungen gespielt werden; änderbar unter „Einstellungen“. Erst nach „Ja“ wird der Google Tag Manager (GTM-MXKK3K35) geladen (`src/track.js`). Ereignisse im `dataLayer`: `app_open`, `game_start`, `game_end`, `game_exit` (abgebrochen), `game_result` (Sterne), `badge_earned`, `rank_up`, `training_start`, `training_end`, `duel_start`. Parameter: `game_id`, `game_name`, `level`, `mode` (einzeln, endlos, frei, training, duell, karriere), `practice` (ohne Kamera/Übungsmodus), `seconds`, `score`, `touches`, `stars` – nie Namen oder Bilder. In GTM müssen dafür Trigger (Benutzerdefiniertes Ereignis) und ein GA4-Ereignis-Tag angelegt werden.
+
+Ohne Zustimmung schickt die App keine Daten ins Internet (kein Server, keine Analyse, keine externen Schriften). Das Kamerabild wird nur im Browser ausgewertet und nicht gespeichert; Aufnahme und Foto (Fehlersuche) landen nur, wenn man sie selbst startet, im eigenen Download-Ordner. Namen und Spielstände liegen im Speicher dieses Browsers (localStorage) auf diesem Gerät. Beim TC Blau-Weiss kommt nichts an. Nur die App selbst wird einmal von GitHub Pages geladen.
 
 ## Läuft nur im Browser
 

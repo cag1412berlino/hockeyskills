@@ -15,6 +15,7 @@ import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
 import { VERSION, CHANGELOG, versionTime } from './version.js';
+import { consent, setConsent, loadTag, track } from './track.js';
 import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
 import { startHowTo } from './howto.js';
@@ -998,6 +999,22 @@ setFieldMeters(config.fieldMeters);
 theme.figures = config.figures === 'random' ? randomMotif() : config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
 loadClub(); // Spielplan und Tabellenstand für den Leerlauf
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
+// Nutzungsstatistik: nur nach Zustimmung (Leiste unten, Schalter in den Einstellungen)
+loadTag();
+track('app_open', { version: VERSION });
+const analyticsBox = $('#analytics-on');
+analyticsBox.checked = consent() === 'yes';
+const answerConsent = (yes) => {
+  setConsent(yes);
+  analyticsBox.checked = yes;
+  $('#consent').hidden = true;
+  if (yes) track('app_open', { version: VERSION });
+};
+$('#consent').hidden = consent() !== null;
+$('#consent-yes').onclick = () => answerConsent(true);
+$('#consent-no').onclick = () => answerConsent(false);
+analyticsBox.onchange = () => answerConsent(analyticsBox.checked);
+
 $('#version').textContent = `Version ${VERSION} · ${versionTime()}`;
 $('#version').title = 'Was ist neu?';
 $('#changelog-list').replaceChildren(...CHANGELOG.slice(0, 8).map((c) => {

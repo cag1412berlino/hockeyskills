@@ -60,9 +60,10 @@
           </div>
         </div>
         <div class="card privacy">
-          <header class="card-head"><h3>Alles bleibt auf diesem Gerät</h3></header>
+          <header class="card-head"><h3>Datenschutz</h3></header>
           <ul class="tips">
-            <li>Die App läuft <b>komplett im Browser</b>. Sie schickt nichts ins Internet – <b>weder Namen noch Kamerabilder noch Spielstände</b>. Beim TC Blau-Weiss kommt nichts an, auch sonst bei niemandem.</li>
+            <li>Die App läuft <b>komplett im Browser</b>. <b>Namen, Kamerabilder und Spielstände</b> verlassen nie dieses Gerät.</li>
+            <li><b>Nutzungsstatistik (nur mit Zustimmung):</b> Wer zustimmt, hilft dem TC Blau-Weiss zu sehen, welche Übungen wie oft gespielt werden – über den Google Tag Manager. Gesendet werden nur Übung, Stufe, Spielzeit und Ergebnis, nie Namen oder Bilder. Ändern unter „Einstellungen“.</li>
             <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme oder ein Foto startet (Fehlersuche), landet die Datei im eigenen Download-Ordner.</li>
             <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
           </ul>
@@ -265,6 +266,7 @@
               <label class="check"><input type="checkbox" id="music-on"> Musik</label>
               <label class="check"><input type="checkbox" id="demos-on"> Neue Übungen vormachen</label>
               <label class="check"><input type="checkbox" id="fullscreen-on"> Beim Spielen automatisch Vollbild</label>
+              <label class="check"><input type="checkbox" id="analytics-on"> Anonyme Nutzungsstatistik für den Verein (Google Tag Manager)</label>
             </div>
           </div>
 
@@ -371,6 +373,14 @@
         </div>
       </section>
 
+      <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consent-title">
+        <div>
+          <b id="consent-title">Dürfen wir anonym zählen, welche Übungen gespielt werden?</b>
+          <p>Das hilft dem TC Blau-Weiss, die Skill Academy besser zu machen. Dafür wird der Google Tag Manager geladen. Gesendet werden nur Übung, Stufe, Spielzeit und Ergebnis – nie Namen oder Kamerabilder. Jederzeit änderbar unter „Einstellungen“.</p>
+        </div>
+        <div class="consent-actions"><button class="primary" id="consent-yes">Ja, gern</button><button id="consent-no">Nein, danke</button></div>
+      </div>
+
       <footer class="foot"><button class="link" id="btn-about">Über die Skill Academy und Spenden</button><span class="sep">·</span><button class="link" id="version" aria-expanded="false" aria-controls="changelog"></button></footer>
       <div class="changelog" id="changelog" hidden><b>Was ist neu?</b><ul id="changelog-list"></ul></div>
     </div>
@@ -471,7 +481,7 @@
 
     <footer class="w-foot">
       <div class="w-inner">
-        <p>Alles bleibt auf eurem Gerät: Die App läuft im Browser und schickt nichts ins Internet.</p>
+        <p>Namen, Kamerabilder und Spielstände bleiben auf eurem Gerät. Nur wer zustimmt, schickt eine anonyme Nutzungsstatistik (welche Übungen gespielt werden).</p>
         <button class="primary w-enter">Zur App</button>
       </div>
     </footer>

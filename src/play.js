@@ -1,6 +1,7 @@
 // Der Spielbildschirm: führt eine Übung durch und kümmert sich um alles drumherum –
 // Vormachen, Countdown, Zeit, Punkte, Serien, steigende und sich anpassende Schwierigkeit,
 // Zufallsereignisse, Pause und die Abrechnung am Ende.
+import { track } from './track.js';
 import { TouchCounter } from './touches.js';
 import { BALL_RADIUS } from './engine.js';
 import { DwellButton, clickButtons, icons, text, title, caption, heart, star, orb, glow, noGlow, tone, bubble, Confetti } from './ui.js';
@@ -88,6 +89,8 @@ export class PlayScene {
     this.topSpeed = 0;       // schnellster Ball dieser Runde in km/h
     this.speeds = [];
     this.touches = new TouchCounter(); // Ballkontakte dieser Runde
+    this.mode = this.free ? 'frei' : session ? (session.kind === 'duel' ? 'duell' : 'training') : opts.career != null ? 'karriere' : this.endless ? 'endlos' : 'einzeln';
+    track('game_start', this.trackInfo());
     this.lastLives = this.lives;
 
     // Ein bis zwei Zufallsereignisse je Runde, wenn sie lang genug ist
@@ -178,6 +181,7 @@ export class PlayScene {
       // Im Dauertraining heißt „X“: fertig für heute – dann wird abgerechnet.
       onActivate: () => {
         this.app.sound.select();
+        if (!(this.steady && this.elapsed > 10 && !this.demo)) track('game_exit', this.trackInfo({ seconds: Math.round(this.elapsed), score: Math.round(this.score) }));
         if (this.free) { this.app.music.stop(); return this.opts.back ? this.opts.back() : this.app.menu(); }
         if (this.steady && this.elapsed > 10 && !this.demo) return this.finish();
         this.app.music.stop();
@@ -485,9 +489,18 @@ export class PlayScene {
     this.userPaused = !this.userPaused;
   }
 
+  /** Was über eine Runde gemeldet wird (keine Namen, nichts Persönliches). */
+  trackInfo(extra = {}) {
+    return {
+      game_id: this.game.id, game_name: this.game.name, level: this.level, mode: this.mode,
+      practice: !!this.app.practice?.(), ...extra,
+    };
+  }
+
   finish() {
     if (this.done) return;
     this.done = true;
+    track('game_end', this.trackInfo({ seconds: Math.round(this.elapsed), score: Math.round(this.score), touches: this.touches.count, lives_left: this.lives ?? null }));
     if (this.free) {
       // freies Spiel: nichts wird gewertet, zurück zur Stufenwahl
       this.app.music.stop();
