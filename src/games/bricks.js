@@ -21,6 +21,7 @@ const BRICK_H = 56;
 const GAP = 10;
 const R = 20;           // Radius der Kugel
 const FIRE_SECONDS = 4;
+const INK = '#1b2140';
 
 class Bricks {
   constructor(env) {
@@ -191,12 +192,25 @@ class Bricks {
 
   /** Leicht: gestrichelte Linie von der Kugel bis dorthin, wo sie landet, und eine Markierung am Brett. */
   drawAim(ctx) {
-    const pts = this.path();
-    if (!pts) return;
+    // Liegt die Kugel noch auf dem Brett, wandert sie mit – dann keine Linie (sie würde nur zappeln)
+    if (this.wait > 0) return;
+    const k = this.puck;
+    // Den Weg nur neu berechnen, wenn die Kugel die Richtung ändert oder Klötze verschwinden;
+    // dazwischen bleibt er gleich und wird nur vorn gekürzt. So steht die Linie ruhig.
+    const key = `${Math.sign(k.vx)}${Math.sign(k.vy)}${k.vx.toFixed(3)}|${this.bricks.length}|${this.fire > 0}`;
+    if (key !== this.aimKey) { this.aimKey = key; this.aimPath = this.path(); }
+    const full = this.aimPath;
+    if (!full) return;
+    // Punkte, an denen die Kugel schon vorbei ist, weglassen
+    let i = 1;
+    while (i < full.length - 1 && (full[i].x - k.x) * k.vx + (full[i].y - k.y) * k.vy < 0) i++;
+    const pts = [{ x: k.x, y: k.y }, ...full.slice(i)];
     const end = pts[pts.length - 1];
+    // Landepunkt weich nachführen
+    this.aimX = this.aimX == null ? end.x : this.aimX + (end.x - this.aimX) * 0.25;
+    end.x = this.aimX;
     ctx.save();
     ctx.setLineDash([14, 12]);
-    ctx.lineDashOffset = -this.time * 40;
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
@@ -205,7 +219,7 @@ class Bricks {
     ctx.stroke();
     ctx.setLineDash([]);
     // Landepunkt: Ring über dem Brett und ein Pfeil nach unten
-    const pulse = 1 + 0.12 * Math.sin(this.time * 8);
+    const pulse = 1 + 0.06 * Math.sin(this.time * 4);
     ctx.lineWidth = 6;
     ctx.strokeStyle = '#ffffff';
     ctx.beginPath();
@@ -219,6 +233,98 @@ class Bricks {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+  }
+
+  /** Ein Klotz als Kerlchen. */
+  drawBrick(ctx, b, fire) {
+    const pop = 1 + 0.08 * b.hit;
+    const w = b.w * pop, h = b.h * pop, x = b.x - (w - b.w) / 2, y = b.y - (h - b.h) / 2;
+    const gold = b.kind === 'gold', hard = b.kind === 'hard';
+    const base = gold ? '#ffffff' : tone(b.color, hard ? 40 : 54);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 16);
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, gold ? '#ffffff' : tone(b.color, hard ? 52 : 66));
+    g.addColorStop(1, base);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = gold ? fire : tone(b.color, 26);
+    ctx.stroke();
+    // Glanz oben
+    ctx.beginPath();
+    ctx.roundRect(x + 12, y + 6, w * 0.45, 7, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fill();
+    const cx = x + w / 2, cy = y + h / 2 + 3;
+    if (gold) {
+      star(ctx, cx, cy, 17, fire, this.time * 2);
+    } else {
+      // Gesicht: Augen folgen der Kugel, beim Treffer zugekniffen
+      const k = this.puck;
+      const d = Math.hypot(k.x - cx, k.y - cy) || 1;
+      const px = ((k.x - cx) / d) * 2.2, py = ((k.y - cy) / d) * 2.2;
+      const ink = tone(b.color, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = ink;
+      ctx.lineCap = 'round';
+      for (const sx of [-1, 1]) {
+        const ex = cx + sx * 15, ey = cy - 5;
+        if (b.hit > 0.3) {
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(ex - 5, ey - 4); ctx.lineTo(ex + 1 * sx, ey); ctx.lineTo(ex - 5, ey + 4);
+          ctx.moveTo(ex + 5, ey - 4); ctx.lineTo(ex - 1 * sx, ey); ctx.lineTo(ex + 5, ey + 4); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.ellipse(ex, ey, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(ex + px, ey + py + 1, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex + px - 1.5, ey + py - 1, 1.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (b.hit > 0.3) ctx.ellipse(cx, cy + 10, 4, 5, 0, 0, Math.PI * 2);
+      else ctx.arc(cx, cy + 6, 6, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+      // Bäckchen
+      ctx.fillStyle = 'rgba(255,150,180,0.45)';
+      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + sx * 27, cy + 6, 5, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (hard && b.hp > 1) {
+        // Nieten in den Ecken: dieser hält zwei Treffer aus
+        ctx.fillStyle = tone(b.color, 80);
+        for (const [ox, oy] of [[10, 12], [w - 10, 12], [10, h - 10], [w - 10, h - 10]]) { ctx.beginPath(); ctx.arc(x + ox, y + oy, 3.5, 0, Math.PI * 2); ctx.fill(); }
+      } else if (hard) {
+        // Pflaster nach dem ersten Treffer
+        ctx.translate(x + w - 26, y + 14);
+        ctx.rotate(-0.5);
+        ctx.fillStyle = '#ffe3c4';
+        ctx.fillRect(-14, -5, 28, 10);
+        ctx.fillStyle = '#e8b98d';
+        ctx.fillRect(-4, -5, 8, 10);
+      }
+    }
+    ctx.restore();
+  }
+
+  /** Das Brett: abgerundet, Blau-Weiss gestreift, mit dunkler Kontur. */
+  drawPad(ctx, pad) {
+    const x = pad.x - pad.w / 2, y = this.padY, w = pad.w, h = 26;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 13);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = '#2a63d4';
+    for (let sx = x - h; sx < x + w + h; sx += 36) {
+      ctx.beginPath(); ctx.moveTo(sx, y + h); ctx.lineTo(sx + 14, y + h); ctx.lineTo(sx + 14 + h, y); ctx.lineTo(sx + h, y); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 13);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
   }
 
   /** Die Kugel trifft einen Klotz. */
@@ -246,30 +352,11 @@ class Bricks {
     const { env, pad } = this;
     const { field } = env;
     const fire = env.palette[3]; // Farbe der Feuerkugel und der Sternklötze
-    // Klötze: volle Farbfläche mit hellem Rand; harte mit Doppelrand, goldene mit Stern
-    for (const b of this.bricks) {
-      const pop = 1 + 0.08 * b.hit;
-      const w = b.w * pop, h = b.h * pop, x = b.x - (w - b.w) / 2, y = b.y - (h - b.h) / 2;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 12);
-      ctx.fillStyle = b.kind === 'gold' ? '#ffffff' : tone(b.color, b.hp > 1 ? 34 : 50);
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = b.kind === 'gold' ? fire : tone(b.color, 78);
-      ctx.stroke();
-      if (b.kind === 'hard' && b.hp > 1) {
-        ctx.beginPath();
-        ctx.roundRect(x + 10, y + 10, w - 20, h - 20, 6);
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-      if (b.kind === 'gold') star(ctx, b.x + b.w / 2, b.y + b.h / 2, 17, fire, this.time * 2);
-    }
-    // Brett: weiß (weißes Licht stört die Ballerkennung nicht), mit einer Kerbe als Mitte
-    ctx.beginPath();
-    ctx.roundRect(pad.x - pad.w / 2, this.padY, pad.w, 26, 13);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
+    // Klötze: kleine Kerlchen mit Glanz und Gesicht, die zur Kugel schauen und beim Treffer
+    // die Augen zukneifen. Harte tragen Nieten (nach dem ersten Treffer ein Pflaster), goldene einen Stern.
+    for (const b of this.bricks) this.drawBrick(ctx, b, fire);
+    // Brett: abgerundet, mit Blau-Weiss-Streifen
+    this.drawPad(ctx, pad);
     if (this.p.aim) this.drawAim(ctx);
     // Kugel, als Feuerkugel mit Schweif
     const k = this.puck;
@@ -290,6 +377,12 @@ class Bricks {
     ctx.lineWidth = 4;
     ctx.strokeStyle = this.fire > 0 ? '#ffffff' : env.palette[1];
     ctx.stroke();
+    // fröhliches Gesicht, schaut in Flugrichtung
+    const fx = k.x + k.vx * R * 0.15, fy = k.y + k.vy * R * 0.15;
+    ctx.fillStyle = INK;
+    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + sx * R * 0.32, fy - R * 0.15, R * 0.11, R * 0.15, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.lineWidth = R * 0.12; ctx.strokeStyle = INK; ctx.lineCap = 'round';
+    ctx.arc(fx, fy + R * 0.05, R * 0.3, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
     if (this.fire > 0) text(ctx, `Feuerkugel · ${Math.ceil(this.fire)}`, field.w / 2, this.padY + 70, 30, '#fff', 'center', 0, 600);
     this.fx.draw(ctx, field);
   }

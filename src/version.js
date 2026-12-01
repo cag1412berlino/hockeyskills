@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 155, time: '2026-12-01 21:57', text: 'Klötze: ruhige Ziellinie, Klötze mit Gesichtern, gestreiftes Brett, Kugel mit Lächeln' },
   { v: 154, time: '2026-12-01 21:50', text: 'Spielfeld wie ein Hockeyplatz (zarte Linien, Schusskreise), Logo klein in der Mitte; Fankurve wieder entfernt' },
   { v: 153, time: '2026-12-01 21:44', text: 'Fankurve: kleine Blau-Weiss-Fans am Feldrand jubeln bei Treffern und machen „Oh!“ bei Fehlern' },
   { v: 152, time: '2026-12-01 21:25', text: 'Anonyme Nutzungsstatistik (Google Tag Manager), nur nach Zustimmung' },
