@@ -450,7 +450,10 @@ button.big:active { transform: scale(0.96); }
 /* Bild-Anleitung: zwei Bilder nebeneinander; Nummer, Titel und Text stehen in den Bildern selbst */
 .w-guide { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 32px 0 0; padding: 0; }
 .w-guide img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
-@media (max-width: 760px) { .w-guide { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+/* ungerade Zahl an Bildern: das letzte mittig statt allein links */
+.w-guide li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 14px); }
+@media (max-width: 760px) { .w-guide { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .w-guide li:last-child:nth-child(odd) { width: auto; justify-self: stretch; } }
 .w-stats-band { padding-top: 0; }
 .w-text { margin: 0; max-width: 70ch; font-size: 17px; line-height: 1.55; color: var(--text-2); }
 .w-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 24px 0 0; }
