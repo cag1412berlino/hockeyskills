@@ -45,7 +45,24 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !!p.lefty });
       box.onchange = () => { p.lefty = box.checked; saveConfig(); };
       lefty.append(box, ' Linkshänder');
-      row.append(pick, name, age, lefty, rank, del);
+      const number = Object.assign(document.createElement('input'), { type: 'number', min: 1, max: 99, placeholder: 'Nr.', value: p.number ?? '' });
+      number.className = 'shirt-no';
+      number.setAttribute('aria-label', `Rückennummer von ${p.name}`);
+      number.onchange = () => {
+        const n = Math.round(Number(number.value));
+        p.number = number.value && n >= 1 && n <= 99 ? n : null;
+        number.value = p.number ?? '';
+        saveConfig();
+        app.menu();
+      };
+      const kit = document.createElement('select');
+      kit.className = 'kit';
+      kit.setAttribute('aria-label', `Trikot von ${p.name}`);
+      for (const [value, label] of [['blau', 'Blaues Trikot'], ['weiss', 'Weisses Trikot']]) {
+        kit.append(Object.assign(document.createElement('option'), { value, textContent: label, selected: p.kit === value }));
+      }
+      kit.onchange = () => { p.kit = kit.value; saveConfig(); app.menu(); };
+      row.append(pick, name, number, kit, age, lefty, rank, del);
       return row;
     }));
   }

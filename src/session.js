@@ -4,6 +4,7 @@ import { coachFigure } from './coachfigure.js';
 import { ButtonScene } from './scenebase.js';
 import { SESSIONS } from './games/index.js';
 import { initial, rewardLines } from './scenes.js';
+import { jersey } from './scenebase.js';
 import { ageOf } from './profile.js';
 import { cheer } from './cheers.js';
 
@@ -244,7 +245,7 @@ export class DuelSetupScene extends ButtonScene {
     const others = [...app.config.profiles.filter((p) => p.id !== app.config.current).slice(0, 5), null];
     this.buttons = others.map((p, i) => new DwellButton({
       x: (w / others.length) * (i + 0.5), y: 520, r: Math.min(110, (w / others.length) * 0.36),
-      color: colors[i % colors.length], icon: initial(p ? p.name : 'G'), label: p ? p.name : 'Gast',
+      color: colors[i % colors.length], icon: p ? jersey(p) : initial('G'), label: p ? p.name : 'Gast',
       onActivate: this.act(() => app.levelsFor({
         title: 'Duell',
         onPick: (level) => app.startDuel(level, p),

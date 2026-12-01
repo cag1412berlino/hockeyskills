@@ -1,5 +1,6 @@
 // Gemeinsame Grundlage aller Bildschirme: Button-Szene, Raster, Sterne-Wertung.
 import { DwellButton, updateButtons, clickButtons, text } from './ui.js';
+import { withInk, pauseLight } from './colorguard.js';
 
 export const LEVEL_NAMES = ['Leicht', 'Mittel', 'Schwer'];
 export const SPEEDS = [{ name: 'Langsam', factor: 0.65 }, { name: 'Normal', factor: 1 }, { name: 'Schnell', factor: 1.45 }];
@@ -72,4 +73,26 @@ export function grid(items, w, make, cols = null) {
 export { DwellButton };
 
 /** Symbol aus dem ersten Buchstaben eines Namens (für Spieler-Knöpfe). */
+/** Trikot eines Spielers als Symbol: blau oder weiss, mit Rückennummer (ohne Nummer: Anfangsbuchstabe). */
+export const jersey = (p) => (ctx, r) => withInk(null, () => pauseLight(() => {
+  const u = r * 0.72;
+  const blue = p?.kit !== 'weiss';
+  const fill = blue ? '#1f5fbf' : '#ffffff', edge = blue ? '#ffffff' : '#1f5fbf';
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-0.3 * u, -0.8 * u);
+  ctx.quadraticCurveTo(0, -0.5 * u, 0.3 * u, -0.8 * u);
+  for (const [x, y] of [[0.8, -0.6], [1.08, -0.08], [0.68, 0.08], [0.64, 0.88], [-0.64, 0.88], [-0.68, 0.08], [-1.08, -0.08], [-0.8, -0.6]]) ctx.lineTo(x * u, y * u);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(2, u * 0.08);
+  ctx.strokeStyle = edge;
+  ctx.stroke();
+  ctx.restore();
+  const label = p?.number ? String(p.number) : (p?.name?.[0] ?? '?').toUpperCase();
+  text(ctx, label, 0, u * 0.22, u * (label.length > 1 ? 0.78 : 0.92), edge, 'center', 0);
+}));
+
 export const initial = (name) => (ctx, r) => text(ctx, (name[0] ?? '?').toUpperCase(), 0, r * 0.06, r * 1.1, '#fff', 'center', 0);

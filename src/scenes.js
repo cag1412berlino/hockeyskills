@@ -1,7 +1,7 @@
 // Die Bildschirme rund ums Spielen: Hauptmenü, Schwerpunkt, Stufenwahl, Ergebnis, Profil.
 import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bubble, Confetti } from './ui.js';
 import { BRAND } from './config.js';
-import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial } from './scenebase.js';
+import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader } from './goals.js';
 import { memories } from './coach.js';
@@ -148,7 +148,7 @@ export class MenuScene extends ButtonScene {
     }
     // Spieler-Button oben rechts: führt zu Rang und Abzeichen
     this.buttons.push(new DwellButton({
-      x: w - 82, y: 84, r: 50, color: colors[3], icon: initial(app.profile.name),
+      x: w - 82, y: 84, r: 50, color: app.profile.kit === 'weiss' ? '#1f5fbf' : '#fff', icon: jersey(app.profile),
       onActivate: this.act(() => app.profileScene()),
     }));
   }
@@ -199,7 +199,7 @@ export class MenuScene extends ButtonScene {
     title(ctx, 'TC Blau-Weiss', cx, 78, 66, '#fff');
     title(ctx, 'Skill Academy', cx, 160, 66, c[0]);
     const crowned = weekLeader(app.config.profiles, app.today()) === app.profile;
-    caption(ctx, `${BRAND.club}  ·  ${app.profile.name}, ${rankOf(app.profile.xp).name}`, cx, 222, 22, '#fff', 'center');
+    caption(ctx, `${BRAND.club}  ·  ${app.profile.name}${app.profile.number ? ` Nr. ${app.profile.number}` : ''}, ${rankOf(app.profile.xp).name}`, cx, 222, 22, '#fff', 'center');
 
     // Wer die Woche anführt, trägt eine Krone über seinem Spieler-Knopf
     if (crowned) { ctx.save(); ctx.translate(w - 82, 20); pauseLight(() => icons.crown(ctx, 44)); ctx.restore(); }
@@ -612,7 +612,7 @@ export class PlayerPickScene extends ButtonScene {
     const colors = app.palette();
     this.buttons = grid(app.config.profiles.slice(0, 8), this.field.w, (p, x, y, r, i) => new DwellButton({
       x, y: y - 20, r, color: p.id === app.config.current ? '#fff' : colors[i % colors.length],
-      icon: initial(p.name), label: `${weekLeader(app.config.profiles, app.today()) === p ? '♛ ' : ''}${p.name}`, sub: rankOf(p.xp).name,
+      icon: jersey(p), label: `${weekLeader(app.config.profiles, app.today()) === p ? '♛ ' : ''}${p.name}`, sub: rankOf(p.xp).name,
       onActivate: this.act(() => app.setPlayer(p.id)),
     }));
     this.buttons.push(new DwellButton({

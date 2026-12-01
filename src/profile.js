@@ -35,6 +35,8 @@ export function newProfile(name) {
     name,
     birthYear: null,   // Geburtsjahr (aus dem eingetragenen Alter), für faire Ranglisten nach Altersklasse
     lefty: false,      // Linkshänder: Vorhand und Rückhand im Tricktrainer gespiegelt
+    number: null,      // Rückennummer (1 bis 99)
+    kit: 'blau',       // Trikot: 'blau' oder 'weiss'
     career: { stars: {} }, // Karriere: beste Sterne je Station
     xp: 0,
     highscores: {},
@@ -67,6 +69,8 @@ export function completeProfile(saved) {
   if (!Number.isFinite(p.birthYear)) p.birthYear = null;
   if (!Array.isArray(p.news)) p.news = [];
   p.lefty = !!p.lefty;
+  p.number = Number.isInteger(p.number) && p.number >= 1 && p.number <= 99 ? p.number : null;
+  p.kit = p.kit === 'weiss' ? 'weiss' : 'blau';
   if (!p.career || typeof p.career.stars !== 'object') p.career = { stars: {} };
   // Ältere Spielstände kannten den Rundenrekord noch nicht: aus dem Verlauf nachtragen.
   if (!p.stats.maxScore) p.stats.maxScore = Math.max(0, ...p.history.map((h) => h.s || 0));

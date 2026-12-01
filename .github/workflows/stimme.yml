@@ -21,7 +21,7 @@ concurrency:
 jobs:
   stimme:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +40,7 @@ jobs:
           fi
           node tools/stimme.js
       - name: Aufnahmen speichern
+        if: ${{ !cancelled() }}
         run: |
           git add assets/stimme
           if git diff --cached --quiet; then

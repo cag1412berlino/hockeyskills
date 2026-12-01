@@ -203,24 +203,39 @@ if (missing.length && !key) {
   process.exit(1);
 }
 
+// Bisheriger Index: Solange ein Satz noch nicht neu aufgenommen ist (etwa nach einem Stimmenwechsel),
+// spielt die App weiter die alte Aufnahme.
+const indexFile = join(out, 'index.json');
+const prev = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : {};
+const has = (f) => f && existsSync(join(out, f));
+function writeIndex() {
+  const now = {};
+  for (const t of Object.keys(index)) {
+    if (has(index[t])) now[t] = index[t];
+    else if (has(prev[t])) now[t] = prev[t];
+  }
+  writeFileSync(indexFile, JSON.stringify(now, null, 1) + '\n');
+  return now;
+}
+
 let failed = 0;
 for (const [i, text] of missing.entries()) {
   try {
     writeFileSync(join(out, index[text]), await record(text, key));
     console.log(`[${i + 1}/${missing.length}] ${text}`);
+    if ((i + 1) % 20 === 0) writeIndex(); // Zwischenstand sichern, falls der Lauf abbricht
   } catch (e) {
     failed++;
-    delete index[text];
     console.error(`Fehler bei "${text}": ${e.message}`);
     // Schlüssel falsch, Guthaben leer, Stimme oder Modell unbekannt: nicht weiter versuchen
     if (/ElevenLabs (401|403|404)|model/i.test(e.message)) break;
   }
 }
 
-// Index schreiben, alte Aufnahmen aufräumen
-const keep = new Set(Object.values(index).filter((f) => existsSync(join(out, f))));
-for (const t of Object.keys(index)) if (!keep.has(index[t])) delete index[t];
-writeFileSync(join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
+// Index schreiben, Aufnahmen aufräumen, die nirgends mehr gebraucht werden
+const final = writeIndex();
+const keep = new Set(Object.values(final));
 for (const f of readdirSync(out)) if (f.endsWith('.mp3') && !keep.has(f)) unlinkSync(join(out, f));
-console.log(`${keep.size} Aufnahmen bereit${failed ? `, ${failed} fehlgeschlagen` : ''}.`);
+const fresh = Object.keys(final).filter((t) => final[t] === index[t]).length;
+console.log(`${keep.size} Aufnahmen bereit (${fresh} mit der aktuellen Stimme)${failed ? `, ${failed} fehlgeschlagen` : ''}.`);
 process.exit(failed ? 1 : 0);
