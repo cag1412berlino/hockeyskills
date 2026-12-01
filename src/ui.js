@@ -1,7 +1,7 @@
 // Bedienelemente der projizierten Oberfläche: Symbole, Buttons, die man auslöst,
 // indem man den Ball kurz darauf liegen lässt, Sprechblase und Konfetti.
 // Zeichen-Grundlagen und Figuren werden von hier aus weitergereicht, damit ein Import genügt.
-import { theme, glow, noGlow, tone, text, star } from './draw.js';
+import { theme, tone, text, star } from './draw.js';
 import { withInk, pauseLight, isLight } from './colorguard.js';
 
 export * from './draw.js';

@@ -1,5 +1,5 @@
 // Sammlung: alle Sammelstücke aus der Schatzkiste. Was man schon hat, lässt sich hier an- und ablegen.
-import { DwellButton, icons, text, title, tone, drawHat, mascot } from './ui.js';
+import { DwellButton, icons, text, title, drawHat } from './ui.js';
 import { coachFigure } from './coachfigure.js';
 import { ButtonScene } from './scenebase.js';
 import { ITEMS, todaysMissions } from './quests.js';

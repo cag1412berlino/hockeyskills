@@ -5,7 +5,6 @@
 // Ab "Mittel" gibt es harte Klötze (zwei Treffer). Weiße Sternklötze bringen doppelte Punkte und machen
 // die Kugel kurz zur Feuerkugel, die durch alles durchschlägt. (Weiß statt Gold: Gold läge bei einem
 // gelben Ball zu nah an der Ballfarbe.)
-import { BALL_RADIUS } from '../engine.js';
 import { text, tone, star } from '../ui.js';
 import { Fx } from './common.js';
 

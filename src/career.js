@@ -1,7 +1,7 @@
 // Karriere: eine Karte mit 30 Stationen. Jede Station ist eine Übung auf einer festen Stufe mit
 // einem Ziel (so viele Sterne). Wer es schafft, schaltet die nächste Station frei. Alle zehn
 // Stationen wartet eine Prüfung im Tricktrainer, für die es drei Sterne braucht.
-import { DwellButton, icons, text, title, caption, star, tone, mascot } from './ui.js';
+import { DwellButton, icons, text, title, caption, star } from './ui.js';
 import { ButtonScene, LEVEL_NAMES } from './scenebase.js';
 import { coachFigure } from './coachfigure.js';
 

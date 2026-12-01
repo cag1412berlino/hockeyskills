@@ -1,6 +1,6 @@
 // Bestenliste: Ranglisten aller Spieler auf diesem Gerät (Woche, Spiele, Punkte, Rekorde),
 // wahlweise nur die eigene Altersklasse.
-import { DwellButton, icons, text, title, tone } from './ui.js';
+import { DwellButton, icons, text, title } from './ui.js';
 import { pauseLight } from './colorguard.js';
 import { ButtonScene, initial } from './scenebase.js';
 import { rankOf, weekStats, ageOf, ageClass } from './profile.js';

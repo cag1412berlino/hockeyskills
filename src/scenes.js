@@ -291,7 +291,7 @@ export class LevelScene extends ButtonScene {
     if (this.opts.free) {
       const on = !!this.app.freePlay;
       this.buttons.push(new DwellButton({
-        x: w / 2, y: 830, r: 70, color: on ? '#ffffff' : colors[2], icon: icons.infinity,
+        x: w / 2, y: 790, r: 56, color: on ? '#ffffff' : colors[2], icon: icons.infinity,
         label: on ? 'Freies Spiel: an' : 'Freies Spiel: aus',
         onActivate: this.act(() => { this.app.freePlay = !on; this.layout(); }),
       }));
