@@ -7,21 +7,25 @@
 // Auf jeder Stufe kommt immer wieder die Phase "Breit ziehen!": Die Marken rücken weit auseinander
 // (gut ein halber Meter von Marke zu Marke) – große Vorhand-Rückhand-Züge, dafür doppelte Punkte.
 import { glow, noGlow, text, tone } from '../ui.js';
+import { cm } from '../engine.js';
 import { Fx } from './common.js';
 import { gold } from './spectacle.js';
 
 const LEVELS = {
   //   Abstand der Marke von der Linie, "schnell" heißt unter so vielen Sekunden,
   //   wie weit die Linie wandert (x, y), wie stark sie schwenkt (Bogenmaß), Überraschung alle n Wechsel
-  1: { gap: 70, fast: 0.9, drift: [0, 0], sway: 0, every: 0 },
-  2: { gap: 100, fast: 0.85, drift: [170, 70], sway: 0.4, every: 9 },
-  3: { gap: 135, fast: 0.8, drift: [270, 100], sway: 0.7, every: 7 },
+  1: { gap: 70, fast: 1.1, drift: [0, 0], sway: 0, every: 0 },
+  2: { gap: 100, fast: 1.0, drift: [170, 70], sway: 0.4, every: 9 },
+  3: { gap: 135, fast: 0.9, drift: [270, 100], sway: 0.7, every: 7 },
 };
-const REACH = 360;      // so weit von der Linienmitte zählt ein Wechsel noch
+const REACH = 460;      // so weit von der Linienmitte zählt ein Wechsel noch
 const MOVE_EVERY = 12;  // nach so vielen Wechseln zieht die Linie um (Leicht)
 const WIDE_EVERY = 14;  // nach so vielen Wechseln beginnt eine breite Phase
 const WIDE_TAPS = 8;    // so viele breite Züge dauert sie
-const WIDE_GAP = 2.3;   // so viel weiter liegen die Marken dann auseinander
+const WIDE_GAP = 1.6;   // so viel weiter liegen die Marken dann auseinander
+// Echte Wege: Von Marke zu Marke sind es mindestens 50 cm, in der breiten Phase mindestens 80 cm –
+// umgerechnet aus der eingestellten Feldhöhe. So wird es ein richtiger Vorhand-Rückhand-Zug.
+const MIN_PULL_CM = 50, WIDE_PULL_CM = 80;
 const SURPRISES = [
   { id: 'turn', name: 'Drehung!' },
   { id: 'jump', name: 'Sprung!' },
@@ -85,10 +89,13 @@ class Taps {
     const t = this.time, { field } = env;
     const now = this.now;
     now.x = Math.max(300, Math.min(field.w - 300, c.x + p.drift[0] * Math.sin(t * 0.45)));
-    now.y = Math.max(330, Math.min(field.h - 230, c.y + p.drift[1] * Math.sin(t * 0.7 + 1)));
+    now.y = Math.max(400, Math.min(field.h - 330, c.y + p.drift[1] * Math.sin(t * 0.7 + 1)));
     now.a = c.a + p.sway * Math.sin(t * 0.6);
     this.wide += ((this.wideLeft > 0 ? 1 : 0) - this.wide) * Math.min(1, 5 * dt);
-    now.gap = (p.gap + (env.level >= 3 ? 25 * Math.sin(t * 0.9) : 0)) * (1 + (WIDE_GAP - 1) * this.wide);
+    const base = Math.max(p.gap, cm(MIN_PULL_CM / 2)) + (env.level >= 3 ? 25 * Math.sin(t * 0.9) : 0);
+    const wideGap = Math.max(base * WIDE_GAP, cm(WIDE_PULL_CM / 2));
+    // nie weiter, als das Feld hergibt
+    now.gap = Math.min(base + (wideGap - base) * this.wide, field.h * 0.3);
     if (!ball.visible) return;
     if (Math.hypot(ball.x - now.x, ball.y - now.y) > REACH) { this.side = 0; return; }
 
@@ -168,8 +175,8 @@ export default {
   kpi: 'Wechsel',
   kpiGoal: [30, 40, 50],
   duration: 60,
-  scale: 0.4,
-  medals: [[140, 530, 950], [110, 550, 1210], [70, 360, 950]],
+  scale: 0.35,
+  medals: [[160, 450, 750], [140, 500, 950], [100, 410, 820]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

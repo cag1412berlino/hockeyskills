@@ -126,7 +126,7 @@ test('Tippen zählt jeden Wechsel über die Linie', async () => {
   const game = taps.create(env);
   const ball = { x: 500, y: 570, vx: 0, vy: 0, visible: true };
   for (let i = 0; i < 10; i++) {
-    ball.x = 500 + (i % 2 ? 120 : -120);
+    ball.x = 500 + (i % 2 ? 180 : -180); // von Marke zu Marke sind es mindestens 50 cm (125 Einheiten je Seite bei 2 m Feldhöhe)
     game.update(0.3, ball);
   }
   assert.equal(game.count, 9, 'zehn Seitenwechsel, der erste setzt nur die Startseite');

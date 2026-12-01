@@ -209,15 +209,15 @@ export class PlayScene {
     const hitBall = this.app.engine.ball;
     if (this.streak >= 2 && hitBall?.visible) this.show.pop(hitBall.x, hitBall.y, Math.min(3, mult) / 2);
     if (this.streak > 0 && this.streak % 10 === 0) {
-      this.show.comets(this.app.engine.field, 5);
+      this.show.edgeBurst(this.app.engine.field, 10);
       this.banner = { str: `${this.streak} in Folge!`, age: 0, color: '#fff' };
       this.app.sound.power?.();
     }
     // Zielwert geschafft (eigener Bestwert an Wechseln oder Treffern): einmal groß feiern
     if (this.game.kpi && !this.goalHit && this.hits === this.hitGoal()) {
       this.goalHit = true;
-      this.show.rainbow(3.5);
-      this.show.comets(this.app.engine.field, 7);
+      this.show.rim(3.5);
+      this.show.edgeBurst(this.app.engine.field, 16, 1.5);
       this.banner = { str: 'Ziel geschafft!', age: 0, color: '#fff' };
       this.app.sound.win?.();
     }
@@ -230,8 +230,9 @@ export class PlayScene {
       const f = this.app.engine.field, b = this.app.engine.ball;
       if (mult === 2 && b?.visible) this.show.sparkle(b.x, b.y, 'ember', 26, 90);
       const playful = this.app.config?.figures === 'garden';
-      if (mult === 3) { if (playful) this.show.rainbow(3); else this.show.fireworks(f, 4); }
-      if (mult >= 4) { this.show.burn(1.4); this.show.fireworks(f, 6); }
+      // Alles Feiern bleibt am Feldrand: In der Mitte muss man jederzeit sehen, wo Ball und Kugel sind.
+      if (mult === 3) { this.show.edgeBurst(f, 8); if (playful) this.show.rim(2.5); }
+      if (mult >= 4) { this.show.edgeBurst(f, 14, 1.4); this.show.rim(2.5); }
       if (mult === 3) this.shoutOnce('streak3');
       if (mult >= 4) {
         this.shoutOnce('streak4');
@@ -304,7 +305,7 @@ export class PlayScene {
     this.banner = { str: ev.label, age: 0, color: this.env.palette[1] };
     this.app.voice.say(ev.say);
     this.app.sound.power();
-    if (kind === 'gold') this.show.coins(this.app.engine.field, 70);
+    if (kind === 'gold') this.show.edgeBurst(this.app.engine.field, 14, 1.3);
     if (kind === 'lucky') {
       const f = this.app.engine.field;
       // Übungen mit Spur (Linie, Rennen, Draht, Zeichnen …): Das Logo erscheint in der Spur, nicht irgendwo im
@@ -331,8 +332,8 @@ export class PlayScene {
       this.slowmo = 0.7;
       this.flash = 1;
       this.celebrate();
-      this.show.fireworks(this.app.engine.field, 7);
-      if (this.app.config?.figures === 'garden') this.show.rainbow(4);
+      this.show.edgeBurst(this.app.engine.field, 16, 1.5);
+      this.show.rim(3);
       this.shoutOnce('record');
     }
     this.flash = Math.max(0, this.flash - dt * 2.5);
@@ -341,7 +342,7 @@ export class PlayScene {
     this.show.heat = this.multiplier();
     // alle 500 Punkte regnet es kurz Gold
     const mark = Math.floor(this.score / 500);
-    if (mark > (this.goldMark ?? 0)) { this.goldMark = mark; if (!this.demo) this.show.coins(this.app.engine.field, 28); }
+    if (mark > (this.goldMark ?? 0)) { this.goldMark = mark; if (!this.demo) this.show.edgeBurst(this.app.engine.field, 8); }
     this.show.update(dt);
     if (this.party) {
       this.party.update(dt);
@@ -416,7 +417,7 @@ export class PlayScene {
       this.stage = stage;
       this.app.sound.stage();
       this.banner = { str: 'Es wird schwieriger!', age: 0, color: '#fff' };
-      this.show.comets(this.app.engine.field, 3);
+      this.show.edgeBurst(this.app.engine.field, 6);
     }
     // Zur Halbzeit sagt der Trainer, wie man zum eigenen Rekord steht; am Ende feuert er an.
     if (this.best > 0 && !this.beaten && this.elapsed >= this.duration / 2) {
@@ -438,7 +439,7 @@ export class PlayScene {
         const bonus = SUPER_POINTS * (this.double > 0 ? 2 : 1) * (this.gold > 0 ? 3 : 1);
         this.score += bonus;
         this.app.sound.win();
-        this.show.coins(this.app.engine.field, 50);
+        this.show.edgeBurst(this.app.engine.field, 12, 1.3);
         this.banner = { str: `Superpunkte! +${bonus}`, age: 0.3, color: '#fff' };
         this.lucky = null;
       } else if (this.lucky.left <= 0) {
@@ -616,7 +617,7 @@ export class PlayScene {
         // Zielwert: so viele Wechsel (oder Treffer) wie möglich – der eigene Bestwert ist das Ziel
         const goal = this.hitGoal();
         const done = this.hits >= goal;
-        caption(ctx, `${this.game.kpi} ${this.hits} · ${done ? 'Ziel geschafft!' : `Ziel ${goal}`}`, 42, 236, 24, done ? '#ffd76a' : '#fff');
+        caption(ctx, `${this.game.kpi} ${this.hits} · ${done ? 'Ziel geschafft!' : `Ziel ${goal}`}`, this.game.compactHud ? 330 : 42, this.game.compactHud ? 108 : 236, 24, done ? '#ffd76a' : '#fff');
       }
       const mult = this.multiplier();
       if (mult > 1) {
@@ -656,7 +657,7 @@ export class PlayScene {
         const lost = i === this.lives && this.heartHit > 0;
         const wobble = lost ? Math.sin(this.heartHit * 30) * 6 * this.heartHit : 0;
         if (on) glow(ctx, '#fff', 10);
-        heart(ctx, w / 2 - 58 + i * 58 + wobble, 176, lost ? 44 + 16 * this.heartHit : 44, on ? '#fff' : lost ? `rgba(255,255,255,${0.14 + 0.8 * this.heartHit})` : 'rgba(255,255,255,0.14)');
+        heart(ctx, (this.game.compactHud ? w - 330 : w / 2) - 58 + i * 58 + wobble, this.game.compactHud ? 104 : 176, lost ? 44 + 16 * this.heartHit : 44, on ? '#fff' : lost ? `rgba(255,255,255,${0.14 + 0.8 * this.heartHit})` : 'rgba(255,255,255,0.14)');
         noGlow(ctx);
       }
     }

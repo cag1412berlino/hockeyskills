@@ -3,7 +3,7 @@
 // Wer ankommt, bevor er geschlossen ist, ist "im Takt" und bekommt dreifache Punkte.
 // Alle paar Wechsel ändert sich die Aufgabe: mal enger, mal weiter, an anderer Stelle, in anderer
 // Richtung – und in späten Abschnitten kommt ein Dreieck aus drei Feldern dazu.
-import { BALL_RADIUS } from '../engine.js';
+import { BALL_RADIUS, cm } from '../engine.js';
 import { glow, noGlow, creature, tone } from '../ui.js';
 import { Fx, penalty } from './common.js';
 
@@ -55,7 +55,9 @@ class Pendulum {
     const before = this.goal;
     // Abstand: bewusst mal eng, mal weit – nie zweimal fast derselbe
     let d;
-    do d = p.min + Math.random() * (p.max - p.min); while (Math.abs(d - before.d) < 45);
+    // mindestens 60 cm von Feld zu Feld (halber Abstand 30 cm), umgerechnet aus der Feldhöhe
+    const min = Math.min(Math.max(p.min, cm(30)), p.max - 60);
+    do d = min + Math.random() * (p.max - min); while (Math.abs(d - before.d) < 45);
     const n = env.stage >= 2 && Math.random() < 0.28 ? 3 : 2;
     if (n === 3) d = Math.min(d, 230);
     const m = d + p.r + 30;
@@ -167,8 +169,8 @@ export default {
   kpi: 'Wechsel',
   kpiGoal: [25, 35, 45],
   duration: 60,
-  scale: 0.8,
-  medals: [[200, 860, 1690], [120, 520, 1330], [60, 320, 870]],
+  scale: 0.95,
+  medals: [[250, 950, 1860], [140, 600, 1420], [60, 370, 900]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

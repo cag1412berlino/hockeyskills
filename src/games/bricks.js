@@ -15,7 +15,7 @@ const LEVELS = {
   2: { speed: 540, pad: 240, sink: 12, every: 7.5, hard: 0.18, golden: 0.07 },
   3: { speed: 660, pad: 190, sink: 16, every: 6, hard: 0.3, golden: 0.08 },
 };
-const TOP = 280;        // unter Punkten, Herzen und Zielanzeige beginnt das Feld
+const TOP = 160;        // direkt unter der Kopfzeile (Herzen und Zielwert stehen bei diesem Spiel oben in der Zeile)
 const BRICK_H = 56;
 const GAP = 10;
 const R = 20;           // Radius der Kugel
@@ -34,7 +34,6 @@ class Bricks {
     this.bw = (field.w - 60 - GAP * (this.cols - 1)) / this.cols;
     this.bricks = [];
     this.rows = 0;
-    this.nextRow = 0;
     this.fire = 0;
     this.wait = 0;        // Sekunden, bis die Kugel nach einem Verlust wieder startet
     this.broken = 0;
@@ -87,9 +86,9 @@ class Bricks {
     // Klötze sinken, oben kommt Nachschub
     const sink = p.sink * env.ramp * dt;
     for (const b of this.bricks) b.y += sink;
-    this.nextRow -= dt * env.ramp;
+    // Nachschub: sobald über der obersten Reihe Platz für eine weitere ist (nie höher als die Oberkante)
     const top = this.bricks.reduce((m, b) => Math.min(m, b.y), Infinity);
-    if (this.nextRow <= 0 || top > TOP + BRICK_H + GAP) { this.addRow(Math.min(TOP, top - BRICK_H - GAP)); this.nextRow = p.every; }
+    if (top >= TOP + BRICK_H + GAP) this.addRow(Number.isFinite(top) ? Math.max(TOP, top - BRICK_H - GAP) : TOP);
     // Ein Klotz hat das Brett erreicht: Leben weg, die untersten Reihen verschwinden
     const low = this.bricks.reduce((m, b) => Math.max(m, b.y + b.h), 0);
     if (low > this.padY - 30) {
@@ -224,11 +223,12 @@ export default {
   hint: 'Schieb das Brett mit dem Ball unter die Kugel und zerschlag die Klötze!',
   name: 'Klötze',
   kpi: 'Klötze',
+  compactHud: true,
   kpiGoal: [25, 35, 45],
   duration: 60,
   lives: 3,
   scale: 0.5,
-  medals: [[210, 510, 710], [250, 520, 930], [300, 610, 860]],
+  medals: [[210, 520, 810], [260, 540, 930], [340, 640, 920]],
   icon(ctx, r) {
     // drei Klötze oben, Kugel, Brett unten
     ctx.strokeStyle = '#fff';

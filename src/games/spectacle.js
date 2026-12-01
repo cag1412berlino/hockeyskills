@@ -196,6 +196,8 @@ export class Show {
     this.burnTotal = 1;
     this.boost = 0;     // Sekunden Turbo (Speedlinien)
     this.rockets = [];  // Feuerwerk, das noch zündet
+    this.frame = 0;     // Sekunden bunter Rahmen (für die ganz großen Momente)
+    this.frameTotal = 1;
     this.heat = 1;      // aktuelle Serie (x1 bis x4): ab x3 leuchtet der Feldrand in wandernden Farben
     this.glow = 0;      // 0..1, weich nachgeführt
     this.bow = 0;       // Sekunden Regenbogen
@@ -245,6 +247,29 @@ export class Show {
     }
   }
 
+  /**
+   * Feiern am Feldrand: n bunte Sternstöße entlang der vier Ränder. Die Feldmitte bleibt frei –
+   * man muss in jeder Sekunde sehen, wo Ball und Kugel sind.
+   */
+  edgeBurst(field, n = 8, power = 1) {
+    for (let i = 0; i < n; i++) {
+      const side = i % 4, t = Math.random();
+      const x = side === 0 ? t * field.w : side === 1 ? field.w - 24 : side === 2 ? t * field.w : 24;
+      const y = side === 0 ? 24 : side === 1 ? t * field.h : side === 2 ? field.h - 24 : t * field.h;
+      const hues = rainbowHues(6);
+      const m = Math.round(9 + 5 * power);
+      for (let j = 0; j < m; j++) {
+        const a = Math.random() * TAU, v = 60 + Math.random() * 130;
+        this.sparks.push({ kind: 'pop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: -i * 0.07, life: 0.6 + Math.random() * 0.4, size: 6 + Math.random() * 5 * power, hue: hues[(i + j) % hues.length], rot: Math.random() * TAU, light: true });
+      }
+    }
+  }
+
+  /** Ein bunter Rahmen läuft für ein paar Sekunden rund um das Feld (statt eines Regenbogens quer durchs Bild). */
+  rim(seconds = 3) {
+    this.frame = this.frameTotal = seconds;
+  }
+
   /** Sternschnuppen ziehen quer über das Feld (für runde Trefferzahlen und geschaffte Ziele). */
   comets(field, n = 5) {
     const hues = rainbowHues(6);
@@ -283,6 +308,7 @@ export class Show {
     this.burning = Math.max(0, this.burning - dt);
     this.boost = Math.max(0, this.boost - dt);
     this.bow = Math.max(0, this.bow - dt);
+    this.frame = Math.max(0, this.frame - dt);
     this.glow += ((this.heat >= 3 ? (this.heat >= 4 ? 1 : 0.6) : 0) - this.glow) * Math.min(1, 4 * dt);
     for (const c of this.chunks) {
       c.age += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 1300 * dt; c.rot += c.spin * dt;
@@ -292,7 +318,7 @@ export class Show {
       s.age += dt;
       if (s.age < 0) continue; // startet verzögert
       s.x += s.vx * dt; s.y += s.vy * dt;
-      if (s.kind === 'pop') { s.vx *= 1 - 3 * dt; s.vy = s.vy * (1 - 3 * dt) + 300 * dt; }
+      if (s.kind === 'pop') { s.vx *= 1 - 3 * dt; s.vy = s.vy * (1 - 3 * dt) + (s.light ? 0 : 300) * dt; }
       if (s.kind === 'snow') { s.vy += 60 * dt; s.vx *= 1 - dt; }
       if (s.kind === 'firework') { s.vx *= 1 - 1.8 * dt; s.vy = s.vy * (1 - 1.8 * dt) + 160 * dt; }
       if (s.kind === 'coin') s.spin += dt * 8;
@@ -312,12 +338,32 @@ export class Show {
   }
 
   get busy() {
-    return this.burning > 0 || this.chunks.length > 0 || this.sparks.length > 0 || this.boost > 0 || this.bow > 0 || this.glow > 0.02;
+    return this.burning > 0 || this.chunks.length > 0 || this.sparks.length > 0 || this.boost > 0 || this.bow > 0 || this.glow > 0.02 || this.frame > 0;
   }
 
   draw(ctx, field, ball) {
     const keep = ball?.visible ? { x: ball.x, y: ball.y, r: BALL_RADIUS * 2.4 } : null;
     const near = (x, y, k = 1) => keep && Math.hypot(x - keep.x, y - keep.y) < keep.r * k;
+
+    // Bunter Rahmen: sechs Farbstücke wandern als dickes Band um das Feld
+    if (this.frame > 0) {
+      const hues = rainbowHues(6);
+      const fade = Math.min(1, this.frame / 0.5) * Math.min(1, (this.frameTotal - this.frame) / 0.25);
+      const per = 2 * (field.w + field.h), seg = per / 24;
+      const at = (d) => { d = ((d % per) + per) % per; if (d < field.w) return [d, 12]; d -= field.w; if (d < field.h) return [field.w - 12, d]; d -= field.h; if (d < field.w) return [field.w - d, field.h - 12]; return [12, field.h - (d - field.w)]; };
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.lineWidth = 20;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 24; i++) {
+        const d0 = i * seg + this.time * 320;
+        ctx.strokeStyle = hsl(hues[i % hues.length], 95, 60);
+        ctx.beginPath();
+        for (let k = 0; k <= 6; k++) { const [x, y] = at(d0 + (seg * 0.78 * k) / 6); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Serie x3 und x4: Am Feldrand laufen bunte Lichter im Kreis – man spielt „in Flammen“.
     // Nur am Rand, weit weg vom Ball; Lichter in Ballnähe bleiben aus.
@@ -386,12 +432,10 @@ export class Show {
         ctx.arc(keep.x, keep.y, keep.r, 0, TAU);
         ctx.clip('evenodd');
       }
-      ctx.fillStyle = fireHsl(18, 100, 45, 0.28 * rise);
-      ctx.fillRect(0, 0, field.w, field.h);
       const n = Math.ceil(field.w / 70);
       for (let i = 0; i < n; i++) {
         const x = (i + 0.5) * (field.w / n);
-        const h = (380 + 320 * wobble(i, 5)) * rise;
+        const h = (90 + 70 * wobble(i, 5)) * rise; // niedriger Saum: das Feld bleibt frei
         drawFire(ctx, x, field.h + 30, (field.w / n) * 1.6, h, this.time, i, false);
       }
       ctx.restore();

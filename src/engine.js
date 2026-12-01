@@ -46,6 +46,9 @@ export let FIT = 1;
 /** Größenfaktor für Ziele und Tore je nach Feldgröße (1 bei 1,5 m, 0,75 bei 2 m, 0,6 bei 2,5 m). */
 export let SIZE = 1;
 
+/** Zentimeter auf dem echten Boden in Feld-Einheiten (das Feld ist 1000 Einheiten und METERS Meter hoch). */
+export const cm = (n) => (n * 10) / METERS;
+
 /**
  * Vorhalt: schätzt, wo der Ball jetzt wirklich ist, obwohl das Kamerabild `seconds` alt ist.
  * Die Verschiebung ist begrenzt, damit ein Ausreißer in der Geschwindigkeit nichts verreißt.
