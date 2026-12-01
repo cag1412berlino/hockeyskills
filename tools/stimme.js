@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFile
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sentences, pieceKey } from '../src/sound.js';
+import { spoken } from '../src/spoken.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = join(root, 'assets/stimme');
@@ -30,7 +31,7 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const VOICE = {
-  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TQ4Fs17', // Roger (Standardstimme, im kostenlosen Tarif nutzbar)
+  id: process.env.ELEVENLABS_VOICE_ID || 'MBBrqC8SDLOOWSvNd9nF', // deutsche Trainerstimme
   model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
@@ -102,7 +103,18 @@ async function collect() {
     'Du brauchst einen Stern.', 'Du brauchst zwei Sterne.', 'Du brauchst drei Sterne.'].forEach(addPiece);
   const { RANKS, BADGES } = await import('../src/profile.js');
   for (const r of RANKS) add(`Du bist jetzt ${r.name ?? r}!`);
-  for (const b of BADGES) { addPiece(b.name); if (!/\d/.test(b.desc)) add(b.desc); } // Zahlen werden nicht gesprochen
+  for (const b of BADGES) { addPiece(b.name); add(b.desc); } // feste Zahlen werden als Wörter gesprochen (spoken)
+  // Tagesaufgaben, Schatzkiste und Ziele (wie in goals.js spokenGoal)
+  const { missionsFor, ITEMS } = await import('../src/quests.js');
+  const { categories, allCategories } = await import('../src/games/index.js');
+  for (let d = 0; d < 500; d++) {
+    const day = new Date(Date.UTC(2026, 0, 1) + d * 86400000).toISOString().slice(0, 10);
+    for (const cats of [categories, allCategories]) for (const m of missionsFor(day, cats)) addPiece(m.text);
+  }
+  ['Aufgabe geschafft', 'Deine Tagesaufgabe', 'Nur noch eine Aufgabe bis zur Schatzkiste', 'Schatzkiste geöffnet!', 'Neu'].forEach(addPiece);
+  for (const it of ITEMS) addPiece(it.name);
+  for (const o of ['erste', 'zweite', 'dritte']) add(`Der ${o} Stern ist ganz nah – probier es nochmal!`);
+  for (const r of RANKS) add(`Bald bist du ${r.name}!`);
 
   // 3. Was die Übungen beim Spielen sagen: jede Übung auf jeder Stufe ein paar Mal durchspielen und mithören
   const { PlayScene } = await import('../src/play.js');
@@ -154,7 +166,7 @@ function fileName(text) {
   const slug = text.toLowerCase()
     .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
-  const hash = createHash('sha1').update(JSON.stringify([text, VOICE])).digest('hex').slice(0, 8);
+  const hash = createHash('sha1').update(JSON.stringify([spoken(text), VOICE])).digest('hex').slice(0, 8);
   return `${slug || 'satz'}-${hash}.mp3`;
 }
 
@@ -164,7 +176,7 @@ async function record(text, key) {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: VOICE.model, language_code: 'de', voice_settings: VOICE.settings }),
+      body: JSON.stringify({ text: spoken(text), model_id: VOICE.model, language_code: 'de', voice_settings: VOICE.settings }),
     });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     if (res.status === 429 && attempt < 5) { await new Promise((r) => setTimeout(r, 2000 * attempt)); continue; }

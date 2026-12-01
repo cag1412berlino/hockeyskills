@@ -17,11 +17,11 @@ test('Ansagen werden aus Aufnahmen zusammengesetzt, Fehlendes wird übersprungen
   assert.deepEqual(plan('Hallo Toni!', lines), []);
 });
 
-test('100 Anfeuer-Sprüche, ohne Zahlen, Blau-Weiss immer mit ss', async () => {
+test('Über 100 Anfeuer-Sprüche, ohne Zahlen, Blau-Weiss immer mit ss', async () => {
   const { allCheers, cheer, CHEERS } = await import('../src/cheers.js');
   const all = allCheers();
-  assert.equal(all.length, 100);
-  assert.equal(new Set(all).size, 100);
+  assert.ok(all.length >= 100);
+  assert.equal(new Set(all).size, all.length);
   for (const s of all) {
     assert.ok(!/\d/.test(s), s);
     assert.ok(!/Weiß/.test(s), s);

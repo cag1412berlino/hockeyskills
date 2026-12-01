@@ -3,7 +3,7 @@ import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bub
 import { BRAND } from './config.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
-import { nextGoals, weekLeader } from './goals.js';
+import { nextGoals, weekLeader, spokenGoal } from './goals.js';
 import { memories } from './coach.js';
 import { cheer } from './cheers.js';
 import { coachFigure } from './coachfigure.js';
@@ -357,8 +357,15 @@ export class ResultScene extends ButtonScene {
     // Gesprochen wird ohne Zahlen und Namen: ein Spruch zum Ergebnis, dazu Aufstieg und Abzeichen
     const said = [r.record ? cheer('record') : 'Geschafft!'];
     said.push(cheer(r.stars ? `stars${Math.min(3, r.stars)}` : r.record ? '' : 'none'));
-    if (r.rewards?.rankUp) said.push(`Du bist jetzt ${rankOf(app.profile.xp).name}!`, cheer('club'));
-    for (const b of r.rewards?.badges ?? []) said.push(`Neues Abzeichen: ${b.name}.`);
+    const rw = r.rewards ?? {};
+    if (rw.rankUp) said.push(`Du bist jetzt ${rankOf(app.profile.xp).name}!`, cheer('club'));
+    for (const b of (rw.badges ?? []).slice(0, 2)) said.push(`Neues Abzeichen: ${b.name}.`, b.desc);
+    for (const m of (rw.missions ?? []).slice(0, 2)) said.push(`Aufgabe geschafft: ${m}.`);
+    if (rw.chest) said.push(`Schatzkiste geöffnet!${rw.chest.item ? ` Neu: ${rw.chest.item.name}.` : ''}`);
+    // Was als Nächstes in Reichweite liegt – und fast immer noch ein Blau-Weiss-Spruch obendrauf
+    const goal = rw.badges?.length ? '' : spokenGoal(app.profile, app.config.profiles, { score: r.score, stars: r.stars, thresholds: thresholds(r.game, r.level) }, app.today());
+    if (goal) said.push(goal);
+    if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
     app.voice.say(said.filter(Boolean).join(' '));
   }
   layout() {

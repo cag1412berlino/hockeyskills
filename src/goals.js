@@ -5,6 +5,24 @@
  */
 import { BADGES, RANKS, badgeProgress, rankOf, weekStats } from './profile.js';
 
+/**
+ * Das wichtigste nächste Ziel als Satz zum Vorsprechen: ohne wechselnde Zahlen und Namen, damit es
+ * aus fertigen Aufnahmen besteht (siehe tools/stimme.js). Gleiche Reihenfolge wie nextGoals.
+ */
+export function spokenGoal(p, profiles, r, day) {
+  if (r && r.stars < 3 && r.thresholds?.[r.stars] > r.score) return `Der ${['erste', 'zweite', 'dritte'][r.stars]} Stern ist ganz nah – probier es nochmal!`;
+  const quest = p.missions?.day === day ? p.missions : null;
+  if (quest && !quest.chest) {
+    const open = quest.list.filter((m) => m.n < m.target);
+    if (open.length === 1) return `Nur noch eine Aufgabe bis zur Schatzkiste: ${open[0].text}.`;
+    if (open.length) return `Deine Tagesaufgabe: ${open[0].text}.`;
+  }
+  const rank = rankOf(p.xp);
+  const next = RANKS[rank.index + 1];
+  if (next) return `Bald bist du ${next.name}!`;
+  return '';
+}
+
 const num = (n) => Math.round(n).toLocaleString('de-DE');
 
 /**

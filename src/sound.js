@@ -94,6 +94,9 @@ export class Voice {
     }
   }
 
+  /** Läuft gerade eine Ansage? */
+  get busy() { return !!this.audio && !this.audio.paused && !this.audio.ended; }
+
   stop() {
     this.turn++;
     this.audio?.pause();

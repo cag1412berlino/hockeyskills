@@ -5,6 +5,7 @@ import { TouchCounter } from './touches.js';
 import { BALL_RADIUS } from './engine.js';
 import { DwellButton, clickButtons, icons, text, title, caption, heart, star, orb, glow, noGlow, tone, bubble, Confetti } from './ui.js';
 import { shout, SHOUT_POSE } from './coach.js';
+import { cheer } from './cheers.js';
 import { coachFigure } from './coachfigure.js';
 import { Show } from './games/spectacle.js';
 import { SPEEDS, scoreKey, medals } from './scenebase.js';
@@ -428,6 +429,14 @@ export class PlayScene {
       this.shoutOnce(this.score >= this.best / 2 ? 'ahead' : 'behind');
     }
     if (this.duration >= 30 && this.timeLeft <= 10) this.shoutOnce('endspurt');
+    // Zwischendurch anfeuern: wenn eine Weile nichts gesagt wurde und gerade keine Ansage läuft
+    if (!this.demo && this.elapsed > 6 && this.elapsed - this.lastShout > 13 && this.timeLeft > 12 && !this.app.voice?.busy) {
+      const str = cheer('push');
+      this.lastShout = this.elapsed;
+      this.coach = { kind: 'push', str, age: 0 };
+      coachFigure.say(str, 'daumen', Infinity);
+      this.app.voice?.say?.(str);
+    }
     // Die letzten fünf Sekunden ticken hörbar herunter.
     const second = Math.ceil(this.timeLeft);
     if (second < this.lastSecond) {

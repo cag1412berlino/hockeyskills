@@ -1,5 +1,5 @@
 /**
- * Anfeuern: 100 motivierende Sprüche des Trainers, nach Anlass sortiert. Ohne Namen und Zahlen,
+ * Anfeuern: über 100 motivierende Sprüche des Trainers, nach Anlass sortiert. Ohne Namen und Zahlen,
  * damit jeder Spruch als fertige Aufnahme abgespielt werden kann (siehe tools/stimme.js).
  * Immer „Blau-Weiss“ mit ss schreiben.
  */
@@ -133,6 +133,39 @@ export const CHEERS = {
     'Auf geht’s, Blau-Weiss!',
     'Das ist Blau-Weiss-Hockey vom Feinsten!',
     'Wenn das die Trainer der Ersten sehen!',
+  ],
+  // nach jeder Übung oft noch dazu: Vereinsstolz
+  after: [
+    'Der ganze Verein ist stolz auf dich!',
+    'So trainiert man beim TC Blau-Weiss!',
+    'Mit so einem Einsatz wird Blau-Weiss Meister!',
+    'Du bist ein echtes Blau-Weiss-Talent!',
+    'Das gefällt dem ganzen Verein!',
+    'Blau-Weiss-Herz, Blau-Weiss-Power!',
+    'Für Blau-Weiss gibst du alles – super!',
+    'Die Fans von Blau-Weiss jubeln dir zu!',
+    'Genau so spielt die Zukunft von Blau-Weiss!',
+    'Heute hast du Blau-Weiss richtig stolz gemacht!',
+    'Wieder ein Stück besser für Blau-Weiss!',
+    'Bei Blau-Weiss hält man zusammen – weiter so!',
+    'Das war echtes Blau-Weiss-Hockey!',
+    'Blau und Weiss – das sind deine Farben!',
+    'Wir sind heiss auf Blau-Weiss – und auf dich!',
+  ],
+  // während der Runde zwischendurch, wenn eine Weile nichts gesagt wurde
+  push: [
+    'Super, bleib dran!',
+    'Toll machst du das!',
+    'Weiter so, ich seh dich!',
+    'Schön locker bleiben!',
+    'Du machst das richtig gut!',
+    'Jeder Ball macht dich besser!',
+    'Volle Konzentration – stark!',
+    'Gib alles für Blau-Weiss!',
+    'Blau-Weiss feuert dich an!',
+    'Das sieht schon richtig gut aus!',
+    'Schneller Schläger, schneller Ball!',
+    'Du hast es drauf!',
   ],
 };
 
