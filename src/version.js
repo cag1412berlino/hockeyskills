@@ -1,3 +1,21 @@
-// Wird bei jeder Veröffentlichung hochgezählt und in der Einrichtung angezeigt.
-// So lässt sich prüfen, ob der Browser wirklich die neueste Fassung geladen hat.
-export const VERSION = 148;
+// Wird bei jeder Veröffentlichung hochgezählt und unten auf der Startseite angezeigt, mit Uhrzeit
+// und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
+// neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
+export const CHANGELOG = [
+  { v: 149, time: '2026-12-01 18:50', text: 'Versionsanzeige mit Uhrzeit und dieser Liste der Änderungen' },
+  { v: 148, time: '2026-12-01 18:47', text: 'Ballkontakte werden gezählt: im Ergebnis und in der Statistik' },
+  { v: 147, time: '2026-12-01 18:40', text: 'Klötze auf Leicht: bleibt langsam, Linie zeigt, wo die Kugel landet' },
+  { v: 146, time: '2026-12-01 17:47', text: 'Klötze: langsamer, leichter Start' },
+  { v: 145, time: '2026-12-01 15:02', text: 'Rückennummer und Trikot (blau oder weiss) für jeden Spieler' },
+  { v: 144, time: '2026-12-01 14:46', text: 'Stimme nur aus Aufnahmen, ohne Namen und Zahlen; 100 Anfeuer-Sprüche' },
+  { v: 143, time: '2026-12-01 14:16', text: 'Bild-Anleitung: neue Bilder für Schritt 8 und 9' },
+];
+
+export const VERSION = CHANGELOG[0].v;
+
+/** Zeit einer Version zum Anzeigen: "01.12.2026, 18:50 Uhr". */
+export function versionTime(entry = CHANGELOG[0]) {
+  const [d, t] = entry.time.split(' ');
+  const [y, m, day] = d.split('-');
+  return `${day}.${m}.${y}, ${t} Uhr`;
+}

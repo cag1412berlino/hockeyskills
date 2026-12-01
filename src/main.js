@@ -14,7 +14,7 @@ import { loadClub } from './idle.js';
 import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
-import { VERSION } from './version.js';
+import { VERSION, CHANGELOG, versionTime } from './version.js';
 import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
 import { startHowTo } from './howto.js';
@@ -998,7 +998,18 @@ setFieldMeters(config.fieldMeters);
 theme.figures = config.figures === 'random' ? randomMotif() : config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
 loadClub(); // Spielplan und Tabellenstand für den Leerlauf
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
-$('#version').textContent = `Version ${VERSION}`;
+$('#version').textContent = `Version ${VERSION} · ${versionTime()}`;
+$('#version').title = 'Was ist neu?';
+$('#changelog-list').replaceChildren(...CHANGELOG.slice(0, 8).map((c) => {
+  const li = document.createElement('li');
+  li.append(Object.assign(document.createElement('span'), { className: 'cl-v', textContent: `${c.v} · ${versionTime(c)}` }), ` ${c.text}`);
+  return li;
+}));
+$('#version').onclick = () => {
+  const box = $('#changelog');
+  box.hidden = !box.hidden;
+  $('#version').setAttribute('aria-expanded', String(!box.hidden));
+};
 showTab = initTabs();
 sound.muted = config.muted;
 voice.enabled = config.voice;
