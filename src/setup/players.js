@@ -151,7 +151,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
     add('text', { x: L, y: H - 6, class: 'tick' }, niceDate(list[0].date));
     add('text', { x: W - R, y: H - 6, class: 'tick', 'text-anchor': 'end' }, niceDate(list[list.length - 1].date));
     const pts = list.map((d, i) => ({ d, i })).filter((q) => q.d.rounds > 0);
-    if (!bars && pts.length > 1) add('polyline', { points: pts.map((q) => `${x(q.i).toFixed(1)},${y(value(q.d)).toFixed(1)}`).join(' '), class: 'line' });
+    if (!bars && pts.length > 1) add('polyline', { points: pts.map((q) => `${x(q.i).toFixed(1)},${y(value(q.d)).toFixed(1)}`).join(' '), class: 'line', pathLength: 1 });
     for (const q of pts) {
       const v = value(q.d);
       const label = `${niceDate(q.d.date)}: ${unit(v)}`;
@@ -207,14 +207,20 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       ['Schnellster Ball', t.topSpeed ? `${String(t.topSpeed).replace('.', ',')} km/h` : '–'],
       ['Längste Serie', t.maxMult > 1 ? `x${t.maxMult}` : '–'],
       ['Zuletzt gespielt', t.lastDay ? niceDate(t.lastDay) : '–'],
-    ].map(([k, v]) => el('li', {}, el('span', { textContent: k }), el('b', { textContent: v }))));
+    ].map(([k, v]) => {
+      const b = el('b', { textContent: v });
+      // reine Zahlen zählen beim Öffnen des Reiters hoch
+      const n = Number(String(v).replace(/\./g, ''));
+      if (/^[\d.]+$/.test(String(v)) && n > 0) b.dataset.count = String(n);
+      return el('li', {}, el('span', { textContent: k }), b);
+    }));
 
     // Kalender: zwölf Wochen als Spalten, Montag oben
     const cal = $('#calendar');
     cal.setAttribute('aria-label', `Trainingstage der letzten zwölf Wochen: ${t.days} Tage insgesamt`);
     cal.replaceChildren(
       el('div', { className: 'cal-days' }, ...['Mo', '', 'Mi', '', 'Fr', '', 'So'].map((d) => el('span', { textContent: d }))),
-      ...a.weeks.map((week) => el('div', { className: 'cal-week' }, ...week.map((d) => {
+      ...a.weeks.map((week, wi) => Object.assign(el('div', { className: 'cal-week' }, ...week.map((d) => {
         const level = d.future ? 'f' : d.rounds >= 6 ? 3 : d.rounds >= 3 ? 2 : d.rounds >= 1 ? 1 : 0;
         const label = d.future ? '' : d.rounds
           ? `${niceDate(d.date)}: ${d.rounds} ${d.rounds === 1 ? 'Runde' : 'Runden'}, ${d.minutes} Minuten, Ø ${num(d.avg)} Punkte je Runde, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
@@ -222,7 +228,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         const cell = el('i', { className: `c${level}`, title: label });
         if (!d.future) cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
         return cell;
-      }))),
+      })), { style: `--i:${wi}` })),
     );
 
     // Zwei Diagramme über dieselben zwölf Wochen: Runden je Tag und Ø Punkte je Runde an dem Tag

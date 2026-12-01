@@ -14,7 +14,7 @@ import { loadClub } from './idle.js';
 import { theme } from './draw.js';
 import { initWelcome } from './welcome.js';
 import { VERSION } from './version.js';
-import { initTabs } from './setupui.js';
+import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
 import { startHowTo } from './howto.js';
 import { Recorder, saveSnapshot, MAX_SECONDS } from './recorder.js';
@@ -393,6 +393,7 @@ function countFps() {
 }
 
 /** Zeichnet das Kamerabild mit türkis markierter Ballfarbe in die Einrichtung oder die Einblendung. */
+let setupWasReady = null; // null = noch nie geprüft
 /** Kleine Übersicht ganz oben: Was ist für den Betrieb mit Kamera schon erledigt? */
 function renderChecklist() {
   const calibFits = !!config.calib && config.calib.shape === config.fieldShape;
@@ -410,6 +411,10 @@ function renderChecklist() {
     li.textContent = label;
     li.className = done ? 'done' : '';
   });
+  // Der Moment, in dem der letzte Punkt grün wird: kurz feiern (nicht beim Laden, wenn schon alles steht)
+  const allDone = chips.every(([, done]) => done);
+  if (allDone && setupWasReady === false) confetti(list);
+  setupWasReady = allDone;
   // Haken an den Schritten der Einrichtung
   const stepState = {
     'step-camera': state.camera ? 'erledigt' : '',

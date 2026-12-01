@@ -87,7 +87,16 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: none; border: 0; background: transparent; color: var(--muted); padding: 9px 18px; border-radius: var(--radius-inner); font-size: 16px; }
 .tabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
-.tabs button[aria-selected="true"] { color: var(--ink); background: #fff; font-weight: 500; }
+.tabs { position: relative; }
+/* gleiche Schriftstärke für alle Reiter: sonst ändert sich beim Wechsel ihre Breite und die Leiste ruckt */
+.tabs button { position: relative; z-index: 1; font-weight: 500; transition: none; }
+/* Schrift passend zur Markierung: der verlassene Reiter wird sofort hell, der neue erst dunkel, wenn sie ankommt */
+.tabs button[aria-selected="true"] { color: var(--ink); background: #fff; transition: color 0.14s 0.08s; }
+/* Markierung, die zum gewählten Reiter gleitet; sobald sie sitzt, braucht der Reiter keinen eigenen Grund */
+.tab-pill { position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: var(--radius-inner); background: #fff; opacity: 0; transition: transform 0.38s var(--ease), width 0.38s var(--ease); }
+.tab-pill.ready { opacity: 1; }
+.tab-pill.ready ~ button[aria-selected="true"] { background: transparent; }
+.tab-pill.ready ~ button[aria-selected="true"]:hover { background: transparent; }
 
 .alert:empty { display: none; }
 .alert { margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius-control); border: 1px solid rgba(255, 207, 102, 0.35); background: rgba(255, 207, 102, 0.08); color: #ffe7b3; font-size: 15px; line-height: 1.45; }
@@ -124,7 +133,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 select { appearance: none; padding-right: 38px; background-image: var(--ico-chevron); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; cursor: pointer; max-width: 100%; text-overflow: ellipsis; }
 button { cursor: pointer; }
 button:hover { border-color: rgba(160, 195, 255, 0.7); background-color: var(--control-hover); }
-button:active { transform: translateY(1px); }
 button:disabled { opacity: 0.45; cursor: default; transform: none; }
 button:disabled:hover { border-color: var(--control-border); background-color: var(--control); }
 button.primary { background: #fff; border-color: #fff; color: var(--ink); font-weight: 600; }
@@ -343,8 +351,53 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
   .game-row > span:nth-child(4) { display: none; }
   input[type=range] { flex: 1 1 140px; width: auto; }
 }
+/* ---------- Bewegung ---------- */
+/* Seitenwechsel: der Inhalt kommt aus der Richtung, in die geblättert wurde */
+@keyframes panel-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 18px)); } }
+.tab-panel.enter { animation: panel-in 0.32s var(--ease) both; }
+/* erledigter Schritt: die Nummer springt kurz auf, das Häkchen zeichnet sich */
+@keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes draw-check { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.step.done .num { animation: pop 0.42s var(--ease); }
+.step.done .num::after { animation: draw-check 0.3s 0.12s ease-out both; }
+/* Statuspunkt oben: wird grün und schickt einen Ring los */
+@keyframes ring { from { box-shadow: 0 0 0 0 rgba(111, 240, 168, 0.7); } to { box-shadow: 0 0 0 9px rgba(111, 240, 168, 0); } }
+.chips li { transition: color 0.25s, border-color 0.25s, background-color 0.25s; }
+.chips li.done::before { animation: pop 0.4s var(--ease), ring 0.7s ease-out; }
+/* Kästchen: das Häkchen wächst hinein */
+input[type=checkbox] { background-size: 0; transition: background-color 0.15s, border-color 0.15s, background-size 0.2s var(--ease), transform 0.12s; }
+input[type=checkbox]:checked { background-size: 14px; }
+input[type=checkbox]:active, input[type=radio]:active { transform: scale(0.88); }
+/* Knöpfe geben beim Drücken nach */
+button:active { transform: scale(0.97); }
+button.big:active { transform: scale(0.96); }
+/* Hinweis erscheint von oben */
+@keyframes drop-in { from { opacity: 0; transform: translateY(-8px); } }
+.alert:not(:empty) { animation: drop-in 0.28s var(--ease); }
+/* Aufklapper: Inhalt fährt aus (wo der Browser es kann) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details.more::details-content { block-size: 0; overflow: hidden; transition: block-size 0.32s var(--ease), content-visibility 0.32s allow-discrete; }
+  details.more[open]::details-content { block-size: auto; }
+}
+/* Auswertung: Kalender baut sich wochenweise auf, Balken wachsen, die Linie zeichnet sich */
+@keyframes week-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes bar-up { from { transform: scaleY(0); } }
+@keyframes line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes dot-in { from { opacity: 0; transform: scale(0); } }
+.tab-panel.enter .cal-week { animation: week-in 0.4s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+.tab-panel.enter .score-chart .bar { transform-box: fill-box; transform-origin: bottom; animation: bar-up 0.55s 0.15s var(--ease) both; }
+.score-chart .line[pathLength] { stroke-dasharray: 1; }
+.tab-panel.enter .score-chart .line, .game-detail .score-chart .line { animation: line-draw 0.8s 0.1s ease-out both; }
+.tab-panel.enter .score-chart .dot, .game-detail .score-chart .dot { transform-box: fill-box; transform-origin: center; animation: dot-in 0.3s 0.6s var(--ease) both; }
+.game-detail { animation: drop-in 0.3s var(--ease); }
+/* Konfetti, wenn alles eingerichtet ist */
+.confetti-bit { position: fixed; z-index: 9; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 2px; pointer-events: none; }
+
+/* Weniger Bewegung gewünscht: Zustände wechseln weiter (Farbe, Häkchen), aber nichts fährt, springt oder zeichnet sich */
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  button:active, input:active { transform: none; }
 }
 
 /* ---------- Begrüßungsseite vor der App ---------- */
