@@ -22,3 +22,21 @@ test('Zahlen für die Sprachaufnahmen werden ausgeschrieben', async () => {
   assert.equal(spoken('Schaffe eine Serie x3'), 'Schaffe eine Serie mal drei');
   assert.equal(spoken('Sammle 18.000 Punkte'), 'Sammle achtzehntausend Punkte');
 });
+
+test('Spielliste: lesen, kommende Spiele, Einladungen', async () => {
+  const { parseMatches, upcoming, invitations, pickInvitation } = await import('../src/matches.js');
+  const { spoken } = await import('../src/spoken.js');
+  const list = parseMatches('Datum;Uhrzeit;Mannschaft;Gegner;Heim;Aussprache\n# Kommentar\n05.12.2026;14:30;Herren;BRC;ja;B R C\n06.12.2026;12:00;Damen;Wespen;nein;\nkaputt;;\n');
+  assert.equal(list.length, 2);
+  assert.deepEqual(list[0], { date: '2026-12-05', hour: 14, minute: 30, team: 'Herren', opponent: 'BRC', say: 'B R C', home: true });
+  const now = new Date('2026-12-01T12:00:00');
+  assert.equal(upcoming(list, now).length, 2);
+  assert.equal(upcoming(list, new Date('2026-12-05T15:00:00')).length, 1);
+  assert.equal(invitations(list[0])[0], 'Hey, wenn du am Samstag noch nichts vorhast: Besuch doch das Spiel unserer ersten Herren um 14:30 Uhr gegen BRC bei uns auf der Anlage. Das wird ein tolles Heimspiel – komm vorbei!');
+  assert.match(invitations(list[0], true)[0], /gegen B R C/);
+  assert.match(invitations(list[1])[0], /^Am Sonntag um 12 Uhr spielen unsere ersten Damen auswärts gegen Wespen/);
+  assert.match(spoken('um 14:30 Uhr'), /um vierzehn Uhr dreißig/);
+  assert.equal(spoken('um 12 Uhr'), 'um zwölf Uhr');
+  assert.equal(pickInvitation(list, now, 0.35, () => 0.9), null);
+  assert.ok(pickInvitation(list, now, 0.35, () => 0.1).say);
+});

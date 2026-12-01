@@ -16,6 +16,7 @@ import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
 import { VERSION, CHANGELOG, versionTime } from './version.js';
 import { consent, setConsent, loadTag, track } from './track.js';
+import { parseMatches } from './matches.js';
 import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
 import { startHowTo } from './howto.js';
@@ -1002,6 +1003,8 @@ engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Ver
 // Nutzungsstatistik: nur nach Zustimmung (Leiste unten, Schalter in den Einstellungen)
 loadTag();
 track('app_open', { version: VERSION });
+// Spiele der ersten Herren und Damen (für die Einladungen nach einer Übung)
+fetch('data/spiele.csv').then((r) => (r.ok ? r.text() : '')).then((csv) => { app.matches = parseMatches(csv); }).catch(() => {});
 const analyticsBox = $('#analytics-on');
 analyticsBox.checked = consent() === 'yes';
 const answerConsent = (yes) => {

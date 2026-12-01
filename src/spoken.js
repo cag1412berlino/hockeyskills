@@ -24,6 +24,7 @@ export function numberWords(n) {
 export function spoken(text) {
   return text
     .replace(/km\/h/g, 'Kilometer pro Stunde')
+    .replace(/(\d{1,2}):(\d{2}) Uhr/g, (_, h, m) => `${numberWords(+h)} Uhr${+m ? ` ${numberWords(+m)}` : ''}`)
     .replace(/[„“]?x(\d)[“]?/g, (_, d) => `mal ${numberWords(+d)}`)
     .replace(/\d{1,3}(?:\.\d{3})+|\d+/g, (m) => numberWords(Number(m.replace(/\./g, ''))));
 }

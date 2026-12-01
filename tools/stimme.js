@@ -154,6 +154,13 @@ async function collect() {
     console.log = log;
   }
 
+  // Einladungen zu den kommenden Spielen der ersten Herren und Damen (data/spiele.csv)
+  const { parseMatches, invitations, kickoff } = await import('../src/matches.js');
+  const csvFile = join(root, 'data/spiele.csv');
+  if (existsSync(csvFile)) {
+    for (const m of parseMatches(readFileSync(csvFile, 'utf8'))) if (kickoff(m) > new Date()) invitations(m, true).forEach(add);
+  }
+
   // 4. Eigene Zusätze
   const extra = join(root, 'data/ansagen.json');
   if (existsSync(extra)) JSON.parse(readFileSync(extra, 'utf8')).forEach(add);

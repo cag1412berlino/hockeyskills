@@ -8,6 +8,7 @@ on:
     paths:
       - 'src/**'
       - 'data/ansagen.json'
+      - 'data/spiele.csv'
       - 'tools/stimme.js'
   workflow_dispatch:
 

@@ -152,6 +152,8 @@ export const CHEERS = {
     'Blau und Weiss – das sind deine Farben!',
     'Wir sind heiss auf Blau-Weiss – und auf dich!',
   ],
+  // der Leitspruch: kommt ab und zu ganz am Ende hinter die anderen Sprüche
+  motto: ['Von Anfang bis Ende: Legende!'],
   // während der Runde zwischendurch, wenn eine Weile nichts gesagt wurde
   push: [
     'Super, bleib dran!',

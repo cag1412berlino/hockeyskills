@@ -184,7 +184,7 @@ export class SessionResultScene extends ButtonScene {
     this.stars = session.results.reduce((sum, r) => sum + r.stars, 0);
     this.lines = rewardLines({ xp: session.results.reduce((sum, r) => sum + (r.rewards?.xp ?? 0), 0), badges, rankUp: session.results.some((r) => r.rewards?.rankUp) }, app.profile);
     this.party = new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']);
-    app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}`);
+    app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}${Math.random() < 0.5 ? ` ${cheer('motto')}` : ''}`);
   }
   layout() {
     const { w } = this.field;

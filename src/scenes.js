@@ -6,6 +6,7 @@ import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
 import { memories } from './coach.js';
 import { cheer } from './cheers.js';
+import { pickInvitation } from './matches.js';
 import { coachFigure } from './coachfigure.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
@@ -365,7 +366,12 @@ export class ResultScene extends ButtonScene {
     // Was als Nächstes in Reichweite liegt – und fast immer noch ein Blau-Weiss-Spruch obendrauf
     const goal = rw.badges?.length ? '' : spokenGoal(app.profile, app.config.profiles, { score: r.score, stars: r.stars, thresholds: thresholds(r.game, r.level) }, app.today());
     if (goal) said.push(goal);
-    if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
+    // Ab und zu: Einladung zum nächsten Spiel der ersten Herren oder Damen (data/spiele.csv)
+    const invite = pickInvitation(app.matches ?? []);
+    if (invite) { said.push(invite.say); this.goals = [invite.show, ...this.goals].slice(0, 3); }
+    else if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
+    // und manchmal ganz zum Schluss der Leitspruch
+    if (!invite && Math.random() < 0.3) said.push(cheer('motto'));
     app.voice.say(said.filter(Boolean).join(' '));
   }
   layout() {
