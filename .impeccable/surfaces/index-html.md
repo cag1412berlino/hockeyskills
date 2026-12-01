@@ -28,3 +28,8 @@ FORM: felt pennant and sewn patches, position 5 of 7; seed:9ee7a2dfa7a20a59. Rai
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 Unresolved: the colourful Themenwelten stay selectable but are no longer the default.
+
+
+## Stand nach den Änderungen des Nutzers
+
+Auf Wunsch entfallen: gestrichelte Nähte, der Rahmen um das Feld und die Spur hinter dem Ball. Geblieben sind flache Aufnäher mit weißer Kante auf dunklem Grund, der grüne Bogen für den Fortschritt und harte Schnitte. Hinzugekommen: Bild der Vereinsanlage hinter Menü und Auswahl, Logo als Wasserzeichen im Spiel, weißer Aufnäher unter dem Ball. Maßgeblich ist DESIGN.md.

@@ -96,7 +96,7 @@ export class LeaderboardScene extends ButtonScene {
           ctx.strokeStyle = this.app.config.inverted && !mine ? 'hsl(222 80% 16%)' : '#ffffff';
           ctx.stroke();
           if (mine) {
-            text(ctx, lead ? '♛' : String(place), 122, y + 2, 44, lead ? '#ffd76a' : '#fff', 'center', 0, 600);
+            if (lead) { ctx.save(); ctx.translate(122, y); icons.crown(ctx, 40); ctx.restore(); } else text(ctx, String(place), 122, y + 2, 44, '#fff', 'center', 0, 600);
             text(ctx, row.p.name, 180, y - 12, 36, '#fff', 'left', 0, 600);
             text(ctx, row.small, 180, y + 22, 22, '#fff', 'left', 0, 500);
             text(ctx, row.big, w - 104, y - 8, 42, '#fff', 'right', 0, 600);
@@ -104,7 +104,7 @@ export class LeaderboardScene extends ButtonScene {
           }
         });
         if (!mine) {
-          text(ctx, lead ? '♛' : String(place), 122, y + 2, 44, lead ? '#ffd76a' : '#fff', 'center', 0, 600);
+          if (lead) { ctx.save(); ctx.translate(122, y); icons.crown(ctx, 40); ctx.restore(); } else text(ctx, String(place), 122, y + 2, 44, '#fff', 'center', 0, 600);
           text(ctx, row.p.name, 180, y - 12, 36, '#fff', 'left', 0, 600);
           text(ctx, row.small, 180, y + 22, 22, '#fff', 'left', 0, 500);
           text(ctx, row.big, w - 104, y - 8, 42, '#fff', 'right', 0, 600);

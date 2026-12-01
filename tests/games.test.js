@@ -268,7 +268,9 @@ test('Themenwelten: Hintergrund und Bodenspuren lassen sich in jeder Welt zeichn
       ball.x += 6;
       floor.update(1 / 60, ball, id);
     }
-    assert.ok(floor.marks.length > 0, `${world.name} hinterlässt Spuren`);
+    // Das Vereinsdesign bleibt bewusst ohne Spur (ruhiger Boden); alle anderen Welten hinterlassen eine
+    if (world.flat) assert.equal(floor.marks.filter((m) => m.life > 0).length, 0, `${world.name} bleibt ohne Spur`);
+    else assert.ok(floor.marks.length > 0, `${world.name} hinterlässt Spuren`);
     floor.draw(fakeCtx, ball, 80);
     for (let i = 0; i < 300; i++) floor.update(1 / 60, { visible: false }, id);
     assert.equal(floor.marks.length, 0, 'Spuren verblassen wieder');

@@ -1,5 +1,6 @@
 {
   "foerderverein": "",
-  "paypal": "",
+  "paypal": "https://www.paypal.com/qrcodes/managed/f3c1c5c2-6a6a-48b9-9e60-5fc5c21fb0d0?utm_source=consapp_download",
+  "qr": "assets/spende-qr.webp",
   "hinweis": ""
 }

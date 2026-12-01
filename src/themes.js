@@ -365,11 +365,8 @@ export const THEMES = {
       ctx.fillRect(0, 0, f.w, f.h);
       watermark(ctx, f, 0.2);
     },
-    // Boden: Der Ball näht eine weiße Steppnaht hinter sich her.
-    mark: stitchMark,
-    drawMark(ctx, m, k) {
-      drawStitch(ctx, m, `rgba(255,255,255,${0.6 * (1 - k)})`);
-    },
+    mark: noMark,
+    drawMark() {},
   },
 };
 
@@ -399,26 +396,8 @@ function watermark(ctx, f, alpha) {
   ctx.globalAlpha = 1;
 }
 
-// Steppnaht hinter dem Ball: kurze Striche in Laufrichtung (Richtung aus dem vorigen Stich)
-let lastStitch = null;
-function stitchMark(at) {
-  const from = lastStitch && Math.hypot(at.x - lastStitch.x, at.y - lastStitch.y) < 240 ? lastStitch : null;
-  const angle = from ? Math.atan2(at.y - from.y, at.x - from.x) : 0;
-  lastStitch = { x: at.x, y: at.y };
-  // Die Spur ist abgeschaltet (skip): Die Strichel hinter dem Ball machten das Bild unruhig.
-  return { x: at.x, y: at.y, angle, life: 0.1, skip: true };
-}
-function drawStitch(ctx, m, color) {
-  if (m.skip) return;
-  const dx = Math.cos(m.angle) * 17, dy = Math.sin(m.angle) * 17;
-  ctx.beginPath();
-  ctx.moveTo(m.x - dx, m.y - dy);
-  ctx.lineTo(m.x + dx, m.y + dy);
-  ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = color;
-  ctx.stroke();
-}
+// Das Vereinsdesign hinterlässt keine Spur hinter dem Ball (ruhiger Boden).
+function noMark() { return { x: 0, y: 0, life: 0 }; }
 
 /**
  * Weißer Modus: dasselbe Tuch gewendet – reiner weißer Boden, die Naht des Balls in Vereinsblau.
@@ -434,10 +413,8 @@ export const LIGHT_WORLD = {
     ctx.fillRect(0, 0, f.w, f.h);
     watermark(ctx, f, 0.12);
   },
-  mark: stitchMark,
-  drawMark(ctx, m, k) {
-    drawStitch(ctx, m, `rgba(20,45,120,${0.6 * (1 - k)})`);
-  },
+  mark: noMark,
+  drawMark() {},
 };
 
 /** Bunte Themenwelten (Skin „Bunt“); die Vereinswelt gehört zum Skin „Blau-Weiss“. */

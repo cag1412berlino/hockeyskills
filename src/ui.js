@@ -27,6 +27,16 @@ const stroke = (ctx, r) => {
 
 /** Symbole, jeweils um den Nullpunkt gezeichnet, r = Radius des Buttons. */
 export const icons = {
+  /** Krone: erster Platz und Wochensieger. Gefüllt in der aktuellen Füllfarbe des Aufrufers (Standard Gold). */
+  crown(ctx, r, color = '#ffd76a') {
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.5, r * 0.32); ctx.lineTo(-r * 0.56, -r * 0.3); ctx.lineTo(-r * 0.24, 0);
+    ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.24, 0); ctx.lineTo(r * 0.56, -r * 0.3); ctx.lineTo(r * 0.5, r * 0.32);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.lineJoin = 'round';
+    ctx.fill();
+  },
   /** Schatzkiste: Sammlung und Tagesaufgaben */
   chest(ctx, r) {
     stroke(ctx, r);

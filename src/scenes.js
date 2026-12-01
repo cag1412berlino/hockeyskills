@@ -101,7 +101,7 @@ export function drawRank(ctx, profile, x, y, width, colors) {
   glow(ctx, colors[1], 12);
   ctx.beginPath(); ctx.moveTo(x, y + 36); ctx.lineTo(x + Math.max(1, width * rank.progress), y + 36); ctx.stroke();
   noGlow(ctx);
-  text(ctx, rank.next ? `${profile.xp} / ${rank.next}` : `${profile.xp} Punkte`, x + width, y, 20, 'rgba(255,255,255,0.7)', 'right', 0, 400);
+  text(ctx, rank.next ? `${profile.xp} / ${rank.next}` : `${profile.xp} Punkte`, x + width, y, 24, '#fff', 'right', 0, 500);
 }
 
 export class MenuScene extends ButtonScene {
@@ -198,9 +198,11 @@ export class MenuScene extends ButtonScene {
     }
     title(ctx, 'TC Blau-Weiss', cx, 78, 66, '#fff');
     title(ctx, 'Skill Academy', cx, 160, 66, c[0]);
-    const crown = weekLeader(app.config.profiles, app.today()) === app.profile ? '♛ ' : '';
-    caption(ctx, `${BRAND.club}  ·  ${crown}${app.profile.name}, ${rankOf(app.profile.xp).name}`, cx, 222, 22, '#fff', 'center');
+    const crowned = weekLeader(app.config.profiles, app.today()) === app.profile;
+    caption(ctx, `${BRAND.club}  ·  ${app.profile.name}, ${rankOf(app.profile.xp).name}`, cx, 222, 22, '#fff', 'center');
 
+    // Wer die Woche anführt, trägt eine Krone über seinem Spieler-Knopf
+    if (crowned) { ctx.save(); ctx.translate(w - 82, 20); pauseLight(() => icons.crown(ctx, 44)); ctx.restore(); }
     // Die Aufnäher stehen ruhig in zwei Reihen (kein Schweben: das machte das Bild unruhig)
     this.buttons.forEach((b) => b.draw(ctx));
     // Der Trainer schaut unten links über den Feldrand (unter den Aufnähern ist nur ein flacher Streifen frei)

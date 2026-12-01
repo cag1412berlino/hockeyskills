@@ -34,6 +34,12 @@ export function initWelcome({ categories, logo }) {
     $('#w-paypal').href = d.paypal;
     $('#w-pay').hidden = false;
     $('#w-pending').hidden = true;
+    if (/^assets\/[\w.-]+$/.test(d.qr || '')) {
+      // eigener QR-Code des Vereins (mit Logo) als Bild
+      $('#w-qr-code').replaceChildren(Object.assign(new Image(), { src: d.qr, alt: 'QR-Code: mit PayPal an den Förderverein spenden', width: 746, height: 746 }));
+      $('#w-qr').hidden = false;
+      return;
+    }
     try {
       $('#w-qr-code').innerHTML = qrSvg(d.paypal);
       $('#w-qr').hidden = false;
