@@ -9,10 +9,11 @@ import { text, tone, star } from '../ui.js';
 import { Fx } from './common.js';
 
 const LEVELS = {
-  //   Tempo der Kugel, Brettbreite, wie schnell die Klötze sinken, Sekunden bis zur nächsten Reihe
-  1: { speed: 430, pad: 300, sink: 9, every: 9, hard: 0, golden: 0.05 },
-  2: { speed: 540, pad: 240, sink: 12, every: 7.5, hard: 0.18, golden: 0.07 },
-  3: { speed: 660, pad: 190, sink: 16, every: 6, hard: 0.3, golden: 0.08 },
+  //   Tempo der Kugel, Brettbreite, wie schnell die Klötze sinken, Startreihen,
+  //   Aufwärmen: Anfangstempo (Anteil) und Sekunden, bis das volle Tempo erreicht ist
+  1: { speed: 400, pad: 340, sink: 8, rows: 2, hard: 0, golden: 0.05, warm: 0.45, warmFor: 30 },
+  2: { speed: 540, pad: 240, sink: 12, rows: 3, hard: 0.18, golden: 0.07, warm: 0.6, warmFor: 20 },
+  3: { speed: 660, pad: 190, sink: 16, rows: 3, hard: 0.3, golden: 0.08, warm: 0.75, warmFor: 12 },
 };
 const TOP = 160;        // direkt unter der Kopfzeile (Herzen und Zielwert stehen bei diesem Spiel oben in der Zeile)
 const BRICK_H = 56;
@@ -36,7 +37,8 @@ class Bricks {
     this.fire = 0;
     this.wait = 0;        // Sekunden, bis die Kugel nach einem Verlust wieder startet
     this.broken = 0;
-    for (let i = 0; i < 3; i++) this.addRow(TOP + (2 - i) * (BRICK_H + GAP));
+    for (let i = 0; i < this.p.rows; i++) this.addRow(TOP + (this.p.rows - 1 - i) * (BRICK_H + GAP));
+    this.warmT = 0;     // Sekunden seit dem Start (oder seit dem letzten verlorenen Leben, dann halb zurück)
     this.serve();
   }
 
@@ -58,7 +60,14 @@ class Bricks {
   serve() {
     const a = -Math.PI / 2 + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.3);
     this.puck = { x: this.pad.x, y: this.padY - R - 4, vx: Math.cos(a), vy: Math.sin(a) };
-    this.wait = 1;
+    this.wait = this.time < 1 ? 2 : 1.4; // am Anfang länger Zeit, um sich hinzustellen
+  }
+
+  /** Aufwärmen: Die Kugel startet langsam und wird erst nach und nach schneller. */
+  get warm() {
+    const { warm, warmFor } = this.p;
+    const k = Math.min(1, this.warmT / warmFor);
+    return warm + (1 - warm) * k * k * (3 - 2 * k);
   }
 
   lose(str) {
@@ -69,12 +78,14 @@ class Bricks {
     fx.flash(0.35);
     fx.text(this.pad.x, this.padY - 90, str);
     env.loseLife();
+    this.warmT *= 0.5; // nach einem Fehler wieder etwas langsamer
   }
 
   update(dt, ball) {
     const { env, p, fx, pad } = this;
     const { field } = env;
     this.time += dt;
+    if (this.wait <= 0) this.warmT += dt;
     this.fire = Math.max(0, this.fire - dt);
     fx.update(dt);
     for (const b of this.bricks) b.hit = Math.max(0, b.hit - dt * 4);
@@ -83,7 +94,7 @@ class Bricks {
     if (ball.visible) pad.x += (Math.max(pad.w / 2 + 10, Math.min(field.w - pad.w / 2 - 10, ball.x)) - pad.x) * Math.min(1, 18 * dt);
 
     // Klötze sinken, oben kommt Nachschub
-    const sink = p.sink * env.ramp * dt;
+    const sink = p.sink * env.ramp * this.warm * dt;
     for (const b of this.bricks) b.y += sink;
     // Nachschub: sobald über der obersten Reihe Platz für eine weitere ist (nie höher als die Oberkante)
     const top = this.bricks.reduce((m, b) => Math.min(m, b.y), Infinity);
@@ -104,7 +115,7 @@ class Bricks {
       return;
     }
     // In kleinen Schritten bewegen, damit die Kugel durch nichts hindurchfliegt
-    const speed = p.speed * env.ramp * (this.fire > 0 ? 1.15 : 1);
+    const speed = p.speed * env.ramp * this.warm * (this.fire > 0 ? 1.15 : 1);
     let left = speed * dt;
     while (left > 0) {
       const step = Math.min(left, 10);
@@ -227,7 +238,7 @@ export default {
   duration: 60,
   lives: 3,
   scale: 0.5,
-  medals: [[210, 520, 810], [260, 540, 930], [340, 640, 920]],
+  medals: [[160, 460, 640], [220, 490, 880], [280, 540, 860]],
   icon(ctx, r) {
     // drei Klötze oben, Kugel, Brett unten
     ctx.strokeStyle = '#fff';
