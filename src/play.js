@@ -205,6 +205,22 @@ export class PlayScene {
     this.streakLeft = this.streakWindow = window;
     const mult = this.multiplier();
     this.misses = 0;
+    // Läuft es, sprühen bei jedem Treffer bunte Sterne am Ball; alle zehn Treffer in Folge ziehen Sternschnuppen
+    const hitBall = this.app.engine.ball;
+    if (this.streak >= 2 && hitBall?.visible) this.show.pop(hitBall.x, hitBall.y, Math.min(3, mult) / 2);
+    if (this.streak > 0 && this.streak % 10 === 0) {
+      this.show.comets(this.app.engine.field, 5);
+      this.banner = { str: `${this.streak} in Folge!`, age: 0, color: '#fff' };
+      this.app.sound.power?.();
+    }
+    // Zielwert geschafft (eigener Bestwert an Wechseln oder Treffern): einmal groß feiern
+    if (this.game.kpi && !this.goalHit && this.hits === this.hitGoal()) {
+      this.goalHit = true;
+      this.show.rainbow(3.5);
+      this.show.comets(this.app.engine.field, 7);
+      this.banner = { str: 'Ziel geschafft!', age: 0, color: '#fff' };
+      this.app.sound.win?.();
+    }
     // Jeder Treffer einer Serie klingt einen Halbton höher – man hört, wie die Serie wächst.
     if (this.streak > 1) this.app.sound.tone(392 * 2 ** (Math.min(this.streak, 14) / 12), 0.08, { type: 'triangle', vol: 0.1 });
     if (mult > before) {
@@ -315,6 +331,10 @@ export class PlayScene {
     this.flash = Math.max(0, this.flash - dt * 2.5);
     this.slowmo = Math.max(0, this.slowmo - dt);
     if (this.coach && (this.coach.age += dt) > 2.6) this.coach = null;
+    this.show.heat = this.multiplier();
+    // alle 500 Punkte regnet es kurz Gold
+    const mark = Math.floor(this.score / 500);
+    if (mark > (this.goldMark ?? 0)) { this.goldMark = mark; if (!this.demo) this.show.coins(this.app.engine.field, 28); }
     this.show.update(dt);
     if (this.party) {
       this.party.update(dt);
@@ -389,6 +409,7 @@ export class PlayScene {
       this.stage = stage;
       this.app.sound.stage();
       this.banner = { str: 'Es wird schwieriger!', age: 0, color: '#fff' };
+      this.show.comets(this.app.engine.field, 3);
     }
     // Zur Halbzeit sagt der Trainer, wie man zum eigenen Rekord steht; am Ende feuert er an.
     if (this.best > 0 && !this.beaten && this.elapsed >= this.duration / 2) {
@@ -628,7 +649,7 @@ export class PlayScene {
         const lost = i === this.lives && this.heartHit > 0;
         const wobble = lost ? Math.sin(this.heartHit * 30) * 6 * this.heartHit : 0;
         if (on) glow(ctx, '#fff', 10);
-        heart(ctx, w / 2 - 58 + i * 58 + wobble, 112, lost ? 44 + 16 * this.heartHit : 44, on ? '#fff' : lost ? `rgba(255,255,255,${0.14 + 0.8 * this.heartHit})` : 'rgba(255,255,255,0.14)');
+        heart(ctx, w / 2 - 58 + i * 58 + wobble, 176, lost ? 44 + 16 * this.heartHit : 44, on ? '#fff' : lost ? `rgba(255,255,255,${0.14 + 0.8 * this.heartHit})` : 'rgba(255,255,255,0.14)');
         noGlow(ctx);
       }
     }

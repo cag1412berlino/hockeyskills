@@ -196,6 +196,8 @@ export class Show {
     this.burnTotal = 1;
     this.boost = 0;     // Sekunden Turbo (Speedlinien)
     this.rockets = [];  // Feuerwerk, das noch zündet
+    this.heat = 1;      // aktuelle Serie (x1 bis x4): ab x3 leuchtet der Feldrand in wandernden Farben
+    this.glow = 0;      // 0..1, weich nachgeführt
     this.bow = 0;       // Sekunden Regenbogen
     this.bowTotal = 1;
     this.time = 0;
@@ -233,6 +235,25 @@ export class Show {
     this.burning = this.burnTotal = seconds;
   }
 
+  /** Bunter Funkenstoß an einer Stelle: für jeden Treffer in einer Serie, größer je höher die Serie. */
+  pop(x, y, power = 1) {
+    const hues = rainbowHues(6);
+    const n = Math.round(10 + 8 * power);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + Math.random() * 0.4, v = (170 + Math.random() * 190) * (0.8 + 0.25 * power);
+      this.sparks.push({ kind: 'pop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: 0.45 + Math.random() * 0.3, size: 5 + Math.random() * 4 * power, hue: hues[i % hues.length], rot: Math.random() * TAU });
+    }
+  }
+
+  /** Sternschnuppen ziehen quer über das Feld (für runde Trefferzahlen und geschaffte Ziele). */
+  comets(field, n = 5) {
+    const hues = rainbowHues(6);
+    for (let i = 0; i < n; i++) {
+      const left = i % 2 === 0;
+      this.sparks.push({ kind: 'comet', x: left ? -60 : field.w + 60, y: 140 + Math.random() * (field.h - 420), vx: (left ? 1 : -1) * (1100 + Math.random() * 500), vy: 120 + Math.random() * 160, age: -i * 0.12, life: 1.6, size: 13, hue: hues[i % hues.length] });
+    }
+  }
+
   /** Ein Regenbogen spannt sich über das Feld und verblasst wieder. */
   rainbow(seconds = 3) {
     this.bow = this.bowTotal = seconds;
@@ -262,12 +283,16 @@ export class Show {
     this.burning = Math.max(0, this.burning - dt);
     this.boost = Math.max(0, this.boost - dt);
     this.bow = Math.max(0, this.bow - dt);
+    this.glow += ((this.heat >= 3 ? (this.heat >= 4 ? 1 : 0.6) : 0) - this.glow) * Math.min(1, 4 * dt);
     for (const c of this.chunks) {
       c.age += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 1300 * dt; c.rot += c.spin * dt;
     }
     this.chunks = this.chunks.filter((c) => c.age < c.life);
     for (const s of this.sparks) {
-      s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      s.age += dt;
+      if (s.age < 0) continue; // startet verzögert
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.kind === 'pop') { s.vx *= 1 - 3 * dt; s.vy = s.vy * (1 - 3 * dt) + 300 * dt; }
       if (s.kind === 'snow') { s.vy += 60 * dt; s.vx *= 1 - dt; }
       if (s.kind === 'firework') { s.vx *= 1 - 1.8 * dt; s.vy = s.vy * (1 - 1.8 * dt) + 160 * dt; }
       if (s.kind === 'coin') s.spin += dt * 8;
@@ -287,12 +312,29 @@ export class Show {
   }
 
   get busy() {
-    return this.burning > 0 || this.chunks.length > 0 || this.sparks.length > 0 || this.boost > 0 || this.bow > 0;
+    return this.burning > 0 || this.chunks.length > 0 || this.sparks.length > 0 || this.boost > 0 || this.bow > 0 || this.glow > 0.02;
   }
 
   draw(ctx, field, ball) {
     const keep = ball?.visible ? { x: ball.x, y: ball.y, r: BALL_RADIUS * 2.4 } : null;
     const near = (x, y, k = 1) => keep && Math.hypot(x - keep.x, y - keep.y) < keep.r * k;
+
+    // Serie x3 und x4: Am Feldrand laufen bunte Lichter im Kreis – man spielt „in Flammen“.
+    // Nur am Rand, weit weg vom Ball; Lichter in Ballnähe bleiben aus.
+    if (this.glow > 0.02) {
+      const hues = rainbowHues(6);
+      const per = 2 * (field.w + field.h), n = Math.round(per / 70);
+      for (let i = 0; i < n; i++) {
+        let d = ((i / n) * per + this.time * 260) % per, x, y;
+        if (d < field.w) { x = d; y = 14; } else if ((d -= field.w) < field.h) { x = field.w - 14; y = d; } else if ((d -= field.h) < field.w) { x = field.w - d; y = field.h - 14; } else { x = 14; y = field.h - (d - field.w); }
+        if (near(x, y, 1.2)) continue;
+        const pulse = 0.55 + 0.45 * Math.sin(this.time * 7 + i * 0.9);
+        ctx.globalAlpha = this.glow * pulse;
+        ctx.fillStyle = hsl(hues[i % hues.length], 95, 62);
+        ctx.beginPath(); ctx.arc(x, y, 9 + 5 * pulse, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // Speedlinien beim Turbo
     if (this.boost > 0) {
@@ -371,9 +413,27 @@ export class Show {
     // Funken, Glut, Schnee, Münzen, Feuerwerk
     for (const s of this.sparks) {
       if (near(s.x, s.y, 0.6)) continue;
+      if (s.age < 0) continue;
       const a = 1 - s.age / s.life;
       ctx.globalAlpha = Math.min(1, a * 1.6);
-      if (s.kind === 'coin') {
+      if (s.kind === 'pop') {
+        // kleine bunte Sterne, die sich drehen
+        star(ctx, s.x, s.y, s.size * (0.6 + 0.6 * a), hsl(s.hue, 95, 64), s.rot + s.age * 6);
+      } else if (s.kind === 'comet') {
+        // Stern mit Schweif
+        const len = 150, k = Math.hypot(s.vx, s.vy);
+        ctx.strokeStyle = hsl(s.hue, 95, 64); ctx.lineCap = 'round';
+        for (let j = 0; j < 4; j++) {
+          ctx.globalAlpha = Math.min(1, a * 1.6) * (1 - j / 4) * 0.8;
+          ctx.lineWidth = s.size * (1 - j * 0.2);
+          ctx.beginPath();
+          ctx.moveTo(s.x - (s.vx / k) * len * (j / 4), s.y - (s.vy / k) * len * (j / 4));
+          ctx.lineTo(s.x - (s.vx / k) * len * ((j + 1) / 4), s.y - (s.vy / k) * len * ((j + 1) / 4));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = Math.min(1, a * 1.6);
+        star(ctx, s.x, s.y, s.size * 1.5, '#ffffff', s.age * 5);
+      } else if (s.kind === 'coin') {
         ctx.fillStyle = gold(58);
         ctx.beginPath(); ctx.ellipse(s.x, s.y, s.size * Math.abs(Math.cos(s.spin)) + 2, s.size, 0, 0, TAU); ctx.fill();
         ctx.strokeStyle = gold(35); ctx.lineWidth = 2; ctx.stroke();

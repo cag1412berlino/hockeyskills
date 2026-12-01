@@ -349,6 +349,7 @@ export const THEMES = {
     },
   },
   // ---------------------------------------------------------------- Blau-Weiss (Vereinsdesign)
+  // Der Boden bleibt dunkel und ruhig, die Farbe steckt in den Spielfiguren und Effekten.
   // Dunkles Tuch mit dem Vereinslogo groß und ausgegraut in der Mitte – sonst nichts: Jedes weitere
   // Licht auf dem Boden kostet Kontrast und lenkt vom Ball ab.
   club: {
@@ -356,7 +357,10 @@ export const THEMES = {
     brand: true,
     flat: true,
     hues: [214, 200, 228, 190],
-    palette: () => ['hsl(214 100% 62%)', '#ffffff', 'hsl(198 95% 68%)', 'hsl(228 85% 76%)'],
+    // Spielfiguren in vier kräftigen, gut unterscheidbaren Farben: Grün, Blau, Violett, Pink. Alle laufen
+    // durch den Farbschutz und halten Abstand zur Ballfarbe – bei gelbem Ball wird aus dem Grün ein Türkis
+    // und aus dem Pink ein Magenta, die vier bleiben aber klar verschieden.
+    palette: () => [113, 215, 268, 321].map(bright),
     // Verspielte Figuren (Blumen, Schmetterlinge) sind bunt – der Boden bleibt dunkel und ruhig
     gardenPalette: () => [330, 48, 280, 140].map(bright),
     step: 70,
