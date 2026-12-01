@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T00:00:00Z",
-  "title": "Design System: Blau-Weiss Skill Academy",
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: TC Blau-Weiss Skill Academy",
   "extensions": {
     "colorMeta": {
       "cloth": {
@@ -36,14 +36,14 @@
         "role": "primary",
         "displayName": "Patch Blue",
         "tonalRamp": [
-          "oklch(15% 0.077 258)",
-          "oklch(26% 0.128 258)",
-          "oklch(38% 0.162 258)",
-          "oklch(50% 0.17 258)",
-          "oklch(62% 0.153 258)",
-          "oklch(74% 0.111 258)",
-          "oklch(85% 0.068 258)",
-          "oklch(95% 0.026 258)"
+          "oklch(15% 0.081 264)",
+          "oklch(26% 0.135 264)",
+          "oklch(38% 0.171 264)",
+          "oklch(50% 0.18 264)",
+          "oklch(62% 0.162 264)",
+          "oklch(74% 0.117 264)",
+          "oklch(85% 0.072 264)",
+          "oklch(95% 0.027 264)"
         ]
       },
       "patch-white": {
@@ -88,18 +88,18 @@
           "oklch(95% 0.03 155)"
         ]
       },
-      "stitch-turned": {
-        "role": "neutral",
-        "displayName": "Turned Stitch",
+      "thread-turned": {
+        "role": "secondary",
+        "displayName": "Turned Thread",
         "tonalRamp": [
-          "oklch(15% 0.059 265)",
-          "oklch(26% 0.098 265)",
-          "oklch(38% 0.123 265)",
-          "oklch(50% 0.13 265)",
-          "oklch(62% 0.117 265)",
-          "oklch(74% 0.085 265)",
-          "oklch(85% 0.052 265)",
-          "oklch(95% 0.019 265)"
+          "oklch(15% 0.068 155)",
+          "oklch(26% 0.112 155)",
+          "oklch(38% 0.142 155)",
+          "oklch(50% 0.15 155)",
+          "oklch(62% 0.135 155)",
+          "oklch(74% 0.098 155)",
+          "oklch(85% 0.06 155)",
+          "oklch(95% 0.022 155)"
         ]
       },
       "reward-gold": {
@@ -130,6 +130,34 @@
           "oklch(95% 0.013 265)"
         ]
       },
+      "backdrop-shade": {
+        "role": "neutral",
+        "displayName": "Backdrop Shade",
+        "tonalRamp": [
+          "oklch(15% 0.018 265)",
+          "oklch(26% 0.03 265)",
+          "oklch(38% 0.038 265)",
+          "oklch(50% 0.04 265)",
+          "oklch(62% 0.036 265)",
+          "oklch(74% 0.026 265)",
+          "oklch(85% 0.016 265)",
+          "oklch(95% 0.006 265)"
+        ]
+      },
+      "backdrop-shade-turned": {
+        "role": "neutral",
+        "displayName": "Turned Backdrop Shade",
+        "tonalRamp": [
+          "oklch(15% 0.0 265)",
+          "oklch(26% 0.0 265)",
+          "oklch(38% 0.0 265)",
+          "oklch(50% 0.0 265)",
+          "oklch(62% 0.0 265)",
+          "oklch(74% 0.0 265)",
+          "oklch(85% 0.0 265)",
+          "oklch(95% 0.0 265)"
+        ]
+      },
       "page-bg": {
         "role": "neutral",
         "displayName": "Page Background",
@@ -142,6 +170,20 @@
           "oklch(74% 0.026 265)",
           "oklch(85% 0.016 265)",
           "oklch(95% 0.006 265)"
+        ]
+      },
+      "welcome-bg": {
+        "role": "neutral",
+        "displayName": "Welcome Background",
+        "tonalRamp": [
+          "oklch(15% 0.041 265)",
+          "oklch(26% 0.068 265)",
+          "oklch(38% 0.085 265)",
+          "oklch(50% 0.09 265)",
+          "oklch(62% 0.081 265)",
+          "oklch(74% 0.058 265)",
+          "oklch(85% 0.036 265)",
+          "oklch(95% 0.013 265)"
         ]
       },
       "card": {
@@ -184,6 +226,20 @@
           "oklch(74% 0.039 265)",
           "oklch(85% 0.024 265)",
           "oklch(95% 0.009 265)"
+        ]
+      },
+      "inset": {
+        "role": "neutral",
+        "displayName": "Inset",
+        "tonalRamp": [
+          "oklch(15% 0.0 265)",
+          "oklch(26% 0.0 265)",
+          "oklch(38% 0.0 265)",
+          "oklch(50% 0.0 265)",
+          "oklch(62% 0.0 265)",
+          "oklch(74% 0.0 265)",
+          "oklch(85% 0.0 265)",
+          "oklch(95% 0.0 265)"
         ]
       },
       "control": {
@@ -254,6 +310,20 @@
           "oklch(74% 0.065 265)",
           "oklch(85% 0.04 265)",
           "oklch(95% 0.015 265)"
+        ]
+      },
+      "primary-hover": {
+        "role": "neutral",
+        "displayName": "Primary Hover",
+        "tonalRamp": [
+          "oklch(15% 0.018 260)",
+          "oklch(26% 0.03 260)",
+          "oklch(38% 0.038 260)",
+          "oklch(50% 0.04 260)",
+          "oklch(62% 0.036 260)",
+          "oklch(74% 0.026 260)",
+          "oklch(85% 0.016 260)",
+          "oklch(95% 0.006 260)"
         ]
       },
       "text": {
@@ -340,6 +410,48 @@
           "oklch(95% 0.012 260)"
         ]
       },
+      "heat-1": {
+        "role": "tertiary",
+        "displayName": "Heat 1",
+        "tonalRamp": [
+          "oklch(15% 0.068 264)",
+          "oklch(26% 0.112 264)",
+          "oklch(38% 0.142 264)",
+          "oklch(50% 0.15 264)",
+          "oklch(62% 0.135 264)",
+          "oklch(74% 0.098 264)",
+          "oklch(85% 0.06 264)",
+          "oklch(95% 0.022 264)"
+        ]
+      },
+      "heat-2": {
+        "role": "tertiary",
+        "displayName": "Heat 2",
+        "tonalRamp": [
+          "oklch(15% 0.077 262)",
+          "oklch(26% 0.128 262)",
+          "oklch(38% 0.162 262)",
+          "oklch(50% 0.17 262)",
+          "oklch(62% 0.153 262)",
+          "oklch(74% 0.111 262)",
+          "oklch(85% 0.068 262)",
+          "oklch(95% 0.026 262)"
+        ]
+      },
+      "heat-3": {
+        "role": "tertiary",
+        "displayName": "Heat 3",
+        "tonalRamp": [
+          "oklch(15% 0.032 260)",
+          "oklch(26% 0.053 260)",
+          "oklch(38% 0.067 260)",
+          "oklch(50% 0.07 260)",
+          "oklch(62% 0.063 260)",
+          "oklch(74% 0.046 260)",
+          "oklch(85% 0.028 260)",
+          "oklch(95% 0.011 260)"
+        ]
+      },
       "ok": {
         "role": "tertiary",
         "displayName": "OK",
@@ -386,15 +498,31 @@
     "typographyMeta": {
       "floor-title": {
         "displayName": "Floor Title",
-        "purpose": "Scene headings on the projected floor, 52 to 86 field units; countdown numerals up to 250."
+        "purpose": "Scene headings and the two-line name on the projected floor, typically 62 to 86 field units; up to 116 on a wide idle screen."
+      },
+      "floor-numeral": {
+        "displayName": "Floor Numeral",
+        "purpose": "Big figures on the floor statistics screen and league positions on the idle boards; 62 when longer than six characters."
       },
       "floor-label": {
         "displayName": "Floor Label",
-        "purpose": "Name beneath a patch, 26 to 40 field units scaled with patch radius, solid white."
+        "purpose": "Name beneath a patch, 26 to 40 field units scaled with patch radius, solid white; long names wrap to two balanced lines."
       },
       "floor-caption": {
         "displayName": "Floor Caption",
         "purpose": "Uppercase HUD labels and one-line hints; never below 22 field units."
+      },
+      "welcome-display": {
+        "displayName": "Welcome Display",
+        "purpose": "The name over the club photograph on the welcome page."
+      },
+      "welcome-headline": {
+        "displayName": "Welcome Headline",
+        "purpose": "Section headings on the welcome page."
+      },
+      "welcome-lead": {
+        "displayName": "Welcome Lead",
+        "purpose": "Opening sentence and donation request, max 62ch."
       },
       "display": {
         "displayName": "Display",
@@ -429,6 +557,21 @@
         "purpose": "Draws the dot of a checked radio."
       },
       {
+        "name": "done-ring",
+        "value": "0 0 0 0 rgba(111, 240, 168, 0.7) to 0 0 0 9px rgba(111, 240, 168, 0)",
+        "purpose": "One expanding green ring from a checklist dot when its step is done (0.7s)."
+      },
+      {
+        "name": "photo-text",
+        "value": "text-shadow: 0 2px 14px rgba(4, 10, 32, 0.55)",
+        "purpose": "Only for white text lying directly on the club photograph on the welcome page."
+      },
+      {
+        "name": "photo-scrim",
+        "value": "linear-gradient(90deg, rgba(6, 16, 48, 0.78) 0%, rgba(6, 16, 48, 0.5) 45%, rgba(6, 16, 48, 0.08) 100%)",
+        "purpose": "Navy scrim over the welcome photograph, under the name and lead."
+      },
+      {
         "name": "floor-glow",
         "value": "none (shadowBlur forced to 0)",
         "purpose": "The canvas glow helper is disabled for every world; edges stay hard."
@@ -436,19 +579,64 @@
     ],
     "motion": [
       {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The one ease for everything that travels on the setup pages."
+      },
+      {
         "name": "control-transition",
         "value": "0.15s",
         "purpose": "Colour, border and ring changes on setup controls."
       },
       {
         "name": "press",
-        "value": "transform 0.05s, translateY(1px)",
-        "purpose": "Button press on setup pages."
+        "value": "scale(0.97); big button scale(0.96); checkbox and radio scale(0.88)",
+        "purpose": "Controls give way when pressed."
       },
       {
-        "name": "ease",
-        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Disclosure chevron rotation, 0.2s."
+        "name": "tab-pill",
+        "value": "transform and width 0.38s ease; label colour 0.14s after 0.08s",
+        "purpose": "The white marker slides to the chosen tab."
+      },
+      {
+        "name": "panel-in",
+        "value": "0.32s ease, from opacity 0 and 18px to the side paged from",
+        "purpose": "A newly opened tab panel enters from the direction of travel."
+      },
+      {
+        "name": "step-done",
+        "value": "pop 0.42s (0.6 to 1.14 to 1); tick draws 0.3s after 0.12s",
+        "purpose": "A finished setup step: the disc pops and its tick draws from the left."
+      },
+      {
+        "name": "check-grow",
+        "value": "background-size 0 to 14px, 0.2s ease",
+        "purpose": "The tick grows into a checked checkbox."
+      },
+      {
+        "name": "drop-in",
+        "value": "0.28s to 0.3s ease, from opacity 0 and 8px above",
+        "purpose": "Alerts and opened exercise details."
+      },
+      {
+        "name": "disclosure",
+        "value": "block-size 0.32s ease (where interpolate-size is supported); chevron 0.2s",
+        "purpose": "Disclosure sections open and close."
+      },
+      {
+        "name": "analysis-build",
+        "value": "weeks 0.4s staggered 22ms; bars 0.55s after 0.15s; line 0.8s after 0.1s; dots 0.3s after 0.6s",
+        "purpose": "Calendar, bars and score line build when the analysis opens."
+      },
+      {
+        "name": "count-up",
+        "value": "500ms to 900ms, cubic ease-out",
+        "purpose": "Whole numbers in stat tiles count from zero when the tab opens."
+      },
+      {
+        "name": "confetti",
+        "value": "26 pieces, 950ms to 1300ms, cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Small burst when setup is complete."
       },
       {
         "name": "dwell",
@@ -456,14 +644,24 @@
         "purpose": "Time the ball rests on a patch before it fires; progress drains at twice the rate when the ball leaves; patch swells up to 4%."
       },
       {
+        "name": "activation-ring",
+        "value": "0.4s, radius to 1.55x, cubic ease-out, fading",
+        "purpose": "White ring that leaves a patch when it fires; drawn over the scene change."
+      },
+      {
         "name": "scene-cut",
         "value": "overlay alpha decays at 12 per second",
         "purpose": "Scene change on the floor: a cut, not a fade."
       },
       {
+        "name": "idle",
+        "value": "after 20s without ball movement; views alternate every 9s",
+        "purpose": "Menu gives way to the idle screen."
+      },
+      {
         "name": "reduced-motion",
-        "value": "transition-duration: 0.01ms",
-        "purpose": "Applied to everything under prefers-reduced-motion."
+        "value": "animation: none; transition-duration: 0.01ms; count-up, confetti and tab slide skipped",
+        "purpose": "Applied to everything under prefers-reduced-motion; states still change."
       }
     ],
     "breakpoints": [
@@ -475,6 +673,20 @@
         "name": "phone",
         "value": "560px"
       }
+    ],
+    "canvasQuality": [
+      {
+        "name": "fine",
+        "value": "1620px high"
+      },
+      {
+        "name": "standard",
+        "value": "1080px high"
+      },
+      {
+        "name": "low",
+        "value": "720px high"
+      }
     ]
   },
   "components": [
@@ -482,25 +694,25 @@
       "name": "Blue Patch",
       "kind": "custom",
       "refersTo": "patch-blue",
-      "description": "Floor dwell button for focus areas: solid blue, white edge, white dashed stitch, white line icon. HTML approximation of the canvas drawing; hover shows the green dwell thread.",
-      "html": "<div class=\"ds-patch-wrap\"><button class=\"ds-patch ds-patch-blue\" aria-label=\"Treffen\"><svg viewBox=\"-50 -50 100 100\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><circle r=\"41.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.5\" stroke-dasharray=\"5.5 4.5\"/><path d=\"M14 -23L-7 13Q-12 22 -21 15\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"15\" r=\"6.5\" fill=\"#fff\"/></svg></button><span class=\"ds-patch-label\">Treffen</span><span class=\"ds-patch-sub\">5 Übungen</span></div>",
-      "css": ".ds-patch-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; background: hsl(224 70% 6%); font-family: \"Fredoka\", system-ui, sans-serif; } .ds-patch { width: 120px; height: 120px; padding: 0; border-radius: 50%; cursor: pointer; outline: 6px solid transparent; outline-offset: 6px; margin-bottom: 14px; } .ds-patch-blue { background: hsl(214 85% 40%); border: 6px solid #fff; } .ds-patch:hover, .ds-patch:focus-visible { outline-color: hsl(150 90% 55%); transform: scale(1.04); } .ds-patch-label { color: #fff; font-weight: 600; font-size: 22px; } .ds-patch-sub { color: rgba(255,255,255,0.9); font-weight: 500; font-size: 14px; }"
+      "description": "Floor dwell button: one royal blue, solid white edge, white line icon. HTML approximation of the canvas drawing; hover stands in for the ball resting on it: the patch turns white and the green progress arc shows.",
+      "html": "<div class=\"ds-patch-wrap\"><button class=\"ds-patch\" aria-label=\"Treffen\"><svg viewBox=\"-50 -50 100 100\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><path d=\"M14 -23L-7 13Q-12 22 -21 15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"15\" r=\"6.5\" fill=\"currentColor\"/></svg></button><span class=\"ds-patch-label\">Treffen</span><span class=\"ds-patch-sub\">5 Übungen</span></div>",
+      "css": ".ds-patch-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; background: hsl(224 70% 6%); font-family: \"Fredoka\", system-ui, sans-serif; } .ds-patch { width: 120px; height: 120px; padding: 0; border-radius: 50%; cursor: pointer; background: hsl(222 85% 40%); border: 6px solid #fff; color: #fff; outline: 6px solid transparent; outline-offset: 6px; margin-bottom: 14px; } .ds-patch:hover, .ds-patch:focus-visible { background: #fff; color: hsl(222 80% 16%); outline-color: hsl(150 90% 55%); transform: scale(1.04); } .ds-patch-label { color: #fff; font-weight: 600; font-size: 22px; } .ds-patch-sub { color: #fff; font-weight: 500; font-size: 14px; }"
     },
     {
       "name": "White Patch",
       "kind": "custom",
       "refersTo": "patch-white",
-      "description": "Floor dwell button for Karriere, Training, Heute and Duell: solid white, navy stitch and icon, no edge.",
-      "html": "<div class=\"ds-patchw-wrap\"><button class=\"ds-patchw\" aria-label=\"Training\"><svg viewBox=\"-50 -50 100 100\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><circle r=\"44\" fill=\"none\" stroke=\"hsl(222 80% 16%)\" stroke-width=\"1.5\" stroke-dasharray=\"5.5 4.5\"/><path d=\"M-22 0L0 -21L22 0M-15 -2V20H15V-2\" fill=\"none\" stroke=\"hsl(222 80% 16%)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><span class=\"ds-patchw-label\">Training</span><span class=\"ds-patchw-sub\">alles am Stück</span></div>",
-      "css": ".ds-patchw-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; background: hsl(224 70% 6%); font-family: \"Fredoka\", system-ui, sans-serif; } .ds-patchw { width: 120px; height: 120px; padding: 0; border: 0; border-radius: 50%; background: #fff; cursor: pointer; outline: 6px solid transparent; outline-offset: 6px; margin-bottom: 14px; } .ds-patchw:hover, .ds-patchw:focus-visible { outline-color: hsl(150 90% 55%); transform: scale(1.04); } .ds-patchw-label { color: #fff; font-weight: 600; font-size: 22px; } .ds-patchw-sub { color: rgba(255,255,255,0.9); font-weight: 500; font-size: 14px; }"
+      "description": "Floor dwell button for Karriere, Training, Heute and Duell: solid white, navy icon, no edge.",
+      "html": "<div class=\"ds-patchw-wrap\"><button class=\"ds-patchw\" aria-label=\"Training\"><svg viewBox=\"-50 -50 100 100\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><path d=\"M-22 0L0 -21L22 0M-15 -2V20H15V-2\" fill=\"none\" stroke=\"hsl(222 80% 16%)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><span class=\"ds-patchw-label\">Training</span><span class=\"ds-patchw-sub\">alles am Stück</span></div>",
+      "css": ".ds-patchw-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 24px; background: hsl(224 70% 6%); font-family: \"Fredoka\", system-ui, sans-serif; } .ds-patchw { width: 120px; height: 120px; padding: 0; border: 0; border-radius: 50%; background: #fff; cursor: pointer; outline: 6px solid transparent; outline-offset: 6px; margin-bottom: 14px; } .ds-patchw:hover, .ds-patchw:focus-visible { outline-color: hsl(150 90% 55%); transform: scale(1.04); } .ds-patchw-label { color: #fff; font-weight: 600; font-size: 22px; } .ds-patchw-sub { color: #fff; font-weight: 500; font-size: 14px; }"
     },
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Solid white action on setup pages; the big variant is used once for \"Spielen\".",
+      "description": "Solid white action on setup and welcome pages; the big variant is \"Spielen\" on Start and \"Zur App\" on the welcome page.",
       "html": "<div class=\"ds-btn-row\"><button class=\"ds-btn-primary ds-btn-big\">Spielen</button><button class=\"ds-btn-primary\">Speichern</button></div>",
-      "css": ".ds-btn-row { display: flex; gap: 14px; align-items: center; padding: 16px; background: var(--royal, #1848c8); } .ds-btn-primary { font-family: \"Fredoka\", system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.3; padding: 10px 16px; min-height: 42px; border-radius: var(--radius-control, 12px); border: 1px solid #fff; background: #fff; color: var(--ink, #0a1a4a); cursor: pointer; transition: background-color 0.15s, border-color 0.15s, transform 0.05s; } .ds-btn-primary:hover { background: #dce8ff; border-color: #dce8ff; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-btn-big { font-size: 22px; padding: 16px 44px; border-radius: 16px; }"
+      "css": ".ds-btn-row { display: flex; gap: 14px; align-items: center; padding: 16px; background: var(--royal, #1848c8); } .ds-btn-primary { font-family: \"Fredoka\", system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.3; padding: 10px 16px; min-height: 42px; border-radius: var(--radius-control, 12px); border: 1px solid #fff; background: #fff; color: var(--ink, #0a1a4a); cursor: pointer; transition: background-color 0.15s, border-color 0.15s, transform 0.05s; } .ds-btn-primary:hover { background: #dce8ff; border-color: #dce8ff; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-btn-big { font-size: 22px; padding: 16px 44px; border-radius: 16px; }"
     },
     {
       "name": "Default, Ghost and Danger Buttons",
@@ -508,39 +720,39 @@
       "refersTo": "button",
       "description": "Secondary actions on setup pages.",
       "html": "<div class=\"ds-btn2-row\"><button class=\"ds-btn\">Kamera starten</button><button class=\"ds-btn ds-btn-ghost\">Vollbild</button><button class=\"ds-btn ds-btn-danger\">Löschen</button></div>",
-      "css": ".ds-btn2-row { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px; background: var(--bg, #050a1a); } .ds-btn { font-family: \"Fredoka\", system-ui, sans-serif; font-size: 15px; line-height: 1.3; padding: 10px 16px; min-height: 42px; border-radius: var(--radius-control, 12px); border: 1px solid var(--control-border, rgba(170,200,255,0.45)); background-color: var(--control, #071233); color: #fff; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, transform 0.05s; } .ds-btn:hover { border-color: rgba(160,195,255,0.7); background-color: var(--control-hover, #16307a); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-btn-ghost { background-color: transparent; } .ds-btn-ghost:hover { background-color: rgba(255,255,255,0.06); } .ds-btn-danger { border-color: rgba(255,143,143,0.35); color: #ffc9c9; background-color: transparent; } .ds-btn-danger:hover { background-color: rgba(255,143,143,0.1); border-color: rgba(255,143,143,0.7); }"
+      "css": ".ds-btn2-row { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px; background: var(--bg, #050a1a); } .ds-btn { font-family: \"Fredoka\", system-ui, sans-serif; font-size: 15px; line-height: 1.3; padding: 10px 16px; min-height: 42px; border-radius: var(--radius-control, 12px); border: 1px solid var(--control-border, rgba(170,200,255,0.45)); background-color: var(--control, #071233); color: #fff; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, transform 0.05s; } .ds-btn:hover { border-color: rgba(160,195,255,0.7); background-color: var(--control-hover, #16307a); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-btn-ghost { background-color: transparent; } .ds-btn-ghost:hover { background-color: rgba(255,255,255,0.06); } .ds-btn-danger { border-color: rgba(255,143,143,0.35); color: #ffc9c9; background-color: transparent; } .ds-btn-danger:hover { background-color: rgba(255,143,143,0.1); border-color: rgba(255,143,143,0.7); }"
     },
     {
-      "name": "Hero Patch Card",
+      "name": "Hero Card",
       "kind": "card",
       "refersTo": "card-hero",
-      "description": "The start card: a royal-blue patch with a dashed white stitch inset 10px.",
+      "description": "The start card: a plain royal-blue surface with white text.",
       "html": "<div class=\"ds-hero\"><h2 class=\"ds-hero-title\">Bereit, Lotta?</h2><p class=\"ds-hero-lead\">Einmal einrichten, dann nur noch spielen.</p></div>",
-      "css": ".ds-hero { font-family: \"Fredoka\", system-ui, sans-serif; padding: 32px; border-radius: var(--radius, 18px); background: var(--royal, #1848c8); border: 1px solid var(--royal, #1848c8); outline: 2px dashed rgba(255,255,255,0.7); outline-offset: -10px; color: #fff; } .ds-hero-title { margin: 0 0 8px; font-weight: 600; font-size: 40px; line-height: 1.1; } .ds-hero-lead { margin: 0; font-size: 15px; line-height: 1.5; }"
+      "css": ".ds-hero { font-family: \"Fredoka\", system-ui, sans-serif; padding: 32px; border-radius: var(--radius, 18px); background: var(--royal, #1848c8); border: 1px solid var(--royal, #1848c8); color: #fff; } .ds-hero-title { margin: 0 0 8px; font-weight: 600; font-size: 40px; line-height: 1.1; } .ds-hero-lead { margin: 0; font-size: 15px; line-height: 1.5; }"
     },
     {
       "name": "Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Standard setup container with a dashed divider between sub-sections.",
+      "description": "Standard setup container with a hairline divider between sub-sections.",
       "html": "<div class=\"ds-card\"><h3 class=\"ds-card-h\">Aussehen</h3><p class=\"ds-card-p\">Dunkler Boden, kräftige Flächen in Blau und Weiß.</p><h4 class=\"ds-card-sub\">Design</h4><p class=\"ds-card-note\">Am besten zu erkennen auf dem Beamer.</p></div>",
-      "css": ".ds-card { font-family: \"Fredoka\", system-ui, sans-serif; background: var(--card, rgba(12,26,68,0.84)); border: 1px solid var(--card-border, rgba(160,190,255,0.22)); border-radius: var(--radius, 18px); padding: 24px; color: var(--text, #eef3ff); } .ds-card-h { margin: 0 0 16px; font-weight: 600; font-size: 19px; line-height: 1.25; color: #fff; } .ds-card-p { margin: 0; color: var(--text-2, #dbe5fb); font-size: 15px; line-height: 1.5; } .ds-card-sub { margin: 20px 0 12px; padding-top: 18px; border-top: 2px dashed var(--line, rgba(190,210,255,0.3)); font-weight: 600; font-size: 15px; color: var(--accent-2, #8fbaff); } .ds-card-note { margin: 0; color: var(--muted, #aab9da); font-size: 13px; line-height: 1.5; }"
+      "css": ".ds-card { font-family: \"Fredoka\", system-ui, sans-serif; background: var(--card, rgba(12,26,68,0.84)); border: 1px solid var(--card-border, rgba(160,190,255,0.22)); border-radius: var(--radius, 18px); padding: 24px; color: var(--text, #eef3ff); } .ds-card-h { margin: 0 0 16px; font-weight: 600; font-size: 19px; line-height: 1.25; color: #fff; } .ds-card-p { margin: 0; color: var(--text-2, #dbe5fb); font-size: 15px; line-height: 1.5; } .ds-card-sub { margin: 20px 0 12px; padding-top: 18px; border-top: 1px solid var(--line, rgba(190,210,255,0.22)); font-weight: 600; font-size: 15px; color: var(--accent-2, #8fbaff); } .ds-card-note { margin: 0; color: var(--muted, #aab9da); font-size: 13px; line-height: 1.5; }"
     },
     {
       "name": "Tabs",
       "kind": "nav",
       "refersTo": "tab-selected",
-      "description": "Section navigation on setup pages; the selected tab is a solid white tile.",
+      "description": "Section navigation on setup pages; the selected tab is a solid white tile (in the app one marker slides between tabs).",
       "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\">Start</button><button class=\"ds-tab\">Einrichten</button><button class=\"ds-tab\">Spieler</button></nav>",
-      "css": ".ds-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--inset, rgba(255,255,255,0.04)); border: 1px solid var(--line, rgba(190,210,255,0.3)); width: fit-content; } .ds-tab { font-family: \"Fredoka\", system-ui, sans-serif; border: 0; background: transparent; color: var(--muted, #aab9da); padding: 9px 18px; border-radius: var(--radius-inner, 10px); font-size: 16px; cursor: pointer; transition: background-color 0.15s, color 0.15s; } .ds-tab:hover { color: #fff; background: rgba(255,255,255,0.06); } .ds-tab:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-tab[aria-selected=\"true\"] { color: var(--ink, #0a1a4a); background: #fff; font-weight: 500; }"
+      "css": ".ds-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--inset, rgba(255,255,255,0.04)); border: 1px solid var(--line, rgba(190,210,255,0.22)); width: fit-content; } .ds-tab { font-family: \"Fredoka\", system-ui, sans-serif; border: 0; background: transparent; color: var(--muted, #aab9da); padding: 9px 18px; border-radius: var(--radius-inner, 10px); font-size: 16px; font-weight: 500; cursor: pointer; transition: background-color 0.15s, color 0.15s; } .ds-tab:hover { color: #fff; background: rgba(255,255,255,0.06); } .ds-tab:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-tab[aria-selected=\"true\"] { color: var(--ink, #0a1a4a); background: #fff; font-weight: 500; }"
     },
     {
       "name": "Checklist Chips",
       "kind": "chip",
       "refersTo": "step-number",
-      "description": "Setup progress: dashed while open, solid green when done.",
+      "description": "Setup progress: hairline border while open, green when done.",
       "html": "<ul class=\"ds-chips\"><li class=\"ds-chip ds-chip-done\">Kamera</li><li class=\"ds-chip\">Ball</li><li class=\"ds-chip\">Feld</li></ul>",
-      "css": ".ds-chips { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0; } .ds-chip { font-family: \"Fredoka\", system-ui, sans-serif; font-size: 13px; line-height: 1; padding: 8px 12px 8px 26px; border-radius: 999px; border: 1px dashed var(--line, rgba(190,210,255,0.3)); color: var(--muted, #aab9da); position: relative; background: var(--inset, rgba(255,255,255,0.04)); } .ds-chip::before { content: \"\"; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: rgba(255,255,255,0.25); } .ds-chip-done { color: #d6ffe6; border: 1px solid rgba(111,240,168,0.4); background: rgba(111,240,168,0.08); } .ds-chip-done::before { background: var(--ok, #6ff0a8); }"
+      "css": ".ds-chips { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0; } .ds-chip { font-family: \"Fredoka\", system-ui, sans-serif; font-size: 13px; line-height: 1; padding: 8px 12px 8px 26px; border-radius: 999px; border: 1px solid var(--line, rgba(190,210,255,0.22)); color: var(--muted, #aab9da); position: relative; background: var(--inset, rgba(255,255,255,0.04)); } .ds-chip::before { content: \"\"; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: rgba(255,255,255,0.25); } .ds-chip-done { color: #d6ffe6; border-color: rgba(111,240,168,0.4); background: rgba(111,240,168,0.08); } .ds-chip-done::before { background: var(--ok, #6ff0a8); }"
     },
     {
       "name": "Text Field and Checkbox",
@@ -548,27 +760,52 @@
       "refersTo": "input",
       "description": "Form controls on setup pages.",
       "html": "<div class=\"ds-form\"><input class=\"ds-input\" type=\"text\" placeholder=\"Name\"><label class=\"ds-check\"><input type=\"checkbox\" checked> Weißer Modus</label></div>",
-      "css": ".ds-form { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-family: \"Fredoka\", system-ui, sans-serif; } .ds-input { font: inherit; font-size: 15px; line-height: 1.3; padding: 10px 12px; min-height: 42px; border-radius: var(--radius-control, 12px); border: 1px solid var(--control-border, rgba(170,200,255,0.45)); background-color: var(--control, #071233); color: #fff; transition: border-color 0.15s; } .ds-input::placeholder { color: var(--muted, #aab9da); opacity: 1; } .ds-input:hover { border-color: rgba(160,195,255,0.55); } .ds-input:focus-visible, .ds-check input:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-check { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--text-2, #dbe5fb); cursor: pointer; } .ds-check input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 6px; cursor: pointer; border: 1.5px solid rgba(150,185,255,0.5); background: var(--control, #071233) center / 14px no-repeat; transition: background-color 0.15s, border-color 0.15s; } .ds-check input:hover { border-color: var(--focus, #a9c8ff); } .ds-check input:checked { background-color: var(--accent, #2f6fef); border-color: var(--accent, #2f6fef); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\"); }"
+      "css": ".ds-form { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-family: \"Fredoka\", system-ui, sans-serif; } .ds-input { font: inherit; font-size: 15px; line-height: 1.3; padding: 10px 12px; min-height: 42px; border-radius: var(--radius-control, 12px); border: 1px solid var(--control-border, rgba(170,200,255,0.45)); background-color: var(--control, #071233); color: #fff; transition: border-color 0.15s; } .ds-input::placeholder { color: var(--muted, #aab9da); opacity: 1; } .ds-input:hover { border-color: rgba(160,195,255,0.55); } .ds-input:focus-visible, .ds-check input:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; } .ds-check { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--text-2, #dbe5fb); cursor: pointer; } .ds-check input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 6px; cursor: pointer; border: 1.5px solid rgba(150,185,255,0.5); background: var(--control, #071233) center / 0 no-repeat; transition: background-color 0.15s, border-color 0.15s, background-size 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s; } .ds-check input:hover { border-color: var(--focus, #a9c8ff); } .ds-check input:active { transform: scale(0.88); } .ds-check input:checked { background-size: 14px; background-color: var(--accent, #2f6fef); border-color: var(--accent, #2f6fef); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\"); }"
+    },
+    {
+      "name": "Stat Tiles",
+      "kind": "card",
+      "refersTo": "stat-tile",
+      "description": "Key figures in the analysis view and camera readings: faint inset tile, small muted label over a strong tabular value.",
+      "html": "<ul class=\"ds-tiles\"><li><span>Trainingstage</span><b>24</b></li><li><span>Runden</span><b>187</b></li><li><span>Sterne</span><b>312</b></li></ul>",
+      "css": ".ds-tiles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 16px; margin: 0; background: var(--bg, #050a1a); font-family: \"Fredoka\", system-ui, sans-serif; } .ds-tiles li { background: var(--inset, rgba(255,255,255,0.04)); border: 1px solid var(--line, rgba(190,210,255,0.22)); border-radius: var(--radius-inner, 10px); padding: 7px 10px; display: flex; flex-direction: column; gap: 2px; } .ds-tiles span { font-size: 12px; color: var(--muted, #aab9da); } .ds-tiles b { font-size: 15px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Calendar Heat Map",
+      "kind": "custom",
+      "refersTo": "heat-cell",
+      "description": "Training days in the analysis view: weeks as columns, one blue that gets lighter with more rounds.",
+      "html": "<div class=\"ds-cal\"><div class=\"ds-cal-week\"><i class=\"ds-c0\"></i><i class=\"ds-c1\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c2\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i></div><div class=\"ds-cal-week\"><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c3\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c1\"></i><i class=\"ds-c0\"></i></div><div class=\"ds-cal-week\"><i class=\"ds-c1\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c2\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c3\"></i></div><div class=\"ds-cal-week\"><i class=\"ds-c0\"></i><i class=\"ds-c2\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c1\"></i><i class=\"ds-c3\"></i><i class=\"ds-c0\"></i></div><div class=\"ds-cal-week\"><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c1\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c2\"></i><i class=\"ds-c0\"></i></div><div class=\"ds-cal-week\"><i class=\"ds-c3\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c1\"></i><i class=\"ds-c0\"></i><i class=\"ds-c0\"></i><i class=\"ds-c2\"></i></div></div>",
+      "css": ".ds-cal { display: inline-flex; gap: 4px; padding: 16px; background: var(--bg, #050a1a); } .ds-cal-week { display: grid; grid-template-rows: repeat(7, 18px); gap: 4px; } .ds-cal-week i { display: block; width: 18px; height: 18px; border-radius: 5px; background: rgba(255,255,255,0.07); } .ds-cal-week i:hover { outline: 2px solid #fff; outline-offset: 1px; } .ds-cal .ds-c1 { background: #2a4fae; } .ds-cal .ds-c2 { background: #4f7ff2; } .ds-cal .ds-c3 { background: #b4cdff; }"
+    },
+    {
+      "name": "Donation Band",
+      "kind": "custom",
+      "refersTo": "band-donate",
+      "description": "The one solid royal surface of the welcome page, with the white donation button.",
+      "html": "<div class=\"ds-donate\"><h2 class=\"ds-donate-h\">Gefällt euch die Skill Academy?</h2><a class=\"ds-donate-btn\" href=\"#\">Mit PayPal spenden</a></div>",
+      "css": ".ds-donate { background: var(--royal, #1848c8); padding: 40px 24px; font-family: \"Fredoka\", system-ui, sans-serif; } .ds-donate-h { margin: 0 0 20px; font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; color: #fff; } .ds-donate-btn { display: inline-block; padding: 16px 36px; border-radius: 16px; background: #fff; color: var(--ink, #0a1a4a); font-weight: 600; font-size: 20px; line-height: 1.2; text-decoration: none; transition: background-color 0.15s; } .ds-donate-btn:hover { background: #dce8ff; } .ds-donate-btn:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; }"
     },
     {
       "name": "Speech Bubble",
       "kind": "custom",
       "refersTo": "patch-white",
-      "description": "The coach's line on the floor: white pill with a tail to the bottom left, navy text.",
+      "description": "The coach's line on the floor: white pill with a tail to the bottom left, navy text, beside the painted coach figure.",
       "html": "<div class=\"ds-bubble-wrap\"><div class=\"ds-bubble\">Lege den Ball auf einen Kreis</div></div>",
       "css": ".ds-bubble-wrap { padding: 16px 16px 30px 24px; background: hsl(224 70% 6%); display: inline-block; } .ds-bubble { font-family: \"Fredoka\", system-ui, sans-serif; position: relative; display: inline-block; font-weight: 600; font-size: 20px; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #0b1d4a; } .ds-bubble::after { content: \"\"; position: absolute; left: 10px; bottom: -13px; border: 7px solid transparent; border-top-color: rgba(255,255,255,0.94); border-left-color: rgba(255,255,255,0.94); border-bottom-width: 7px; border-right-width: 14px; }"
     }
   ],
   "narrative": {
-    "northStar": "Sewn Club Kit",
-    "overview": "The game is a piece of club kit: felt patches sewn onto a dark cloth. Every shape that matters is one flat, solid field with a hard edge and a dashed running stitch just inside it. That is a contrast decision before it is a style: the image is thrown by a projector onto a floor and read obliquely from standing height, so anything thin, pale, blurred or blended disappears. The default floor world (`club` in `src/themes.js`) paints a single near-black navy tone and one thing only on top of it, the club crest, greyed and faint, large in the middle.\n\nThe system has two surfaces that share the same cloth. The **floor game** is drawn on a canvas in field units (1000 high, 1000 to 1600 wide) and is operated only by resting the ball on round patches. The **setup pages** are an ordinary laptop interface for a parent: dark navy page, the same greyed crest fixed behind everything, cards, tabs and form controls. The patch language appears there in a quieter form: the hero card is a solid royal-blue patch with a dashed white stitch inset, and dividers inside cards are dashed.\n\nWhite mode is the same cloth turned inside out: pure white floor, dark drawing, and the ball's stitch in club blue. Blue patches are the one thing that does not turn; they stay blue with white icons. The colourful \"Themenwelten\" (space, sea and others) remain selectable under Einstellungen as the skin \"Bunt\", but they are not the default and their gradients and vignette are outside this system.",
+    "northStar": "Flat Club Patches",
+    "overview": "The game is club kit reduced to its two colours: round patches laid on a dark cloth. Every shape that matters is one flat, solid field with a hard edge and nothing else on it but a line icon. That is a contrast decision before it is a style: the image is thrown by a projector onto a floor and read obliquely from standing height, so anything thin, pale, blurred or blended disappears. The dashed stitch lines the system started with were removed for the same reason; a patch is now a flat fill with a solid white edge, the field has no frame, and the rolling ball leaves nothing behind it.\n\nThe system has three surfaces that share the cloth. The **floor game** is drawn on a canvas in field units (1000 high, 1000 to 1600 wide) and is operated only by resting the ball on round patches. The **setup pages** are an ordinary laptop interface for a parent: dark navy page, the greyed crest fixed behind everything, cards, tabs and form controls, with short purposeful motion. The **welcome page** sits in front of the app: a photograph of the club grounds under the name, a short explanation, and one royal-blue band asking for a donation.\n\nThe ground of the floor changes with the job of the screen. Menu, exercise picker and level picker lie on a darkened picture of the club grounds. Game screens lie on the single cloth tone with the greyed crest. Screens full of small parts (profile, career, leaderboard, collection) lie on the bare cloth tone with no crest. White mode is the same cloth turned over: white floor, dark drawing. Blue patches are the one thing that does not turn. The colourful \"Themenwelten\" (space, sea and others) remain selectable under Einstellungen as the skin \"Bunt\", but they are not the default and their gradients and vignette are outside this system.",
     "keyCharacteristics": [
       "Flat solid fills with hard edges; no glow anywhere (the shared glow helper sets blur to 0).",
-      "Dashed stitch lines as the single recurring ornament: on patches, around the field, behind the ball, between rows on the setup pages.",
-      "Blue and white carry rank by inversion: blue patch with white icon, white patch with navy icon.",
-      "One progress colour, a green thread, sewn round a patch while the ball rests on it.",
-      "The greyed club crest as a watermark behind both game and setup.",
-      "Text on the floor is never thinner than weight 500 and never smaller than 22 units."
+      "No dashed lines, no stitches, no field frame, no ball trail.",
+      "Blue and white carry rank by inversion: blue patch with white icon, white patch with navy icon; a blue patch turns white while the ball rests on it.",
+      "One progress colour, a green arc that runs round a patch while the ball rests on it; a white ring pings off when it fires.",
+      "A darkened picture of the club grounds behind the choosing screens; the greyed crest behind play and setup.",
+      "A painted coach figure in the corner, speaking through a white bubble.",
+      "Text on the floor is never thinner than weight 500 and captions never smaller than 22 units."
     ],
     "rules": [
       {
@@ -583,12 +820,17 @@
       },
       {
         "name": "The Ball Hue Rule",
-        "body": "Every colour drawn on the floor passes through the colour guard, which pushes saturated hues out of the tracked ball's range. Greys, white and black pass unchanged. Never bypass it for a game colour.",
+        "body": "Every colour drawn on the floor passes through the colour guard, which pushes saturated hues out of the tracked ball's range. Greys, white and black pass unchanged. Pictures cannot pass through it, so they get their own guard: the coach's pixels near the ball hue are desaturated to 18%, and the club-grounds picture is shown in greyscale when the ball is yellow, green or orange. Never bypass it for a game colour.",
         "section": "colors"
       },
       {
         "name": "The Blue Stays Blue Rule",
         "body": "In white mode everything is recomputed for a white ground except blue patches, the club logo and the coach, which are drawn in their original colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Under the Ball Rule",
+        "body": "Wherever the ball rests on or right beside a patch, that patch is white. White light shows the ball as it is, so the camera keeps it, and the child sees which button is meant.",
         "section": "colors"
       },
       {
@@ -598,7 +840,7 @@
       },
       {
         "name": "The Tabular Rule",
-        "body": "Numbers that change or line up (scores, ranks, camera readings, history table) use tabular figures.",
+        "body": "Numbers that change or line up (scores, ranks, camera readings, analysis rows) use tabular figures.",
         "section": "typography"
       },
       {
@@ -607,30 +849,35 @@
         "section": "elevation"
       },
       {
-        "name": "The One Tone Rule",
-        "body": "The club floor is a single flat colour. Nothing but the watermark is painted on it as background.",
+        "name": "The Quiet Ground Rule",
+        "body": "A floor screen has exactly one ground: the darkened club picture for choosing, the cloth with the greyed crest for playing, the bare cloth for screens full of small parts. Nothing else is painted behind the scene.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do build every floor choice as a round patch: solid fill, hard edge, dashed stitch, one line icon, label beneath.",
-      "Do keep to the two dyes on the floor: blue patch with white, white patch with Ink.",
-      "Do show dwell progress only as the Thread Green arc outside the patch.",
+      "Do build every floor choice as a round patch: flat solid fill, solid white edge on blue, one line icon, label beneath.",
+      "Do keep to the two dyes on the floor: blue patch with white, white patch with Ink, and one royal blue for every blue patch in the club skin.",
+      "Do turn a patch white while the ball rests on it.",
+      "Do show dwell progress only as the Thread Green arc outside the patch, and activation only as the white ring.",
       "Do draw floor text through the shared text and caption helpers so the 500 weight, 90% opacity and 22-unit minimums hold.",
-      "Do route every floor colour through the colour guard, and leave 2.4 ball radii around the ball free of marks.",
-      "Do keep the greyed crest as the only background image, at the recorded opacities.",
+      "Do route every floor colour through the colour guard, guard pictures separately, and leave 2.4 ball radii around the ball free of marks.",
+      "Do give each floor screen one of the three grounds, and use the bare cloth when the screen is full of small parts.",
       "Do keep blue patches, the logo and the coach in original colours in white mode.",
-      "Do use dashed lines for stitches and dividers, and solid white for the primary action on setup pages.",
+      "Do use 1px solid hairlines for dividers and solid white for the primary action on setup and welcome pages.",
+      "Do give setup motion a reduced-motion path that keeps the state change and drops the movement.",
       "Do give pre-readers an icon on every patch; the label is secondary."
     ],
     "donts": [
-      "Don't add glow, blur, drop shadows or gradients to the club world, on the floor or on the setup pages.",
-      "Don't paint anything on the club floor as background besides the single cloth tone and the watermark.",
-      "Don't draw floor text thinner than 500, smaller than 22 units, or paler than 90% white.",
+      "Don't add dashed lines, stitches or a frame, on the floor or on the setup pages.",
+      "Don't add glow, blur or drop shadows on the floor or the setup pages, or gradients on patches, grounds, text or cards.",
+      "Don't let the ball leave a trail in the club skin.",
+      "Don't put the club picture behind play or behind screens full of small parts, and don't show it in colour when its greens sit near the ball hue.",
+      "Don't draw floor text thinner than 500 or paler than 90% white, or captions smaller than 22 units.",
       "Don't use thin outlined rings as buttons on the floor; a choice is a filled patch.",
       "Don't use Thread Green for anything but dwell progress on the floor.",
       "Don't fade or drift between scenes; cut.",
       "Don't project saturated colour near the ball's hue or onto the ball.",
+      "Don't use a text shadow or a scrim anywhere except white text lying directly on the club photograph.",
       "Don't carry the colourful Themenwelten's gradients, vignette or particles into the club world; they belong to the optional \"Bunt\" skin only."
     ]
   }
