@@ -30,7 +30,7 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const VOICE = {
-  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TNjZEcp', // Roger – Laid-Back, Casual, Resonant
+  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TQ4Fs17', // Roger – Laid-Back, Casual, Resonant
   model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
@@ -162,7 +162,7 @@ for (const [i, text] of missing.entries()) {
     failed++;
     delete index[text];
     console.error(`Fehler bei "${text}": ${e.message}`);
-    if (/40[13]/.test(e.message)) break; // Schlüssel falsch oder Guthaben leer: nicht weiter versuchen
+    if (/ 40[134]:/.test(e.message)) break; // Schlüssel, Stimme oder Guthaben falsch: nicht weiter versuchen
   }
 }
 
