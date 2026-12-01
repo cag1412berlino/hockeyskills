@@ -1,6 +1,6 @@
 # Nimmt neue Sprachansagen mit ElevenLabs auf, sobald sich Texte im Code ändern,
 # und speichert die MP3s in assets/stimme/ (siehe tools/stimme.js).
-# Braucht das Repository-Secret ELEVENLABS_API_KEY.
+# Braucht das Repository-Secret ELEVENLABS_API_KEY (Rechte: Text to Speech, Voices lesen).
 name: Sprachaufnahmen
 
 on:
@@ -30,6 +30,9 @@ jobs:
       - name: Fehlende Ansagen aufnehmen
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          # optional als Repository-Variable: welche Stimme (ID oder Name)
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_VOICE_NAME: ${{ vars.ELEVENLABS_VOICE_NAME }}
         run: |
           if [ -z "$ELEVENLABS_API_KEY" ]; then
             echo "::warning::Secret ELEVENLABS_API_KEY fehlt – keine Aufnahmen."

@@ -45,10 +45,13 @@ async function resolveVoice(key) {
     const res = await fetch(`https://api.elevenlabs.io${path}`, { headers: { 'xi-api-key': key } });
     return { ok: res.ok, status: res.status, body: res.ok ? await res.json() : await res.text() };
   };
-  if ((await get(`/v1/voices/${VOICE.id}`)).ok) return;
+  const own = await get(`/v1/voices/${VOICE.id}`);
+  if (own.ok) return;
+  // Schlüssel darf Stimmen nicht lesen: einfach mit der eingestellten Stimme versuchen
+  if (own.status === 401 && process.env.ELEVENLABS_VOICE_ID) return;
   if (process.env.ELEVENLABS_VOICE_ID) throw new Error(`Stimme ${VOICE.id} (ELEVENLABS_VOICE_ID) gibt es in diesem Konto nicht.`);
   const list = await get('/v1/voices');
-  if (!list.ok) throw new Error(`Stimme ${VOICE.id} nicht gefunden, und die Stimmenliste ist nicht lesbar (${list.status}). ELEVENLABS_VOICE_ID setzen oder dem Schlüssel das Recht "Voices: Read" geben.`);
+  if (!list.ok) throw new Error(`Stimme ${VOICE.id} nicht gefunden, und die Stimmenliste ist nicht lesbar (${list.status}). In ElevenLabs beim API-Schlüssel das Recht "Voices: Read" erlauben oder ELEVENLABS_VOICE_ID setzen.`);
   const voices = list.body.voices ?? [];
   if (!voices.length) throw new Error('Im ElevenLabs-Konto ist keine Stimme verfügbar.');
   const want = (process.env.ELEVENLABS_VOICE_NAME || 'Roger').toLowerCase();
