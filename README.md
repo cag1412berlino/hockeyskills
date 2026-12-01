@@ -83,6 +83,8 @@ Jede Übung dauert 30 bis 60 Sekunden. Dazwischen liegen 7 Sekunden Pause, in de
 
 Sprachansagen, Musik, Vormachen und Themenwelt lassen sich in der Einrichtung unter „Ton, Stimme und Aussehen“ abschalten oder einstellen.
 
+**Sprachaufnahmen.** Die Ansagen sind MP3s in `assets/stimme/`, aufgenommen mit ElevenLabs. Neue oder geänderte Texte im Code (Hinweise der Übungen, `say('…')`) nimmt der GitHub-Workflow „Sprachaufnahmen“ nach jedem Push automatisch auf und legt sie ins Repo; dafür muss das Repository-Secret `ELEVENLABS_API_KEY` gesetzt sein. Von Hand: `node tools/stimme.js --liste` zeigt, was fehlt, `node tools/stimme.js` nimmt es auf (Schlüssel in `.env`). Sätze, die nirgends im Code stehen, kommen in `data/ansagen.json`. Fehlt für einen Satz die Aufnahme, liest der Browser vor.
+
 Die Tricks sind in `src/games/tricks.js` als einfache Punktlisten beschrieben und lassen sich dort anpassen oder ergänzen.
 
 Für alle Spiele gilt:
@@ -519,6 +521,6 @@ Die Tests prüfen die Rechenkerne (Kalibrierung, Ballerkennung, Profile und Abze
 - Mit echter Hardware ist die Erkennung noch nicht erprobt. Farbiges Beamerlicht auf dem Ball kann dessen Farbe verfälschen; siehe „Wenn der Ball nicht zuverlässig erkannt wird“.
 - Die Anzeige läuft dem Ball um die Verzögerung von Kamera und Beamer hinterher (geschätzt etwa eine Zehntelsekunde). Bei schnellen Bewegungen sitzt der Ring deshalb etwas hinter dem Ball.
 - Punkte, Sterne-Schwellen und Geschwindigkeiten beruhen auf simulierten Spielern und sind noch nicht mit Kindern erprobt.
-- Sprachansagen nutzen die Vorlesestimme des Browsers; wie sie klingt, hängt von Gerät und Browser ab.
+- Sprachansagen kommen als Aufnahmen aus assets/stimme/ (ElevenLabs, Stimme „Roger“). Sätze mit Namen oder Zahlen und die Trick-Ketten haben keine Aufnahme und laufen weiter über die Vorlesestimme des Browsers.
 - Verzerrungen von Weitwinkel-Objektiven werden nicht korrigiert. Die Einrichtung zeigt nach der automatischen Kalibrierung die gemessene Abweichung an.
 - Steht der Beamer schräg, ist das Bild auf dem Boden ein Trapez. Die Ballposition stimmt trotzdem; für ein gerades Bild die Trapezkorrektur des Beamers nutzen.

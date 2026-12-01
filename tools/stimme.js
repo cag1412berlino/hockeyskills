@@ -1,0 +1,175 @@
+// Sprachaufnahmen mit ElevenLabs: Sammelt alle Ansagen der App, erzeugt für jeden Satz, der noch
+// keine Aufnahme hat, eine MP3 in assets/stimme/ und schreibt assets/stimme/index.json.
+// Die App spielt dann diese Dateien ab statt der Browser-Vorlesestimme (siehe Voice in src/sound.js).
+//
+//   node tools/stimme.js               fehlende Aufnahmen erzeugen
+//   node tools/stimme.js --liste       nur anzeigen, was gesprochen wird und was fehlt (kostet nichts)
+//   node tools/stimme.js --aufraeumen  zusätzlich Aufnahmen löschen, deren Satz nicht mehr vorkommt
+//                                      (sonst bleiben sie: manche Sätze fallen beim Mithören nur zufällig)
+//
+// Braucht ELEVENLABS_API_KEY (Umgebungsvariable oder Datei .env im Projektordner).
+// Stimme und Modell lassen sich mit ELEVENLABS_VOICE_ID und ELEVENLABS_MODEL ändern;
+// dann werden alle Sätze neu aufgenommen.
+// Weitere Sätze, die nirgends im Code stehen, kommen in data/ansagen.json (Liste von Texten).
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sentences } from '../src/sound.js';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const out = join(root, 'assets/stimme');
+const args = new Set(process.argv.slice(2));
+
+// .env lesen, falls vorhanden (KEY=wert pro Zeile)
+if (existsSync(join(root, '.env'))) {
+  for (const line of readFileSync(join(root, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z_]+)\s*=\s*"?([^"\n]*)"?\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
+}
+
+const VOICE = {
+  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TNjZEcp', // Roger – Laid-Back, Casual, Resonant
+  model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
+  settings: { stability: 0.54, similarity_boost: 0.75 },
+};
+
+/** Alle Ansagen, die die App machen kann (soweit ohne Namen und Zahlen vorhersehbar). */
+async function collect() {
+  const said = new Set();
+  const add = (text) => sentences(text).forEach((s) => said.add(s));
+
+  // 1. Hinweise aller Übungen, dazu das "So geht's." vor dem Vormachen
+  const { allGames } = await import('../src/games/index.js');
+  add("So geht's.");
+  for (const g of allGames) add(g.hint);
+
+  // 2. Feste Texte im Code: say('...') und say: '...'
+  const files = (dir) => readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : []));
+  for (const file of files(join(root, 'src'))) {
+    const src = readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/say(?:\(\s*|:\s*)(['"])((?:(?!\1)[^\\$\n])+)\1\s*[),]/g)) add(m[2]);
+  }
+
+  // Trick-Trainer: alle Tricks in beide Richtungen (Trick-Ketten haben zu viele Kombinationen)
+  const { MOVES } = await import('../src/games/tricks.js');
+  for (const m of MOVES) {
+    for (const label of m.gen ? ['', 'Langer ', 'Kurzer '] : ['']) {
+      const full = label + m.name;
+      if (m.only) add(full);
+      else for (const side of ['rechts', 'links']) add(`${full} nach ${side}`);
+    }
+  }
+
+  // 3. Was die Übungen beim Spielen sagen: jede Übung auf jeder Stufe ein paar Mal durchspielen und mithören
+  const { PlayScene } = await import('../src/play.js');
+  const { newProfile } = await import('../src/profile.js');
+  const { setFieldMeters } = await import('../src/engine.js');
+  setFieldMeters(2);
+  const silent = new Proxy({}, { get: () => () => {} });
+  const log = console.log;
+  console.log = () => {}; // Spiele schreiben gelegentlich Hinweise in die Konsole
+  try {
+    for (const game of allGames) {
+      for (const level of [1, 2, 3, 1, 2, 3, 1, 2, 3]) {
+        let done = false;
+        const app = {
+          engine: { field: { w: 1000, h: 1000, scale: 1 }, shake() {} },
+          config: { speed: 1, demos: false },
+          profile: newProfile('Test'),
+          sound: silent, music: silent, voice: { say: (t) => { if (!/\d/.test(t)) add(t); } }, // Zahlen variieren zu stark
+          palette: () => ['hsl(212 90% 55%)', 'hsl(196 90% 55%)', 'hsl(226 90% 62%)', 'hsl(204 90% 72%)'],
+          save() {}, menu() {},
+          record: () => ({ xp: 0, badges: [] }),
+          result: () => { done = true; },
+        };
+        const scene = new PlayScene(app, game, level);
+        scene.layout();
+        const ball = { x: 500, y: 500, vx: 0, vy: 0, visible: true };
+        const dt = 1 / 30;
+        for (let i = 0; i < 30 * 200 && !done; i++) {
+          const t = i * dt;
+          const x = 500 + 380 * Math.sin(t * 1.3), y = 560 + 330 * Math.sin(t * 2.1 + 1);
+          Object.assign(ball, { vx: (x - ball.x) / dt, vy: (y - ball.y) / dt, x, y });
+          scene.update(dt, ball);
+        }
+      }
+    }
+  } finally {
+    console.log = log;
+  }
+
+  // 4. Eigene Zusätze
+  const extra = join(root, 'data/ansagen.json');
+  if (existsSync(extra)) JSON.parse(readFileSync(extra, 'utf8')).forEach(add);
+
+  return [...said].filter((s) => /[a-zäöüß]/i.test(s)).sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+/** Dateiname: lesbarer Anfang plus Prüfsumme über Text, Stimme und Modell. */
+function fileName(text) {
+  const slug = text.toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
+  const hash = createHash('sha1').update(JSON.stringify([text, VOICE])).digest('hex').slice(0, 8);
+  return `${slug || 'satz'}-${hash}.mp3`;
+}
+
+async function record(text, key) {
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${VOICE.id}?output_format=mp3_44100_128`;
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: VOICE.model, language_code: 'de', voice_settings: VOICE.settings }),
+    });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    if (res.status === 429 && attempt < 5) { await new Promise((r) => setTimeout(r, 2000 * attempt)); continue; }
+    throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+}
+
+const lines = await collect();
+mkdirSync(out, { recursive: true });
+const index = Object.fromEntries(lines.map((t) => [t, fileName(t)]));
+// Bisherige Aufnahmen behalten (gleiche Stimme, gleiches Modell), außer beim Aufräumen
+if (!args.has('--aufraeumen') && existsSync(join(out, 'index.json'))) {
+  for (const t of Object.keys(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')))) index[t] ??= fileName(t);
+}
+const missing = Object.keys(index).filter((t) => !existsSync(join(out, index[t])));
+
+if (args.has('--liste')) {
+  for (const t of lines) console.log(`${missing.includes(t) ? 'FEHLT' : 'ok   '}  ${t}`);
+  const chars = missing.reduce((n, t) => n + t.length, 0);
+  console.log(`\n${lines.length} Sätze, davon ${missing.length} ohne Aufnahme (${chars} Zeichen).`);
+  process.exit(0);
+}
+
+const key = process.env.ELEVENLABS_API_KEY;
+if (missing.length && !key) {
+  console.error('ELEVENLABS_API_KEY fehlt (Umgebungsvariable oder .env).');
+  process.exit(1);
+}
+
+let failed = 0;
+for (const [i, text] of missing.entries()) {
+  try {
+    writeFileSync(join(out, index[text]), await record(text, key));
+    console.log(`[${i + 1}/${missing.length}] ${text}`);
+  } catch (e) {
+    failed++;
+    delete index[text];
+    console.error(`Fehler bei "${text}": ${e.message}`);
+    if (/40[13]/.test(e.message)) break; // Schlüssel falsch oder Guthaben leer: nicht weiter versuchen
+  }
+}
+
+// Index schreiben, alte Aufnahmen aufräumen
+const keep = new Set(Object.values(index).filter((f) => existsSync(join(out, f))));
+for (const t of Object.keys(index)) if (!keep.has(index[t])) delete index[t];
+writeFileSync(join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
+for (const f of readdirSync(out)) if (f.endsWith('.mp3') && !keep.has(f)) unlinkSync(join(out, f));
+console.log(`${keep.size} Aufnahmen bereit${failed ? `, ${failed} fehlgeschlagen` : ''}.`);
+process.exit(failed ? 1 : 0);

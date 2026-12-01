@@ -16,6 +16,7 @@ const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
 };
 
 createServer(async (req, res) => {

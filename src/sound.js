@@ -48,16 +48,41 @@ export class Sound {
   end() { this.tone(440, 0.2, { type: 'triangle' }); this.tone(330, 0.35, { type: 'triangle', delay: 0.18 }); }
 }
 
-/** Sprachansagen über die Vorlesefunktion des Browsers, für Kinder, die noch nicht lesen. */
+/** Zerlegt eine Ansage in Sätze. Jeder Satz hat seine eigene Aufnahme (siehe tools/stimme.js). */
+export function sentences(text) {
+  return String(text ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
+/**
+ * Sprachansagen für Kinder, die noch nicht lesen. Liegt für jeden Satz eine Aufnahme in
+ * assets/stimme/ (erzeugt mit tools/stimme.js), wird die abgespielt, sonst liest der Browser vor.
+ */
 export class Voice {
-  constructor() {
+  constructor(base = 'assets/stimme/') {
     this.enabled = true;
+    this.base = base;
+    this.lines = {}; // Satz -> Dateiname
+    this.audio = null;
+    this.turn = 0;
+    if (typeof fetch === 'function') {
+      fetch(base + 'index.json').then((r) => (r.ok ? r.json() : {})).then((l) => { this.lines = l; }).catch(() => {});
+    }
+  }
+
+  stop() {
+    this.turn++;
+    this.audio?.pause();
+    this.audio = null;
+    try { speechSynthesis.cancel(); } catch { /* nichts zu stoppen */ }
   }
 
   say(text) {
-    if (!this.enabled || typeof speechSynthesis === 'undefined') return;
+    if (!this.enabled) return;
+    this.stop(); // Neues ist wichtiger als Altes
+    const files = sentences(text).map((s) => this.lines[s]);
+    if (files.length && files.every(Boolean) && typeof Audio !== 'undefined') return this.play(files);
+    if (typeof speechSynthesis === 'undefined') return;
     try {
-      speechSynthesis.cancel(); // Neues ist wichtiger als Altes
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'de-DE';
       u.rate = 1.05;
@@ -66,6 +91,19 @@ export class Voice {
     } catch {
       // Vorlesen nicht verfügbar – dann eben ohne
     }
+  }
+
+  /** Spielt die Aufnahmen nacheinander ab. */
+  play(files) {
+    const turn = this.turn;
+    const next = (i) => {
+      if (turn !== this.turn || i >= files.length) return;
+      const a = new Audio(this.base + files[i]);
+      this.audio = a;
+      a.onended = () => next(i + 1);
+      a.play().catch(() => {});
+    };
+    next(0);
   }
 }
 

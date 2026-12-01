@@ -1,0 +1,50 @@
+# Nimmt neue Sprachansagen mit ElevenLabs auf, sobald sich Texte im Code ändern,
+# und speichert die MP3s in assets/stimme/ (siehe tools/stimme.js).
+# Braucht das Repository-Secret ELEVENLABS_API_KEY.
+name: Sprachaufnahmen
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'data/ansagen.json'
+      - 'tools/stimme.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stimme-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stimme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fehlende Ansagen aufnehmen
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          if [ -z "$ELEVENLABS_API_KEY" ]; then
+            echo "::warning::Secret ELEVENLABS_API_KEY fehlt – keine Aufnahmen."
+            exit 0
+          fi
+          node tools/stimme.js
+      - name: Aufnahmen speichern
+        run: |
+          git add assets/stimme
+          if git diff --cached --quiet; then
+            echo "Nichts Neues."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sprachaufnahmen aktualisiert"
+          git pull --rebase -q
+          git push
