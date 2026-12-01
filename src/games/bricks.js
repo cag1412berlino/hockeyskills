@@ -301,7 +301,7 @@ export default {
   name: 'Klötze',
   kpi: 'Klötze',
   compactHud: true,
-  kpiGoal: [25, 35, 45],
+  kpiGoal: [15, 35, 45],
   duration: 60,
   lives: 3,
   scale: 0.55,
