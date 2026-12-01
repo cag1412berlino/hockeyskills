@@ -9,6 +9,7 @@ import { coachFigure } from './coachfigure.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
 import { IdleWatch } from './idle.js';
+import { pauseLight } from './colorguard.js';
 import { barsIcon } from './stats.js';
 
 export { PlayScene } from './play.js';
@@ -211,20 +212,25 @@ export class MenuScene extends ButtonScene {
     const quest = todaysMissions(app.profile, app.categories, app.today());
     quest.list.forEach((m, i) => {
       const done = m.n >= m.target;
+      const x = w - 262 + i * 52;
       ctx.beginPath();
-      ctx.arc(w - 208 + i * 38, 950, 12, 0, Math.PI * 2);
-      ctx.fillStyle = done ? '#ffffff' : 'rgba(255,255,255,0)';
-      ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.arc(x, 940, 19, 0, Math.PI * 2);
+      if (done) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
+      ctx.lineWidth = 4;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
-      if (done) text(ctx, '✔', w - 208 + i * 38, 951, 15, '#0b1d4a', 'center', 0, 600);
+      if (done) {
+        // Häkchen in der Farbe des Bodens
+        ctx.beginPath();
+        ctx.moveTo(x - 9, 940); ctx.lineTo(x - 2, 947); ctx.lineTo(x + 10, 933);
+        ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'hsl(224 70% 10%)';
+        ctx.stroke();
+      }
     });
     ctx.save();
-    ctx.translate(w - 70, 946);
-    if (quest.chest) glow(ctx, '#ffd76a', 20);
-    icons.chest(ctx, 46);
-    noGlow(ctx);
+    ctx.translate(w - 76, 934);
+    icons.chest(ctx, 74);
     ctx.restore();
   }
 }
@@ -369,6 +375,9 @@ export class ResultScene extends ButtonScene {
   update(dt, ball) {
     super.update(dt, ball);
     this.party?.update(dt);
+    // jeder Stern, der einschlägt, klingt – jeder etwas höher
+    const lit = Math.min(this.stars, Math.max(0, Math.floor((this.time - 0.3) / 0.35) + 1));
+    if (lit > (this.litStars ?? 0)) { this.litStars = lit; this.app.sound.pop?.(lit + 1); }
   }
   draw(ctx) {
     const cx = this.field.w / 2;
@@ -383,23 +392,25 @@ export class ResultScene extends ButtonScene {
     // Drei Sterne, die nacheinander aufleuchten
     for (let i = 0; i < 3; i++) {
       const on = i < this.stars && this.time > 0.3 + i * 0.35;
-      const grow = on ? Math.min(1, (this.time - 0.3 - i * 0.35) / 0.2) : 1;
-      if (on) glow(ctx, this.accent, 26);
-      star(ctx, cx + (i - 1) * 140, 230 - (i === 1 ? 20 : 0), 52 * (on ? 0.6 + 0.4 * grow : 1), on ? tone(this.accent, 70) : 'rgba(255,255,255,0.13)');
-      noGlow(ctx);
+      // jeder Stern schlägt groß ein und setzt sich; offene Sterne bleiben als blasse Form stehen
+      const grow = on ? Math.min(1, (this.time - 0.3 - i * 0.35) / 0.28) : 1;
+      star(ctx, cx + (i - 1) * 150, 230 - (i === 1 ? 20 : 0), 58 * (on ? 1 + 0.9 * (1 - grow) ** 2 : 1), on ? '#ffffff' : 'rgba(255,255,255,0.28)', on ? (1 - grow) * 0.5 : 0);
     }
     // Die Punktzahl zählt hoch
     text(ctx, Math.round(this.score * Math.min(1, this.time / 1.2)), cx, 395, 150, '#fff', 'center', 10, 600);
     const held = this.held != null ? `${this.heldLabel ?? 'Durchgehalten'} ${Math.floor(this.held / 60)}:${String(Math.floor(this.held % 60)).padStart(2, '0')}` : null;
     const kmh = this.topSpeed > 3 ? `${this.speedRecord ? 'Tempo-Rekord' : 'Schnellster Ball'} ${this.topSpeed.toFixed(1).replace('.', ',')} km/h` : null;
     const kpi = this.game.kpi && this.hits ? `${this.hits} ${this.game.kpi}${this.hits >= this.hitGoal ? ' – Ziel geschafft!' : ''}` : null;
-    const facts = [kpi, held, this.best ? `Rekord ${this.best}` : null, kmh].filter(Boolean);
-    if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500, 20, this.speedRecord ? '#ffffff' : tone(c[1], 80), 'center');
+    // die gezählten Wechsel oder Treffer stehen als eigene große Zeile unter den Punkten
+    if (kpi) text(ctx, kpi, cx, 500, 40, '#fff', 'center', 0, 600);
+    const down = kpi ? 48 : 0;
+    const facts = [held, this.best ? `Rekord ${this.best}` : null, kmh].filter(Boolean);
+    if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500 + down, 22, '#fff', 'center');
 
     // Was es fürs Profil gab, erscheint Zeile für Zeile
     this.lines.forEach((line, i) => {
       if (this.time < 1.2 + i * 0.5) return;
-      text(ctx, line, cx, 562 + i * 40, i ? 28 : 26, i ? '#fff' : tone(c[3], 82), 'center', 0, i ? 500 : 400);
+      text(ctx, line, cx, 562 + down + i * 40, 28, '#fff', 'center', 0, 500);
     });
     // Der Trainer steht groß unten links, Rang und Sprechblase rechts neben ihm.
     // Er reagiert aufs Ergebnis und spricht dann die nächsten Ziele an.
@@ -422,6 +433,8 @@ export class ResultScene extends ButtonScene {
  * Liegt der Ball auf einem Abzeichen, steht unten, wie man es bekommt (und wird vorgelesen).
  */
 export class ProfileScene extends ButtonScene {
+  plain = true; // viele kleine Teile: einfarbiger Grund ohne Logo
+
   layout() {
     const { w } = this.field;
     const colors = this.app.palette();
@@ -447,20 +460,28 @@ export class ProfileScene extends ButtonScene {
       x: w - 70, y: 190, r: 42, color: colors[1], icon: barsIcon,
       onActivate: this.act(() => this.app.stats()),
     }));
-    // Album: acht Abzeichen je Reihe
-    const cols = 8, cell = Math.min(150, (w - 64) / cols);
-    this.spots = BADGES.map((badge, i) => ({
+    // Album in Seiten: drei Reihen großer Abzeichen, mit den Pfeilen links und rechts wird geblättert
+    const cols = w > 1300 ? 8 : 5, rows = 3;
+    const cell = (w - 300) / cols;
+    this.badgeR = Math.min(56, cell * 0.36);
+    this.per = cols * rows;
+    this.pages = Math.ceil(BADGES.length / this.per);
+    this.page = Math.min(this.page ?? 0, this.pages - 1);
+    this.spots = BADGES.slice(this.page * this.per, (this.page + 1) * this.per).map((badge, i) => ({
       badge,
       x: w / 2 + ((i % cols) - (cols - 1) / 2) * cell,
-      y: 290 + Math.floor(i / cols) * 92,
+      y: 330 + Math.floor(i / cols) * 168,
     }));
+    const turn = (d) => this.act(() => { this.page = (this.page + d + this.pages) % this.pages; this.chosen = null; this.layout(); });
+    this.buttons.push(new DwellButton({ x: 70, y: 500, r: 46, icon: icons.back, onActivate: turn(-1) }));
+    this.buttons.push(new DwellButton({ x: w - 70, y: 500, r: 46, icon: (ctx, r) => { ctx.scale(-1, 1); icons.back(ctx, r); }, onActivate: turn(1) }));
     this.chosen ??= null;
   }
 
   update(dt, ball) {
     super.update(dt, ball);
     if (!ball.visible) return;
-    const hit = this.spots.find((s) => Math.hypot(ball.x - s.x, ball.y - s.y) < 50);
+    const hit = this.spots.find((s) => Math.hypot(ball.x - s.x, ball.y - s.y) < this.badgeR + 12);
     if (hit && hit !== this.chosen) {
       this.chosen = hit;
       this.app.sound.blip();
@@ -471,7 +492,7 @@ export class ProfileScene extends ButtonScene {
 
   onClick(x, y) {
     super.onClick(x, y);
-    const hit = this.spots.find((s) => Math.hypot(x - s.x, y - s.y) < 50);
+    const hit = this.spots.find((s) => Math.hypot(x - s.x, y - s.y) < this.badgeR + 12);
     if (hit) this.chosen = hit;
   }
 
@@ -491,49 +512,50 @@ export class ProfileScene extends ButtonScene {
       const x = w / 2 + (i - (cats.length - 1) / 2) * (bw + 24) - bw / 2;
       const got = cat.games.reduce((n, g) => n + (p.stats.best[g.id] || 0), 0), all = cat.games.length * 3;
       const color = this.app.accentOf(cat);
-      text(ctx, cat.name, x + bw / 2, 222, 16, tone(color, 80), 'center', 0, 500);
+      text(ctx, cat.name, x + bw / 2, 220, 20, '#fff', 'center', 0, 500);
       ctx.lineCap = 'round';
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = 'rgba(255,255,255,0.13)';
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
       ctx.beginPath(); ctx.moveTo(x, 244); ctx.lineTo(x + bw, 244); ctx.stroke();
       if (got) {
-        ctx.strokeStyle = color;
+        ctx.strokeStyle = '#ffffff';
         ctx.beginPath(); ctx.moveTo(x, 244); ctx.lineTo(x + Math.max(2, bw * (got / all)), 244); ctx.stroke();
       }
     });
 
-    this.spots.forEach(({ badge, x, y }, i) => {
+    // Abzeichen: geholte als volle blaue Aufnäher, offene als weißer Ring – beide gut zu erkennen
+    const R = this.badgeR;
+    this.spots.forEach(({ badge, x, y }) => {
       const has = !!p.badges[badge.id];
       const picked = this.chosen?.badge === badge;
-      const r = picked ? 40 : 34;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = has ? tone(c[i % 4], 22, 70) : 'rgba(255,255,255,0.04)';
-      ctx.fill();
-      ctx.lineWidth = has ? 2.5 : 1;
-      ctx.strokeStyle = has ? c[i % 4] : 'rgba(255,255,255,0.2)';
-      if (has) glow(ctx, c[i % 4], 18);
-      ctx.stroke();
-      noGlow(ctx);
+      const r = picked ? R * 1.1 : R;
+      pauseLight(() => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (has) { ctx.fillStyle = 'hsl(222 85% 40%)'; ctx.fill(); }
+        ctx.lineWidth = has ? 5 : 3;
+        ctx.strokeStyle = this.app.config.inverted && !has ? 'hsl(222 80% 16%)' : '#ffffff';
+        ctx.stroke();
+        if (has) text(ctx, badge.sym, x, y + 2, R * (badge.sym.length > 3 ? 0.44 : badge.sym.length > 2 ? 0.54 : 0.74), '#fff', 'center', 0, 600);
+      });
+      if (!has) text(ctx, badge.sym, x, y + 2, R * (badge.sym.length > 3 ? 0.44 : badge.sym.length > 2 ? 0.54 : 0.74), '#fff', 'center', 0, 600);
       if (picked) {
         ctx.beginPath();
-        ctx.arc(x, y, r + 8, 0, Math.PI * 2);
-        ctx.lineWidth = 2;
+        ctx.arc(x, y, r + 10, 0, Math.PI * 2);
+        ctx.lineWidth = 4;
         ctx.strokeStyle = '#fff';
         ctx.stroke();
       }
-      text(ctx, badge.sym, x, y + 2, badge.sym.length > 3 ? 16 : badge.sym.length > 2 ? 19 : 26, has ? '#fff' : `rgba(255,255,255,${picked ? 0.6 : 0.25})`, 'center', 0, 600);
-      text(ctx, badge.name, x, y + 52, badge.name.length > 13 ? 12.5 : 15, has || picked ? '#fff' : 'rgba(255,255,255,0.35)', 'center', 0, 400);
+      text(ctx, badge.name, x, y + R + 30, badge.name.length > 13 ? 17 : badge.name.length > 10 ? 19 : 22, '#fff', 'center', 0, has ? 600 : 500);
     });
+    if (this.pages > 1) caption(ctx, `Seite ${this.page + 1} von ${this.pages}`, w / 2, 822, 22, '#fff', 'center');
 
     // Erklärung zum gewählten Abzeichen
     const x0 = 165, x1 = w - (this.app.config.profiles.length > 1 ? 165 : 30);
     ctx.beginPath();
     ctx.roundRect(x0, 848, x1 - x0, 132, 22);
-    ctx.fillStyle = 'rgba(8,14,36,0.78)';
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(160,195,255,0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffffff';
     ctx.stroke();
     const mid = (x0 + x1) / 2;
     if (!this.chosen) {

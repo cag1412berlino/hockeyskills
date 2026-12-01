@@ -173,6 +173,22 @@ const INK = '222 80% 16%';
 const ROYAL = 'hsl(222 85% 40%)';
 const THREAD = 'hsl(150 90% 55%)';
 
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+// Ringe, die beim Auslösen eines Knopfs abspringen (die Engine zeichnet sie über jede Szene)
+const pings = [];
+export function drawPings(ctx) {
+  const t = now();
+  while (pings.length && t - pings[0].t > 0.4) pings.shift();
+  for (const p of pings) {
+    const k = (t - p.t) / 0.4, e = 1 - (1 - k) ** 3;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * (1 + 0.55 * e), 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(3, p.r * 0.14 * (1 - k));
+    ctx.strokeStyle = `rgba(255,255,255,${(1 - k).toFixed(3)})`;
+    ctx.stroke();
+  }
+}
+
 /** Runder Aufnäher als Button. Löst aus, wenn der Ball `dwell` Sekunden darauf liegt (oder per Mausklick). */
 export class DwellButton {
   constructor({ x, y, r, dwell = 1, color = '#fff', icon = null, label = '', sub = '', onActivate }) {
@@ -191,7 +207,7 @@ export class DwellButton {
     const inside = ball.visible && this.contains(ball.x, ball.y);
     // Wo der Ball auf oder dicht am Aufnäher liegt, wird ein weißer Fleck gemalt (siehe patch).
     // Geht der Ball dort kurz verloren, bleibt der Fleck noch stehen, damit die Kamera ihn wiederfindet.
-    const reach = this.r + theme.ballRadius * 2.5;
+    const reach = this.r + theme.ballRadius * 1.1;
     if (ball.visible) this.under = Math.hypot(ball.x - this.x, ball.y - this.y) < reach ? { x: ball.x, y: ball.y, t: 1.5 } : null;
     else if (this.under && (this.under.t -= dt) <= 0) this.under = null;
     if (!this.armed) {
@@ -206,7 +222,7 @@ export class DwellButton {
     if (this.progress < 1) return false;
     this.progress = 0;
     this.armed = false;
-    this.onActivate();
+    this.fire();
     return true;
   }
 
@@ -215,14 +231,39 @@ export class DwellButton {
    * weißem Symbol, die übrigen weiß mit blauem Symbol. Keine Verläufe, kein Schein – auf dem Boden
    * zählt nur der Kontrast.
    */
+  /** Löst aus: Ein Ring springt vom Knopf ab (auch über den Szenenwechsel hinweg sichtbar). */
+  fire() {
+    pings.push({ x: this.x, y: this.y, r: this.r, t: now() });
+    this.onActivate();
+  }
+
   draw(ctx) {
-    const white = this.color === '#fff';
+    // Liegt der Ball auf dem Knopf, wird der ganze Aufnäher weiß: Weißes Licht zeigt den Ball, wie er ist
+    // (auf Blau verlor ihn die Kamera), und das Kind sieht sofort, welcher Knopf gemeint ist.
+    const white = this.color === '#fff' || !!this.under;
     // Blaue Aufnäher bleiben auch im weißen Modus blau mit weißem Symbol (ohne Umrechnung);
     // weiße Aufnäher werden dort dunkel mit hellem Symbol.
     if (white) this.patch(ctx, true);
     else pauseLight(() => this.patch(ctx, false));
-    if (this.label) text(ctx, this.label, this.x, this.y + this.r + 42, Math.min(40, 26 + this.r * 0.12), '#fff', 'center', 0, 600);
-    if (this.sub) text(ctx, this.sub, this.x, this.y + this.r + 80, 24, 'rgba(255,255,255,0.9)', 'center', 0, 500);
+    if (!this.label && !this.sub) return;
+    // Lange Namen brechen in zwei Zeilen um, statt in den Nachbarn zu laufen
+    const size = Math.min(40, 26 + this.r * 0.12);
+    let lines = this.label ? [this.label] : [];
+    if (this.label && this.maxLabel) {
+      ctx.font = `600 ${size}px ${theme.family}`;
+      const words = this.label.split(' ');
+      if (ctx.measureText(this.label).width > this.maxLabel && words.length > 1) {
+        // an der Stelle teilen, an der beide Zeilen am ausgeglichensten sind
+        let best = 1, diff = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const d = Math.abs(ctx.measureText(words.slice(0, i).join(' ')).width - ctx.measureText(words.slice(i).join(' ')).width);
+          if (d < diff) { diff = d; best = i; }
+        }
+        lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+      }
+    }
+    lines.forEach((line, i) => text(ctx, line, this.x, this.y + this.r + 42 + i * size * 1.08, size, '#fff', 'center', 0, 600));
+    if (this.sub) text(ctx, this.sub, this.x, this.y + this.r + 80 + (Math.max(1, lines.length) - 1) * size * 1.08, 24, '#fff', 'center', 0, 500);
   }
 
   patch(ctx, white) {
@@ -237,18 +278,6 @@ export class DwellButton {
       ctx.lineWidth = Math.max(4, r * 0.06);
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
-    }
-    if (this.under) {
-      // Farbiges Licht verfälscht die Ballfarbe für die Kamera (auf Blau ging der Ball verloren):
-      // Unter dem Ball bleibt der Aufnäher deshalb weiß – weißes Licht zeigt den Ball, wie er ist.
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.beginPath();
-      ctx.arc(this.under.x, this.under.y, theme.ballRadius * 1.8, 0, Math.PI * 2);
-      pauseLight(() => { ctx.fillStyle = '#ffffff'; ctx.fill(); });
-      ctx.restore();
     }
     if (this.progress > 0) {
       // Fortschritt: ein grüner Bogen läuft einmal um den Aufnäher
@@ -278,7 +307,7 @@ export function updateButtons(buttons, dt, ball) {
 
 export function clickButtons(buttons, x, y) {
   const b = buttons.find((btn) => btn.contains(x, y));
-  if (b) b.onActivate();
+  if (b) b.fire();
   return !!b;
 }
 

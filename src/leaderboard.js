@@ -1,6 +1,7 @@
 // Bestenliste: Ranglisten aller Spieler auf diesem Gerät (Woche, Spiele, Punkte, Rekorde),
 // wahlweise nur die eigene Altersklasse.
 import { DwellButton, icons, text, title, tone } from './ui.js';
+import { pauseLight } from './colorguard.js';
 import { ButtonScene, initial } from './scenebase.js';
 import { rankOf, weekStats, ageOf, ageClass } from './profile.js';
 
@@ -16,15 +17,17 @@ const BOARDS = [
  * meiste Spiele insgesamt, meiste Punkte und die Rekordhalter je Übung.
  */
 export class LeaderboardScene extends ButtonScene {
+  plain = true;
+
   layout() {
     const { w } = this.field;
     const colors = this.app.palette();
     this.view ??= 'week';
     const step = Math.min(170, (w - 260) / (BOARDS.length - 1));
     this.buttons = [
-      new DwellButton({ x: 80, y: 880, r: 46, icon: icons.back, onActivate: this.act(() => this.app.profileScene()) }),
+      new DwellButton({ x: 80, y: 860, r: 50, icon: icons.back, onActivate: this.act(() => this.app.profileScene()) }),
       ...BOARDS.map((board, i) => new DwellButton({
-        x: w - 90 - (BOARDS.length - 1 - i) * step, y: 872, r: 40,
+        x: w - 90 - (BOARDS.length - 1 - i) * step, y: 846, r: 44,
         color: board.id === this.view ? '#fff' : colors[i % 4], icon: icons[board.icon], label: board.label,
         onActivate: this.act(() => { this.view = board.id; this.layout(); }),
       })),
@@ -65,7 +68,7 @@ export class LeaderboardScene extends ButtonScene {
       }
       return { p, value: p.xp, big: p.xp.toLocaleString('de-DE'), unit: 'Punkte', small: `${tag(p)}${rankOf(p.xp).name} · ${p.stats.stars} Sterne · ${Object.keys(p.badges).length} Abzeichen`, tie: p.stats.rounds };
     });
-    return all.sort((a, b) => b.value - a.value || b.tie - a.tie).slice(0, 8);
+    return all.sort((a, b) => b.value - a.value || b.tie - a.tie).slice(0, 6);
   }
 
   draw(ctx) {
@@ -75,25 +78,38 @@ export class LeaderboardScene extends ButtonScene {
     const me = app.profile;
     const board = BOARDS.find((b) => b.id === this.view);
     title(ctx, 'Bestenliste', w / 2, 80, 70, c[1]);
-    text(ctx, this.own ? `${board.sub.split(' – ')[0]} · nur Altersklasse ${ageClass(ageOf(me))}` : board.sub, w / 2, 142, 22, 'rgba(255,255,255,0.75)', 'center', 0, 400);
+    text(ctx, this.own ? `${board.sub.split(' – ')[0]} · nur Altersklasse ${ageClass(ageOf(me))}` : board.sub, w / 2, 142, 26, '#fff', 'center', 0, 500);
     if (this.view !== 'records') {
       let place = 0, last = null;
       this.rows().forEach((row, i) => {
         // gleiche Zahl = gleicher Platz
         if (row.value !== last) { place = i + 1; last = row.value; }
-        const y = 215 + i * 74;
+        // große Zeilen: die eigene als voller blauer Streifen, die anderen mit weißem Rand
+        const y = 232 + i * 96;
         const mine = row.p.id === me.id;
-        ctx.beginPath();
-        ctx.roundRect(70, y - 31, w - 140, 62, 18);
-        ctx.fillStyle = mine ? 'rgba(255,255,255,0.14)' : 'rgba(8,14,36,0.6)';
-        ctx.fill();
-        if (mine) { ctx.lineWidth = 2; ctx.strokeStyle = c[1]; ctx.stroke(); }
         const lead = place === 1 && row.value > 0;
-        text(ctx, lead ? '♛' : String(place), 112, y + 2, 34, lead ? '#ffd76a' : '#fff', 'center', 0, 600);
-        text(ctx, row.p.name, 160, y - 8, 28, '#fff', 'left', 0, 600);
-        text(ctx, row.small, 160, y + 18, 17, 'rgba(255,255,255,0.7)', 'left', 0, 400);
-        text(ctx, row.big, w - 100, y - 4, 32, tone(c[i % 4], 78), 'right', 0, 600);
-        text(ctx, row.unit, w - 100, y + 20, 15, 'rgba(255,255,255,0.6)', 'right', 0, 400);
+        pauseLight(() => {
+          ctx.beginPath();
+          ctx.roundRect(70, y - 41, w - 140, 82, 22);
+          if (mine) { ctx.fillStyle = 'hsl(222 85% 40%)'; ctx.fill(); }
+          ctx.lineWidth = mine ? 5 : 2.5;
+          ctx.strokeStyle = this.app.config.inverted && !mine ? 'hsl(222 80% 16%)' : '#ffffff';
+          ctx.stroke();
+          if (mine) {
+            text(ctx, lead ? '♛' : String(place), 122, y + 2, 44, lead ? '#ffd76a' : '#fff', 'center', 0, 600);
+            text(ctx, row.p.name, 180, y - 12, 36, '#fff', 'left', 0, 600);
+            text(ctx, row.small, 180, y + 22, 22, '#fff', 'left', 0, 500);
+            text(ctx, row.big, w - 104, y - 8, 42, '#fff', 'right', 0, 600);
+            text(ctx, row.unit, w - 104, y + 24, 22, '#fff', 'right', 0, 500);
+          }
+        });
+        if (!mine) {
+          text(ctx, lead ? '♛' : String(place), 122, y + 2, 44, lead ? '#ffd76a' : '#fff', 'center', 0, 600);
+          text(ctx, row.p.name, 180, y - 12, 36, '#fff', 'left', 0, 600);
+          text(ctx, row.small, 180, y + 22, 22, '#fff', 'left', 0, 500);
+          text(ctx, row.big, w - 104, y - 8, 42, '#fff', 'right', 0, 600);
+          text(ctx, row.unit, w - 104, y + 24, 22, '#fff', 'right', 0, 500);
+        }
       });
     } else {
       const rows = app.games.map((g) => {
@@ -110,10 +126,10 @@ export class LeaderboardScene extends ButtonScene {
         const x = 60 + Math.floor(i / half) * (colW + 20), y = 196 + (i % half) * 66;
         ctx.beginPath();
         ctx.roundRect(x, y - 27, colW - 20, 54, 14);
-        ctx.fillStyle = best?.mine ? 'rgba(255,255,255,0.14)' : 'rgba(8,14,36,0.6)';
+        ctx.fillStyle = best?.mine ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.06)';
         ctx.fill();
-        text(ctx, g.name, x + 18, y - 8, 22, tone(app.accentOf(g) || c[0], 78), 'left', 0, 600);
-        text(ctx, best ? best.name : 'noch niemand', x + 18, y + 14, 16, 'rgba(255,255,255,0.7)', 'left', 0, 400);
+        text(ctx, g.name, x + 18, y - 9, 23, '#fff', 'left', 0, 600);
+        text(ctx, best ? best.name : 'noch niemand', x + 18, y + 14, 18, '#fff', 'left', 0, 500);
         if (best) text(ctx, Math.round(best.score).toLocaleString('de-DE'), x + colW - 38, y + 2, 26, '#fff', 'right', 0, 600);
       });
     }

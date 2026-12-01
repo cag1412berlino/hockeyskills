@@ -104,8 +104,9 @@ class Stop {
     // Rahmen zeigt die Phase: blau = los, blinkend = Achtung, weiß = Stopp
     const blink = this.state === 'warn' && Math.floor(this.time * 10) % 2 === 0;
     const frame = stop || blink ? '#fff' : c0;
-    // Bewusst schmal: Ein breiter weißer Rahmen würde die Kamera blenden.
-    ctx.lineWidth = stop ? 12 : 8;
+    // Kräftig genug, um vom Stehen aus sofort ins Auge zu fallen – aber bewusst nur ein Rahmen:
+    // Ein ganz weißer Boden würde die Kamera genau dann blenden, wenn der Ball still liegen muss.
+    ctx.lineWidth = stop ? 34 : blink ? 22 : 12;
     ctx.strokeStyle = frame;
     glow(ctx, frame, 22);
     ctx.strokeRect(24, 160, field.w - 48, field.h - 184);

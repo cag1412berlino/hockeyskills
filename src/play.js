@@ -553,20 +553,23 @@ export class PlayScene {
     }
     // Zeitbalken: schmal und abgerundet, mit feinen Marken für die Schwierigkeitsstufen
     const frac = this.endless ? 0 : Math.max(0, this.timeLeft / this.duration);
-    const bw = w - 80;
+    // Über Bande liegt oben die Bande mit Tor: Dort rückt die Zeitleiste darunter, neben die Punkte
+    const low = (this.game.id ?? '').startsWith('band');
+    const bx = low ? 330 : 40, by = low ? 128 : 36;
+    const bw = w - (low ? 510 : 80);
     ctx.lineCap = 'round';
     ctx.lineWidth = 12;
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    if (!this.endless) { ctx.beginPath(); ctx.moveTo(40, 36); ctx.lineTo(40 + bw, 36); ctx.stroke(); }
+    if (!this.endless) { ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by); ctx.stroke(); }
     if (frac > 0) {
       const bar = frac < 0.15 ? '#fff' : tone(this.accent, 68);
       ctx.strokeStyle = bar;
       glow(ctx, bar, 14);
-      ctx.beginPath(); ctx.moveTo(40, 36); ctx.lineTo(40 + bw * frac, 36); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw * frac, by); ctx.stroke();
       noGlow(ctx);
     }
     ctx.fillStyle = '#ffffff';
-    if (!this.endless) for (let i = 1; i < STAGES; i++) ctx.fillRect(40 + bw * (1 - i / STAGES) - 2, 48, 4, 10);
+    if (!this.endless) for (let i = 1; i < STAGES; i++) ctx.fillRect(bx + bw * (1 - i / STAGES) - 2, by + 12, 4, 10);
 
     if (this.free) {
       caption(ctx, 'Freies Spiel', 42, 76, 18);
@@ -625,7 +628,7 @@ export class PlayScene {
         const lost = i === this.lives && this.heartHit > 0;
         const wobble = lost ? Math.sin(this.heartHit * 30) * 6 * this.heartHit : 0;
         if (on) glow(ctx, '#fff', 10);
-        heart(ctx, w / 2 - 44 + i * 44 + wobble, 110, lost ? 32 + 14 * this.heartHit : 32, on ? '#fff' : lost ? `rgba(255,255,255,${0.14 + 0.8 * this.heartHit})` : 'rgba(255,255,255,0.14)');
+        heart(ctx, w / 2 - 58 + i * 58 + wobble, 112, lost ? 44 + 16 * this.heartHit : 44, on ? '#fff' : lost ? `rgba(255,255,255,${0.14 + 0.8 * this.heartHit})` : 'rgba(255,255,255,0.14)');
         noGlow(ctx);
       }
     }

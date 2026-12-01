@@ -2,7 +2,7 @@
 //
 // Spiele rechnen in "Feld-Einheiten": Das Spielfeld ist immer 1000 hoch und
 // field.w breit (1000 beim Quadrat, breiter bei voller Projektionsfläche).
-import { theme, glow, noGlow, star } from './ui.js';
+import { theme, glow, noGlow, star, drawPings } from './ui.js';
 import { THEMES, Floor, safeHue, LIGHT_WORLD, hueGap, ballKey } from './themes.js';
 import { guardContext, setLight, pauseLight } from './colorguard.js';
 
@@ -333,6 +333,11 @@ export class Engine {
       this.floor.draw(ctx, this.ball, BALL_RADIUS * 2.4);
       return;
     }
+    if (this.scene?.plain && (this.inverted || (THEMES[this.world] ?? THEMES.space).flat)) {
+      // Bilder mit viel Kleinteiligem (Abzeichen, Karriere, Listen): einfarbiger Grund ohne Logo
+      pauseLight(() => { ctx.fillStyle = this.inverted ? '#ffffff' : 'hsl(224 70% 6%)'; ctx.fillRect(0, 0, f.w, f.h); });
+      return;
+    }
     if (this.inverted) {
       // weißer Modus: eigener weißer Boden in Originalfarben, ohne dunkle Ränder
       pauseLight(() => {
@@ -450,6 +455,7 @@ export class Engine {
         ctx.translate((Math.random() - 0.5) * this.shakeAmt, (Math.random() - 0.5) * this.shakeAmt);
       }
       this.scene.draw(ctx);
+      drawPings(ctx);
       if (ball.visible) this.drawBall(ctx);
       ctx.restore();
       if (this.config.dim > 0) {

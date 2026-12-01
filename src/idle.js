@@ -77,44 +77,60 @@ export class IdleScene {
     const logo = this.app.logo;
     const lines = announcement(nextMatch(club));
     const teams = club?.teams ?? [];
-    // Logo groß oben in der Mitte
-    if (logo) {
-      const size = 250, k = size / Math.max(logo.width, logo.height);
-      ctx.drawImage(logo, w / 2 - (logo.width * k) / 2, 40, logo.width * k, logo.height * k);
-    }
-    // Ankündigung
-    if (lines) {
-      title(ctx, lines[0], w / 2, 362, w > 1200 ? 88 : 60, '#fff');
-      text(ctx, lines[1], w / 2, 448, w > 1200 ? 46 : 32, '#fff', 'center', 0, 600);
+    // Zwei Bilder im Wechsel, damit jedes groß sein kann: erst die Ankündigung, dann der Tabellenstand
+    const both = !!lines && teams.length > 0;
+    const showTables = both ? Math.floor(this.time / 9) % 2 === 1 : teams.length > 0 && !lines;
+    if (!showTables) {
+      if (logo) {
+        const size = 380, k = size / Math.max(logo.width, logo.height);
+        ctx.drawImage(logo, w / 2 - (logo.width * k) / 2, 60, logo.width * k, logo.height * k);
+      }
+      if (lines) {
+        title(ctx, lines[0], w / 2, 540, w > 1200 ? 116 : 76, '#fff');
+        text(ctx, lines[1], w / 2, 650, w > 1200 ? 58 : 38, '#fff', 'center', 0, 600);
+      } else {
+        title(ctx, 'TC Blau-Weiss 1899', w / 2, 560, w > 1200 ? 96 : 62, '#fff');
+      }
     } else {
-      title(ctx, 'TC Blau-Weiss 1899', w / 2, 400, w > 1200 ? 84 : 58, '#fff');
-    }
+      if (logo) {
+        const size = 170, k = size / Math.max(logo.width, logo.height);
+        ctx.drawImage(logo, w / 2 - (logo.width * k) / 2, 30, logo.width * k, logo.height * k);
+      }
+      // die Tafeln so groß, wie das Feld es zulässt
+      const n0 = teams.length, base = n0 * Math.min(620, (w - 120 - 40 * (n0 - 1)) / n0) + 40 * (n0 - 1);
+      const zoom = Math.min(1.3, (w - 70) / base);
+      ctx.save();
+      ctx.translate(w / 2, 240);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-w / 2, -520);
     // Tabellenstand: je Mannschaft eine blaue Tafel
-    const n = teams.length;
-    const gap = 40, pw = Math.min(620, (w - 120 - gap * (n - 1)) / Math.max(1, n)), ph = 290, top = 520;
-    teams.forEach((t, i) => {
-      const x = w / 2 - (n * pw + (n - 1) * gap) / 2 + i * (pw + gap);
-      pauseLight(() => {
-        ctx.beginPath();
-        ctx.roundRect(x, top, pw, ph, 28);
-        ctx.fillStyle = 'hsl(222 85% 40%)';
-        ctx.fill();
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-        text(ctx, t.name, x + 44, top + 62, 44, '#fff', 'left', 0, 600);
-        text(ctx, t.liga, x + 44, top + 108, 26, '#fff', 'left', 0, 500);
-        text(ctx, `${t.platz}.`, x + 44, top + 182, 86, '#fff', 'left', 0, 600);
-        ctx.font = `600 86px Fredoka, sans-serif`;
-        const nx = x + 44 + ctx.measureText(`${t.platz}.`).width + 18;
-        text(ctx, `von ${t.von} Mannschaften`, nx, top + 166, 28, '#fff', 'left', 0, 500);
-        text(ctx, `${t.punkte} Punkte · ${t.spiele} Spiele`, nx, top + 204, 28, '#fff', 'left', 0, 500);
-        if (t.letztes) text(ctx, `Zuletzt ${t.letztes.tore} ${t.letztes.heim ? 'gegen' : 'bei'} ${t.letztes.gegner}`, x + 44, top + 246, 26, '#fff', 'left', 0, 500);
+      const n = teams.length;
+      const gap = 40, pw = Math.min(620, (w - 120 - gap * (n - 1)) / Math.max(1, n)), ph = 290, top = 520;
+      teams.forEach((t, i) => {
+        const x = w / 2 - (n * pw + (n - 1) * gap) / 2 + i * (pw + gap);
+        pauseLight(() => {
+          ctx.beginPath();
+          ctx.roundRect(x, top, pw, ph, 28);
+          ctx.fillStyle = 'hsl(222 85% 40%)';
+          ctx.fill();
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          text(ctx, t.name, x + 44, top + 62, 44, '#fff', 'left', 0, 600);
+          text(ctx, t.liga, x + 44, top + 108, 26, '#fff', 'left', 0, 500);
+          text(ctx, `${t.platz}.`, x + 44, top + 182, 86, '#fff', 'left', 0, 600);
+          ctx.font = `600 86px Fredoka, sans-serif`;
+          const nx = x + 44 + ctx.measureText(`${t.platz}.`).width + 18;
+          text(ctx, `von ${t.von} Mannschaften`, nx, top + 166, 28, '#fff', 'left', 0, 500);
+          text(ctx, `${t.punkte} Punkte · ${t.spiele} Spiele`, nx, top + 204, 28, '#fff', 'left', 0, 500);
+          if (t.letztes) text(ctx, `Zuletzt ${t.letztes.tore} ${t.letztes.heim ? 'gegen' : 'bei'} ${t.letztes.gegner}`, x + 44, top + 246, 26, '#fff', 'left', 0, 500);
+        });
       });
-    });
-    if (club?.stand) {
-      const [y, m, d] = club.stand.split('-');
-      caption(ctx, `Stand ${Number(d)}.${Number(m)}.${y} · ${club.quelle ?? ''}`, w / 2, top + ph + 44, 22, '#fff', 'center');
+      if (club?.stand) {
+        const [y, m, d] = club.stand.split('-');
+        caption(ctx, `Stand ${Number(d)}.${Number(m)}.${y} · ${club.quelle ?? ''}`, w / 2, top + ph + 44, 22, '#fff', 'center');
+      }
+      ctx.restore();
     }
     // Einladung zum Spielen
     // Der Trainer lädt ein: zeigt aufs Feld, spricht, und winkt alle paar Sekunden mit einer Geste

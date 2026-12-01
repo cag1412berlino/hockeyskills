@@ -120,14 +120,14 @@ export function drawPassLine(ctx, field, time, label = 'Passlinie') {
   ctx.save();
   ctx.setLineDash([18, 16]);
   ctx.lineDashOffset = -time * 20;
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
   ctx.beginPath();
   ctx.moveTo(60, PASS_Y);
   ctx.lineTo(field.w - 60, PASS_Y);
   ctx.stroke();
   ctx.restore();
-  text(ctx, label, field.w - 70, PASS_Y + 22, 18, 'rgba(255,255,255,0.45)', 'right', 0, 500);
+  text(ctx, label, field.w - 70, PASS_Y + 30, 28, '#fff', 'right', 0, 500);
 }
 
 /** Zone (Kreis) mit Füllung und Rand. */

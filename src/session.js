@@ -258,8 +258,8 @@ export class DuelSetupScene extends ButtonScene {
     const { w } = this.field;
     title(ctx, 'Duell', w / 2, 130, 86, this.app.palette()[1]);
     text(ctx, `${this.app.profile.name} gegen …`, w / 2, 240, 30, 'rgba(255,255,255,0.85)', 'center', 0, 400);
-    text(ctx, 'Drei Übungen, jeder spielt jede. Wer mehr Punkte holt, gewinnt.', w / 2, 760, 24, 'rgba(255,255,255,0.7)', 'center', 0, 400);
-    text(ctx, 'Ist das Alter eingetragen, bekommt der Jüngere einen Altersbonus.', w / 2, 796, 20, 'rgba(255,255,255,0.55)', 'center', 0, 400);
+    text(ctx, 'Drei Übungen, jeder spielt jede. Wer mehr Punkte holt, gewinnt.', w / 2, 752, 30, '#fff', 'center', 0, 500);
+    text(ctx, 'Ist das Alter eingetragen, bekommt der Jüngere einen Altersbonus.', w / 2, 798, 25, '#fff', 'center', 0, 500);
     super.draw(ctx);
   }
 }

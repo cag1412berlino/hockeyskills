@@ -63,7 +63,9 @@ export function grid(items, w, make, cols = null) {
     const inRow = Math.min(cols, n - row * cols);
     const x = w / 2 + ((i % cols) - (inRow - 1) / 2) * cell;
     const y = rows > 2 ? 325 + row * step : rows > 1 ? 355 + row * step : 520;
-    return make(item, x, y, r, i);
+    const b = make(item, x, y, r, i);
+    if (b) b.maxLabel = cell - 18; // längere Namen brechen um
+    return b;
   });
 }
 

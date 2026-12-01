@@ -3,6 +3,7 @@
 // Stationen wartet eine Prüfung im Tricktrainer, für die es drei Sterne braucht.
 import { DwellButton, icons, text, title, caption, star, tone, mascot } from './ui.js';
 import { ButtonScene, LEVEL_NAMES } from './scenebase.js';
+import { coachFigure } from './coachfigure.js';
 
 export const REGIONS = [
   { name: 'Anfänger-Insel', level: 1, need: 1, hue: 140 },
@@ -64,10 +65,12 @@ export function careerRecord(p, categories, i, stars) {
 function spot(i, w) {
   const cols = 6, row = Math.floor(i / cols), col = i % cols;
   const x = (row % 2 ? cols - 1 - col : col) * ((w - 160) / (cols - 1)) + 80;
-  return { x, y: 860 - row * 140 };
+  return { x, y: 868 - row * 152 };
 }
 
 export class CareerScene extends ButtonScene {
+  plain = true; // dreißig Stationen: einfarbiger Grund ohne Logo
+
   layout() {
     const { app } = this;
     const { w } = this.field;
@@ -76,7 +79,7 @@ export class CareerScene extends ButtonScene {
     this.spots = list.map((s) => ({ ...s, ...spot(s.i, w) }));
     // Ansprechbar sind alle geschafften Stationen und die aktuelle
     this.buttons = this.spots.filter((s) => s.i <= current).map((s) => new DwellButton({
-      x: s.x, y: s.y, r: s.i === current ? 44 : 36,
+      x: s.x, y: s.y, r: s.i === current ? 58 : 44,
       color: s.i === current ? '#fff' : `hsl(${REGIONS[s.region].hue} 80% 62%)`,
       icon: s.game.icon,
       onActivate: this.act(() => app.play(s.game, s.level, { career: s.i })),
@@ -100,45 +103,49 @@ export class CareerScene extends ButtonScene {
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.lineWidth = 14;
-      ctx.strokeStyle = i <= current ? `hsl(${REGIONS[b.region].hue} 70% 45% / 0.8)` : 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = i <= current ? '#ffffff' : 'rgba(255,255,255,0.3)';
       ctx.stroke();
     }
     // Stationen
     for (const s of this.spots) {
-      const region = REGIONS[s.region];
       const got = best[s.i] || 0;
       if (s.i > current) {
         // noch gesperrt
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.exam ? 34 : 28, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(8,14,36,0.85)';
+        // noch gesperrt: dunkle Scheibe mit weißem Rand und gut lesbarer Nummer (Prüfungen etwas größer, mit Stern)
+        ctx.arc(s.x, s.y, s.exam ? 46 : 40, 0, Math.PI * 2);
+        ctx.fillStyle = 'hsl(224 70% 10%)';
         ctx.fill();
-        ctx.lineWidth = s.exam ? 3 : 2;
-        ctx.strokeStyle = s.exam ? `hsl(${region.hue} 80% 65% / 0.7)` : 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = s.exam ? 5 : 3;
+        ctx.strokeStyle = '#ffffff';
         ctx.stroke();
-        text(ctx, s.exam ? '★' : String(s.i + 1), s.x, s.y + 1, s.exam ? 26 : 20, 'rgba(255,255,255,0.45)', 'center', 0, 600);
+        if (s.exam) star(ctx, s.x, s.y, 22, '#ffffff');
+        else text(ctx, String(s.i + 1), s.x, s.y + 2, 32, '#fff', 'center', 0, 600);
       } else {
         // Sterne unter der Station: geholt / nötig
         for (let k = 0; k < 3; k++) {
           const on = k < got, needed = k < s.need;
           if (!on && !needed) continue;
-          star(ctx, s.x + (k - 1) * 20, s.y + (s.i === current ? 60 : 52), 9, on ? tone(`hsl(${region.hue} 90% 60%)`, 75) : 'rgba(255,255,255,0.25)');
+          star(ctx, s.x + (k - 1) * 26, s.y + (s.i === current ? 78 : 62), 11, on ? '#ffffff' : 'rgba(255,255,255,0.32)');
         }
       }
-      if (s.exam && s.i <= current) text(ctx, 'Prüfung', s.x, s.y - (s.i === current ? 60 : 52), 16, '#fff', 'center', 0, 600);
+      if (s.exam && s.i <= current) text(ctx, 'Prüfung', s.x, s.y - (s.i === current ? 76 : 62), 22, '#fff', 'center', 0, 600);
     }
     super.draw(ctx);
     // Der Trainer steht an der aktuellen Station
     const here = this.spots[Math.min(current, this.spots.length - 1)];
-    mascot(ctx, here.x + 64, here.y - 10, 34, finished ? 'cheer' : 'happy', this.time, this.look);
+    // (derselbe gemalte Trainer wie überall, hier als Brustbild neben der Station)
+    const side = here.x > w - 200 ? -1 : 1;
+    if (finished && !this.cheered) { coachFigure.react('jubel', 3); this.cheered = true; }
+    coachFigure.draw(ctx, here.x + side * 104, here.y + 56, 250, { crop: 0.45 });
 
     // Kopf
     const region = REGIONS[list[Math.min(current, list.length - 1)].region];
-    title(ctx, 'Karriere', w / 2, 62, 56, `hsl(${region.hue} 85% 68%)`);
+    title(ctx, 'Karriere', w / 2, 62, 56, '#fff');
     const s = list[current];
     caption(ctx, finished ? 'Alle 30 Stationen geschafft – du bist ein Meister!'
       : `${region.name} · Station ${current + 1} von ${list.length}: ${s.game.name} auf „${LEVEL_NAMES[s.level - 1]}“ · ${s.need === 1 ? '1 Stern' : `${s.need} Sterne`} nötig`,
-    w / 2, 118, 20, 'rgba(255,255,255,0.8)', 'center');
+    w / 2, 118, 22, '#fff', 'center');
   }
 }
