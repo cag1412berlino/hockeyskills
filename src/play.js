@@ -1,6 +1,7 @@
 // Der Spielbildschirm: führt eine Übung durch und kümmert sich um alles drumherum –
 // Vormachen, Countdown, Zeit, Punkte, Serien, steigende und sich anpassende Schwierigkeit,
 // Zufallsereignisse, Pause und die Abrechnung am Ende.
+import { Fans } from './fans.js';
 import { track } from './track.js';
 import { TouchCounter } from './touches.js';
 import { BALL_RADIUS } from './engine.js';
@@ -89,6 +90,7 @@ export class PlayScene {
     this.topSpeed = 0;       // schnellster Ball dieser Runde in km/h
     this.speeds = [];
     this.touches = new TouchCounter(); // Ballkontakte dieser Runde
+    this.fans = new Fans(app.engine.field.w, app.engine.field.h); // Fankurve am unteren Rand
     this.mode = this.free ? 'frei' : session ? (session.kind === 'duel' ? 'duell' : 'training') : opts.career != null ? 'karriere' : this.endless ? 'endlos' : 'einzeln';
     track('game_start', this.trackInfo());
     this.lastLives = this.lives;
@@ -213,6 +215,7 @@ export class PlayScene {
     this.streakLeft = this.streakWindow = window;
     const mult = this.multiplier();
     this.misses = 0;
+    this.fans.cheer(Math.min(2, mult / 2));
     // Läuft es, sprühen bei jedem Treffer bunte Sterne am Ball; alle zehn Treffer in Folge ziehen Sternschnuppen
     const hitBall = this.app.engine.ball;
     if (this.streak >= 2 && hitBall?.visible) this.show.pop(hitBall.x, hitBall.y, Math.min(3, mult) / 2);
@@ -288,6 +291,7 @@ export class PlayScene {
   }
 
   miss() {
+    this.fans.groan();
     if (++this.misses === 3) this.shoutOnce('misses');
     this.streak = 0;
     this.streakLeft = 0;
@@ -296,6 +300,7 @@ export class PlayScene {
   }
 
   loseLife() {
+    this.fans.groan();
     if (this.free) return; // freies Spiel: keine Herzen, kein Abzug
     if (this.lives == null) {
       // Übung ohne Leben (z. B. im Finale): stattdessen Punktabzug
@@ -343,6 +348,7 @@ export class PlayScene {
       this.show.edgeBurst(this.app.engine.field, 16, 1.5);
       this.show.rim(3);
       this.shoutOnce('record');
+      this.fans.party();
     }
     this.flash = Math.max(0, this.flash - dt * 2.5);
     this.slowmo = Math.max(0, this.slowmo - dt);
@@ -403,6 +409,7 @@ export class PlayScene {
     this.timeLeft -= dt;
     this.elapsed += dt;
     this.measure(ball);
+    this.fans.update(dt);
     if (!this.demo) this.touches.update(dt, ball);
     if (this.streakLeft > 0 && (this.streakLeft -= dt) <= 0) this.streak = 0;
     this.double = Math.max(0, this.double - dt);
@@ -565,6 +572,7 @@ export class PlayScene {
       return;
     }
     this.instance.draw(ctx);
+    this.fans.draw(ctx);
 
     if (this.lucky) {
       const l = this.lucky;
