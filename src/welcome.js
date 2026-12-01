@@ -18,7 +18,7 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
     const list = $('#w-stats');
     list.hidden = !s;
     if (!s) return;
-    $('#w-stats-text').textContent = `So steht es bei ${s.name}. Kalender, Verlauf und jede einzelne Übung stehen in der App unter „Spieler“.`;
+    $('#w-stats-text').textContent = `Ein Beispiel: So steht es bei ${s.name} nach ein paar Wochen Training. Kalender, Verlauf und jede einzelne Übung stehen in der App unter „Spieler“.`;
     list.replaceChildren(...s.tiles.map(([k, v]) => {
       const li = document.createElement('li');
       li.append(Object.assign(document.createElement('span'), { textContent: k }), Object.assign(document.createElement('b'), { textContent: v }));

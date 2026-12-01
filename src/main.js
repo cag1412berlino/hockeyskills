@@ -14,7 +14,6 @@ import { loadClub } from './idle.js';
 import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
-import { analyze } from './profile.js';
 import { VERSION } from './version.js';
 import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
@@ -962,14 +961,11 @@ const openWelcome = initWelcome({
   categories: app.menuCategories ?? app.categories,
   logo: new Promise((done) => { logoReady = done; }),
   goto: (tab) => showTab(tab),
-  // Kennzahlen des aktuellen Spielers für die Begrüßungsseite (erst, wenn er gespielt hat)
-  stats: () => {
-    const p = app.profile;
-    if (!p?.history?.length) return null;
-    const t = analyze(p, app.games).totals;
-    const n = (v) => Number(v).toLocaleString('de-DE');
-    return { name: p.name, tiles: [['Trainingstage', n(t.days)], ['Runden', n(t.rounds)], ['Minuten gespielt', n(t.minutes)], ['Sterne', n(t.stars)], ['Wechsel und Treffer', t.hits ? n(t.hits) : '–'], ['Schnellster Ball', t.topSpeed ? `${String(t.topSpeed).replace('.', ',')} km/h` : '–']] };
-  },
+  // Beispiel-Kennzahlen für die Begrüßungsseite: ein ausgedachter Spieler „Toni“ (keine echten Daten)
+  stats: () => ({
+    name: 'Toni',
+    tiles: [['Trainingstage', '23'], ['Runden', '187'], ['Minuten gespielt', '412'], ['Sterne', '264'], ['Wechsel und Treffer', '3.918'], ['Schnellster Ball', '21,4 km/h']],
+  }),
 });
 $('#btn-about').onclick = openWelcome;
 
