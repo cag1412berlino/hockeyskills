@@ -5,6 +5,7 @@ import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, i
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader } from './goals.js';
 import { memories } from './coach.js';
+import { cheer } from './cheers.js';
 import { coachFigure } from './coachfigure.js';
 import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
@@ -136,7 +137,6 @@ export class MenuScene extends ButtonScene {
       this.news = p.news;
       p.news = [];
       app.save();
-      app.voice.say(this.news[0]);
     }
     // Einmal je Woche den Sieger der Vorwoche ausrufen
     const week = weekStart(app.today());
@@ -144,7 +144,7 @@ export class MenuScene extends ButtonScene {
       this.champion = app.config.weekSeen ? weekLeader(app.config.profiles, dayBefore(week)) : null;
       app.config.weekSeen = week;
       app.save();
-      if (this.champion) app.voice.say(`Sieger der letzten Woche: ${this.champion.name}!`);
+      if (this.champion) app.voice.say('Hier ist der Sieger der letzten Woche!');
     }
     // Spieler-Button oben rechts: führt zu Rang und Abzeichen
     this.buttons.push(new DwellButton({
@@ -354,12 +354,12 @@ export class ResultScene extends ButtonScene {
     this.goals = (app.practice() ? goals.filter((g) => g.includes('Stern')) : goals).slice(0, 3);
     this.accent = app.accentOf(r.game) ?? app.palette()[1];
     this.party = r.record || r.stars === 3 || r.rewards?.rankUp ? new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']) : null;
-    const said = [r.record ? 'Neuer Rekord!' : 'Geschafft!', `${r.score} Punkte.`];
-    if (r.stars) said.push(r.stars === 1 ? 'Ein Stern.' : `${r.stars} Sterne.`);
-    if (r.rewards?.rankUp) said.push(`Du bist jetzt ${rankOf(app.profile.xp).name}!`);
+    // Gesprochen wird ohne Zahlen und Namen: ein Spruch zum Ergebnis, dazu Aufstieg und Abzeichen
+    const said = [r.record ? cheer('record') : 'Geschafft!'];
+    said.push(cheer(r.stars ? `stars${Math.min(3, r.stars)}` : r.record ? '' : 'none'));
+    if (r.rewards?.rankUp) said.push(`Du bist jetzt ${rankOf(app.profile.xp).name}!`, cheer('club'));
     for (const b of r.rewards?.badges ?? []) said.push(`Neues Abzeichen: ${b.name}.`);
-    if (this.goals[0]) said.push(`${this.goals[0]}.`);
-    app.voice.say(said.join(' '));
+    app.voice.say(said.filter(Boolean).join(' '));
   }
   layout() {
     const { w } = this.field;

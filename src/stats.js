@@ -39,7 +39,7 @@ export class StatsScene extends ButtonScene {
     // die letzten sieben Tage
     const week = a.weeks.flat().filter((d) => !d.future).slice(-7);
     this.week = week.map((d) => ({ day: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(`${d.date}T12:00:00`).getDay()], played: d.rounds > 0 }));
-    app.voice.say(`${app.profile.name}: ${t.days} Trainingstage, ${t.rounds} Runden, ${t.stars} Sterne.`);
+    app.voice.say('Schau mal, was du schon alles geschafft hast!');
   }
 
   draw(ctx) {

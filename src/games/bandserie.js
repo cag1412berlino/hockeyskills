@@ -30,7 +30,7 @@ class BankSeries {
     env.sound.pop(Math.min(5, env.mult));
     fx.burst(hit.x, 40, rainbow(this.count), 14);
     fx.text(hit.x, 140, `+${points}`, rainbow(this.count), 44);
-    if (this.count % 10 === 0) env.say(`${this.count} Pässe!`);
+    if (this.count % 10 === 0) env.say('Klasse Pässe!');
   }
 
   draw(ctx) {

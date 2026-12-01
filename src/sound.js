@@ -53,9 +53,34 @@ export function sentences(text) {
   return String(text ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
 }
 
+/** Schlüssel eines Bausteins: ohne Punkt, Komma oder Doppelpunkt am Ende ("Slalom." = "Slalom"). */
+export const pieceKey = (s) => s.trim().replace(/[.,:;]+$/, '').trim();
+
+/** Teilt einen Satz an Doppelpunkt und Komma in Bausteine ("Nächste Übung: Slalom." → zwei Teile). */
+export const pieces = (sentence) => sentence.split(/(?<=[:,])\s+/).map(pieceKey).filter(Boolean);
+
 /**
- * Sprachansagen für Kinder, die noch nicht lesen. Liegt für jeden Satz eine Aufnahme in
- * assets/stimme/ (erzeugt mit tools/stimme.js), wird die abgespielt, sonst liest der Browser vor.
+ * Welche Aufnahmen eine Ansage braucht: je Satz die Aufnahme des ganzen Satzes, sonst die seiner
+ * Bausteine. Was keine Aufnahme hat, wird übersprungen. lines = Text -> Dateiname.
+ */
+export function plan(text, lines) {
+  const find = (s) => lines[s] ?? lines[pieceKey(s)] ?? lines[`${pieceKey(s)}.`];
+  const files = [];
+  for (const s of sentences(text)) {
+    const whole = find(s);
+    if (whole) { files.push(whole); continue; }
+    for (const part of pieces(s)) {
+      const f = find(part);
+      if (f) files.push(f);
+    }
+  }
+  return files;
+}
+
+/**
+ * Sprachansagen für Kinder, die noch nicht lesen: nur fertige Aufnahmen aus assets/stimme/
+ * (erzeugt mit tools/stimme.js). Eine Vorlesestimme des Browsers gibt es nicht mehr – was nicht
+ * aufgenommen ist, wird nicht gesagt. Deshalb kommen in Ansagen keine Namen und Zahlen vor.
  */
 export class Voice {
   constructor(base = 'assets/stimme/') {
@@ -73,24 +98,13 @@ export class Voice {
     this.turn++;
     this.audio?.pause();
     this.audio = null;
-    try { speechSynthesis.cancel(); } catch { /* nichts zu stoppen */ }
   }
 
   say(text) {
     if (!this.enabled) return;
     this.stop(); // Neues ist wichtiger als Altes
-    const files = sentences(text).map((s) => this.lines[s]);
-    if (files.length && files.every(Boolean) && typeof Audio !== 'undefined') return this.play(files);
-    if (typeof speechSynthesis === 'undefined') return;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'de-DE';
-      u.rate = 1.05;
-      u.pitch = 1.15;
-      speechSynthesis.speak(u);
-    } catch {
-      // Vorlesen nicht verfügbar – dann eben ohne
-    }
+    const files = plan(text, this.lines);
+    if (files.length && typeof Audio !== 'undefined') this.play(files);
   }
 
   /** Spielt die Aufnahmen nacheinander ab. */
@@ -101,6 +115,7 @@ export class Voice {
       const a = new Audio(this.base + files[i]);
       this.audio = a;
       a.onended = () => next(i + 1);
+      a.onerror = () => next(i + 1);
       a.play().catch(() => {});
     };
     next(0);

@@ -5,6 +5,7 @@ import { ButtonScene } from './scenebase.js';
 import { SESSIONS } from './games/index.js';
 import { initial, rewardLines } from './scenes.js';
 import { ageOf } from './profile.js';
+import { cheer } from './cheers.js';
 
 /**
  * Altersausgleich im Duell: Wer jünger ist, bekommt je Lebensjahr Unterschied 5 % auf seine Punkte
@@ -110,7 +111,7 @@ export class IntermissionScene extends ButtonScene {
     this.session = session;
     this.left = BREAK;
     const entry = session.plan[session.i];
-    const who = entry.who != null ? `${session.names[entry.who]} ist dran. ` : '';
+    const who = entry.who != null ? 'Wechsel! ' : '';
     app.voice.say(`${who}${entry.game.finale ? 'Jetzt das Finale!' : `Nächste Übung: ${entry.game.name}.`}`);
   }
   layout() {
@@ -182,7 +183,7 @@ export class SessionResultScene extends ButtonScene {
     this.stars = session.results.reduce((sum, r) => sum + r.stars, 0);
     this.lines = rewardLines({ xp: session.results.reduce((sum, r) => sum + (r.rewards?.xp ?? 0), 0), badges, rankUp: session.results.some((r) => r.rewards?.rankUp) }, app.profile);
     this.party = new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']);
-    app.voice.say(`Training geschafft! ${this.total} Punkte und ${this.stars} Sterne.${record ? ' Neuer Rekord!' : ''}`);
+    app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}`);
   }
   layout() {
     const { w } = this.field;
@@ -273,7 +274,7 @@ export class DuelResultScene extends ButtonScene {
     this.factors = duelFactors(session.players);
     this.winner = this.totals[0] === this.totals[1] ? -1 : this.totals[0] > this.totals[1] ? 0 : 1;
     this.party = new Confetti(app.engine.field.w, [...app.palette(), '#fff']);
-    app.voice.say(this.winner < 0 ? 'Unentschieden!' : `${session.names[this.winner]} gewinnt!`);
+    app.voice.say(this.winner < 0 ? 'Unentschieden!' : `Wir haben einen Sieger! ${cheer('club')}`);
   }
   layout() {
     const { w } = this.field;

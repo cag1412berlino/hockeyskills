@@ -3,15 +3,17 @@
  * erinnern, was der Spieler zuletzt gemacht hat. Nur Texte und die passende Geste; gezeichnet wird in coachfigure.js.
  */
 
+import { CHEERS } from './cheers.js';
+
 /** Zurufe während der Runde, je Anlass mehrere zur Abwechslung. */
 export const SHOUTS = {
-  streak3: ['Stark!', 'Weiter so!', 'Läuft bei dir!'],
-  streak4: ['Wahnsinn!', 'Du bist nicht zu stoppen!', 'Mega Serie!'],
+  streak3: ['Stark!', 'Weiter so!', 'Läuft bei dir!', ...CHEERS.streak.slice(0, 6)],
+  streak4: ['Wahnsinn!', 'Du bist nicht zu stoppen!', 'Mega Serie!', ...CHEERS.streak.slice(6)],
   record: ['Neuer Rekord!', 'Rekord geknackt!', 'So gut warst du noch nie!'],
   ahead: ['Du liegst vor deinem Rekord!', 'Das wird ein Rekord – bleib dran!'],
   behind: ['Gib Gas, der Rekord ist noch drin!', 'Noch ist alles möglich!'],
-  endspurt: ['Endspurt!', 'Die letzten Sekunden – alles geben!'],
-  misses: ['Ruhig bleiben, das wird!', 'Kein Problem, weiter geht’s!', 'Schau auf den Ball!'],
+  endspurt: ['Endspurt!', 'Die letzten Sekunden – alles geben!', ...CHEERS.endspurt],
+  misses: ['Ruhig bleiben, das wird!', 'Kein Problem, weiter geht’s!', 'Schau auf den Ball!', ...CHEERS.misses],
   life: ['Aufpassen!', 'Kopf hoch, weiter!'],
 };
 

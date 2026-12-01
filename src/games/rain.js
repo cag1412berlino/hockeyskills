@@ -126,7 +126,7 @@ class Rain {
           this.dodged++;
           const points = env.combo(it.big ? 12 : 8, 2.6);
           fx.text(ball.x, ball.y - 80, close ? `Knapp! +${points}` : `+${points}`, rainbow(this.dodged), close ? 50 : 40);
-          if (this.dodged % 10 === 0) { show.fireworks(field, 3); env.say(`${this.dodged} mal ausgewichen!`); }
+          if (this.dodged % 10 === 0) { show.fireworks(field, 3); env.say('Super ausgewichen!'); }
         }
       } else if (hit) {
         it.gone = true;

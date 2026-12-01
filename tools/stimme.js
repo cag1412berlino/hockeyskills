@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sentences } from '../src/sound.js';
+import { sentences, pieceKey } from '../src/sound.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = join(root, 'assets/stimme');
@@ -65,6 +65,7 @@ async function resolveVoice(key) {
 async function collect() {
   const said = new Set();
   const add = (text) => sentences(text).forEach((s) => said.add(s));
+  const addPiece = (text) => said.add(pieceKey(text));
 
   // 1. Hinweise aller Übungen, dazu das "So geht's." vor dem Vormachen
   const { allGames } = await import('../src/games/index.js');
@@ -79,15 +80,29 @@ async function collect() {
     for (const m of src.matchAll(/say(?:\(\s*|:\s*)(['"])((?:(?!\1)[^\\$\n])+)\1\s*[),]/g)) add(m[2]);
   }
 
-  // Trick-Trainer: alle Tricks in beide Richtungen (Trick-Ketten haben zu viele Kombinationen)
+  // Trick-Trainer: alle Tricks in beide Richtungen, dazu jeder Trick allein als Baustein für Trick-Ketten
+  // ("Trick-Kette! Langer Vorhandzieher. Dann: Rückzieher." wird aus Bausteinen zusammengesetzt)
   const { MOVES } = await import('../src/games/tricks.js');
+  addPiece('Trick-Kette!');
+  addPiece('Dann');
   for (const m of MOVES) {
     for (const label of m.gen ? ['', 'Langer ', 'Kurzer '] : ['']) {
       const full = label + m.name;
-      if (m.only) add(full);
-      else for (const side of ['rechts', 'links']) add(`${full} nach ${side}`);
+      addPiece(full);
+      if (!m.only) for (const side of ['rechts', 'links']) add(`${full} nach ${side}`);
     }
   }
+
+  // Bausteine für zusammengesetzte Ansagen (Übungsnamen, Ränge, Abzeichen) und die Anfeuer-Sprüche
+  const { allCheers } = await import('../src/cheers.js');
+  allCheers().forEach(add);
+  for (const g of allGames) addPiece(g.name);
+  ['Nächste Übung', 'Nächste Station', 'Neues Abzeichen', 'Wechsel!', 'Jetzt das Finale!', 'Geschafft!',
+    'Training geschafft!', 'Wir haben einen Sieger!', 'Unentschieden!',
+    'Du brauchst einen Stern.', 'Du brauchst zwei Sterne.', 'Du brauchst drei Sterne.'].forEach(addPiece);
+  const { RANKS, BADGES } = await import('../src/profile.js');
+  for (const r of RANKS) add(`Du bist jetzt ${r.name ?? r}!`);
+  for (const b of BADGES) { addPiece(b.name); if (!/\d/.test(b.desc)) add(b.desc); } // Zahlen werden nicht gesprochen
 
   // 3. Was die Übungen beim Spielen sagen: jede Übung auf jeder Stufe ein paar Mal durchspielen und mithören
   const { PlayScene } = await import('../src/play.js');
@@ -105,7 +120,7 @@ async function collect() {
           engine: { field: { w: 1000, h: 1000, scale: 1 }, shake() {} },
           config: { speed: 1, demos: false },
           profile: newProfile('Test'),
-          sound: silent, music: silent, voice: { say: (t) => { if (!/\d/.test(t)) add(t); } }, // Zahlen variieren zu stark
+          sound: silent, music: silent, voice: { say: (t) => { if (!/\d/.test(t) && !t.startsWith('Trick-Kette')) add(t); } }, // Zahlen variieren zu stark
           palette: () => ['hsl(212 90% 55%)', 'hsl(196 90% 55%)', 'hsl(226 90% 62%)', 'hsl(204 90% 72%)'],
           save() {}, menu() {},
           record: () => ({ xp: 0, badges: [] }),

@@ -88,7 +88,7 @@ export class CareerScene extends ButtonScene {
     if (!this.greeted) {
       this.greeted = true;
       const s = list[current];
-      app.voice.say(s ? `Station ${current + 1}: ${s.game.name}. Du brauchst ${s.need === 1 ? 'einen Stern' : `${s.need} Sterne`}.` : 'Du hast alle Stationen geschafft!');
+      app.voice.say(s ? `Nächste Station: ${s.game.name}. Du brauchst ${['einen Stern', 'zwei Sterne', 'drei Sterne'][Math.min(3, s.need) - 1] ?? 'Sterne'}.` : 'Du hast alle Stationen geschafft!');
     }
   }
 

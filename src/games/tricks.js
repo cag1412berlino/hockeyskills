@@ -184,7 +184,7 @@ class Tricks {
       this.path = resample(pts);
       const name = (v, made) => (made.label ? `${made.label} ${v.move.name}` : v.move.name);
       this.name = `${name(a, pa)} + ${name(b, pb)}`;
-      this.env.say(`Trick-Kette: ${name(a, pa)}, dann ${name(b, pb)}`);
+      this.env.say(`Trick-Kette! ${name(a, pa)}. Dann: ${name(b, pb)}.`);
     } else {
       const { move, mirror, side } = this.current;
       this.defenders = [{ ...this.home }];
@@ -300,7 +300,7 @@ class Tricks {
       this.n++;
       this.done[this.current.move.name] = (this.done[this.current.move.name] || 0) + 1;
       // Jeder zehnte geschaffte Trick wird gefeiert
-      if (this.n % 10 === 0) { env.banner(`${this.n} Tricks!`); env.say(`${this.n} Tricks geschafft!`); }
+      if (this.n % 10 === 0) { env.banner(`${this.n} Tricks!`); env.say('Super Tricks!'); }
       this.load();
     }
   }

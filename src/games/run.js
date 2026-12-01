@@ -281,7 +281,7 @@ class Run {
           fx.text(it.x, y - 20, `Kette ${this.chain}! +${points}`, color, 54);
           if (this.chain % 10 === 0) {
             show.fireworks(field, 4);
-            env.say(`Regenbogenkette ${this.chain}!`);
+            env.say('Regenbogenkette!');
           }
         }
       } else if (it.kind === 'gold' && dist < 50 + BALL_RADIUS) {

@@ -61,7 +61,7 @@ class BankGoal {
     env.shake(8);
     fx.burst(hit.x, 60, env.palette[1], 30);
     fx.text(hit.x, 160, `Tor! +${points}`, env.palette[1], 60);
-    if (this.goals % 3 === 0) env.say(`${this.goals} Tore!`);
+    if (this.goals % 3 === 0) env.say('Klasse Tore!');
     this.place();
   }
 
