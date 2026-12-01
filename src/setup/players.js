@@ -221,6 +221,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       ['Ø Punkte je Runde', t.rounds ? num(t.avgScore) : '–'],
       ['Sterne', num(t.stars)],
       ['Wechsel und Treffer', t.hits ? num(t.hits) : '–'],
+      ['Ballkontakte', t.touches ? num(t.touches) : '–'],
       ['Schnellster Ball', t.topSpeed ? `${String(t.topSpeed).replace('.', ',')} km/h` : '–'],
       ['Längste Serie', t.maxMult > 1 ? `x${t.maxMult}` : '–'],
       ['Zuletzt gespielt', t.lastDay ? niceDate(t.lastDay) : '–'],

@@ -407,7 +407,8 @@ export class ResultScene extends ButtonScene {
     // die gezählten Wechsel oder Treffer stehen als eigene große Zeile unter den Punkten
     if (kpi) text(ctx, kpi, cx, 500, 40, '#fff', 'center', 0, 600);
     const down = kpi ? 48 : 0;
-    const facts = [held, this.best ? `Rekord ${this.best}` : null, kmh].filter(Boolean);
+    const touches = this.touches ? `${this.touches} Ballkontakte` : null;
+    const facts = [held, this.best ? `Rekord ${this.best}` : null, touches, kmh].filter(Boolean);
     if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500 + down, 22, '#fff', 'center');
 
     // Was es fürs Profil gab, erscheint Zeile für Zeile

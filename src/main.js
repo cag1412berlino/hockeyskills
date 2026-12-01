@@ -964,7 +964,7 @@ const openWelcome = initWelcome({
   // Beispiel-Kennzahlen für die Begrüßungsseite: ein ausgedachter Spieler „Toni“ (keine echten Daten)
   stats: () => ({
     name: 'Toni',
-    tiles: [['Trainingstage', '23'], ['Runden', '187'], ['Minuten gespielt', '412'], ['Sterne', '264'], ['Wechsel und Treffer', '3.918'], ['Schnellster Ball', '21,4 km/h']],
+    tiles: [['Trainingstage', '23'], ['Runden', '187'], ['Minuten gespielt', '412'], ['Sterne', '264'], ['Ballkontakte', '9.640'], ['Schnellster Ball', '21,4 km/h']],
   }),
 });
 $('#btn-about').onclick = openWelcome;

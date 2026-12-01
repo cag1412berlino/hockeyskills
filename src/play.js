@@ -1,6 +1,7 @@
 // Der Spielbildschirm: führt eine Übung durch und kümmert sich um alles drumherum –
 // Vormachen, Countdown, Zeit, Punkte, Serien, steigende und sich anpassende Schwierigkeit,
 // Zufallsereignisse, Pause und die Abrechnung am Ende.
+import { TouchCounter } from './touches.js';
 import { BALL_RADIUS } from './engine.js';
 import { DwellButton, clickButtons, icons, text, title, caption, heart, star, orb, glow, noGlow, tone, bubble, Confetti } from './ui.js';
 import { shout, SHOUT_POSE } from './coach.js';
@@ -85,6 +86,7 @@ export class PlayScene {
     this.lastSecond = 99;
     this.topSpeed = 0;       // schnellster Ball dieser Runde in km/h
     this.speeds = [];
+    this.touches = new TouchCounter(); // Ballkontakte dieser Runde
     this.lastLives = this.lives;
 
     // Ein bis zwei Zufallsereignisse je Runde, wenn sie lang genug ist
@@ -396,6 +398,7 @@ export class PlayScene {
     this.timeLeft -= dt;
     this.elapsed += dt;
     this.measure(ball);
+    if (!this.demo) this.touches.update(dt, ball);
     if (this.streakLeft > 0 && (this.streakLeft -= dt) <= 0) this.streak = 0;
     this.double = Math.max(0, this.double - dt);
     this.gold = Math.max(0, (this.gold || 0) - dt);
@@ -492,7 +495,7 @@ export class PlayScene {
     const career = this.opts.career != null && !this.session ? app.careerRecord?.(this.opts.career, stars) ?? null : null;
     const hitGoal = this.hitGoal(); // vor dem Verbuchen: danach wäre der neue Bestwert schon das Ziel
     const rewards = app.record(
-      { game, level, score: this.score, stars, maxMult: this.maxMult, hits: this.hits, seconds: this.elapsed, lives: this.endless ? 0 : game.lives ?? 0, livesLeft: this.lives ?? 0, topSpeed: this.topSpeed },
+      { game, level, score: this.score, stars, maxMult: this.maxMult, hits: this.hits, seconds: this.elapsed, lives: this.endless ? 0 : game.lives ?? 0, livesLeft: this.lives ?? 0, topSpeed: this.topSpeed, touches: this.touches.count },
       this.player(),
     );
     if (this.session) {
@@ -515,7 +518,7 @@ export class PlayScene {
       app.profile.highscores[key] = this.score;
       app.save();
     }
-    app.result({ game, level, hits: this.hits, hitGoal, score: this.score, best: record ? this.score : best, record, stars, rewards, career, held: this.endless ? this.elapsed : null, heldLabel: this.steady ? 'Geübt' : 'Durchgehalten', topSpeed: this.topSpeed, speedRecord });
+    app.result({ game, level, hits: this.hits, hitGoal, score: this.score, best: record ? this.score : best, record, stars, rewards, career, held: this.endless ? this.elapsed : null, heldLabel: this.steady ? 'Geübt' : 'Durchgehalten', topSpeed: this.topSpeed, speedRecord, touches: this.touches.count });
   }
 
   onClick(x, y) { clickButtons([this.exit], x, y); }

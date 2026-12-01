@@ -28,8 +28,8 @@ export class StatsScene extends ButtonScene {
       [t.rounds, 'Runden'],
       [t.stars, 'Sterne'],
       [t.hits || '–', 'Wechsel und Treffer'],
+      [t.touches || '–', 'Ballkontakte'],
       [t.topSpeed ? String(t.topSpeed).replace('.', ',') : '–', 'km/h schnellster Ball'],
-      [t.maxMult > 1 ? `x${t.maxMult}` : '–', 'längste Serie'],
       [t.minutes, 'Minuten gespielt'],
     ];
     this.lines = [

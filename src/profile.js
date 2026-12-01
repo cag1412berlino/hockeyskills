@@ -48,7 +48,7 @@ export function newProfile(name) {
     missions: null,    // Tagesaufgaben: { day, list, chest } (siehe quests.js)
     items: {},         // Sammelstücke aus der Schatzkiste: id -> Datum
     gear: { trail: null, hat: null }, // was davon gerade angelegt ist
-    stats: { rounds: 0, stars: 0, maxMult: 0, played: {}, best: {}, hard3: false, flawless: 0, sessions: {}, dailyCount: 0, duelWins: 0, maxScore: 0, hardPlayed: {}, topSpeed: 0, hits: 0, bestHits: {} },
+    stats: { rounds: 0, stars: 0, maxMult: 0, played: {}, best: {}, hard3: false, flawless: 0, sessions: {}, dailyCount: 0, duelWins: 0, maxScore: 0, hardPlayed: {}, topSpeed: 0, hits: 0, bestHits: {}, touches: 0 },
   };
 }
 
@@ -278,7 +278,9 @@ export function recordRound(p, r, categories, day = dateString()) {
     s.hits = (s.hits || 0) + n;
     if (n > (s.bestHits[`${r.gameId}:${r.level}`] || 0)) s.bestHits[`${r.gameId}:${r.level}`] = n;
     const t = Math.max(0, Math.round(r.seconds || 0));
-    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars, n, ...(t ? { t } : {}) });
+    const b = Math.max(0, Math.round(r.touches || 0)); // Ballkontakte
+    s.touches = (s.touches || 0) + b;
+    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars, n, ...(t ? { t } : {}), ...(b ? { b } : {}) });
     if (p.history.length > 400) p.history.splice(0, p.history.length - 400);
   }
   // Tagesaufgaben: erledigte melden, bei allen dreien geht die Schatzkiste auf
@@ -372,6 +374,7 @@ export function analyze(p, games, today = dateString()) {
       points: history.reduce((n, h) => n + (h.s || 0), 0),
       stars: history.reduce((n, h) => n + (h.st || 0), 0),
       hits: history.reduce((n, h) => n + (h.n || 0), 0),
+      touches: p.stats?.touches || history.reduce((n, h) => n + (h.b || 0), 0),
       minutes: Math.round(history.reduce((n, h) => n + secondsOf(h), 0) / 60),
       avgScore: history.length ? Math.round(history.reduce((n, h) => n + (h.s || 0), 0) / history.length) : 0,
       streak: p.days?.streak ?? 0,
