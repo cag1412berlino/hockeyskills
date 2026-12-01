@@ -32,7 +32,7 @@ test('Spielliste: lesen, kommende Spiele, Einladungen', async () => {
   const now = new Date('2026-12-01T12:00:00');
   assert.equal(upcoming(list, now).length, 2);
   assert.equal(upcoming(list, new Date('2026-12-05T15:00:00')).length, 1);
-  assert.equal(invitations(list[0])[0], 'Hey, wenn du am Samstag noch nichts vorhast: Besuch doch das Spiel unserer ersten Herren um 14:30 Uhr gegen BRC bei uns auf der Anlage. Das wird ein tolles Heimspiel – komm vorbei!');
+  assert.equal(invitations(list[0])[0], 'Hey, wenn du am Samstag noch nichts vorhast: Besuch doch das Spiel unserer ersten Herren um 14:30 Uhr gegen BRC bei uns in der Halle. Das wird ein tolles Heimspiel – komm vorbei!');
   assert.match(invitations(list[0], true)[0], /gegen B R C/);
   assert.match(invitations(list[1])[0], /^Am Sonntag um 12 Uhr spielen unsere ersten Damen auswärts gegen Wespen/);
   assert.match(spoken('um 14:30 Uhr'), /um vierzehn Uhr dreißig/);

@@ -54,7 +54,7 @@ export function invitations(m, say = false) {
   const team = `ersten ${m.team}`;
   if (m.home) {
     return [
-      `Hey, wenn du am ${wd} noch nichts vorhast: Besuch doch das Spiel unserer ${team} um ${clock(m)} gegen ${opp} bei uns auf der Anlage. Das wird ein tolles Heimspiel – komm vorbei!`,
+      `Hey, wenn du am ${wd} noch nichts vorhast: Besuch doch das Spiel unserer ${team} um ${clock(m)} gegen ${opp} bei uns in der Halle. Das wird ein tolles Heimspiel – komm vorbei!`,
       `Am ${wd} um ${clock(m)} spielen unsere ${team} zu Hause gegen ${opp}. Komm mit deiner Familie vorbei und feuere sie an!`,
     ];
   }
