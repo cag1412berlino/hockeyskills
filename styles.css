@@ -348,19 +348,19 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
 }
 
 /* ---------- Begrüßungsseite vor der App ---------- */
-#welcome { position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--bg); color: var(--text); scrollbar-color: rgba(130, 170, 255, 0.35) transparent; }
+#welcome { position: fixed; inset: 0; z-index: 5; overflow: auto; background: #0d1c4a; color: var(--text); scrollbar-color: rgba(130, 170, 255, 0.35) transparent; }
 .w-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .w-brand { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); margin-bottom: 28px; }
 .w-logo { height: clamp(96px, 17vw, 200px); width: auto; flex: none; }
 .w-club { margin: 0 0 6px; font: 600 clamp(20px, 2.6vw, 34px)/1.2 "Fredoka", system-ui, sans-serif; color: #fff; }
-.w-hero { background: linear-gradient(rgba(4, 9, 26, 0.72), rgba(4, 9, 26, 0.82)), url("assets/platz.webp") center / cover no-repeat; padding: clamp(48px, 10vh, 112px) 0; }
+.w-hero { background: linear-gradient(90deg, rgba(6, 16, 48, 0.78) 0%, rgba(6, 16, 48, 0.5) 45%, rgba(6, 16, 48, 0.08) 100%), url("assets/platz.webp") center / cover no-repeat; padding: clamp(48px, 10vh, 112px) 0; }
+.w-hero h1, .w-hero .w-club, .w-hero .w-lead { text-shadow: 0 2px 14px rgba(4, 10, 32, 0.55); }
 .w-hero h1 { margin: 0; font: 600 clamp(44px, 9vw, 92px)/1 "Fredoka", system-ui, sans-serif; letter-spacing: -0.01em; color: #fff; }
 .w-lead { margin: 0; max-width: 62ch; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.5; color: #fff; }
 .w-hero .actions { margin-top: 32px; gap: 14px 22px; }
 .w-link { color: #fff; font-size: 17px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
 .w-link:hover { color: var(--accent-2); }
 .w-section { padding: 72px 0; }
-.w-section + .w-section { padding-top: 8px; }
 .w-section h2, .w-donate h2 { margin: 0 0 20px; font: 600 clamp(28px, 3.4vw, 40px)/1.15 "Fredoka", system-ui, sans-serif; color: #fff; text-wrap: balance; }
 .w-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
 .w-section .howsteps b { font-size: 18px; }
@@ -368,14 +368,12 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
 .w-section .howsteps li { padding-bottom: 22px; }
 .w-media { margin: 0; }
 .w-media canvas { width: 100%; display: block; border-radius: var(--radius); cursor: pointer; }
+#w-count { display: inline; }
 .w-media figcaption, .w-qr figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
-.w-areas { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 0; border-top: 1px solid var(--line); }
-.w-areas dt, .w-areas dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.w-areas dt { padding-right: 32px; font: 600 19px/1.4 "Fredoka", system-ui, sans-serif; color: #fff; }
-.w-areas dd { font-size: 16px; line-height: 1.5; color: var(--text-2); }
 .w-note { margin: 18px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--text-2); }
-.w-text { margin: 0; max-width: 70ch; font-size: 16px; line-height: 1.6; color: var(--text-2); }
-.w-section > .w-inner > .actions { margin-top: 28px; }
+.w-foot { padding: 28px 0 36px; }
+.w-foot .w-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.w-foot p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-2); }
 /* Spendenaufruf: die eine kräftige Fläche der Seite */
 .w-donate { background: var(--royal); padding: 76px 0; }
 .w-donate .w-split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr); }
@@ -395,7 +393,4 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
 }
 @media (max-width: 560px) {
   .w-inner { padding: 0 16px; }
-  .w-areas { grid-template-columns: minmax(0, 1fr); }
-  .w-areas dt { padding: 14px 0 0; border-bottom: 0; }
-  .w-areas dd { padding-top: 4px; }
 }

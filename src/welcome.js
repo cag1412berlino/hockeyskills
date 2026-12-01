@@ -4,16 +4,6 @@
 import { qrSvg } from './qr.js';
 
 const SEEN = 'skill-academy-begruesst';
-// ein Satz je Schwerpunkt, worum es dort geht
-const ABOUT = {
-  treffen: 'Ziele treffen, Hindernissen ausweichen, Fängern entkommen.',
-  fuehren: 'Den Ball eng führen: Linie, Slalom, Rennen, Draht, Acht, Lichtkegel, Formen.',
-  wechsel: 'Vorhand und Rückhand im schnellen Wechsel, auch im Takt.',
-  stoppen: 'Den Ball sofort stoppen und genau zum Liegen bringen.',
-  tricks: 'Umspielbewegungen nachmachen: Zieher, Umlaufen, Rückzieher.',
-  bande: 'Pässe über die Bande: zielen, annehmen, Passhärte dosieren.',
-};
-
 /** Richtet die Begrüßungsseite ein. Liefert open(), um sie später wieder zu zeigen. */
 export function initWelcome({ categories, logo }) {
   const root = document.querySelector('#welcome');
@@ -29,13 +19,9 @@ export function initWelcome({ categories, logo }) {
     $('#w-spende').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
-  // Schwerpunkte mit der tatsächlichen Zahl der Übungen
+  // die tatsächliche Zahl der Übungen
   const total = categories.reduce((n, c) => n + c.games.length, 0);
-  $('#w-count').textContent = `${total} Übungen in ${categories.length} Schwerpunkten`;
-  $('#w-areas').replaceChildren(...categories.flatMap((c) => [
-    Object.assign(document.createElement('dt'), { textContent: c.name }),
-    Object.assign(document.createElement('dd'), { textContent: `${ABOUT[c.id] ?? ''} ${c.games.length === 1 ? 'Eine Übung.' : `${c.games.length} Übungen.`}`.trim() }),
-  ]));
+  $('#w-count').textContent = `${total} Übungen in ${categories.length} Schwerpunkten.`;
 
   logo?.then?.((src) => { if (src) { $('.w-logo').src = src; $('.w-logo').hidden = false; } });
 
