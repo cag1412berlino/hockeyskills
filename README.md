@@ -521,6 +521,6 @@ Die Tests prüfen die Rechenkerne (Kalibrierung, Ballerkennung, Profile und Abze
 - Mit echter Hardware ist die Erkennung noch nicht erprobt. Farbiges Beamerlicht auf dem Ball kann dessen Farbe verfälschen; siehe „Wenn der Ball nicht zuverlässig erkannt wird“.
 - Die Anzeige läuft dem Ball um die Verzögerung von Kamera und Beamer hinterher (geschätzt etwa eine Zehntelsekunde). Bei schnellen Bewegungen sitzt der Ring deshalb etwas hinter dem Ball.
 - Punkte, Sterne-Schwellen und Geschwindigkeiten beruhen auf simulierten Spielern und sind noch nicht mit Kindern erprobt.
-- Sprachansagen kommen nur als Aufnahmen aus assets/stimme/ (ElevenLabs, Stimme „Roger“). Namen und Zahlen werden nicht gesprochen, nur angezeigt.
+- Sprachansagen kommen nur als Aufnahmen aus assets/stimme/ (ElevenLabs, deutsche Stimme). Namen und Zahlen werden nicht gesprochen, nur angezeigt.
 - Verzerrungen von Weitwinkel-Objektiven werden nicht korrigiert. Die Einrichtung zeigt nach der automatischen Kalibrierung die gemessene Abweichung an.
 - Steht der Beamer schräg, ist das Bild auf dem Boden ein Trapez. Die Ballposition stimmt trotzdem; für ein gerades Bild die Trapezkorrektur des Beamers nutzen.
