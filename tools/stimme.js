@@ -30,7 +30,7 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const VOICE = {
-  id: process.env.ELEVENLABS_VOICE_ID || 'UWIS1FSyElVr3TaO2JYD', // deutsche Stimme aus der Voice Library
+  id: process.env.ELEVENLABS_VOICE_ID || 'CwhRBWXzGAHq8TQ4Fs17', // Roger (Standardstimme, im kostenlosen Tarif nutzbar)
   model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
@@ -227,8 +227,8 @@ for (const [i, text] of missing.entries()) {
   } catch (e) {
     failed++;
     console.error(`Fehler bei "${text}": ${e.message}`);
-    // Schlüssel falsch, Guthaben leer, Stimme oder Modell unbekannt: nicht weiter versuchen
-    if (/ElevenLabs (401|403|404)|model/i.test(e.message)) break;
+    // Schlüssel falsch, Tarif oder Guthaben reicht nicht, Stimme oder Modell unbekannt: nicht weiter versuchen
+    if (/ElevenLabs (401|402|403|404)|model/i.test(e.message)) break;
   }
 }
 
