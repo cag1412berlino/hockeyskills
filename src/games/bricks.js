@@ -11,7 +11,8 @@ import { Fx } from './common.js';
 const LEVELS = {
   //   Tempo der Kugel, Brettbreite, wie schnell die Klötze sinken, Startreihen,
   //   Aufwärmen: Anfangstempo (Anteil) und Sekunden, bis das volle Tempo erreicht ist
-  1: { speed: 400, pad: 340, sink: 8, rows: 2, hard: 0, golden: 0.05, warm: 0.45, warmFor: 30 },
+  //   Leicht bleibt immer gleich langsam (steady) und zeigt, wo die Kugel landet (aim)
+  1: { speed: 400, pad: 340, sink: 8, rows: 2, hard: 0, golden: 0.05, warm: 0.5, warmFor: 1, steady: true, aim: true },
   2: { speed: 540, pad: 240, sink: 12, rows: 3, hard: 0.18, golden: 0.07, warm: 0.6, warmFor: 20 },
   3: { speed: 660, pad: 190, sink: 16, rows: 3, hard: 0.3, golden: 0.08, warm: 0.75, warmFor: 12 },
 };
@@ -65,7 +66,8 @@ class Bricks {
 
   /** Aufwärmen: Die Kugel startet langsam und wird erst nach und nach schneller. */
   get warm() {
-    const { warm, warmFor } = this.p;
+    const { warm, warmFor, steady } = this.p;
+    if (steady) return warm;
     const k = Math.min(1, this.warmT / warmFor);
     return warm + (1 - warm) * k * k * (3 - 2 * k);
   }
@@ -94,7 +96,8 @@ class Bricks {
     if (ball.visible) pad.x += (Math.max(pad.w / 2 + 10, Math.min(field.w - pad.w / 2 - 10, ball.x)) - pad.x) * Math.min(1, 18 * dt);
 
     // Klötze sinken, oben kommt Nachschub
-    const sink = p.sink * env.ramp * this.warm * dt;
+    const ramp = p.steady ? 1 : env.ramp; // Leicht wird nicht schneller
+    const sink = p.sink * ramp * this.warm * dt;
     for (const b of this.bricks) b.y += sink;
     // Nachschub: sobald über der obersten Reihe Platz für eine weitere ist (nie höher als die Oberkante)
     const top = this.bricks.reduce((m, b) => Math.min(m, b.y), Infinity);
@@ -115,7 +118,7 @@ class Bricks {
       return;
     }
     // In kleinen Schritten bewegen, damit die Kugel durch nichts hindurchfliegt
-    const speed = p.speed * env.ramp * this.warm * (this.fire > 0 ? 1.15 : 1);
+    const speed = p.speed * ramp * this.warm * (this.fire > 0 ? 1.15 : 1);
     let left = speed * dt;
     while (left > 0) {
       const step = Math.min(left, 10);
@@ -153,6 +156,69 @@ class Bricks {
     }
     // nie ganz flach fliegen (sonst dauert es ewig, bis die Kugel wieder unten ist)
     if (Math.abs(k.vy) < 0.28) { k.vy = 0.28 * Math.sign(k.vy || 1); const n = Math.hypot(k.vx, k.vy); k.vx /= n; k.vy /= n; }
+  }
+
+  /**
+   * Wo die Kugel unten ankommt: Weg mit Abprallern an Wänden und Klötzen bis zur Höhe des Bretts.
+   * Liefert die Eckpunkte des Wegs (der letzte ist der Landepunkt) oder null.
+   */
+  path() {
+    const { field } = this.env;
+    const k = { ...this.puck };
+    const pts = [{ x: k.x, y: k.y }];
+    for (let i = 0; i < 600; i++) {
+      k.x += k.vx * 10; k.y += k.vy * 10;
+      let turned = false;
+      if (k.x < R) { k.x = R; k.vx = Math.abs(k.vx); turned = true; }
+      if (k.x > field.w - R) { k.x = field.w - R; k.vx = -Math.abs(k.vx); turned = true; }
+      if (k.y < TOP - 20 + R) { k.y = TOP - 20 + R; k.vy = Math.abs(k.vy); turned = true; }
+      if (this.fire <= 0) {
+        for (const b of this.bricks) {
+          const nx = Math.max(b.x, Math.min(b.x + b.w, k.x)), ny = Math.max(b.y, Math.min(b.y + b.h, k.y));
+          const dx = k.x - nx, dy = k.y - ny;
+          if (dx * dx + dy * dy > R * R) continue;
+          if (Math.abs(dx) > Math.abs(dy)) k.vx = Math.sign(dx || k.vx) * Math.abs(k.vx);
+          else k.vy = Math.sign(dy || -k.vy) * Math.abs(k.vy);
+          turned = true;
+          break;
+        }
+      }
+      if (turned) pts.push({ x: k.x, y: k.y });
+      if (k.vy > 0 && k.y + R >= this.padY) { pts.push({ x: k.x, y: this.padY - R }); return pts; }
+    }
+    return null;
+  }
+
+  /** Leicht: gestrichelte Linie von der Kugel bis dorthin, wo sie landet, und eine Markierung am Brett. */
+  drawAim(ctx) {
+    const pts = this.path();
+    if (!pts) return;
+    const end = pts[pts.length - 1];
+    ctx.save();
+    ctx.setLineDash([14, 12]);
+    ctx.lineDashOffset = -this.time * 40;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath();
+    pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Landepunkt: Ring über dem Brett und ein Pfeil nach unten
+    const pulse = 1 + 0.12 * Math.sin(this.time * 8);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(end.x, this.padY - R, R * 1.5 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(end.x - 16, this.padY + 40);
+    ctx.lineTo(end.x + 16, this.padY + 40);
+    ctx.lineTo(end.x, this.padY + 62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   /** Die Kugel trifft einen Klotz. */
@@ -204,6 +270,7 @@ class Bricks {
     ctx.roundRect(pad.x - pad.w / 2, this.padY, pad.w, 26, 13);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
+    if (this.p.aim) this.drawAim(ctx);
     // Kugel, als Feuerkugel mit Schweif
     const k = this.puck;
     if (this.fire > 0) {
@@ -237,8 +304,8 @@ export default {
   kpiGoal: [25, 35, 45],
   duration: 60,
   lives: 3,
-  scale: 0.5,
-  medals: [[160, 460, 640], [220, 490, 880], [280, 540, 860]],
+  scale: 0.55,
+  medals: [[30, 50, 100], [220, 560, 900], [310, 650, 1010]],
   icon(ctx, r) {
     // drei Klötze oben, Kugel, Brett unten
     ctx.strokeStyle = '#fff';
