@@ -367,7 +367,8 @@ export const THEMES = {
     paint(ctx, f) {
       ctx.fillStyle = 'hsl(224 70% 6%)';
       ctx.fillRect(0, 0, f.w, f.h);
-      watermark(ctx, f, 0.2);
+      pitch(ctx, f, 'rgba(255,255,255,0.11)');
+      watermark(ctx, f, 0.16, 0.3);
     },
     mark: noMark,
     drawMark() {},
@@ -382,7 +383,7 @@ export function setClubLogo(img) {
   clubLogo = img;
   greyLogo = null;
 }
-function watermark(ctx, f, alpha) {
+function watermark(ctx, f, alpha, size = 0.84) {
   if (!clubLogo?.complete || !clubLogo.naturalWidth) return;
   if (!greyLogo) {
     // einmal in Grau umrechnen und merken
@@ -394,10 +395,61 @@ function watermark(ctx, f, alpha) {
     g.filter = 'grayscale(1)';
     g.drawImage(clubLogo, 0, 0, greyLogo.width, greyLogo.height);
   }
-  const h = f.h * 0.84, w = (h * greyLogo.width) / greyLogo.height;
+  const h = f.h * size, w = (h * greyLogo.width) / greyLogo.height;
   ctx.globalAlpha = alpha;
   ctx.drawImage(greyLogo, f.w / 2 - w / 2, f.h / 2 - h / 2, w, h);
   ctx.globalAlpha = 1;
+}
+
+/**
+ * Linien wie auf einem Hockeyplatz, ganz zart: Mittellinie, Viertellinien, an beiden Enden der
+ * Schusskreis mit gestricheltem Außenkreis und dem Tor, in der Mitte Anstoßpunkt und Logo.
+ * Nur dünne helle Linien, damit der Boden dunkel und ruhig bleibt.
+ */
+function pitch(ctx, f, color) {
+  const { w, h } = f;
+  const lw = Math.max(3, h * 0.006);
+  const m = h * 0.04;                 // Abstand der Außenlinie zum Rand
+  const D = h * 0.3;                  // Radius des Schusskreises
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.roundRect(m, m, w - 2 * m, h - 2 * m, h * 0.03);
+  ctx.moveTo(w / 2, m);
+  ctx.lineTo(w / 2, h - m);
+  ctx.stroke();
+  // Viertellinien (23-Meter-Linien) gestrichelt
+  ctx.setLineDash([lw * 4, lw * 4]);
+  ctx.beginPath();
+  for (const x of [w * 0.25, w * 0.75]) { ctx.moveTo(x, m); ctx.lineTo(x, h - m); }
+  ctx.stroke();
+  for (const side of [-1, 1]) {
+    const gx = side < 0 ? m : w - m;
+    const a0 = side < 0 ? -Math.PI / 2 : Math.PI / 2, a1 = side < 0 ? Math.PI / 2 : Math.PI * 1.5;
+    // Außenkreis gestrichelt, Schusskreis durchgezogen
+    ctx.setLineDash([lw * 3, lw * 3]);
+    ctx.beginPath();
+    ctx.arc(gx, h / 2, D * 1.33, a0, a1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(gx, h / 2, D, a0, a1);
+    ctx.stroke();
+    // Tor und Siebenmeterpunkt
+    ctx.lineWidth = lw * 2;
+    ctx.beginPath();
+    ctx.moveTo(gx, h / 2 - h * 0.06);
+    ctx.lineTo(gx, h / 2 + h * 0.06);
+    ctx.stroke();
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.arc(gx - side * D * 0.5, h / 2, lw * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 // Das Vereinsdesign hinterlässt keine Spur hinter dem Ball (ruhiger Boden).
@@ -415,7 +467,8 @@ export const LIGHT_WORLD = {
   paint(ctx, f) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, f.w, f.h);
-    watermark(ctx, f, 0.12);
+    pitch(ctx, f, 'rgba(30,60,130,0.13)');
+    watermark(ctx, f, 0.1, 0.3);
   },
   mark: noMark,
   drawMark() {},
