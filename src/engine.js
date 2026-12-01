@@ -475,7 +475,8 @@ export class Engine {
         ctx.fillRect(0, 0, f.w, f.h);
         this.fade = Math.max(0, this.fade - dt * 12);
       }
-      const note = this.note?.();
+      // Bildschirme mit eigener Fußzeile (Profil, Sammlung, Bestenliste) blenden den Hinweis aus
+      const note = this.scene?.hideNote ? null : this.note?.();
       if (note) {
         // dauerhafter Hinweis am unteren Feldrand (z. B. Übungsmodus)
         ctx.font = `500 22px ${theme.family}`;

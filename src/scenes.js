@@ -436,6 +436,7 @@ export class ResultScene extends ButtonScene {
  * Liegt der Ball auf einem Abzeichen, steht unten, wie man es bekommt (und wird vorgelesen).
  */
 export class ProfileScene extends ButtonScene {
+  hideNote = true; // unten steht eine eigene Infozeile
   plain = true; // viele kleine Teile: einfarbiger Grund ohne Logo
 
   layout() {

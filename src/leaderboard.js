@@ -17,6 +17,7 @@ const BOARDS = [
  * meiste Spiele insgesamt, meiste Punkte und die Rekordhalter je Übung.
  */
 export class LeaderboardScene extends ButtonScene {
+  hideNote = true; // unten steht eine eigene Infozeile
   plain = true;
 
   layout() {

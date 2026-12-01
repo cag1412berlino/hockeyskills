@@ -30,6 +30,7 @@ function itemIcon(item, owned) {
 }
 
 export class CollectionScene extends ButtonScene {
+  hideNote = true; // unten steht eine eigene Infozeile
   plain = true;
 
   layout() {
