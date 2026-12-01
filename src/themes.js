@@ -402,53 +402,66 @@ function watermark(ctx, f, alpha, size = 0.84) {
 }
 
 /**
- * Linien wie auf einem Hockeyplatz, ganz zart: Mittellinie, Viertellinien, an beiden Enden der
- * Schusskreis mit gestricheltem Außenkreis und dem Tor, in der Mitte Anstoßpunkt und Logo.
+ * Linien wie auf einem Hockeyplatz (91,4 × 55 m), ganz zart und maßstabsgetreu zur Feldhöhe:
+ * Außenlinie, Mittellinie, 23-Meter-Linien; an beiden Enden der Schusskreis – zwei Viertelkreise
+ * (14,63 m) um die Torpfosten, verbunden durch eine Gerade vor dem Tor (3,66 m) –, der gestrichelte
+ * 5-Meter-Kreis darum, das Tor und der Siebenmeterpunkt (6,475 m). In der Mitte das kleine Logo.
  * Nur dünne helle Linien, damit der Boden dunkel und ruhig bleibt.
  */
 function pitch(ctx, f, color) {
   const { w, h } = f;
   const lw = Math.max(3, h * 0.006);
-  const m = h * 0.04;                 // Abstand der Außenlinie zum Rand
-  const D = h * 0.3;                  // Radius des Schusskreises
+  const m = h * 0.04;                  // Abstand der Außenlinie zum Rand
+  const meter = (h - 2 * m) / 55;      // ein Meter in Feldeinheiten (Platzbreite 55 m = Feldhöhe)
+  const goal = 3.66 * meter, D = 14.63 * meter, outer = D + 5 * meter, spot = 6.475 * meter;
+  const cy = h / 2;
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = lw;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.roundRect(m, m, w - 2 * m, h - 2 * m, h * 0.03);
+  ctx.rect(m, m, w - 2 * m, h - 2 * m);
   ctx.moveTo(w / 2, m);
   ctx.lineTo(w / 2, h - m);
   ctx.stroke();
-  // Viertellinien (23-Meter-Linien) gestrichelt
-  ctx.setLineDash([lw * 4, lw * 4]);
+  // 23-Meter-Linien (bei einem breiteren oder schmaleren Feld: ein Viertel der Länge)
   ctx.beginPath();
-  for (const x of [w * 0.25, w * 0.75]) { ctx.moveTo(x, m); ctx.lineTo(x, h - m); }
+  for (const x of [m + (w - 2 * m) * 0.25, w - m - (w - 2 * m) * 0.25]) { ctx.moveTo(x, m); ctx.lineTo(x, h - m); }
   ctx.stroke();
-  for (const side of [-1, 1]) {
-    const gx = side < 0 ? m : w - m;
-    const a0 = side < 0 ? -Math.PI / 2 : Math.PI / 2, a1 = side < 0 ? Math.PI / 2 : Math.PI * 1.5;
-    // Außenkreis gestrichelt, Schusskreis durchgezogen
-    ctx.setLineDash([lw * 3, lw * 3]);
+  // Schusskreis: Viertelkreis um den oberen Pfosten, Gerade, Viertelkreis um den unteren Pfosten
+  const dee = (r) => {
     ctx.beginPath();
-    ctx.arc(gx, h / 2, D * 1.33, a0, a1);
+    ctx.arc(0, cy - goal / 2, r, -Math.PI / 2, 0);
+    ctx.lineTo(r, cy + goal / 2);
+    ctx.arc(0, cy + goal / 2, r, 0, Math.PI / 2);
+  };
+  for (const side of [-1, 1]) {
+    ctx.save();
+    // linkes Ende so, wie es ist; rechtes Ende gespiegelt
+    if (side < 0) ctx.translate(m, 0); else { ctx.translate(w - m, 0); ctx.scale(-1, 1); }
+    dee(D);
+    ctx.stroke();
+    ctx.setLineDash([lw * 3, lw * 3]);
+    dee(outer);
     ctx.stroke();
     ctx.setLineDash([]);
+    // Tor (etwas kräftiger) und Siebenmeterpunkt
+    ctx.lineWidth = lw * 2.2;
     ctx.beginPath();
-    ctx.arc(gx, h / 2, D, a0, a1);
-    ctx.stroke();
-    // Tor und Siebenmeterpunkt
-    ctx.lineWidth = lw * 2;
-    ctx.beginPath();
-    ctx.moveTo(gx, h / 2 - h * 0.06);
-    ctx.lineTo(gx, h / 2 + h * 0.06);
+    ctx.moveTo(0, cy - goal / 2);
+    ctx.lineTo(0, cy + goal / 2);
     ctx.stroke();
     ctx.lineWidth = lw;
     ctx.beginPath();
-    ctx.arc(gx - side * D * 0.5, h / 2, lw * 1.2, 0, Math.PI * 2);
+    ctx.arc(spot, cy, lw * 1.3, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
+  // Anstoßpunkt
+  ctx.beginPath();
+  ctx.arc(w / 2, cy, lw * 1.3, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 

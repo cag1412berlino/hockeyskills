@@ -22,6 +22,36 @@ const GAP = 10;
 const R = 20;           // Radius der Kugel
 const FIRE_SECONDS = 4;
 const INK = '#1b2140';
+const STEP = 2;         // feste Schrittweite der Kugel (Feldeinheiten)
+
+/**
+ * Ein Schritt der Kugel mit Abprallern an Wänden und Klötzen – gemeinsam für Spiel und Ziellinie.
+ * Liefert die berührten Klötze (die Feuerkugel schlägt durch alle durch). skip = Klötze, die nicht mehr da sind.
+ */
+function stepPuck(k, field, bricks, fire, skip = null) {
+  k.x += k.vx * STEP; k.y += k.vy * STEP;
+  let turned = false;
+  if (k.x < R) { k.x = R; k.vx = Math.abs(k.vx); turned = true; }
+  if (k.x > field.w - R) { k.x = field.w - R; k.vx = -Math.abs(k.vx); turned = true; }
+  if (k.y < TOP - 20 + R) { k.y = TOP - 20 + R; k.vy = Math.abs(k.vy); turned = true; }
+  const hits = [];
+  for (const b of bricks) {
+    if (skip?.has(b)) continue;
+    const nx = Math.max(b.x, Math.min(b.x + b.w, k.x)), ny = Math.max(b.y, Math.min(b.y + b.h, k.y));
+    const dx = k.x - nx, dy = k.y - ny;
+    if (dx * dx + dy * dy > R * R) continue;
+    hits.push(b);
+    if (fire) continue;
+    // abprallen: an der Seite, an der die Kugel am wenigsten tief steckt
+    if (Math.abs(dx) > Math.abs(dy)) k.vx = Math.sign(dx || k.vx) * Math.abs(k.vx);
+    else k.vy = Math.sign(dy || -k.vy) * Math.abs(k.vy);
+    turned = true;
+    break;
+  }
+  // nie ganz flach fliegen (sonst dauert es ewig, bis die Kugel wieder unten ist)
+  if (turned && Math.abs(k.vy) < 0.28) { k.vy = 0.28 * Math.sign(k.vy || 1); const n = Math.hypot(k.vx, k.vy); k.vx /= n; k.vy /= n; }
+  return hits;
+}
 
 class Bricks {
   constructor(env) {
@@ -118,17 +148,13 @@ class Bricks {
       k.x = pad.x; k.y = this.padY - R - 4;
       return;
     }
-    // In kleinen Schritten bewegen, damit die Kugel durch nichts hindurchfliegt
+    // In festen kleinen Schritten bewegen: so fliegt die Kugel durch nichts hindurch, und die
+    // Vorhersage (Ziellinie) rechnet exakt dieselben Schritte wie das Spiel.
     const speed = p.speed * ramp * this.warm * (this.fire > 0 ? 1.15 : 1);
-    let left = speed * dt;
-    while (left > 0) {
-      const step = Math.min(left, 10);
-      left -= step;
-      k.x += k.vx * step; k.y += k.vy * step;
-      // Wände
-      if (k.x < R) { k.x = R; k.vx = Math.abs(k.vx); }
-      if (k.x > field.w - R) { k.x = field.w - R; k.vx = -Math.abs(k.vx); }
-      if (k.y < TOP - 20 + R) { k.y = TOP - 20 + R; k.vy = Math.abs(k.vy); }
+    this.carry = (this.carry || 0) + speed * dt;
+    while (this.carry >= STEP) {
+      this.carry -= STEP;
+      const hits = stepPuck(k, field, this.bricks, this.fire > 0);
       // Brett: Je weiter außen die Kugel aufkommt, desto schräger fliegt sie weg
       if (k.vy > 0 && k.y + R >= this.padY && k.y + R <= this.padY + 34 && Math.abs(k.x - pad.x) <= pad.w / 2 + R * 0.6) {
         const off = Math.max(-1, Math.min(1, (k.x - pad.x) / (pad.w / 2)));
@@ -138,25 +164,13 @@ class Bricks {
         env.sound.tick?.();
         fx.ring(k.x, this.padY, '#ffffff', 70);
       }
-      // Klötze
-      for (const b of this.bricks) {
-        const nx = Math.max(b.x, Math.min(b.x + b.w, k.x)), ny = Math.max(b.y, Math.min(b.y + b.h, k.y));
-        const dx = k.x - nx, dy = k.y - ny;
-        if (dx * dx + dy * dy > R * R) continue;
-        if (this.fire <= 0) {
-          // abprallen: an der Seite, an der die Kugel am wenigsten tief steckt
-          if (Math.abs(dx) > Math.abs(dy)) k.vx = Math.sign(dx || k.vx) * Math.abs(k.vx);
-          else k.vy = Math.sign(dy || -k.vy) * Math.abs(k.vy);
-        }
-        this.strike(b);
-        if (this.fire <= 0) break;
+      if (hits.length) {
+        for (const h of hits) this.strike(h);
+        this.bricks = this.bricks.filter((q) => q.hp > 0);
       }
-      this.bricks = this.bricks.filter((b) => b.hp > 0);
       // unten heraus
-      if (k.y - R > field.h + 20) { this.lose('Daneben!'); this.serve(); return; }
+      if (k.y - R > field.h + 20) { this.carry = 0; this.lose('Daneben!'); this.serve(); return; }
     }
-    // nie ganz flach fliegen (sonst dauert es ewig, bis die Kugel wieder unten ist)
-    if (Math.abs(k.vy) < 0.28) { k.vy = 0.28 * Math.sign(k.vy || 1); const n = Math.hypot(k.vx, k.vy); k.vx /= n; k.vy /= n; }
   }
 
   /**
@@ -166,25 +180,14 @@ class Bricks {
   path() {
     const { field } = this.env;
     const k = { ...this.puck };
+    const fire = this.fire > 0;
+    const gone = new Set(); // Klötze, die bei diesem Treffer zerbrechen würden
     const pts = [{ x: k.x, y: k.y }];
-    for (let i = 0; i < 600; i++) {
-      k.x += k.vx * 10; k.y += k.vy * 10;
-      let turned = false;
-      if (k.x < R) { k.x = R; k.vx = Math.abs(k.vx); turned = true; }
-      if (k.x > field.w - R) { k.x = field.w - R; k.vx = -Math.abs(k.vx); turned = true; }
-      if (k.y < TOP - 20 + R) { k.y = TOP - 20 + R; k.vy = Math.abs(k.vy); turned = true; }
-      if (this.fire <= 0) {
-        for (const b of this.bricks) {
-          const nx = Math.max(b.x, Math.min(b.x + b.w, k.x)), ny = Math.max(b.y, Math.min(b.y + b.h, k.y));
-          const dx = k.x - nx, dy = k.y - ny;
-          if (dx * dx + dy * dy > R * R) continue;
-          if (Math.abs(dx) > Math.abs(dy)) k.vx = Math.sign(dx || k.vx) * Math.abs(k.vx);
-          else k.vy = Math.sign(dy || -k.vy) * Math.abs(k.vy);
-          turned = true;
-          break;
-        }
-      }
-      if (turned) pts.push({ x: k.x, y: k.y });
+    for (let i = 0; i < 5000; i++) {
+      const vx = k.vx, vy = k.vy;
+      const hits = stepPuck(k, field, this.bricks, fire, gone);
+      for (const h of hits) if (h.hp <= (fire ? 2 : 1)) gone.add(h);
+      if (k.vx !== vx || k.vy !== vy) pts.push({ x: k.x, y: k.y });
       if (k.vy > 0 && k.y + R >= this.padY) { pts.push({ x: k.x, y: this.padY - R }); return pts; }
     }
     return null;
