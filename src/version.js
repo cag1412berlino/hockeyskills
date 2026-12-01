@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 158, time: '2026-12-01 22:35', text: 'Spielplan Hallensaison eingetragen; Leitspruch nur noch nach jeder zehnten Übung' },
   { v: 157, time: '2026-12-01 22:09', text: 'Einladungen zu den Spielen der ersten Herren und Damen (data/spiele.csv); Leitspruch „Von Anfang bis Ende: Legende!“' },
   { v: 156, time: '2026-12-01 22:07', text: 'Ziellinie rechnet exakt wie das Spiel; Platzlinien maßstabsgetreu (Schusskreis aus zwei Viertelkreisen)' },
   { v: 155, time: '2026-12-01 21:57', text: 'Klötze: ruhige Ziellinie, Klötze mit Gesichtern, gestreiftes Brett, Kugel mit Lächeln' },

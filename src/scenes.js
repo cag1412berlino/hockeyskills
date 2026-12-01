@@ -337,6 +337,14 @@ export function rewardLines(rewards, profile) {
   return lines;
 }
 
+/** Zählt gespielte Übungen; alle zehn ist der Leitspruch dran. */
+export function mottoDue(app, rounds) {
+  app.mottoCount = (app.mottoCount || 0) + rounds;
+  if (app.mottoCount < 10) return false;
+  app.mottoCount = 0;
+  return true;
+}
+
 /** Ergebnis einer einzelnen Übung. r = { game, level, score, best, record, stars, rewards } */
 export class ResultScene extends ButtonScene {
   constructor(app, r) {
@@ -370,8 +378,8 @@ export class ResultScene extends ButtonScene {
     const invite = pickInvitation(app.matches ?? []);
     if (invite) { said.push(invite.say); this.goals = [invite.show, ...this.goals].slice(0, 3); }
     else if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
-    // und manchmal ganz zum Schluss der Leitspruch
-    if (!invite && Math.random() < 0.3) said.push(cheer('motto'));
+    // nach jeder zehnten Übung ganz zum Schluss der Leitspruch
+    if (mottoDue(app, 1)) said.push(cheer('motto'));
     app.voice.say(said.filter(Boolean).join(' '));
   }
   layout() {

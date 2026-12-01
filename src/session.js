@@ -3,7 +3,7 @@ import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, Con
 import { coachFigure } from './coachfigure.js';
 import { ButtonScene } from './scenebase.js';
 import { SESSIONS } from './games/index.js';
-import { initial, rewardLines } from './scenes.js';
+import { initial, rewardLines, mottoDue } from './scenes.js';
 import { jersey } from './scenebase.js';
 import { ageOf } from './profile.js';
 import { cheer } from './cheers.js';
@@ -184,7 +184,7 @@ export class SessionResultScene extends ButtonScene {
     this.stars = session.results.reduce((sum, r) => sum + r.stars, 0);
     this.lines = rewardLines({ xp: session.results.reduce((sum, r) => sum + (r.rewards?.xp ?? 0), 0), badges, rankUp: session.results.some((r) => r.rewards?.rankUp) }, app.profile);
     this.party = new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']);
-    app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}${Math.random() < 0.5 ? ` ${cheer('motto')}` : ''}`);
+    app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}${mottoDue(app, session.results.length) ? ` ${cheer('motto')}` : ''}`);
   }
   layout() {
     const { w } = this.field;
