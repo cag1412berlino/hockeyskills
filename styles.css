@@ -446,13 +446,10 @@ button.big:active { transform: scale(0.96); }
 }
 @media (prefers-reduced-motion: reduce) { .w-needs li:hover .w-patch svg { transform: none; } }
 .w-guide-band { padding-top: 0; }
-/* Bild-Anleitung: zwei Bilder nebeneinander, darunter Nummer, Titel und der Schritt in den Worten der App */
-.w-guide { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; margin: 32px 0 0; padding: 0; }
+/* Bild-Anleitung: zwei Bilder nebeneinander; Nummer, Titel und Text stehen in den Bildern selbst */
+.w-guide { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 32px 0 0; padding: 0; }
 .w-guide img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
-.w-guide h3 { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; font: 600 22px/1.25 "Fredoka", system-ui, sans-serif; color: #fff; }
-.w-guide h3 span { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--royal); border: 3px solid #fff; font-size: 18px; }
-.w-guide p { margin: 0; max-width: 56ch; font-size: 16px; line-height: 1.5; color: var(--text-2); }
-@media (max-width: 760px) { .w-guide { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 760px) { .w-guide { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .w-note { margin: 18px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--text-2); }
 .w-foot { padding: 28px 0 36px; }
 .w-foot .w-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
