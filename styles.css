@@ -350,11 +350,11 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
 /* ---------- Begrüßungsseite vor der App ---------- */
 #welcome { position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--bg); color: var(--text); scrollbar-color: rgba(130, 170, 255, 0.35) transparent; }
 .w-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-.w-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.w-logo { height: 48px; width: auto; }
-.w-club { margin: 0; flex: 1; font: 600 22px/1.2 "Fredoka", system-ui, sans-serif; color: #fff; }
-.w-hero { background: linear-gradient(rgba(4, 9, 26, 0.72), rgba(4, 9, 26, 0.82)), url("assets/platz.webp") center / cover no-repeat; padding: clamp(56px, 12vh, 128px) 0; }
-.w-hero h1 { margin: 0 0 16px; font: 600 clamp(44px, 9vw, 92px)/1 "Fredoka", system-ui, sans-serif; letter-spacing: -0.01em; color: #fff; }
+.w-brand { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); margin-bottom: 28px; }
+.w-logo { height: clamp(96px, 17vw, 200px); width: auto; flex: none; }
+.w-club { margin: 0 0 6px; font: 600 clamp(20px, 2.6vw, 34px)/1.2 "Fredoka", system-ui, sans-serif; color: #fff; }
+.w-hero { background: linear-gradient(rgba(4, 9, 26, 0.72), rgba(4, 9, 26, 0.82)), url("assets/platz.webp") center / cover no-repeat; padding: clamp(48px, 10vh, 112px) 0; }
+.w-hero h1 { margin: 0; font: 600 clamp(44px, 9vw, 92px)/1 "Fredoka", system-ui, sans-serif; letter-spacing: -0.01em; color: #fff; }
 .w-lead { margin: 0; max-width: 62ch; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.5; color: #fff; }
 .w-hero .actions { margin-top: 32px; gap: 14px 22px; }
 .w-link { color: #fff; font-size: 17px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
@@ -395,9 +395,6 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
 }
 @media (max-width: 560px) {
   .w-inner { padding: 0 16px; }
-  .w-top { padding: 10px 16px; gap: 10px; }
-  .w-logo { height: 38px; }
-  .w-club { font-size: 18px; }
   .w-areas { grid-template-columns: minmax(0, 1fr); }
   .w-areas dt { padding: 14px 0 0; border-bottom: 0; }
   .w-areas dd { padding-top: 4px; }
