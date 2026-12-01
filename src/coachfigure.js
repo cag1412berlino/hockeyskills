@@ -56,7 +56,8 @@ export function guardPixels(data, hueSafe = safeHue) {
 }
 
 /** Wie lange der Mund bei einem Satz in Bewegung bleibt (Sekunden). */
-export const talkTime = (str) => Math.max(0.9, Math.min(6, 0.35 + String(str ?? '').length * 0.062));
+// kurz: Der Mund bewegt sich höchstens gut zwei Sekunden, dann ist der Trainer wieder ruhig
+export const talkTime = (str) => Math.max(0.9, Math.min(2.2, 0.35 + String(str ?? '').length * 0.062));
 
 export class CoachFigure {
   constructor() {
@@ -152,6 +153,12 @@ export class CoachFigure {
     this.setPose(pose);
     this.gesture = pose === 'neutral' ? null : { until: t + hold };
     this.talkUntil = 0;
+  }
+
+  /** Zeigt einen neuen Satz in der Sprechblase, ohne dass der Trainer dazu den Mund bewegt. */
+  note(str) {
+    this.wake();
+    this.said = str;
   }
 
   /** Sagt str, aber nur wenn es etwas Neues ist (für Sätze, die in jedem Bild übergeben werden). */

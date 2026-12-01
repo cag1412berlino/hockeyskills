@@ -41,7 +41,7 @@ test('jeder Zuruf hat eine Geste, die es als Bild gibt', () => {
 test('Sprechdauer wächst mit dem Satz und bleibt in Grenzen', () => {
   assert.ok(talkTime('Stark!') < talkTime('Gib Gas, der Rekord ist noch drin!'));
   assert.equal(talkTime(''), 0.9);
-  assert.equal(talkTime('x'.repeat(500)), 6);
+  assert.equal(talkTime('x'.repeat(500)), 2.2);
 });
 
 test('Gesten: kehren nach der Haltezeit zur neutralen Pose zurück', () => {

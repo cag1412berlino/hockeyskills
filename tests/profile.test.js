@@ -95,7 +95,7 @@ test('Abzeichen: jedes hat eine Erklärung, zählbare zeigen den Fortschritt', (
   assert.deepEqual(of('r10'), [7, 10]);
   assert.deepEqual(of('stars25'), [14, 25]);
   assert.deepEqual(of('all'), [1, games.length]);
-  assert.deepEqual(of('cat_treffen'), [1, 4]);
+  assert.deepEqual(of('cat_treffen'), [1, 5]);
   assert.equal(of('mult4'), null);
   for (let i = 0; i < 300; i++) recordRound(p, round(), categories, '2026-01-10');
   assert.deepEqual(of('r10'), [10, 10], 'Fortschritt läuft nicht über das Ziel hinaus');

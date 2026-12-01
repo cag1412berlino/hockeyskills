@@ -27,6 +27,10 @@ function flee(ball, dangers, near, field, otherwise) {
 }
 
 export const goals = {
+  bricks(g, ball) {
+    // das Brett unter die Kugel schieben (leicht vorhalten, wohin sie fliegt)
+    return { x: g.puck.x + g.puck.vx * 60, y: g.padY + 40 };
+  },
   targets(g, ball) {
     if (g.stops.zones.length) return null; // nach dem Treffer kurz liegen lassen
     const t = g.targets.find((x) => x.kind === 'clock') ?? g.targets.filter((x) => x.kind !== 'bomb').sort((a, b) => dist(a, ball) - dist(b, ball))[0];

@@ -276,15 +276,34 @@ export class OffTrack {
     this.heat = 0;    // 0..1, wie stark der rote Rand leuchtet
     this.time = 0;
     this.lost = 0;    // Punkte, die das Draußensein bisher gekostet hat
+    this.trail = [];  // wo der Ball zuletzt in der Spur war (für Extras, die auf der Spur erscheinen sollen)
   }
 
   get active() { return this.out > this.grace; }
+
+  /**
+   * Eine Stelle in der Spur für ein Extra: dort, wo der Ball vor kurzem war (ein Stück zurück, damit man es
+   * nicht sofort einsammelt). Bei Spuren, die wandern, die letzte Stelle. null, wenn noch nichts bekannt ist.
+   */
+  spot(moving = false) {
+    if (!this.trail.length) return null;
+    const fresh = this.trail.filter((q) => this.time - q.t < 2.5);
+    if (moving || fresh.length < 6) return this.trail[this.trail.length - 1];
+    return fresh[Math.max(0, fresh.length - 7)];
+  }
 
   /** Kurzer roter Blitz, z. B. beim Anstoßen an eine Wand. */
   hit() { this.heat = 1; }
 
   update(dt, off, env, fx, ball) {
     this.time += dt;
+    if (!off && ball?.visible) {
+      const last = this.trail[this.trail.length - 1];
+      if (!last || Math.hypot(ball.x - last.x, ball.y - last.y) > 24) {
+        this.trail.push({ x: ball.x, y: ball.y, t: this.time });
+        if (this.trail.length > 40) this.trail.shift();
+      }
+    }
     if (!off || !ball?.visible) {
       this.out = 0;
       this.paid = 0;

@@ -325,12 +325,17 @@ export function clickButtons(buttons, x, y) {
 export function bubble(ctx, str, x, y, size = 30) {
   ctx.font = `600 ${size}px ${theme.family}`;
   const w = ctx.measureText(str).width + size * 1.4, h = size * 1.9;
+  // Blase und Spitze getrennt füllen: In einem gemeinsamen Pfad blieb dort, wo sie sich überlappen,
+  // ein dunkles Dreieck stehen.
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(x + 22, y + h / 2 - 6);
+  ctx.lineTo(x - 6, y + h / 2 + 18);
+  ctx.lineTo(x + 50, y + h / 2 - 6);
+  ctx.closePath();
+  ctx.fill();
   ctx.beginPath();
   ctx.roundRect(x, y - h / 2, w, h, h / 2);
-  ctx.moveTo(x + 22, y + h / 2 - 2);
-  ctx.lineTo(x - 6, y + h / 2 + 18);
-  ctx.lineTo(x + 50, y + h / 2 - 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.94)';
   ctx.fill();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';

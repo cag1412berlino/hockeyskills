@@ -3,6 +3,9 @@
 // einer ist groß und gemütlich. Fänger sind träge und können nicht eng wenden:
 // Mit schnellen Richtungswechseln lässt man sie ins Leere laufen.
 // Sterne bringen Punkte, die Schneeflocke friert alle Fänger kurz ein. Drei Leben.
+// Die Fänger haben Launen, damit keine Sekunde wie die andere ist: Sie zittern vor Wut und stürmen dann
+// los, schrumpfen (klein und flink) oder blähen sich auf (groß und träge), und wer einen Stern holt,
+// lässt alle kurz erschrocken zusammenzucken.
 import { BALL_RADIUS } from '../engine.js';
 import { villain, tone, text } from '../ui.js';
 import { Fx, randomSpot, drawCollectible, drawPickup, PICKUP_SECONDS } from './common.js';
@@ -33,7 +36,7 @@ class Chase {
     this.ice = null;
     this.iceIn = 10 + Math.random() * 5;
     this.fx = new Fx();
-    this.chasers = KINDS.slice(0, this.p.count).map((k) => ({ ...k, x: 0, y: 0, vx: 0, vy: 0 }));
+    this.chasers = KINDS.slice(0, this.p.count).map((k, i) => ({ ...k, base: k.r, x: 0, y: 0, vx: 0, vy: 0, mood: null, moodLeft: 0, nextMood: 4 + i * 2.5 + Math.random() * 3, size: 1, scare: 0 }));
     this.reset();
   }
 
@@ -44,6 +47,8 @@ class Chase {
     this.chasers.forEach((c, i) => {
       [c.x, c.y] = corners[i];
       c.vx = c.vy = 0;
+      c.mood = null; c.size = 1; c.r = c.base; c.scare = 0;
+      c.nextMood = 3 + i * 2 + Math.random() * 3;
     });
     this.safe = 1.8;
   }
@@ -82,9 +87,25 @@ class Chase {
 
     if (this.safe <= 0 && this.frozen <= 0) {
       for (const c of this.chasers) {
+        // Launen: alle paar Sekunden eine neue – zittern und losstürmen, schrumpfen oder aufblähen
+        c.scare = Math.max(0, c.scare - dt);
+        if (c.mood) {
+          c.moodLeft -= dt;
+          if (c.mood === 'shake' && c.moodLeft <= 0) { c.mood = 'dash'; c.moodLeft = 0.9; env.sound.blip?.(); }
+          else if (c.moodLeft <= 0) c.mood = null;
+        } else if ((c.nextMood -= dt) <= 0) {
+          c.mood = ['shake', 'small', 'big'][Math.floor(Math.random() * 3)];
+          c.moodLeft = c.mood === 'shake' ? 0.8 : 3.2;
+          c.nextMood = (7 - env.level) + Math.random() * 4;
+        }
+        const want = c.mood === 'small' ? 0.6 : c.mood === 'big' ? 1.35 : 1;
+        c.size += (want - c.size) * Math.min(1, 5 * dt);
+        c.r = c.base * c.size;
         const g = this.goal(c, ball);
         const d = Math.hypot(g.x - c.x, g.y - c.y) || 1;
-        const speed = p.speed * c.pace * env.ramp;
+        // zitternd steht er fast still, im Sturm ist er doppelt so schnell, klein flinker, groß träger, erschrocken langsam
+        const moodPace = c.mood === 'shake' ? 0.15 : c.mood === 'dash' ? 2.1 : c.mood === 'small' ? 1.3 : c.mood === 'big' ? 0.7 : 1;
+        const speed = p.speed * c.pace * env.ramp * moodPace * (c.scare > 0 ? 0.35 : 1);
         // Träge Lenkung: Die Geschwindigkeit dreht sich nur allmählich zum Ziel.
         c.vx += ((g.x - c.x) / d * speed - c.vx) * Math.min(1, 2.2 * dt);
         c.vy += ((g.y - c.y) / d * speed - c.vy) * Math.min(1, 2.2 * dt);
@@ -110,6 +131,8 @@ class Chase {
       env.sound.pop(env.mult);
       fx.text(this.star.x, this.star.y, `+${points}`, env.palette[1], 50 + env.mult * 8);
       fx.burst(this.star.x, this.star.y, env.palette[1], 16);
+      // die Fänger zucken erschrocken zusammen und werden kurz langsamer
+      for (const c of this.chasers) c.scare = 0.7;
       this.star = randomSpot(field, ball, 350);
     }
     if (this.ice && Math.hypot(this.ice.x - ball.x, this.ice.y - ball.y) < 46 + BALL_RADIUS) {
@@ -144,7 +167,21 @@ class Chase {
     for (const c of this.chasers) {
       // In der Schonzeit blinken die Fänger, eingefroren sind sie blass und stehen still.
       ctx.globalAlpha = this.safe > 0 ? 0.35 + 0.3 * Math.sin(this.time * 12) : this.frozen > 0 ? 0.45 : 1;
-      villain(ctx, c.face, c.x, c.y, c.r, this.frozen > 0 ? 0 : this.time * c.pace, this.look, Math.atan2(c.vy, c.vx));
+      // Zittern vor dem Sturm und beim Erschrecken; im Sturm zieht er eine Spur hinter sich her
+      const still = this.frozen > 0 || this.safe > 0;
+      const jit = still ? 0 : c.mood === 'shake' ? 7 : c.scare > 0 ? 4 : 0;
+      const jx = jit ? (Math.random() - 0.5) * 2 * jit : 0, jy = jit ? (Math.random() - 0.5) * 2 * jit : 0;
+      const squash = c.scare > 0 && !still ? 1 - 0.25 * (c.scare / 0.7) : 1;
+      if (c.mood === 'dash' && !still) {
+        const v = Math.hypot(c.vx, c.vy) || 1;
+        for (let k = 1; k <= 3; k++) {
+          ctx.globalAlpha = 0.28 - k * 0.07;
+          villain(ctx, c.face, c.x - (c.vx / v) * k * 34, c.y - (c.vy / v) * k * 34, c.r * (1 - k * 0.08), this.time * c.pace, this.look, Math.atan2(c.vy, c.vx));
+        }
+        ctx.globalAlpha = 1;
+      }
+      villain(ctx, c.face, c.x + jx, c.y + jy, c.r * squash, this.frozen > 0 ? 0 : this.time * c.pace * (c.mood === 'dash' ? 2 : 1), this.look, Math.atan2(c.vy, c.vx));
+      if (c.mood === 'shake' && !still) text(ctx, '!', c.x, c.y - c.r - 26, 54, '#fff', 'center', 0, 600);
       if (this.frozen > 0) {
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.r + 10, 0, Math.PI * 2);

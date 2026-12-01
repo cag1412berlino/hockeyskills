@@ -207,7 +207,8 @@ export class MenuScene extends ButtonScene {
     this.buttons.forEach((b) => b.draw(ctx));
     // Der Trainer schaut unten links über den Feldrand (unter den Aufnähern ist nur ein flacher Streifen frei)
     const [say, pose] = this.line();
-    coachFigure.sayOnce(say, pose);
+    // Er spricht nur den ersten Satz (die Begrüßung); die weiteren Zeilen wechseln still in der Sprechblase
+    if (!this.greeted) { coachFigure.sayOnce(say, pose); this.greeted = true; } else coachFigure.note(say);
     coachFigure.draw(ctx, 92, 1000, 420, { crop: 0.42 });
     bubble(ctx, say, 196, 910, 26);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
@@ -422,7 +423,7 @@ export class ResultScene extends ButtonScene {
       this.reacted = true;
     }
     const goal = this.goals.length && this.time > 2 ? this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length] : null;
-    if (goal) coachFigure.sayOnce(goal);
+    if (goal) { if (!this.spoke) { coachFigure.sayOnce(goal); this.spoke = true; } else coachFigure.note(goal); }
     coachFigure.draw(ctx, 205, 1000, 700, { crop: 0.56 });
     if (goal) bubble(ctx, goal, 410, 650, 24);
     super.draw(ctx);

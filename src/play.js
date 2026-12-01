@@ -307,7 +307,14 @@ export class PlayScene {
     if (kind === 'gold') this.show.coins(this.app.engine.field, 70);
     if (kind === 'lucky') {
       const f = this.app.engine.field;
-      this.lucky = { x: 120 + Math.random() * (f.w - 240), y: 260 + Math.random() * (f.h - 400), left: ev.seconds };
+      // Übungen mit Spur (Linie, Rennen, Draht, Zeichnen …): Das Logo erscheint in der Spur, nicht irgendwo im
+      // Feld – sonst müsste man für die Superpunkte die Spur verlassen und bekäme Abzüge.
+      const guard = this.instance?.guard;
+      const moving = ['run', 'rain', 'spotlight'].includes(this.game.id);
+      const on = guard?.spot?.(moving);
+      const b = this.app.engine.ball;
+      const here = guard && !on && b?.visible ? { x: b.x, y: b.y } : null; // noch keine Stelle bekannt: direkt am Ball
+      this.lucky = here ? { ...here, left: ev.seconds } : on ? { x: on.x, y: on.y, left: ev.seconds } : { x: 120 + Math.random() * (f.w - 240), y: 260 + Math.random() * (f.h - 400), left: ev.seconds };
     } else {
       this[kind] = ev.seconds;
     }
