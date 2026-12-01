@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 151, time: '2026-12-01 21:22', text: 'Monster liebevoller: Kulleraugen, Bäckchen, frecher Grinser statt bösem Blick' },
   { v: 150, time: '2026-12-01 21:05', text: 'Neue deutsche Stimme; Abzeichen, Aufgaben und Ziele vertont; mehr Anfeuern mit Blau-Weiss' },
   { v: 149, time: '2026-12-01 18:50', text: 'Versionsanzeige mit Uhrzeit und dieser Liste der Änderungen' },
   { v: 148, time: '2026-12-01 18:47', text: 'Ballkontakte werden gezählt: im Ergebnis und in der Statistik' },

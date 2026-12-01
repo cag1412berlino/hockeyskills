@@ -134,31 +134,9 @@ export function orb(ctx, x, y, r, color, look = null) {
   if (look) eyes(ctx, x, y + r * 0.05, r, look.x, look.y);
 }
 
-/** Gefahr sieht in allen Spielen gleich aus: ein weißgrauer Stachelball mit bösem Blick. */
+/** Gefahr sieht in allen Spielen gleich aus: ein weißgrauer Kugelfisch mit weichen Stacheln. */
 export function hazard(ctx, x, y, r, rot = 0, look = null) {
-  // feine, leicht geschwungene Stacheln
-  const n = 14;
-  ctx.beginPath();
-  for (let i = 0; i < n; i++) {
-    const a0 = rot + (i * Math.PI * 2) / n, a1 = rot + ((i + 0.5) * Math.PI * 2) / n, a2 = rot + ((i + 1) * Math.PI * 2) / n;
-    if (!i) ctx.moveTo(x + Math.cos(a0) * r * 0.74, y + Math.sin(a0) * r * 0.74);
-    ctx.lineTo(x + Math.cos(a1) * r, y + Math.sin(a1) * r);
-    ctx.lineTo(x + Math.cos(a2) * r * 0.74, y + Math.sin(a2) * r * 0.74);
-  }
-  ctx.closePath();
-  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r);
-  g.addColorStop(0, '#f6f7fc');
-  g.addColorStop(0.55, '#b9bccd');
-  g.addColorStop(1, '#6a6e86');
-  ctx.fillStyle = g;
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = r * 0.035;
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-  glow(ctx, '#fff', 16);
-  ctx.fill();
-  noGlow(ctx);
-  ctx.stroke();
-  eyes(ctx, x, y + r * 0.06, r * 0.78, look?.x ?? x, look?.y ?? y + 1, true);
+  VILLAIN_SHAPES.spike(ctx, x, y, r, rot / 2, look);
 }
 
 // ---------- Wesen und Sammelstücke der Themenwelten ----------
@@ -306,157 +284,291 @@ function worldCollectible(ctx, x, y, r, color, rot = 0) {
 }
 
 // ---------- Bösewichte ----------
-// Alle sind weißgrau mit bösem Blick: So erkennt man Gefahr in jedem Spiel sofort,
-// auch wenn die Gestalten verschieden sind.
+// Freche kleine Quatschmonster statt finsterer Gestalten: rund, mit großen Kulleraugen, roten Bäckchen
+// und einem schelmischen Grinsen. Sie bleiben weißgrau mit dunkler Kontur – so erkennt man in jedem
+// Spiel sofort: Dem weicht man aus. Die Gesichter werden immer in Originalfarben gemalt (auch im
+// weißen Modus), damit Augen nicht zum Negativ werden.
 
-/** Grauer Verlauf und heller Rand für den gerade angelegten Pfad. */
+const INK = '#1b2140';
+
+/** Weicher Grauverlauf mit dunkler Kontur für den gerade angelegten Pfad. */
 function villainSkin(ctx, x, y, r) {
-  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r * 1.05);
-  g.addColorStop(0, '#f6f7fc');
-  g.addColorStop(0.55, '#b9bccd');
-  g.addColorStop(1, '#6a6e86');
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.05, x, y, r * 1.1);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.6, '#d9dcea');
+  g.addColorStop(1, '#9ea3bd');
   ctx.fillStyle = g;
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(1.5, r * 0.035);
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-  glow(ctx, '#fff', 16);
+  ctx.lineCap = 'round';
+  glow(ctx, '#fff', 14);
   ctx.fill();
   noGlow(ctx);
+  ctx.lineWidth = Math.max(2, r * 0.07);
+  ctx.strokeStyle = INK;
   ctx.stroke();
 }
 
-/** Ein einzelnes großes Auge mit schwerem Lid. */
-function cyclops(ctx, x, y, r, look) {
-  const d = Math.hypot((look?.x ?? x) - x, (look?.y ?? y + 1) - y) || 1;
-  const px = (((look?.x ?? x) - x) / d) * r * 0.1, py = (((look?.y ?? y + 1) - y) / d) * r * 0.1;
-  ctx.fillStyle = '#fff';
+/** Glanzfleck oben links: macht die Figur weich und rund. */
+function shine(ctx, x, y, r) {
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.beginPath();
-  ctx.arc(x, y, r * 0.36, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0b1026';
-  ctx.beginPath();
-  ctx.arc(x + px, y + py, r * 0.17, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(x + px - r * 0.06, y + py - r * 0.07, r * 0.05, 0, Math.PI * 2);
-  ctx.fill();
-  // Lid
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.37, Math.PI * 1.08, Math.PI * 1.92);
-  ctx.closePath();
-  ctx.fillStyle = '#7a7e96';
+  ctx.ellipse(x - r * 0.42, y - r * 0.48, r * 0.16, r * 0.09, -0.7, 0, Math.PI * 2);
   ctx.fill();
 }
 
-const VILLAIN_SHAPES = {
-  /** Zacke: der Stachelball. */
-  spike(ctx, x, y, r, t, look) {
-    hazard(ctx, x, y, r, t * 2, look);
-  },
-
-  /** Brummer: ein bulliger Klotz mit Hörnern und zusammengebissenen Zähnen. */
-  brute(ctx, x, y, r, t, look) {
-    const bob = Math.sin(t * 5) * r * 0.03;
-    ctx.beginPath();
-    for (const s of [-1, 1]) {
-      ctx.moveTo(x + s * r * 0.75, y - r * 0.55 + bob);
-      ctx.lineTo(x + s * r * 0.98, y - r * 1.08 + bob);
-      ctx.lineTo(x + s * r * 0.4, y - r * 0.72 + bob);
+/**
+ * Freundlich-freches Gesicht: große Kulleraugen mit zwei Glanzpunkten, schelmisch schräge Brauen,
+ * rote Bäckchen und ein Mund. mouth: 'grin' (mit Zähnchen), 'tongue', 'o', 'pout'.
+ */
+function face(ctx, x, y, r, look, mouth = 'grin', one = false) {
+  pauseLight(() => {
+    const lx = look?.x ?? x, ly = look?.y ?? y + 1;
+    const d = Math.hypot(lx - x, ly - y) || 1;
+    const px = ((lx - x) / d) * r * 0.07, py = ((ly - y) / d) * r * 0.07;
+    const eyesAt = one ? [[0, r * 0.3]] : [[-r * 0.3, r * 0.2], [r * 0.3, r * 0.2]];
+    for (const [ox, er] of eyesAt) {
+      const ex = x + ox, ey = y - r * 0.12;
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = r * 0.045;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, er, er * 1.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(ex + px, ey + py + er * 0.12, er * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex + px - er * 0.2, ey + py - er * 0.1, er * 0.2, 0, Math.PI * 2);
+      ctx.arc(ex + px + er * 0.2, ey + py + er * 0.3, er * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+      // schelmische Braue: leicht schräg, aber nicht böse
+      const s = one ? 1 : Math.sign(ox);
+      ctx.strokeStyle = INK;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = r * 0.06;
+      ctx.beginPath();
+      if (one) ctx.arc(ex, ey - er * 0.2, er * 1.25, Math.PI * 1.3, Math.PI * 1.7);
+      else { ctx.moveTo(ex - s * er * 0.85, ey - er * 1.35); ctx.quadraticCurveTo(ex, ey - er * 1.75, ex + s * er * 0.9, ey - er * 1.55); }
+      ctx.stroke();
     }
-    villainSkin(ctx, x, y, r);
-    ctx.beginPath();
-    ctx.roundRect(x - r * 0.86, y - r * 0.78 + bob, r * 1.72, r * 1.6, r * 0.34);
-    villainSkin(ctx, x, y, r);
-    eyes(ctx, x, y - r * 0.02 + bob, r * 0.95, look?.x ?? x, look?.y ?? y + 1, true);
-    // Zähne
-    ctx.beginPath();
-    for (let i = 0; i <= 6; i++) ctx.lineTo(x - r * 0.36 + i * r * 0.12, y + r * (i % 2 ? 0.5 : 0.38) + bob);
-    ctx.lineWidth = r * 0.05;
+    // Bäckchen
+    ctx.fillStyle = 'rgba(255,120,150,0.45)';
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(x + sx * r * 0.52, y + r * 0.2, r * 0.13, r * 0.08, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Mund
+    const my = y + r * 0.3;
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.lineWidth = r * 0.055;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#0b1026';
-    ctx.stroke();
+    ctx.beginPath();
+    if (mouth === 'o') {
+      ctx.ellipse(x, my + r * 0.03, r * 0.08, r * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (mouth === 'pout') {
+      ctx.moveTo(x - r * 0.16, my + r * 0.06);
+      ctx.quadraticCurveTo(x, my - r * 0.06, x + r * 0.16, my + r * 0.06);
+      ctx.stroke();
+      // zwei kleine Hauer von unten
+      ctx.fillStyle = '#fff';
+      for (const sx of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sx * r * 0.1, my + r * 0.02);
+        ctx.lineTo(x + sx * r * 0.14, my - r * 0.1);
+        ctx.lineTo(x + sx * r * 0.18, my + r * 0.04);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = r * 0.025;
+        ctx.stroke();
+      }
+    } else {
+      // breites Grinsen
+      ctx.moveTo(x - r * 0.22, my - r * 0.02);
+      ctx.quadraticCurveTo(x, my + r * 0.2, x + r * 0.22, my - r * 0.02);
+      ctx.quadraticCurveTo(x, my + r * 0.06, x - r * 0.22, my - r * 0.02);
+      ctx.fill();
+      if (mouth === 'tongue') {
+        ctx.fillStyle = '#ff7f9e';
+        ctx.beginPath();
+        ctx.ellipse(x + r * 0.06, my + r * 0.12, r * 0.08, r * 0.07, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // ein frecher Zahn
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(x - r * 0.1, my + r * 0.045);
+        ctx.lineTo(x - r * 0.02, my + r * 0.055);
+        ctx.lineTo(x - r * 0.06, my + r * 0.13);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  });
+}
+
+const VILLAIN_SHAPES = {
+  /** Kugelfisch: rund aufgeplustert mit weichen, kurzen Stacheln. */
+  spike(ctx, x, y, r, t, look) {
+    const puff = 1 + 0.04 * Math.sin(t * 4);
+    const n = 12, rot = t * 0.8;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a0 = rot + (i / n) * Math.PI * 2, a1 = rot + ((i + 0.5) / n) * Math.PI * 2, a2 = rot + ((i + 1) / n) * Math.PI * 2;
+      if (!i) ctx.moveTo(x + Math.cos(a0) * r * 0.74 * puff, y + Math.sin(a0) * r * 0.74 * puff);
+      ctx.lineTo(x + Math.cos(a1) * r * 1.02 * puff, y + Math.sin(a1) * r * 1.02 * puff);
+      ctx.lineTo(x + Math.cos(a2) * r * 0.74 * puff, y + Math.sin(a2) * r * 0.74 * puff);
+    }
+    ctx.closePath();
+    villainSkin(ctx, x, y, r * 0.85);
+    shine(ctx, x, y, r * 0.8);
+    face(ctx, x, y + r * 0.04, r * 0.8, look, 'o');
   },
 
-  /** Glibber: ein wabernder Tropf mit einem einzigen großen Auge. */
+  /** Brummel: ein knuddeliger Brummbär mit kleinen runden Hörnchen und Schmollmund. */
+  brute(ctx, x, y, r, t, look) {
+    const bob = Math.sin(t * 5) * r * 0.04;
+    const squash = 1 + Math.sin(t * 5) * 0.03;
+    // Hörnchen
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(x + s * r * 0.32, y - r * 0.66 + bob);
+      ctx.quadraticCurveTo(x + s * r * 0.62, y - r * 1.3 + bob, x + s * r * 0.8, y - r * 0.55 + bob);
+      ctx.closePath();
+      villainSkin(ctx, x, y, r);
+    }
+    // Ärmchen mit runden Fäustchen
+    for (const s of [-1, 1]) {
+      const wave = Math.sin(t * 6 + s) * r * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(x + s * r * 0.82, y + r * 0.2 + bob);
+      ctx.quadraticCurveTo(x + s * r * 1.12, y + r * 0.05 + wave, x + s * r * 1.08, y - r * 0.18 + wave);
+      ctx.lineWidth = r * 0.17; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.lineWidth = r * 0.09; ctx.strokeStyle = '#d9dcea'; ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + s * r * 1.08, y - r * 0.22 + wave, r * 0.11, 0, Math.PI * 2);
+      villainSkin(ctx, x + s * r * 1.08, y - r * 0.22 + wave, r * 0.11);
+    }
+    // Körper: dicke, weiche Bohne
+    ctx.beginPath();
+    ctx.ellipse(x, y + bob, r * 0.9 * squash, r * 0.82 / squash, 0, 0, Math.PI * 2);
+    villainSkin(ctx, x, y, r);
+    shine(ctx, x, y + bob, r);
+    face(ctx, x, y + bob, r, look, 'pout');
+  },
+
+  /** Glibber: ein glänzender Wackelpudding mit einem großen Auge und frecher Zunge. */
   blob(ctx, x, y, r, t, look) {
     ctx.beginPath();
     for (let i = 0; i <= 48; i++) {
       const a = (i / 48) * Math.PI * 2;
-      // unten hängen drei Zipfel herunter
-      const drip = Math.sin(a) > 0.2 ? Math.max(0, Math.cos(a * 3 + Math.PI)) * 0.2 : 0;
-      const rr = r * (0.86 + 0.07 * Math.sin(a * 3 + t * 3) + drip * (0.8 + 0.2 * Math.sin(t * 4 + a)));
-      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      const drip = Math.sin(a) > 0.3 ? Math.max(0, Math.cos(a * 3 + Math.PI)) * 0.14 : 0;
+      const rr = r * (0.86 + 0.05 * Math.sin(a * 3 + t * 3) + drip * (0.8 + 0.2 * Math.sin(t * 4 + a)));
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.95);
     }
     ctx.closePath();
     villainSkin(ctx, x, y, r);
-    cyclops(ctx, x, y - r * 0.12, r, look);
+    shine(ctx, x, y, r);
+    face(ctx, x, y, r, look, 'tongue', true);
   },
 
-  /** Flitzer: ein schmaler Pfeil mit Schweif, zeigt in Flugrichtung. */
+  /** Flitzer: ein kleiner Komet mit Windfrisur, zeigt in Flugrichtung. */
   dart(ctx, x, y, r, t, look, dir = 0) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(dir);
-    // Fahrtstreifen
+    // Fahrtwind
     ctx.lineCap = 'round';
-    ctx.lineWidth = r * 0.05;
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    for (const [oy, len] of [[-0.42, 0.5], [0, 0.75], [0.42, 0.5]]) {
+    ctx.lineWidth = r * 0.07;
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    for (const [oy, len] of [[-0.45, 0.45], [0, 0.7], [0.45, 0.45]]) {
       const flick = 0.2 * Math.sin(t * 14 + oy * 5);
       ctx.beginPath();
-      ctx.moveTo(-r * 1.0, r * oy);
-      ctx.lineTo(-r * (1.0 + len + flick), r * oy);
+      ctx.moveTo(-r * 1.05, r * oy);
+      ctx.lineTo(-r * (1.05 + len + flick), r * oy);
       ctx.stroke();
     }
+    // Tropfenform mit wehendem Schopf
     ctx.beginPath();
-    ctx.moveTo(r * 1.08, 0);
-    ctx.quadraticCurveTo(r * 0.2, -r * 0.82, -r * 0.92, -r * 0.62);
-    ctx.quadraticCurveTo(-r * 0.5, 0, -r * 0.92, r * 0.62);
-    ctx.quadraticCurveTo(r * 0.2, r * 0.82, r * 1.08, 0);
+    ctx.moveTo(-r * 1.0, -r * 0.2);
+    ctx.quadraticCurveTo(-r * 0.6, -r * 0.95, r * 0.25, -r * 0.78);
+    ctx.quadraticCurveTo(r * 1.0, -r * 0.62, r * 0.98, 0);
+    ctx.quadraticCurveTo(r * 1.0, r * 0.75, r * 0.1, r * 0.8);
+    ctx.quadraticCurveTo(-r * 0.6, r * 0.85, -r * 1.0, r * 0.2);
+    ctx.quadraticCurveTo(-r * 0.75, 0, -r * 1.0, -r * 0.2);
     ctx.closePath();
     villainSkin(ctx, 0, 0, r);
     ctx.restore();
-    eyes(ctx, x + Math.cos(dir) * r * 0.1, y + Math.sin(dir) * r * 0.1 + r * 0.04, r * 0.72, look?.x ?? x, look?.y ?? y + 1, true);
+    // Gesicht bleibt aufrecht und schaut in Flugrichtung
+    const fx = x + Math.cos(dir) * r * 0.28, fy = y + Math.sin(dir) * r * 0.28;
+    face(ctx, fx, fy, r * 0.78, look ?? { x: x + Math.cos(dir) * 100, y: y + Math.sin(dir) * 100 }, 'grin');
   },
 
-  /** Krabbler: runder Leib auf sechs zappelnden Beinen. */
+  /** Krabbel: eine flauschige kleine Spinne mit acht Beinchen und Schuhen. */
   crawler(ctx, x, y, r, t, look) {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = r * 0.09;
-    ctx.strokeStyle = '#d8dae8';
-    for (let i = 0; i < 6; i++) {
-      const s = i < 3 ? -1 : 1;
-      const k = (i % 3) - 1;
-      const step = Math.sin(t * 12 + i * 2.1) * 0.14;
+    for (let i = 0; i < 8; i++) {
+      const s = i < 4 ? -1 : 1;
+      const k = (i % 4) - 1.5;
+      const step = Math.sin(t * 12 + i * 1.7) * 0.12;
+      const hx = x + s * r * 0.55, hy = y + k * r * 0.22;
+      const kx = x + s * r * 1.0, ky = y + k * r * 0.32 - r * 0.32 + step * r;
+      const fx = x + s * r * 1.2, fy = y + k * r * 0.42 + r * 0.25 + step * r;
       ctx.beginPath();
-      ctx.moveTo(x + s * r * 0.5, y + k * r * 0.3);
-      ctx.lineTo(x + s * r * 0.95, y + k * r * 0.45 - r * 0.25 + step * r);
-      ctx.lineTo(x + s * r * 1.15, y + k * r * 0.55 + r * 0.2 + step * r);
+      ctx.moveTo(hx, hy);
+      ctx.quadraticCurveTo(kx, ky - r * 0.1, kx, ky);
+      ctx.quadraticCurveTo(kx + s * r * 0.15, ky + r * 0.15, fx, fy);
+      ctx.lineWidth = r * 0.13;
+      ctx.strokeStyle = INK;
       ctx.stroke();
+      ctx.lineWidth = r * 0.07;
+      ctx.strokeStyle = '#d9dcea';
+      ctx.stroke();
+      // Schühchen
+      ctx.beginPath();
+      ctx.ellipse(fx + s * r * 0.03, fy + r * 0.02, r * 0.09, r * 0.06, 0, 0, Math.PI * 2);
+      ctx.fillStyle = INK;
+      ctx.fill();
     }
+    // flauschiger Körper (Wuschelrand)
     ctx.beginPath();
-    ctx.ellipse(x, y, r * 0.72, r * 0.66, 0, 0, Math.PI * 2);
+    const n = 22;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const rr = r * (0.7 + 0.04 * Math.sin(a * 11 + t * 2));
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.94);
+    }
+    ctx.closePath();
     villainSkin(ctx, x, y, r * 0.72);
-    eyes(ctx, x, y + r * 0.02, r * 0.74, look?.x ?? x, look?.y ?? y + 1, true);
+    shine(ctx, x, y, r * 0.72);
+    face(ctx, x, y + r * 0.02, r * 0.72, look, 'grin');
   },
 
-  /** Wirbel: ein rotierendes Sägeblatt mit einem Auge in der Mitte. */
+  /** Wirbel: ein kreiselnder Wirbelwind mit runden Zacken und vergnügtem Gesicht. */
   saw(ctx, x, y, r, t, look) {
     const rot = t * 5;
-    const n = 9;
+    const n = 8;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const a = rot + (i / n) * Math.PI * 2, b = rot + ((i + 1) / n) * Math.PI * 2;
-      if (!i) ctx.moveTo(x + Math.cos(a) * r * 0.66, y + Math.sin(a) * r * 0.66);
-      // jeder Zahn ist nach vorn gebogen
-      ctx.quadraticCurveTo(x + Math.cos(a + 0.2) * r * 1.02, y + Math.sin(a + 0.2) * r * 1.02, x + Math.cos(b - 0.12) * r, y + Math.sin(b - 0.12) * r);
-      ctx.lineTo(x + Math.cos(b) * r * 0.66, y + Math.sin(b) * r * 0.66);
+      if (!i) ctx.moveTo(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72);
+      ctx.quadraticCurveTo(x + Math.cos(a + 0.25) * r * 1.05, y + Math.sin(a + 0.25) * r * 1.05, x + Math.cos(b - 0.1) * r * 0.95, y + Math.sin(b - 0.1) * r * 0.95);
+      ctx.quadraticCurveTo(x + Math.cos(b - 0.05) * r * 0.8, y + Math.sin(b - 0.05) * r * 0.8, x + Math.cos(b) * r * 0.72, y + Math.sin(b) * r * 0.72);
     }
     ctx.closePath();
     villainSkin(ctx, x, y, r);
-    cyclops(ctx, x, y, r * 0.95, look);
+    // innerer Ring
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
+    face(ctx, x, y, r * 0.66, look, 'grin');
   },
 };
 
