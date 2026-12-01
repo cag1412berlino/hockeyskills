@@ -18,7 +18,7 @@
         <img id="logo" alt="Vereinslogo" hidden>
         <div class="brand">
           <h1 id="brand">Blau-Weiss Skill Academy</h1>
-          <p class="tagline">Hockey-Training mit Beamer, Kamera und Ball</p>
+          <p class="tagline">TC Blau-Weiss 1899 · Hockey-Training mit Beamer, Kamera und Ball</p>
         </div>
         <ul id="checklist" class="chips" aria-label="Stand der Einrichtung"></ul>
         <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Vollbild</span></button>
@@ -57,10 +57,6 @@
               <li><b>Spielen</b><span>Ball eine Sekunde auf einen Knopf legen. Keine Maus nötig.</span></li>
             </ol>
           </div>
-        </div>
-        <div class="card media">
-          <canvas id="howto" width="880" height="500" aria-label="Animation: Der Beamer wirft das Spielfeld auf den Boden, die Kamera erkennt den Ball, der Laptop rechnet und der Beamer zeichnet das Spiel."></canvas>
-          <p class="caption">Klick auf die Animation: nächster Schritt.</p>
         </div>
         <div class="card privacy">
           <header class="card-head"><h3>Alles bleibt auf diesem Gerät</h3></header>
@@ -374,8 +370,79 @@
         </div>
       </section>
 
-      <footer class="foot"><span id="version"></span></footer>
+      <footer class="foot"><button class="link" id="btn-about">Über die Skill Academy und Spenden</button> · <span id="version"></span></footer>
     </div>
+  </div>
+
+  <!-- ===================== Begrüßungsseite ===================== -->
+  <div id="welcome" hidden>
+    <header class="w-top">
+      <img class="w-logo" alt="" hidden>
+      <p class="w-club">TC Blau-Weiss 1899</p>
+      <button class="primary w-enter">Zur App</button>
+    </header>
+
+    <section class="w-hero">
+      <div class="w-inner">
+        <h1>Skill Academy</h1>
+        <p class="w-lead">Hockey-Training als Videospiel auf dem Boden: Ein Beamer wirft das Spielfeld auf den Boden, eine Kamera erkennt den Ball, und Kinder steuern die Spiele mit Schläger und Ball.</p>
+        <div class="actions">
+          <button class="primary big w-enter">Zur App</button>
+          <a class="w-link" href="#w-spende">Den Förderverein unterstützen</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="w-section">
+      <div class="w-inner w-split">
+        <div>
+          <h2>So funktioniert es</h2>
+          <ol class="howsteps">
+            <li><b>Aufbauen</b><span>Ein Beamer wirft das Feld auf den Boden, eine Webcam schaut darauf. Ein Laptop mit Browser genügt.</span></li>
+            <li><b>Einrichten</b><span>Kamera starten, auf den Ball klicken, kalibrieren – einmalig, rund zwei Minuten.</span></li>
+            <li><b>Spielen</b><span>Der Ball ist die Steuerung: eine Sekunde auf einen Knopf legen, und es geht los. Keine Maus, keine Tastatur.</span></li>
+          </ol>
+        </div>
+        <figure class="w-media">
+          <canvas id="howto" width="880" height="500" aria-label="Animation: Der Beamer wirft das Spielfeld auf den Boden, die Kamera erkennt den Ball, der Laptop rechnet und der Beamer zeichnet das Spiel."></canvas>
+          <figcaption>Klick auf die Animation: nächster Schritt.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="w-section">
+      <div class="w-inner">
+        <h2 id="w-count">Das üben die Kinder</h2>
+        <dl class="w-areas" id="w-areas"></dl>
+        <p class="w-note">Dazu Karriere mit 30 Stationen, Training am Stück, die Übung des Tages, Duell zu zweit, Ränge und Abzeichen – und eine Auswertung für jeden Spieler.</p>
+      </div>
+    </section>
+
+    <section class="w-donate" id="w-spende">
+      <div class="w-inner w-split">
+        <div>
+          <h2>Gefällt euch die Skill Academy?</h2>
+          <p class="w-lead">Die App kostet nichts. Wenn sie euren Kindern Spaß macht, freut sich der <span id="w-verein">Förderverein des TC Blau-Weiss 1899</span> über eine Spende.</p>
+          <p id="w-hinweis" class="w-note" hidden></p>
+          <div class="actions" id="w-pay" hidden>
+            <a class="w-button" id="w-paypal" target="_blank" rel="noopener">Mit PayPal spenden</a>
+          </div>
+          <p id="w-pending" class="w-note">Der Spendenlink wird hier in Kürze eingetragen. Bis dahin: Sprecht uns gern im Verein an.</p>
+        </div>
+        <figure class="w-qr" id="w-qr" hidden>
+          <div id="w-qr-code"></div>
+          <figcaption>Mit dem Handy scannen</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="w-section">
+      <div class="w-inner">
+        <h2>Alles bleibt auf eurem Gerät</h2>
+        <p class="w-text">Die App läuft komplett im Browser. Kamerabilder werden nur auf dem eigenen Rechner ausgewertet und nicht gespeichert; Namen und Spielstände liegen nur in diesem Browser. Es wird nichts ins Internet geschickt.</p>
+        <div class="actions"><button class="primary big w-enter">Zur App</button></div>
+      </div>
+    </section>
   </div>
 
   <script type="module" src="src/main.js"></script>

@@ -12,6 +12,7 @@ import { MenuScene } from './scenes.js';
 import { THEMES, THEME_IDS, randomTheme, setBallHue, setClubLogo } from './themes.js';
 import { loadClub } from './idle.js';
 import { theme } from './draw.js';
+import { initWelcome } from './welcome.js';
 import { VERSION } from './version.js';
 import { initTabs } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
@@ -945,6 +946,11 @@ window.addEventListener('unhandledrejection', (e) => reportError(e.reason));
 
 // ---------- Start ----------
 
+// Begrüßungsseite: Erklärung und Spendenaufruf, vor der App (einmal je Sitzung)
+let logoReady = () => {};
+const openWelcome = initWelcome({ categories: app.menuCategories ?? app.categories, logo: new Promise((done) => { logoReady = done; }) });
+$('#btn-about').onclick = openWelcome;
+
 // Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
 engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
 
@@ -957,6 +963,7 @@ engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
     setClubLogo(img);
     $('#logo').src = src;
     $('#logo').hidden = false;
+    logoReady(src);
   };
   img.onerror = () => loadLogo(rest);
   img.src = src;
