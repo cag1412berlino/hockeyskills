@@ -228,6 +228,15 @@ details.more + details.more { margin-top: 0; }
 .step.done .num { background: var(--ok); border-color: var(--ok); font-size: 0; }
 .step.done .num::after { content: ''; width: 16px; height: 16px; background: #04331c; mask: var(--ico-check) center / 16px no-repeat; -webkit-mask: var(--ico-check) center / 16px no-repeat; }
 .step.done .state { color: var(--ok); }
+/* Geführte Einrichtung: aktueller Schritt hervorgehoben, gesperrte Schritte gedämpft mit Begründung */
+.step.current { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.55), 0 12px 40px rgba(60,120,255,0.25); }
+.step.current .num { animation: nudge 1.6s ease-in-out infinite; }
+.step.locked > :not(header):not(.lock-note) { opacity: 0.45; pointer-events: none; }
+.lock-note { margin: -4px 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 14px; background: rgba(255,190,80,0.12); border: 1px solid rgba(255,190,80,0.35); color: #ffe3b0; }
+.lock-note.now { background: rgba(120,170,255,0.14); border-color: rgba(160,200,255,0.45); color: #dbe8ff; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+@keyframes nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .step.current .num { animation: none; } }
 
 #test-box { margin: 4px 0 14px; padding: 14px 16px; border-radius: var(--radius-control); border: 1px solid var(--line); background: rgba(5, 12, 30, 0.6); }
 #test-step { font-size: 17px; font-weight: 600; margin: 0 0 10px; font-variant-numeric: tabular-nums; }

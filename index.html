@@ -78,7 +78,7 @@
               <header><span class="num">1</span><h3>Kamera</h3><span class="state"></span></header>
               <p class="lead">Kamera wählen und starten. Sie sollte das ganze Feld sehen, am besten von oben.</p>
               <div class="row">
-                <select id="camera-select" aria-label="Kamera"></select>
+                <select id="camera-select" aria-label="Kamera"><option value="">Kamera – erscheint nach dem Start</option></select>
                 <button id="btn-camera" class="primary">Kamera starten</button>
               </div>
               <div class="row">
@@ -166,6 +166,7 @@
 
             <article class="card">
               <header class="card-head"><h3>Feinabstimmung</h3></header>
+              <p class="lock-note" id="needs-camera" hidden>Verzögerung messen, Test-Ball, Aufnahme und Foto brauchen das Kamerabild – erst bei 1 die Kamera starten.</p>
               <h4 class="sub">Spielfeld</h4>
               <label class="field">Feldhöhe
                 <select id="field-meters"><option value="1">1 m</option><option value="1.25">1,25 m</option><option value="1.5">1,5 m</option><option value="1.75">1,75 m</option><option value="2">2 m</option><option value="2.25">2,25 m</option><option value="2.5">2,5 m</option><option value="2.75">2,75 m</option><option value="3">3 m</option><option value="3.5">3,5 m</option></select>

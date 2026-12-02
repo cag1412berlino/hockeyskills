@@ -400,6 +400,44 @@ function countFps() {
 
 /** Zeichnet das Kamerabild mit türkis markierter Ballfarbe in die Einrichtung oder die Einblendung. */
 let setupWasReady = null; // null = noch nie geprüft
+
+/**
+ * Führt durch die Einrichtung: Der Schritt, der als Nächstes dran ist, wird hervorgehoben. Was ohne
+ * Kamerabild nicht geht (Ball anklicken, Erkennung testen, Kalibrieren, Verzögerung messen, Fehlersuche),
+ * ist gesperrt – mit einem Satz, warum, und was zuerst zu tun ist.
+ */
+function guideSteps(state) {
+  const next = !state.camera ? 'step-camera' : !state.ball ? 'step-ball' : !state.calib ? 'step-calib' : null;
+  const camWhy = {
+    'step-ball': 'Gesperrt: Erst bei 1 die Kamera starten. Die App lernt die Ballfarbe aus dem Kamerabild.',
+    'step-calib': 'Gesperrt: Erst bei 1 die Kamera starten. Beim Kalibrieren schaut die Kamera, wohin der Beamer das Feld wirft.',
+  };
+  for (const id of ['step-camera', 'step-ball', 'step-field', 'step-calib']) {
+    const card = document.getElementById(id);
+    if (!card) continue;
+    const locked = !state.camera && !!camWhy[id];
+    card.classList.toggle('current', id === next);
+    card.classList.toggle('locked', locked);
+    let note = card.querySelector('.lock-note');
+    if (!note) { note = Object.assign(document.createElement('p'), { className: 'lock-note' }); card.querySelector('header').after(note); }
+    note.textContent = locked ? camWhy[id] : id === next && id === 'step-ball' ? 'Jetzt dran: Ball ins Feld legen und rechts im Kamerabild einmal auf den Ball klicken.'
+      : id === next && id === 'step-calib' ? 'Jetzt dran: Fenster auf den Beamer ziehen, Vollbild und „Automatisch kalibrieren“.'
+      : id === next && id === 'step-camera' ? 'Jetzt dran: Webcam per USB anschließen, unten auswählen und „Kamera starten“. Fragt der Browser nach der Kamera: „Zulassen“.' : '';
+    note.hidden = !note.textContent;
+    note.classList.toggle('now', !locked);
+  }
+  // Knöpfe, die ein Kamerabild brauchen
+  const needCam = ['btn-test', 'btn-auto', 'btn-manual', 'btn-latency', 'btn-fake', 'btn-record', 'btn-snapshot', 'btn-focus-once'];
+  for (const id of needCam) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.disabled = !state.camera;
+    b.title = state.camera ? '' : 'Erst die Kamera starten (Schritt 1)';
+  }
+  // Fehlersuche und Verzögerung: kurzer Hinweis, solange die Kamera aus ist
+  const why = $('#needs-camera');
+  if (why) why.hidden = state.camera;
+}
 /** Kleine Übersicht ganz oben: Was ist für den Betrieb mit Kamera schon erledigt? */
 function renderChecklist() {
   const calibFits = !!config.calib && config.calib.shape === config.fieldShape;
@@ -434,6 +472,7 @@ function renderChecklist() {
     card.querySelector('.state').textContent = text;
     card.classList.toggle('done', id === 'step-field' || text === 'erledigt' || text === 'erkannt');
   }
+  guideSteps(state);
   // Startseite: wer spielt, und was noch fehlt
   $('#start-player').textContent = app.profile?.name ?? 'los';
   const missing = [!state.camera && 'Kamera starten', !state.ball && state.camera && 'Ball anklicken', !state.calib && 'kalibrieren'].filter(Boolean);
