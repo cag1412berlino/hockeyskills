@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 196, time: '2026-12-02 23:52', text: 'Über Bande: zwei neue Übungen. „Bande-Dreieck“: Rückhand an die Bande, Vorhand annehmen, großer Vorhand-Zieher hinter der Linie zurück – nach zwei Dreiecken andersherum. „Zieher & Bande“: hinter der Linie Vorhand und Rückhand im Wechsel ziehen (V und R), dann an die Bande und annehmen.' },
   { v: 195, time: '2026-12-02 22:17', text: 'Keine Spielankündigung, wenn ein Abzeichen kommt' },
   { v: 194, time: '2026-12-02 22:14', text: 'Übungsmodus: Abzeichen und Explosion zum Ausprobieren – werden nicht gespeichert und verschwinden beim Verlassen' },
   { v: 193, time: '2026-12-02 20:06', text: 'Mehr Leben auf allen Seiten: Knöpfe federn herein, Bestenliste, Karriere-Weg, Sammlung mit Tagesaufgaben-Balken und Schatzkiste, Robin bei Training und Duell' },

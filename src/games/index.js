@@ -21,6 +21,8 @@ import roll from './roll.js';
 import tricks from './tricks.js';
 import bandtor from './bandtor.js';
 import bandvr from './bandvr.js';
+import banddreieck from './banddreieck.js';
+import bandzieher from './bandzieher.js';
 import bandstopp from './bandstopp.js';
 import bandwinkel from './bandwinkel.js';
 import bandserie from './bandserie.js';
@@ -46,7 +48,7 @@ export const games = categories.flatMap((c) => c.games);
  * kommt aber nicht in Training, Duell, Karriere, „Heute“ oder Tagesaufgaben vor (dort sind nur
  * `categories` und `games`).
  */
-export const boardCategory = { id: 'bande', name: 'Über Bande', hue: 22, games: [bandtor, bandvr, bandstopp, bandwinkel, bandserie, banddoppel, bandfelder, bandhart, bandduell] };
+export const boardCategory = { id: 'bande', name: 'Über Bande', hue: 22, games: [bandtor, bandvr, banddreieck, bandzieher, bandstopp, bandwinkel, bandserie, banddoppel, bandfelder, bandhart, bandduell] };
 export const allCategories = [...categories, boardCategory];
 export const allGames = allCategories.flatMap((c) => c.games);
 

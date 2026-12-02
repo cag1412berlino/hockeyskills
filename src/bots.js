@@ -137,6 +137,19 @@ export const goals = {
     if (dist(ball, g.from) > g.from.r * 0.6) return g.from;
     return bankShot(ball, g.to);
   },
+  banddreieck(g, ball) {
+    if (g.state === 'receive' || g.watch.passing) return dist(ball, g.to) > g.to.r * 0.5 ? g.to : null;
+    if (g.state === 'pull') return g.from;
+    if (dist(ball, g.from) > g.from.r * 0.6) return g.from;
+    return bankShot(ball, g.to);
+  },
+  bandzieher(g, ball) {
+    if (g.state === 'zig') return g.marks[g.idx];
+    if (g.state === 'receive') return dist(ball, g.zone) > g.zone.r * 0.4 ? g.zone : null;
+    if (g.watch.passing) return null;
+    if (ball.y < PASS_Y + 60) return { x: ball.x, y: PASS_Y + 180 };
+    return bankShot(ball, { x: ball.x, y: ball.y });
+  },
   bandstopp(g, ball) {
     if (g.circle) return dist(ball, g.circle) > 12 ? g.circle : null;
     if (g.watch.passing) return null;
