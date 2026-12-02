@@ -6,7 +6,7 @@
 //   node tools/abzeichen.js --vorschau Übersicht als scratch/abzeichen.png (nur zum Anschauen)
 //
 // Rendern braucht Playwright (Chromium) und Python mit Pillow (für WebP).
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';

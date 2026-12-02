@@ -64,9 +64,6 @@ export function clearBackground(data, size, bg = [5, 10, 26], tol = 42) {
   return n;
 }
 
-/** Lädt die Bilder dieser Abzeichen im Hintergrund (einmal). */
-export function preloadBadgeArt(ids) { ids.forEach(load); }
-
 /** Bild eines Abzeichens (farbig oder grau) oder null, solange keins da ist. */
 export function badgeArt(id, earned = true) {
   load(id);

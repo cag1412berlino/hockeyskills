@@ -1,7 +1,6 @@
 // Die Bildschirme rund ums Spielen: Hauptmenü, Schwerpunkt, Stufenwahl, Ergebnis, Profil.
 import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bubble, bubbleAbove, Confetti } from './ui.js';
 import { BRAND } from './config.js';
-import { theme } from './draw.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';

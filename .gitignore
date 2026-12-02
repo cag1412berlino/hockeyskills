@@ -1,3 +1,7 @@
 node_modules/
 .DS_Store
 .env
+.abzeichen-tmp/
+.sprites-tmp/
+abzeichen-vorschau.png
+sprites-vorschau.png

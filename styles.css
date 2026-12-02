@@ -173,13 +173,6 @@ input[type=radio]:checked { border-color: var(--accent-2); box-shadow: inset 0 0
 input[type=range] { width: 200px; max-width: 100%; accent-color: var(--accent); cursor: pointer; }
 #camera-select { flex: 1; min-width: 180px; }
 
-.segmented { display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--radius-control); background: var(--inset); border: 1px solid var(--line); margin-bottom: 14px; }
-.segmented label { cursor: pointer; }
-.segmented input { position: absolute; opacity: 0; pointer-events: none; }
-.segmented span { padding: 9px 18px; border-radius: 9px; color: var(--muted); transition: background-color 0.15s, color 0.15s; }
-.segmented label:hover span { color: #fff; }
-.segmented input:checked + span { background: #fff; color: var(--ink); font-weight: 500; }
-.segmented input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 details.more { margin-top: 4px; border-top: 1px solid var(--line); }
 details.more summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-2); font-size: 14px; list-style: none; padding: 12px 0; border-radius: 6px; }
