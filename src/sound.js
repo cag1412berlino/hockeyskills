@@ -52,6 +52,23 @@ export class Sound {
     this.tone(262, 1.2, { type: 'sawtooth', vol: 0.1, delay: 0.95 });
     [2093, 2637, 3136, 2637, 3520].forEach((f, i) => this.tone(f, 0.12, { type: 'sine', vol: 0.07, delay: 1.2 + i * 0.09 }));
   }
+  /** Knall beim Einschlag eines Abzeichens: tiefer Wumms und Rauschen. */
+  boom() {
+    const ac = this.ctx;
+    if (!ac || ac.state !== 'running' || this.muted) return;
+    this.tone(150, 0.6, { type: 'sine', vol: 0.5, slideTo: 40 });
+    this.tone(90, 0.5, { type: 'triangle', vol: 0.35, slideTo: 30 });
+    const len = Math.floor(ac.sampleRate * 0.7);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+    const src = ac.createBufferSource();
+    const gain = ac.createGain();
+    gain.gain.value = 0.35;
+    src.buffer = buf;
+    src.connect(gain).connect(ac.destination);
+    src.start();
+  }
   win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.25, { type: 'triangle', vol: 0.25, delay: i * 0.13 })); }
   end() { this.tone(440, 0.2, { type: 'triangle' }); this.tone(330, 0.35, { type: 'triangle', delay: 0.18 }); }
 }

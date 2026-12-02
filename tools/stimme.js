@@ -109,7 +109,9 @@ async function collect() {
   ['Nächste Übung', 'Nächste Station', 'Neues Abzeichen', 'Wechsel!', 'Jetzt das Finale!', 'Geschafft!',
     'Training geschafft!', 'Wir haben einen Sieger!', 'Unentschieden!',
     'Du brauchst einen Stern.', 'Du brauchst zwei Sterne.', 'Du brauchst drei Sterne.'].forEach(addPiece);
-  const { RANKS, BADGES } = await import('../src/profile.js');
+  const { RANKS, BADGES, addGameBadges } = await import('../src/profile.js');
+  const { allCategories: everyCat } = await import('../src/games/index.js');
+  addGameBadges(everyCat); // je Übung ein Abzeichen für den ersten Stern
   for (const r of RANKS) add(`Du bist jetzt ${r.name ?? r}!`);
   for (const b of BADGES) { addPiece(b.name); add(b.desc); } // feste Zahlen werden als Wörter gesprochen (spoken)
   // Tagesaufgaben, Schatzkiste und Ziele (wie in goals.js spokenGoal)

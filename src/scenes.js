@@ -14,6 +14,7 @@ import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.j
 import { IdleWatch } from './idle.js';
 import { pauseLight } from './colorguard.js';
 import { badgeArt } from './badgeart.js';
+import { UnlockShow } from './unlockshow.js';
 import { IntroVideo } from './introvideo.js';
 import { barsIcon } from './stats.js';
 
@@ -271,6 +272,7 @@ export class MenuScene extends ButtonScene {
     else bubble(ctx, say, 196 + (cxR + 120 - 196) * k, 910 - 640 * k, 26 + 6 * k);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
+    caption(ctx, quest.chest ? 'Tagesaufgaben geschafft!' : 'Tagesaufgaben für heute', w - 170, 896, 20, '#fff', 'center');
     quest.list.forEach((m, i) => {
       const done = m.n >= m.target;
       const x = w - 262 + i * 52;
@@ -429,8 +431,7 @@ export class ResultScene extends ButtonScene {
     this.accent = app.accentOf(r.game) ?? app.palette()[1];
     this.party = r.record || r.stars === 3 || r.rewards?.rankUp ? new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']) : null;
     // Neue Abzeichen: groß hereinfliegen lassen, nacheinander, mit Fanfare
-    this.unlocks = (r.rewards?.badges ?? []).slice(0, 3);
-    this.unlockAt = 0.6;
+    this.unlock = new UnlockShow(app, r.rewards?.badges);
     // Gesprochen wird ohne Zahlen und Namen: ein Spruch zum Ergebnis, dazu Aufstieg und Abzeichen
     const said = [r.record ? cheer('record') : 'Geschafft!'];
     said.push(cheer(r.stars ? `stars${Math.min(3, r.stars)}` : r.record ? '' : 'none'));
@@ -458,75 +459,6 @@ export class ResultScene extends ButtonScene {
     if (mottoDue(app, 1)) said.push(cheer('motto'));
     app.voice.say(said.filter(Boolean).join(' '));
   }
-  /**
-   * Abzeichen freigeschaltet – wie ein neues Level: Das Feld wird dunkel, Strahlen drehen sich, das
-   * Abzeichen schlägt groß ein (federt nach), Name und Beschreibung erscheinen, Konfetti und Fanfare.
-   * Jedes Abzeichen 3,2 Sekunden, mehrere nacheinander. Liefert true, solange die Show läuft.
-   */
-  drawUnlock(ctx) {
-    if (!this.unlocks?.length) return false;
-    const per = 3.2;
-    const t = this.time - this.unlockAt;
-    if (t < 0) return false;
-    const i = Math.floor(t / per);
-    if (i >= this.unlocks.length) return false;
-    const b = this.unlocks[i], lt = t - i * per;
-    const { w, h } = this.field;
-    if (this.unlockShown !== i) {
-      this.unlockShown = i;
-      this.app.sound.unlock?.();
-      this.unlockParty = new Confetti(w, ['#ffffff', '#2a63d4', '#9fc0ff', '#e3b54a'], 120);
-    }
-    const fadeOut = Math.min(1, Math.max(0, (per - lt) / 0.35));
-    const fadeIn = Math.min(1, lt / 0.25);
-    const a = Math.min(fadeIn, fadeOut);
-    pauseLight(() => {
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.fillStyle = 'rgba(3,7,20,0.86)';
-      ctx.fillRect(0, 0, w, h);
-      // drehende Strahlen hinter dem Abzeichen
-      const cx = w / 2, cy = h * 0.42;
-      ctx.translate(cx, cy);
-      ctx.rotate(this.time * 0.4);
-      for (let k = 0; k < 16; k++) {
-        ctx.rotate(Math.PI / 8);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-60, -900);
-        ctx.lineTo(60, -900);
-        ctx.closePath();
-        ctx.fillStyle = k % 2 ? 'rgba(90,134,242,0.22)' : 'rgba(255,255,255,0.10)';
-        ctx.fill();
-      }
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = a;
-      // Einschlag: von riesig und gedreht auf normal, federt nach
-      const p = Math.min(1, lt / 0.45);
-      const ease = p < 1 ? 1 + (1 - p) * 2.2 : 1 + Math.sin((lt - 0.45) * 14) * 0.06 * Math.exp(-(lt - 0.45) * 4);
-      const size = 460 * ease, rot = (1 - p) * -0.6;
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-      const img = badgeArt(b.id, true);
-      if (img) ctx.drawImage(img, -size / 2, -size / 2, size, size);
-      else {
-        ctx.beginPath(); ctx.arc(0, 0, size * 0.4, 0, Math.PI * 2); ctx.fillStyle = 'hsl(222 85% 40%)'; ctx.fill();
-        ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.stroke();
-        text(ctx, b.sym, 0, 4, size * 0.22, '#fff', 'center', 0, 700);
-      }
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = a * Math.min(1, Math.max(0, (lt - 0.35) / 0.3));
-      text(ctx, 'NEUES ABZEICHEN!', w / 2, h * 0.1, 46, '#9fc0ff', 'center', 0, 700);
-      title(ctx, b.name, w / 2, h * 0.78, 84, '#ffffff');
-      text(ctx, b.desc, w / 2, h * 0.87, 30, '#dbe6ff', 'center', 0, 500);
-      ctx.restore();
-    });
-    if (this.unlockParty) { this.unlockParty.update(1 / 60); this.unlockParty.draw(ctx); }
-    return true;
-  }
-
   /** Spielankündigung: Karte fliegt von rechts ins Bild, mit Logo, Gegner, Tag und Uhrzeit. */
   drawInvite(ctx) {
     const m = this.invite;
@@ -655,7 +587,7 @@ export class ResultScene extends ButtonScene {
     if (goal && !this.invite) bubble(ctx, goal, 410, 650, 24);
     if (this.invite) this.drawInvite(ctx);
     super.draw(ctx);
-    this.drawUnlock(ctx);
+    this.unlock.draw(ctx, this.time, this.field);
     this.party?.draw(ctx);
   }
 }

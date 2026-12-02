@@ -75,11 +75,15 @@ export class CollectionScene extends ButtonScene {
     // Tagesaufgaben: der Weg zur nächsten Schatzkiste
     const quest = todaysMissions(p, app.categories, app.today());
     const x0 = 175;
-    text(ctx, quest.chest ? 'Kiste heute geöffnet – morgen gibt es neue Aufgaben.' : 'Drei Aufgaben erledigen, dann geht die Schatzkiste auf:', x0, 790, 28, '#fff', 'left', 0, 600);
+    const done3 = quest.list.filter((m) => m.n >= m.target).length;
+    title(ctx, 'Deine Tagesaufgaben für heute', x0, 760, 40, '#fff', 'left');
+    text(ctx, quest.chest ? `Alle ${quest.list.length} geschafft – die Schatzkiste ist offen! Morgen gibt es neue Aufgaben und eine neue Kiste.`
+      : `Schaffe alle ${quest.list.length}, dann öffnet sich die Schatzkiste mit einem neuen Sammelstück. Geschafft: ${done3} von ${quest.list.length}.`,
+    x0, 808, 24, '#dbe6ff', 'left', 0, 500);
     quest.list.forEach((m, i) => {
       const done = m.n >= m.target;
       text(ctx, `${done ? '✔' : '○'}  ${m.text}${!done && m.target > 1 ? `  (${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')})` : ''}`,
-        x0, 838 + i * 42, 28, '#fff', 'left', 0, 500);
+        x0, 856 + i * 42, 28, '#fff', 'left', 0, 500);
     });
     if (quest.chest && !this.cheered) { coachFigure.react('jubel', 3); this.cheered = true; }
     coachFigure.draw(ctx, w - 130, 1000, 430, { crop: 0.5 });

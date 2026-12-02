@@ -5,7 +5,7 @@ import { config, saveConfig, paletteFor, currentProfile } from './config.js';
 import { MenuScene, CategoryScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
 import { SessionSetupScene, IntermissionScene, SessionResultScene, DuelSetupScene, DuelResultScene, makeFinale, duelTotals } from './session.js';
 import { games, categories, allCategories, allGames, SESSIONS, sessionPlan } from './games/index.js';
-import { rankOf, recordRound, recordEvent, dailyGame, dateString } from './profile.js';
+import { rankOf, recordRound, recordEvent, dailyGame, dateString, addGameBadges } from './profile.js';
 import { CollectionScene } from './collection.js';
 import { TrickMenuScene } from './trickmenu.js';
 import { CareerScene, careerRecord } from './career.js';
@@ -31,6 +31,7 @@ function pick3(list) {
  * onPlayerChange wird aufgerufen, wenn im Spiel der aktive Spieler gewechselt wurde.
  */
 export function createApp({ engine, sound, voice, music, onPlayerChange = () => {} }) {
+  addGameBadges(allCategories); // je Übung ein Abzeichen für den ersten Stern
   const app = {
     engine, config, sound, voice, music, games, categories,
     /** Für das Menü: alle Schwerpunkte, auch „Über Bande“. */
@@ -138,6 +139,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       track('game_result', { game_id: r.game.id, level: r.level, stars: r.stars, score: Math.round(r.score) });
       for (const b of rewards.badges ?? []) track('badge_earned', { badge_id: b.id, badge_name: b.name });
       if (rewards.rankUp) track('rank_up', { rank: rankOf(profile.xp).name });
+      return rewards;
     },
 
     // ----- Profil -----

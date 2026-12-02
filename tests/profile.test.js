@@ -19,7 +19,7 @@ test('Runde verbuchen: Punkte, Abzeichen, Verlauf', () => {
   const r = recordRound(p, round({ score: 3600, stars: 3, maxMult: 4 }), categories, '2026-01-10');
   assert.equal(p.xp, 3600);
   assert.ok(r.rankUp);
-  assert.deepEqual(r.badges.map((b) => b.id).sort(), ['first', 'mult4', 'score1500', 'score2500', 'star3']);
+  assert.deepEqual(r.badges.map((b) => b.id).sort(), ['first', 'mult2', 'mult4', 'score1500', 'score2500', 'score500', 'star1', 'star3', 'stars2']);
   assert.equal(p.history.length, 1);
   // dieselben Abzeichen gibt es nicht doppelt
   assert.equal(recordRound(p, round(), categories, '2026-01-10').badges.length, 0);
@@ -68,7 +68,7 @@ test('Alle Abzeichen sind erreichbar und eindeutig', async () => {
       recordRound(p, round({ gameId: g.id, level: 3, score: 3000, stars: 3, maxMult: 4, lives: 3, livesLeft: 3, daily: true }), categories, `2026-03-${String(day).padStart(2, '0')}`);
     }
   }
-  for (let i = 0; i < 80; i++) recordRound(p, round(), categories, '2026-03-30');
+  for (let i = 0; i < 80; i++) recordRound(p, round({ touches: 20, seconds: 60 }), categories, '2026-03-30');
   const { careerRecord } = await import('../src/career.js');
 
   for (let i = 0; i < 30; i++) careerRecord(p, categories, i, 3);
@@ -319,4 +319,23 @@ test('Auswertung: Trainingstage, Aktionen und Verbesserung je Übung', async () 
   assert.equal(flat.find((d) => d.date === '2026-11-22').rounds, 3);
   assert.equal(flat.find((d) => d.date === '2026-11-30').future, false);
   assert.equal(flat[flat.length - 1].future, flat[flat.length - 1].date > '2026-11-30');
+});
+
+test('Je Übung ein Abzeichen für den ersten Stern', async () => {
+  const { addGameBadges } = await import('../src/profile.js');
+  addGameBadges(categories);
+  addGameBadges(categories); // doppelt aufrufen schadet nicht
+  const g = categories[0].games[0];
+  assert.equal(BADGES.filter((b) => b.id === `g_${g.id}`).length, 1);
+  const p = newProfile('Test');
+  assert.ok(!recordRound(p, round({ gameId: g.id, stars: 0 }), categories, '2026-01-10').badges.some((b) => b.id === `g_${g.id}`));
+  assert.ok(recordRound(p, round({ gameId: g.id, stars: 1 }), categories, '2026-01-10').badges.some((b) => b.id === `g_${g.id}`));
+});
+
+test('Wochenpunkte = Profilpunkte (mit Tagesbonus)', async () => {
+  const { weekStats } = await import('../src/profile.js');
+  const p = newProfile('Test');
+  recordRound(p, round({ daily: true, score: 300 }), categories, '2026-01-12');
+  recordRound(p, round({ score: 150 }), categories, '2026-01-12');
+  assert.equal(weekStats(p, '2026-01-12').points, p.xp);
 });

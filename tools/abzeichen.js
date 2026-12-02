@@ -1,4 +1,4 @@
-// Zeichnet die 47 Abzeichen als Vektorgrafiken im Comic-Stil (wie eine Emaille-Anstecknadel):
+// Zeichnet alle Abzeichen als Vektorgrafiken im Comic-Stil (wie eine Emaille-Anstecknadel):
 // dicke dunkle Kontur, zwei bis drei flache Farbstufen, weiße Glanzlichter. Nur Königsblau, Dunkelblau,
 // Weiß, Silber und Gold. Form und Stufe nach assets/abzeichen/PROMPTS.md.
 //
@@ -121,6 +121,22 @@ const chestBox = (open = true) => `<rect x="140" y="250" width="232" height="130
 
 // ---------- Motive je Abzeichen ----------
 const M = {
+  // leichte Abzeichen für den Anfang
+  star1: () => `${starFill(256, 250, 120, C.white)}${shine(214, 196, 22, 10)}${sparkle(120, 150, 20)}${sparkle(392, 170, 16)}`,
+  r3: () => `${stick(256, 96, 190, 18)}${ball(214, 296, 46)}${ribbon('3')}`,
+  touch100: () => `${ball(256, 236, 84)}${lines([[136, 160, 166, 186], [120, 236, 158, 236], [136, 312, 166, 286], [376, 160, 346, 186], [392, 236, 354, 236], [376, 312, 346, 286]], 10)}${ribbon('100')}`,
+  mult2: () => `${burst(256, 236, 120, 12, C.royalL)}<text x="256" y="282" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="130" fill="${C.white}" stroke="${C.ink}" stroke-width="12" paint-order="stroke">x2</text>`,
+  stars2: () => `${starFill(186, 250, 84)}${starFill(330, 250, 84, C.goldL)}${sparkle(256, 120, 22)}`,
+  r5: () => `${stick(196, 100, 200, -24)}${ball(300, 290, 50)}${ribbon('5')}`,
+  variety3: () => `<circle cx="256" cy="236" r="120" fill="${C.white}" ${o()}/><circle cx="256" cy="236" r="96" fill="${C.royalL}" fill-opacity="0.35" ${o(6)}/><path d="M256,236L296,150L276,236L216,322Z" fill="${C.royal}" ${o(7)}/><path d="M256,236L296,150L276,236Z" fill="${C.gold}"/><circle cx="256" cy="236" r="12" fill="${C.ink}"/>${ball(130, 120, 22)}${ball(388, 120, 22)}${ball(388, 352, 22)}`,
+  score500: () => `${target(256, 236, 116)}${arrow(396, 110, 266, 228)}${ribbon('500', 384, 170)}`,
+  medium: () => `<path d="M126,340L206,190L250,250L300,170L386,340Z" fill="${C.silver}" ${o()}/><path d="M300,170L386,340H330Z" fill="${C.silverD}"/><path d="M300,170l-24,44l16,-6l10,14l12,-20Z" fill="${C.white}" ${o(6)}/>${stick(170, 120, 120, -20)}<path d="M290,170V96l50,18l-50,18" fill="${C.royal}" ${o(7)}/>`,
+  speed5: () => `${lines([[96, 200, 156, 200], [86, 246, 146, 246], [96, 292, 156, 292]], 12)}${ball(270, 246, 76)}${sparkle(380, 150, 20)}`,
+  stars10: () => `${[[176, 200, 40], [256, 160, 48], [336, 200, 40], [206, 286, 34], [306, 286, 34]].map(([x, y, r], i) => starFill(x, y, r, i === 1 ? C.goldL : C.white)).join('')}${ribbon('10', 380, 150)}`,
+  minutes10: () => stopwatch(10 / 60, sparkle(392, 140, 18)),
+  days2: () => calendar(256, 262, 210, 200, 2, 2),
+  cats: () => `${[0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + (i / 5) * Math.PI * 2, x = 256 + Math.cos(a) * 118, y = 250 + Math.sin(a) * 112; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="40" fill="${i % 2 ? C.royalL : C.white}" ${o(8)}/>${check(x, y, 20)}`; }).join('')}${ball(256, 250, 44)}`,
+  touch1000: () => `${ball(256, 230, 96)}${sparkle(126, 140, 26)}${sparkle(390, 130, 22)}${sparkle(400, 310, 18, C.goldL)}${sparkle(116, 320, 16)}${ribbon('1000')}`,
   first: () => `${lines([[96, 200, 132, 214], [92, 250, 132, 250], [96, 300, 132, 286]], 10)}
     <path d="M150,226h120a60,60 0 1,1 -4,60h-116a22,22 0 0,1 0,-60Z" fill="${C.silverL}" ${o()}/><path d="M160,276h100a60,60 0 0,0 64,40a60,60 0 0,1 -58,-30h-106Z" fill="${C.silver}"/>
     <circle cx="322" cy="256" r="24" fill="${C.navy}" ${o(7)}/><rect x="150" y="226" width="40" height="60" rx="10" fill="${C.royal}" ${o()}/>${shine(220, 240, 30, 8, 0)}
@@ -194,6 +210,9 @@ const M = {
 };
 
 const SPEC = {
+  star1: ['STAR', 1], r3: ['ROUND', 1], touch100: ['ROUND', 1], mult2: ['SHIELD', 1], stars2: ['STAR', 1], r5: ['ROUND', 1],
+  variety3: ['ROUND', 1], score500: ['SHIELD', 1], medium: ['SHIELD', 1], speed5: ['SHIELD', 1], stars10: ['STAR', 1],
+  minutes10: ['ROUND', 1], days2: ['ROUND', 1], cats: ['SHIELD', 2], touch1000: ['ROUND', 2],
   first: ['ROUND', 1], r10: ['ROUND', 1], r50: ['ROUND', 2], r200: ['ROUND', 3], variety: ['ROUND', 2],
   s_short: ['ROUND', 1], s_medium: ['ROUND', 2], s_full: ['ROUND', 3], custom: ['ROUND', 2], train10: ['ROUND', 2],
   days3: ['ROUND', 1], days7: ['ROUND', 2], days14: ['ROUND', 2], days30: ['ROUND', 3], daily: ['ROUND', 1], daily15: ['ROUND', 2],
@@ -205,6 +224,19 @@ const SPEC = {
   rank: ['CREST', 1], xp100k: ['CREST', 2], legend: ['CREST', 3], president: ['CREST', 3, false, true],
   career10: ['CREST', 2], career30: ['CREST', 3], chest1: ['CREST', 2], chest10: ['CREST', 3], collector: ['CREST', 3],
 };
+
+// Je Übung ein Abzeichen für den ersten Stern: großer Stern, Ball und der Name der Übung auf dem Band
+const { allCategories } = await import('../src/games/index.js');
+for (const game of allCategories.flatMap((c) => c.games)) {
+  const id = `g_${game.id}`;
+  if (SPEC[id]) continue;
+  const name = game.name.length > 14 ? `${game.name.slice(0, 13)}.` : game.name;
+  const fs = Math.min(40, Math.floor(330 / (name.length * 0.62)));
+  M[id] = () => `${starFill(256, 220, 118, C.goldL)}${shine(218, 170, 20, 9)}${ball(330, 286, 34)}${sparkle(130, 140, 18)}${sparkle(390, 120, 14)}
+  <rect x="96" y="338" width="320" height="64" rx="10" fill="${C.navy}" ${o(8)}/>
+  <text x="256" y="${370 + fs * 0.36}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${fs}" fill="#fff">${name}</text>`;
+  SPEC[id] = ['STAR', 1];
+}
 
 /** Ein Abzeichen als SVG (512 × 512, durchsichtiger Hintergrund). */
 export function badgeSVG(id) {

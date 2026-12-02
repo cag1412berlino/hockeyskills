@@ -116,7 +116,7 @@ export function weekStats(p, day = dateString()) {
   const rows = p.history.filter((h) => h.d >= from && h.d <= day);
   return {
     rounds: rows.length,
-    points: rows.reduce((a, h) => a + (h.s || 0), 0),
+    points: rows.reduce((a, h) => a + (h.x ?? h.s ?? 0), 0), // dieselben Punkte wie im Profil
     stars: rows.reduce((a, h) => a + (h.st || 0), 0),
   };
 }
@@ -131,6 +131,22 @@ export function dailyGame(games, day = dateString()) {
 // Abzeichen. test(p, categories) entscheidet, ob Profil p es verdient hat.
 export const BADGES = [
   { id: 'first', sym: '1', name: 'Anpfiff', desc: 'Spiele deine erste Übung zu Ende.', test: (p) => p.stats.rounds >= 1 },
+  // Leichte Abzeichen für den Anfang: fast jede Runde bringt am Anfang etwas Neues
+  { id: 'star1', sym: '★', name: 'Erster Stern', desc: 'Hole deinen ersten Stern.', test: (p) => p.stats.stars >= 1 },
+  { id: 'r3', sym: '3', name: 'Warmgespielt', desc: 'Spiele 3 Übungen zu Ende.', test: (p) => p.stats.rounds >= 3 },
+  { id: 'touch100', sym: '100', name: 'Ballgefühl', desc: 'Berühre den Ball insgesamt 100-mal.', test: (p) => (p.stats.touches || 0) >= 100 },
+  { id: 'mult2', sym: 'x2', name: 'Doppelpack', desc: 'Schaffe schnelle Treffer hintereinander, bis oben „x2“ steht.', test: (p) => p.stats.maxMult >= 2 },
+  { id: 'stars2', sym: '★★', name: 'Doppelstern', desc: 'Hole in einer Übung zwei Sterne.', test: (p) => Object.values(p.stats.best).some((s) => s >= 2) },
+  { id: 'r5', sym: '5', name: 'Am Ball', desc: 'Spiele 5 Übungen zu Ende.', test: (p) => p.stats.rounds >= 5 },
+  { id: 'variety3', sym: '3×', name: 'Entdecker', desc: 'Spiele an einem Tag drei verschiedene Übungen.', test: (p) => mostGamesOnOneDay(p) >= 3 },
+  { id: 'score500', sym: '500', name: 'Punktesammler', desc: 'Hole in einer einzigen Übung 500 Punkte.', test: (p) => p.stats.maxScore >= 500 },
+  { id: 'medium', sym: 'M', name: 'Mutig', desc: 'Spiele eine Übung auf der Stufe „Mittel“ oder „Schwer“ zu Ende.', test: (p) => p.history.some((h) => h.l >= 2) },
+  { id: 'speed5', sym: '5km', name: 'Losflitzer', desc: 'Bring den Ball auf 5 km/h.', test: (p) => (p.stats.topSpeed || 0) >= 5 },
+  { id: 'stars10', sym: '10★', name: 'Zehn Sterne', desc: 'Sammle insgesamt 10 Sterne.', test: (p) => p.stats.stars >= 10 },
+  { id: 'minutes10', sym: '10′', name: 'Zehn Minuten', desc: 'Trainiere insgesamt zehn Minuten.', test: (p) => minutes(p) >= 10 },
+  { id: 'days2', sym: '2T', name: 'Wiederkommer', desc: 'Trainiere an zwei Tagen hintereinander.', test: (p) => p.days.streak >= 2 },
+  { id: 'cats', sym: '5', name: 'Allrounder', desc: 'Spiele aus jedem Schwerpunkt mindestens eine Übung.', test: (p, cats) => cats.every((c) => c.games.some((g) => p.stats.played[g.id])) },
+  { id: 'touch1000', sym: '1k', name: 'Ballzauberer', desc: 'Berühre den Ball insgesamt 1.000-mal.', test: (p) => (p.stats.touches || 0) >= 1000 },
   { id: 'r10', sym: '10', name: 'Fleißig', desc: 'Spiele 10 Übungen zu Ende.', test: (p) => p.stats.rounds >= 10 },
   { id: 'r50', sym: '50', name: 'Dauerbrenner', desc: 'Spiele 50 Übungen zu Ende.', test: (p) => p.stats.rounds >= 50 },
   { id: 'r200', sym: '200', name: 'Unermüdlich', desc: 'Spiele 200 Übungen zu Ende.', test: (p) => p.stats.rounds >= 200 },
@@ -179,8 +195,27 @@ export const BADGES = [
   { id: 'collector', sym: '30', name: 'Sammler', desc: 'Hole 30 andere Abzeichen.', test: (p) => Object.keys(p.badges).filter((id) => id !== 'collector').length >= 30 },
 ];
 
+/**
+ * Für jede Übung ein eigenes Abzeichen beim ersten Stern („Slalom-Stern“). Die Übungen kennt erst die
+ * App, deshalb hängt sie diese Abzeichen beim Start an (einmal, auch wenn mehrfach aufgerufen).
+ */
+export function gameStarBadge(game) {
+  return {
+    id: `g_${game.id}`, sym: '★', name: `${game.name}-Stern`, desc: `Hole deinen ersten Stern in „${game.name}“.`,
+    game: game.id, test: (p) => (p.stats.best[game.id] || 0) >= 1,
+  };
+}
+export function addGameBadges(categories) {
+  const at = BADGES.findIndex((b) => b.id === 'r10'); // gleich hinter den leichten Abzeichen
+  const fresh = categories.flatMap((c) => c.games).filter((g) => !BADGES.some((b) => b.id === `g_${g.id}`)).map(gameStarBadge);
+  BADGES.splice(at < 0 ? BADGES.length : at, 0, ...fresh);
+}
+
 /** Wie viele Karriere-Stationen am Stück geschafft sind (das Ziel steht in career.js; hier reicht der Zähler). */
 const careerDone = (p) => p.career?.done ?? 0;
+
+/** Trainierte Minuten (aus dem Verlauf). */
+const minutes = (p) => p.history.reduce((sum, h) => sum + (h.t || 0), 0) / 60;
 
 const trainings = (p) => Object.values(p.stats.sessions).reduce((a, b) => a + b, 0);
 
@@ -193,6 +228,15 @@ function mostGamesOnOneDay(p) {
 
 // Bei zählbaren Abzeichen: wie weit man schon ist, als [geschafft, nötig].
 const PROGRESS = {
+  r3: (p) => [p.stats.rounds, 3],
+  r5: (p) => [p.stats.rounds, 5],
+  touch100: (p) => [p.stats.touches || 0, 100],
+  touch1000: (p) => [p.stats.touches || 0, 1000],
+  stars10: (p) => [p.stats.stars, 10],
+  variety3: (p) => [mostGamesOnOneDay(p), 3],
+  minutes10: (p) => [Math.floor(minutes(p)), 10],
+  days2: (p) => [p.days.streak, 2],
+  cats: (p, cats) => [cats.filter((c) => c.games.some((g) => p.stats.played[g.id])).length, cats.length],
   r10: (p) => [p.stats.rounds, 10],
   r50: (p) => [p.stats.rounds, 50],
   r200: (p) => [p.stats.rounds, 200],
@@ -280,12 +324,17 @@ export function recordRound(p, r, categories, day = dateString()) {
     const t = Math.max(0, Math.round(r.seconds || 0));
     const b = Math.max(0, Math.round(r.touches || 0)); // Ballkontakte
     s.touches = (s.touches || 0) + b;
-    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), st: r.stars, n, ...(t ? { t } : {}), ...(b ? { b } : {}) });
+    // x = Punkte, die es fürs Profil gab (mit Bonus der Übung des Tages und Schatzkiste)
+    p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), x: xp, st: r.stars, n, ...(t ? { t } : {}), ...(b ? { b } : {}) });
     if (p.history.length > 400) p.history.splice(0, p.history.length - 400);
   }
   // Tagesaufgaben: erledigte melden, bei allen dreien geht die Schatzkiste auf
   const quest = r.counts !== false ? advanceMissions(p, r, categories, day) : { done: [], chest: null };
-  if (quest.chest) p.xp += quest.chest.xp;
+  if (quest.chest) {
+    p.xp += quest.chest.xp;
+    const last = p.history[p.history.length - 1];
+    if (last) last.x = (last.x ?? last.s ?? 0) + quest.chest.xp;
+  }
   return {
     xp, dailyBonus, missions: quest.done, chest: quest.chest,
     rankUp: rankOf(p.xp).index > before, badges: awardBadges(p, categories, day),

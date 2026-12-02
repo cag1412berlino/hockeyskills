@@ -1,5 +1,6 @@
 // Training und Duell: mehrere Übungen hintereinander, mit Pausen und Gesamtwertung.
 import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, Confetti } from './ui.js';
+import { UnlockShow } from './unlockshow.js';
 import { coachFigure } from './coachfigure.js';
 import { ButtonScene } from './scenebase.js';
 import { SESSIONS } from './games/index.js';
@@ -184,6 +185,8 @@ export class SessionResultScene extends ButtonScene {
     this.stars = session.results.reduce((sum, r) => sum + r.stars, 0);
     this.lines = rewardLines({ xp: session.results.reduce((sum, r) => sum + (r.rewards?.xp ?? 0), 0), badges, rankUp: session.results.some((r) => r.rewards?.rankUp) }, app.profile);
     this.party = new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']);
+    // alle neuen Abzeichen aus dem Training (aus den Übungen und fürs Training selbst) explodieren groß
+    this.unlock = new UnlockShow(app, [...session.results.flatMap((r) => r.rewards?.badges ?? []), ...(badges ?? [])]);
     app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}${mottoDue(app, session.results.length) ? ` ${cheer('motto')}` : ''}`);
   }
   layout() {
@@ -233,6 +236,7 @@ export class SessionResultScene extends ButtonScene {
     coachFigure.draw(ctx, 90, 1000, 400, { crop: 0.56 });
     super.draw(ctx);
     this.party.draw(ctx);
+    this.unlock.draw(ctx, this.time, this.field);
   }
 }
 
