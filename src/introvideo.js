@@ -3,6 +3,8 @@
 // Klappt das Abspielen nicht (z. B. Ton ohne vorherigen Klick gesperrt), meldet start() false –
 // dann übernimmt die gezeichnete Figur mit den Sprachaufnahmen.
 
+import { english } from './i18n.js';
+
 export const INTRO_VIDEO = 'assets/coach/robin-intro.mp4';
 
 /** Wann im Video welcher Satz beginnt (Sekunden) – für die Sprechblase. */
@@ -42,6 +44,7 @@ export class IntroVideo {
 
   /** Startet das Video mit Ton. Liefert ein Promise mit true (läuft) oder false (geht nicht). */
   start() {
+    this.video.muted = english; // Englisch: Robin spricht deutsch – stumm, nur die Sprechblase
     return this.video.play().then(() => true).catch(() => { this.failed = true; return false; });
   }
 

@@ -3,6 +3,7 @@
 // Zeichen-Grundlagen und Figuren werden von hier aus weitergereicht, damit ein Import genügt.
 import { theme, tone, text, star } from './draw.js';
 import { withInk, pauseLight, isLight } from './colorguard.js';
+import { tr } from './i18n.js';
 
 export * from './draw.js';
 export * from './characters.js';
@@ -261,7 +262,7 @@ export class DwellButton {
     let lines = this.label ? [this.label] : [];
     if (this.label && this.maxLabel) {
       ctx.font = `600 ${size}px ${theme.family}`;
-      const words = this.label.split(' ');
+      const words = tr(this.label).split(' ');
       if (ctx.measureText(this.label).width > this.maxLabel && words.length > 1) {
         // an der Stelle teilen, an der beide Zeilen am ausgeglichensten sind
         let best = 1, diff = Infinity;

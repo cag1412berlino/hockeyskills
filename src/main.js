@@ -1,4 +1,5 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
+import { english } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
 import { config, saveConfig, BRAND } from './config.js';
 import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
@@ -1162,9 +1163,10 @@ $('#btn-intro').onclick = () => {
 
 $('#version').textContent = `Version ${VERSION} · ${versionTime()}`;
 $('#version').title = 'Was ist neu?';
+// Englisch: nur Einträge mit englischem Text (en), ältere zeigen nur Version und Zeit
 $('#changelog-list').replaceChildren(...CHANGELOG.slice(0, 8).map((c) => {
   const li = document.createElement('li');
-  li.append(Object.assign(document.createElement('span'), { className: 'cl-v', textContent: `${c.v} · ${versionTime(c)}` }), ` ${c.text}`);
+  li.append(Object.assign(document.createElement('span'), { className: 'cl-v', textContent: `${c.v} · ${versionTime(c)}` }), ` ${english ? c.en ?? '' : c.text}`);
   return li;
 }));
 $('#version').onclick = () => {

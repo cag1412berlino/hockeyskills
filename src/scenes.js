@@ -1,6 +1,7 @@
 // Die Bildschirme rund ums Spielen: Hauptmenü, Schwerpunkt, Stufenwahl, Ergebnis, Profil.
 import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bubble, bubbleAbove, Confetti } from './ui.js';
 import { BRAND } from './config.js';
+import { tr } from './i18n.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
@@ -761,7 +762,7 @@ export class ProfileScene extends ButtonScene {
 function wrapText(ctx, str, x, y, maxWidth, size, lineHeight) {
   ctx.font = `400 ${size}px "Fredoka", system-ui, sans-serif`;
   const lines = [''];
-  for (const word of str.split(' ')) {
+  for (const word of tr(str).split(' ')) {
     const trial = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${word}` : word;
     if (ctx.measureText(trial).width > maxWidth && lines[lines.length - 1]) lines.push(word);
     else lines[lines.length - 1] = trial;

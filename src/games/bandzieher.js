@@ -4,6 +4,7 @@
 // Zieher-Reihe. Auf höheren Stufen sind es mehr Zieher, sie liegen weiter auseinander, und die Zeit
 // für die Annahme wird knapper.
 import { Fx } from './common.js';
+import { tr } from '../i18n.js';
 import { BankWatch, Receive, boardRange, drawBoard, drawPassLine, drawZone, mirror, PASS_Y, bankIcon } from './bank.js';
 
 const LEVELS = {
@@ -124,7 +125,7 @@ class BankPulls {
         ctx.font = `700 ${Math.round(m.r * 0.9)}px Fredoka, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(m.fore ? 'V' : 'R', m.x, m.y + 2);
+        ctx.fillText(tr(m.fore ? 'Vorhand' : 'Rückhand')[0], m.x, m.y + 2); // V/R, englisch F/B
         ctx.restore();
       });
     } else if (this.state === 'pass') {

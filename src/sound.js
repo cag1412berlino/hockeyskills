@@ -1,4 +1,5 @@
 // Soundeffekte, direkt im Browser erzeugt (keine Audiodateien nötig).
+import { english, tr } from './i18n.js';
 export class Sound {
   constructor() {
     this.ctx = null;
@@ -75,7 +76,7 @@ export class Sound {
 
 /** Zerlegt eine Ansage in Sätze. Jeder Satz hat seine eigene Aufnahme (siehe tools/stimme.js). */
 export function sentences(text) {
-  return String(text ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+  return String(tr(text) ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
 }
 
 /** Schlüssel eines Bausteins: ohne Punkt, Komma oder Doppelpunkt am Ende ("Slalom." = "Slalom"). */
@@ -113,7 +114,8 @@ export function plan(text, lines) {
  * spielt sie beim nächsten Tippen nach.
  */
 export class Voice {
-  constructor(base = 'assets/stimme/') {
+  // Englisch: eigene Aufnahmen unter assets/stimme/en/ – solange es die nicht gibt, bleibt Robin stumm
+  constructor(base = english ? 'assets/stimme/en/' : 'assets/stimme/') {
     this.enabled = true;
     this.base = base;
     this.lines = {}; // Satz -> Dateiname
@@ -166,7 +168,7 @@ export class Voice {
   say(text) {
     if (!this.enabled) return;
     this.stop(); // Neues ist wichtiger als Altes
-    const files = plan(text, this.lines);
+    const files = plan(tr(text), this.lines);
     if (files.length && typeof Audio !== 'undefined') this.play(files);
   }
 

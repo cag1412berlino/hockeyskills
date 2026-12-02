@@ -1,6 +1,7 @@
 // Leerlauf: Rollt im Menü 20 Sekunden lang kein Ball, zeigt das Feld das Vereinslogo und das nächste
 // Spiel der ersten Mannschaften. Sobald sich ein Ball bewegt, ist das Menü wieder da. Das Spiel kommt
 // aus data/spiele.csv (derselbe Spielplan wie für die Einladungen).
+import { english, tr } from './i18n.js';
 import { text, title, bubble } from './ui.js';
 import { coachFigure } from './coachfigure.js';
 
@@ -39,7 +40,9 @@ export function announcement(match, now = new Date()) {
   if (!match) return null;
   const { team, game, date } = match;
   const days = Math.floor((new Date(date).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-  const day = days === 0 ? 'Heute' : days === 1 ? 'Morgen' : days < 7 ? WEEKDAYS[date.getDay()] : `${WEEKDAYS[date.getDay()]}, ${date.getDate()}. ${MONTHS[date.getMonth()]}`;
+  const day = days === 0 ? 'Heute' : days === 1 ? 'Morgen' : days < 7 ? WEEKDAYS[date.getDay()]
+    : english ? `${tr(WEEKDAYS[date.getDay()])}, ${tr(MONTHS[date.getMonth()])} ${date.getDate()}` // Saturday, December 13
+    : `${WEEKDAYS[date.getDay()]}, ${date.getDate()}. ${MONTHS[date.getMonth()]}`;
   return [
     `${day}, ${clock(date)}`,
     game.heim ? `${team.name} gegen ${game.gegner} – bei uns in der Halle, kommt vorbei!` : `${team.name} auswärts bei ${game.gegner}`,
