@@ -58,3 +58,12 @@ test('Abzeichen-Bilder: dunkler Hintergrund wird vom Rand her durchsichtig, das 
   assert.equal(data[(2 * size + 2) * 4 + 3], 255);
   assert.equal(data[3], 0);
 });
+
+test('Intro-Video: Grün wird durchsichtig, Haut und Jacke bleiben', async () => {
+  const { keyGreen } = await import('../src/introvideo.js');
+  const px = new Uint8ClampedArray([0, 255, 0, 255, 240, 200, 170, 255, 250, 250, 250, 255]);
+  keyGreen(px);
+  assert.equal(px[3], 0);
+  assert.equal(px[7], 255);
+  assert.equal(px[11], 255);
+});

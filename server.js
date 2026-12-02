@@ -17,6 +17,7 @@ const types = {
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.csv': 'text/csv; charset=utf-8',
 };
 

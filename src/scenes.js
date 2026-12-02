@@ -14,6 +14,7 @@ import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.j
 import { IdleWatch } from './idle.js';
 import { pauseLight } from './colorguard.js';
 import { badgeArt } from './badgeart.js';
+import { IntroVideo } from './introvideo.js';
 import { barsIcon } from './stats.js';
 
 export { PlayScene } from './play.js';
@@ -166,7 +167,16 @@ export class MenuScene extends ButtonScene {
       this.introAt = this.time;
       p.metCoach = true;
       this.app.save();
-      this.app.voice.say(`${INTRO} ${INTRO_GO}`);
+      // Am liebsten als Video (Robin spricht selbst); geht das nicht, die gezeichnete Figur mit Stimme
+      if (typeof document !== 'undefined') {
+        this.video = new IntroVideo();
+        this.video.start().then((ok) => {
+          if (ok) return;
+          this.video = null;
+          this.introAt = this.time;
+          this.app.voice.say(`${INTRO} ${INTRO_GO}`);
+        });
+      } else this.app.voice.say(`${INTRO} ${INTRO_GO}`);
     }
     // 20 Sekunden ohne Ballbewegung: Leerlauf mit Vereinslogo und Spielplan
     this.idle ??= new IdleWatch();
@@ -174,10 +184,13 @@ export class MenuScene extends ButtonScene {
   }
 
   /** Läuft gerade die Vorstellung des Trainers? */
-  introActive() { return !!this.intro && this.time - this.introAt < this.intro.length * 4.5; }
+  introActive() {
+    if (this.video) return !this.video.done;
+    return !!this.intro && this.time - this.introAt < this.intro.length * 4.5;
+  }
 
   /** … und die Sätze danach, wie es losgeht? */
-  introGoActive() { return !!this.intro && !this.introActive() && this.time - this.introAt < this.intro.length * 4.5 + this.introGo.length * 3; }
+  introGoActive() { return !this.video && !!this.intro && !this.introActive() && this.time - this.introAt < this.intro.length * 4.5 + this.introGo.length * 3; }
 
   /** Was der Trainer gerade sagt, mit Geste: wechselt alle paar Sekunden. Liefert [Satz, Geste]. */
   line() {
@@ -185,6 +198,7 @@ export class MenuScene extends ButtonScene {
     const p = app.profile;
     const today = app.today();
     // Vorstellung beim ersten Mal: Satz für Satz in der Sprechblase
+    if (this.video && this.introActive()) return [this.video.caption(), 'neutral'];
     if (this.introActive()) {
       const i = Math.floor((this.time - this.introAt) / 4.5);
       return [this.intro[i], ['jubel', 'zeigt', 'daumen'][i] ?? 'neutral'];
@@ -244,7 +258,12 @@ export class MenuScene extends ButtonScene {
     const k = this.big;
     // dabei tritt das Menü dahinter zurück, damit Robin und seine Sprechblase klar zu sehen sind
     if (k > 0.01) { ctx.fillStyle = `rgba(4,10,28,${(0.72 * k).toFixed(3)})`; ctx.fillRect(0, 0, this.field.w, this.field.h); }
-    coachFigure.draw(ctx, 92 + 110 * k, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
+    const clip = this.video && this.introActive() ? this.video.frame() : null;
+    if (clip) {
+      // Robin als Video, freigestellt, groß unten links
+      const h = 820, wv = (h * clip.width) / clip.height;
+      ctx.drawImage(clip, 230 - wv / 2, 1010 - h, wv, h);
+    } else coachFigure.draw(ctx, 92 + 110 * k, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
     bubble(ctx, say, 196 + 230 * k, 910 - 260 * k, 26 + 8 * k);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
