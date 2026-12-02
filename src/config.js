@@ -87,7 +87,7 @@ export function saveConfig() {
  * Die Spielwelten bringen eigene, bunte Farben mit (siehe themes.js).
  */
 export const BRAND = {
-  name: 'TC Blau-Weiss Skill Academy',
+  name: 'TC Blau-Weiss Hockey Academy',
   club: 'TC Blau-Weiss 1899',
   palette: ['hsl(212 90% 55%)', 'hsl(196 90% 55%)', 'hsl(226 90% 62%)', 'hsl(204 90% 72%)'],
 };

@@ -1,4 +1,4 @@
-// Begrüßungsseite vor der App: was die Skill Academy ist, wie sie funktioniert, und die Bitte, den
+// Begrüßungsseite vor der App: was die Hockey Academy ist, wie sie funktioniert, und die Bitte, den
 // Förderverein mit einer Spende zu unterstützen. Die Spendenangaben stehen in data/spende.json;
 // aus dem PayPal-Link entsteht der QR-Code fürs Handy.
 import { qrSvg } from './qr.js';

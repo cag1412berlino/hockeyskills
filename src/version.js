@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 177, time: '2026-12-02 10:13', text: 'Neuer Name überall: TC Blau-Weiss Hockey Academy' },
   { v: 176, time: '2026-12-02 09:37', text: 'Robins Vorstellung als Video (freigestellt, 0,8 MB statt 21 MB)' },
   { v: 175, time: '2026-12-02 09:35', text: '47 neue Abzeichen-Bilder im Comic-Stil (Emaille-Nadel, Blau/Silber/Gold)' },
   { v: 174, time: '2026-12-02 09:18', text: 'Symbol der Übung „Wolke“ weiß statt schwarz' },

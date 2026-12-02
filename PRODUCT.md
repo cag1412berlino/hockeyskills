@@ -37,7 +37,7 @@ The ball is the only controller. Every button is a circle you rest the ball on f
 
 ## Brand Commitments
 
-- Name: **Blau-Weiss Skill Academy**; club: **TC Blau-Weiss 1899** (logo `assets/logo.svg`, royal blue and white, diagonal split disc).
+- Name: **Blau-Weiss Hockey Academy**; club: **TC Blau-Weiss 1899** (logo `assets/logo.svg`, royal blue and white, diagonal split disc).
 - The user's stated problem with the previous look: it does not look like the club, and it is too busy and hard to read on the floor.
 - Must stay: the club design (blue and white with logo) and the coach mascot with speech bubble.
 

@@ -1,4 +1,4 @@
-# Webserver für die Skill Academy. Caddy holt das HTTPS-Zertifikat selbst (ohne HTTPS keine Kamera).
+# Webserver für die Hockey Academy. Caddy holt das HTTPS-Zertifikat selbst (ohne HTTPS keine Kamera).
 hockeyacademy.gerber-capital.com, hockeyacademy.tc1899.de {
 	root * /srv/hockeyskills
 	encode gzip
