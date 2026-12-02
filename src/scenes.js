@@ -445,7 +445,8 @@ export class ResultScene extends ButtonScene {
     if (goal) said.push(goal);
     // Ab und zu: Einladung zum nächsten Spiel der ersten Herren oder Damen (data/spiele.csv).
     // Dann ist die Ansage davor ganz kurz, und eine Spielankündigung fliegt ins Bild.
-    const invite = pickInvitation(app.matches ?? []);
+    // nicht, wenn ein Abzeichen kommt – dann gehört der Bildschirm der Abzeichen-Show
+    const invite = rw.badges?.length ? null : pickInvitation(app.matches ?? []);
     if (invite) {
       said.length = 0;
       said.push(r.record ? 'Neuer Rekord!' : r.stars ? ['Ein Stern!', 'Zwei Sterne!', 'Drei Sterne!'][Math.min(3, r.stars) - 1] : 'Geschafft!', invite.say);
