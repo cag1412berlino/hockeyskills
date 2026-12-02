@@ -4,7 +4,7 @@ import { BRAND } from './config.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
-import { memories, INTRO } from './coach.js';
+import { memories, INTRO, INTRO_GO } from './coach.js';
 import { sentences } from './sound.js';
 import { cheer } from './cheers.js';
 import { pickInvitation, weekday, clock } from './matches.js';
@@ -161,10 +161,11 @@ export class MenuScene extends ButtonScene {
     const p = this.app.profile;
     if (!this.intro && p && !p.metCoach && !this.app.engine.paused) {
       this.intro = sentences(INTRO);
+      this.introGo = sentences(INTRO_GO);
       this.introAt = this.time;
       p.metCoach = true;
       this.app.save();
-      this.app.voice.say(INTRO);
+      this.app.voice.say(`${INTRO} ${INTRO_GO}`);
     }
     // 20 Sekunden ohne Ballbewegung: Leerlauf mit Vereinslogo und Spielplan
     this.idle ??= new IdleWatch();
@@ -173,6 +174,9 @@ export class MenuScene extends ButtonScene {
 
   /** Läuft gerade die Vorstellung des Trainers? */
   introActive() { return !!this.intro && this.time - this.introAt < this.intro.length * 4.5; }
+
+  /** … und die Sätze danach, wie es losgeht? */
+  introGoActive() { return !!this.intro && !this.introActive() && this.time - this.introAt < this.intro.length * 4.5 + this.introGo.length * 3; }
 
   /** Was der Trainer gerade sagt, mit Geste: wechselt alle paar Sekunden. Liefert [Satz, Geste]. */
   line() {
@@ -183,6 +187,11 @@ export class MenuScene extends ButtonScene {
     if (this.introActive()) {
       const i = Math.floor((this.time - this.introAt) / 4.5);
       return [this.intro[i], ['jubel', 'zeigt', 'daumen'][i] ?? 'neutral'];
+    }
+    // danach (Robin wird wieder klein): wie es losgeht
+    if (this.introGoActive()) {
+      const i = Math.floor((this.time - this.introAt - this.intro.length * 4.5) / 3);
+      return [this.introGo[i], ['zeigt', 'daumen', 'jubel'][i] ?? 'neutral'];
     }
     // Begrüßung und Erinnerungen an das letzte Training, dann der Hinweis zur Bedienung
     this.memo ??= memories(p, app.games, app.categories, today, new Date().getHours());
@@ -227,7 +236,7 @@ export class MenuScene extends ButtonScene {
     // Der Trainer schaut unten links über den Feldrand (unter den Aufnähern ist nur ein flacher Streifen frei)
     const [say, pose] = this.line();
     // Er spricht nur den ersten Satz (die Begrüßung); die weiteren Zeilen wechseln still in der Sprechblase
-    if (this.introActive()) coachFigure.sayOnce(say, pose); // bei der Vorstellung bewegt sich der Mund zu jedem Satz
+    if (this.introActive() || this.introGoActive()) coachFigure.sayOnce(say, pose); // bei der Vorstellung bewegt sich der Mund zu jedem Satz
     else if (!this.greeted) { coachFigure.sayOnce(say, pose); this.greeted = true; } else coachFigure.note(say);
     // Bei der Vorstellung steht der Trainer groß im Bild, danach wieder klein am Rand
     this.big = (this.big ?? 0) + ((this.introActive() ? 1 : 0) - (this.big ?? 0)) * 0.08;

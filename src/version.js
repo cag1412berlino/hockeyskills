@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 164, time: '2026-12-02 08:18', text: 'Vorstellung geht weiter: „Nimm den Ball und leg ihn auf eine Übung …“' },
   { v: 163, time: '2026-12-02 08:15', text: 'Robin als Sportdirektor; bei der Vorstellung steht er groß im Bild' },
   { v: 162, time: '2026-12-02 08:13', text: 'Beim ersten Mal stellt sich Trainer Robin vor' },
   { v: 161, time: '2026-12-02 08:11', text: 'Trainer mit natürlicher Hautfarbe; Menü und Spielerwahl grüner, bei schwieriger Ballerkennung automatisch blasser' },
