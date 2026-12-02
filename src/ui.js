@@ -343,6 +343,38 @@ export function bubble(ctx, str, x, y, size = 30) {
   ctx.fillText(str, x + size * 0.7, y + 2);
 }
 
+/**
+ * Sprechblase mittig über einem Kopf: (cx, bottom) = Spitze der Blase, die nach unten zeigt.
+ * Bleibt im Feld (left/right = Ränder). Weiß mit dunkler Schrift, auch im weißen Modus.
+ */
+export function bubbleAbove(ctx, str, cx, bottom, size = 32, left = 24, right = Infinity) {
+  ctx.font = `600 ${size}px ${theme.family}`;
+  const w = ctx.measureText(str).width + size * 1.4, h = size * 1.9;
+  const x = Math.max(left, Math.min(right - w, cx - w / 2)), y = bottom - 22 - h;
+  const tip = Math.max(x + h / 2, Math.min(x + w - h / 2, cx));
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#0b1d4a';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, h / 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tip - 18, y + h - 2);
+  ctx.lineTo(tip, bottom);
+  ctx.lineTo(tip + 18, y + h - 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(tip - 18, y + h);
+  ctx.lineTo(tip, bottom);
+  ctx.lineTo(tip + 18, y + h);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0b1d4a';
+  ctx.fillText(str, x + w / 2, y + h / 2 + 2);
+}
+
 /** Konfetti-Regen in den Vereinsfarben. */
 export class Confetti {
   constructor(width, colors, n = 110) {

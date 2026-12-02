@@ -44,6 +44,14 @@ export class Sound {
   /** Extra eingesammelt. */
   power() { this.tone(520, 0.3, { type: 'sine', vol: 0.25, slideTo: 1560 }); }
   bad() { this.tone(180, 0.35, { type: 'sawtooth', vol: 0.2, slideTo: 70 }); }
+  /** Abzeichen freigeschaltet: Trommelwirbel, aufsteigende Fanfare, voller Schlussakkord, Glitzern. */
+  unlock() {
+    for (let i = 0; i < 10; i++) this.tone(110 + i * 6, 0.05, { type: 'square', vol: 0.06 + i * 0.01, delay: i * 0.045 });
+    [392, 523, 659, 784].forEach((f, i) => this.tone(f, 0.18, { type: 'square', vol: 0.16, delay: 0.5 + i * 0.1 }));
+    [523, 659, 784, 1047, 1319].forEach((f) => this.tone(f, 1.1, { type: 'triangle', vol: 0.16, delay: 0.95 }));
+    this.tone(262, 1.2, { type: 'sawtooth', vol: 0.1, delay: 0.95 });
+    [2093, 2637, 3136, 2637, 3520].forEach((f, i) => this.tone(f, 0.12, { type: 'sine', vol: 0.07, delay: 1.2 + i * 0.09 }));
+  }
   win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.25, { type: 'triangle', vol: 0.25, delay: i * 0.13 })); }
   end() { this.tone(440, 0.2, { type: 'triangle' }); this.tone(330, 0.35, { type: 'triangle', delay: 0.18 }); }
 }
