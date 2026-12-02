@@ -635,7 +635,6 @@ export class ProfileScene extends ButtonScene {
     cats.forEach((cat, i) => {
       const x = w / 2 + (i - (cats.length - 1) / 2) * (bw + 24) - bw / 2;
       const got = cat.games.reduce((n, g) => n + (p.stats.best[g.id] || 0), 0), all = cat.games.length * 3;
-      const color = this.app.accentOf(cat);
       text(ctx, cat.name, x + bw / 2, 220, 20, '#fff', 'center', 0, 500);
       ctx.lineCap = 'round';
       ctx.lineWidth = 9;

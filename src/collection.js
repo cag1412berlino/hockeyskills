@@ -39,7 +39,7 @@ export class CollectionScene extends ButtonScene {
     const p = app.profile;
     const colors = app.palette();
     const cols = 5, cell = Math.min(180, (w - 80) / cols);
-    this.buttons = ITEMS.map((item, i) => {
+    this.buttons = ITEMS.map((item) => {
       // obere Reihe Schweife, untere Reihe Kopfbedeckungen
       const row = item.kind === 'trail' ? 0 : 1;
       const col = ITEMS.filter((it) => it.kind === item.kind).indexOf(item);

@@ -27,7 +27,7 @@ function flee(ball, dangers, near, field, otherwise) {
 }
 
 export const goals = {
-  bricks(g, ball) {
+  bricks(g) {
     // das Brett unter die Kugel schieben (leicht vorhalten, wohin sie fliegt)
     return { x: g.puck.x + g.puck.vx * 60, y: g.padY + 40 };
   },

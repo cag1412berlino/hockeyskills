@@ -908,7 +908,7 @@ function slime(ctx, x, y, r, color) {
   disc(ctx, x - r * 0.25, y + r * 0.1, r * 0.16, '#ffffff');
 }
 /** Halloween: Kürbis mit Gesicht. */
-function pumpkin(ctx, x, y, r, color, look) {
+function pumpkin(ctx, x, y, r, color) {
   ctx.fillStyle = color;
   for (const o of [-0.5, 0.5, 0]) { ctx.beginPath(); ctx.ellipse(x + o * r, y + r * 0.08, r * (o ? 0.52 : 0.62), r * 0.82, 0, 0, Math.PI * 2); ctx.fill(); }
   ink(ctx, r, 0.05); ctx.strokeStyle = tone(color, 34);

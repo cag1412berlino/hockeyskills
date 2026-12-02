@@ -23,7 +23,7 @@ export function loadTag() {
   if (loaded || consent() !== 'yes' || typeof document === 'undefined') return;
   loaded = true;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag() { window.dataLayer.push(arguments); }; // eslint-disable-line prefer-rest-params
+  window.gtag = function gtag() { window.dataLayer.push(arguments); }; // gtag erwartet genau das arguments-Objekt
   window.gtag('js', new Date());
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
   const s = document.createElement('script');
