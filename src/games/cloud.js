@@ -212,16 +212,14 @@ export default {
   scale: 0.9,
   medals: [[270, 1120, 2000], [60, 530, 1440], [20, 260, 1020]],
   icon(ctx, r) {
-    const s = r * 0.42;
+    const s = r * 0.56;
     ctx.beginPath();
     for (const [px, py, pr] of [[-0.55, 0.15, 0.5], [0, -0.25, 0.62], [0.55, 0.1, 0.52], [-0.1, 0.3, 0.55], [0.3, 0.32, 0.45]]) {
       ctx.moveTo((px + pr) * s, py * s);
       ctx.arc(px * s, py * s, pr * s, 0, Math.PI * 2);
     }
-    ctx.lineWidth = r * 0.085;
-    ctx.strokeStyle = '#fff';
-    ctx.stroke();
-    ctx.fillStyle = '#101020';
+    // weiße Wolke (wie alle Symbole weiß auf dem farbigen Knopf)
+    ctx.fillStyle = '#fff';
     ctx.fill();
   },
   create: (env) => new Cloud(env),
