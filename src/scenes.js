@@ -229,8 +229,13 @@ export class MenuScene extends ButtonScene {
     // Er spricht nur den ersten Satz (die Begrüßung); die weiteren Zeilen wechseln still in der Sprechblase
     if (this.introActive()) coachFigure.sayOnce(say, pose); // bei der Vorstellung bewegt sich der Mund zu jedem Satz
     else if (!this.greeted) { coachFigure.sayOnce(say, pose); this.greeted = true; } else coachFigure.note(say);
-    coachFigure.draw(ctx, 92, 1000, 420, { crop: 0.42 });
-    bubble(ctx, say, 196, 910, 26);
+    // Bei der Vorstellung steht der Trainer groß im Bild, danach wieder klein am Rand
+    this.big = (this.big ?? 0) + ((this.introActive() ? 1 : 0) - (this.big ?? 0)) * 0.08;
+    const k = this.big;
+    // dabei tritt das Menü dahinter zurück, damit Robin und seine Sprechblase klar zu sehen sind
+    if (k > 0.01) { ctx.fillStyle = `rgba(4,10,28,${(0.72 * k).toFixed(3)})`; ctx.fillRect(0, 0, this.field.w, this.field.h); }
+    coachFigure.draw(ctx, 92 + 110 * k, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
+    bubble(ctx, say, 196 + 230 * k, 910 - 260 * k, 26 + 8 * k);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
     quest.list.forEach((m, i) => {
