@@ -11,6 +11,10 @@ export const INTRO = 'Hey, ich bin Robin, Sportdirektor beim TC Blau-Weiss. Wahr
 /** Danach, wenn Robin wieder klein wird: wie es losgeht. */
 export const INTRO_GO = 'Nimm den Ball und leg ihn auf eine Übung. Und dann geht\'s los. Viel Spaß beim Trainieren!';
 
+/** Ab und zu nach einer Übung: Hinweis auf den Förderverein (gesprochen und in der Sprechblase). */
+export const DONATE = 'Wenn dir das Spiel Spaß macht, freut sich unser Förderverein über eine Spende. Sag es doch mal deinen Eltern!';
+export const DONATE_SHORT = 'Spaß gehabt? Der Förderverein freut sich über eine Spende!';
+
 /** Zurufe während der Runde, je Anlass mehrere zur Abwechslung. */
 export const SHOUTS = {
   streak3: ['Stark!', 'Weiter so!', 'Läuft bei dir!', ...CHEERS.streak.slice(0, 6)],

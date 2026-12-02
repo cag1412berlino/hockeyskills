@@ -97,9 +97,10 @@ async function collect() {
 
   // Bausteine für zusammengesetzte Ansagen (Übungsnamen, Ränge, Abzeichen) und die Anfeuer-Sprüche
   const { allCheers } = await import('../src/cheers.js');
-  const { INTRO, INTRO_GO } = await import('../src/coach.js');
+  const { INTRO, INTRO_GO, DONATE } = await import('../src/coach.js');
   add(INTRO);
   add(INTRO_GO);
+  add(DONATE);
   // Abschnitte im Rennen (die letzten erreicht das Mithören nicht immer)
   const { ZONES } = await import('../src/games/run.js');
   for (const z of ZONES) addPiece(z.name);

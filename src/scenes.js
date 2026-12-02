@@ -4,7 +4,7 @@ import { BRAND } from './config.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
-import { memories, INTRO, INTRO_GO } from './coach.js';
+import { memories, INTRO, INTRO_GO, DONATE, DONATE_SHORT } from './coach.js';
 import { sentences } from './sound.js';
 import { cheer } from './cheers.js';
 import { pickInvitation, weekday, clock } from './matches.js';
@@ -378,6 +378,14 @@ export function mottoDue(app, rounds) {
   return true;
 }
 
+/** Nach jeder fünfzehnten Übung (ohne Spielankündigung) kommt der Hinweis auf den Förderverein. */
+export function donateDue(app) {
+  app.donateCount = (app.donateCount || 0) + 1;
+  if (app.donateCount < 15) return false;
+  app.donateCount = 0;
+  return true;
+}
+
 /** Ergebnis einer einzelnen Übung. r = { game, level, score, best, record, stars, rewards } */
 export class ResultScene extends ButtonScene {
   constructor(app, r) {
@@ -414,6 +422,10 @@ export class ResultScene extends ButtonScene {
       said.length = 0;
       said.push(r.record ? 'Neuer Rekord!' : r.stars ? ['Ein Stern!', 'Zwei Sterne!', 'Drei Sterne!'][Math.min(3, r.stars) - 1] : 'Geschafft!', invite.say);
       this.invite = invite.match;
+    } else if (donateDue(app)) {
+      // ab und zu: Hinweis auf den Förderverein
+      said.push(DONATE);
+      this.goals = [DONATE_SHORT, ...this.goals].slice(0, 3);
     } else if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
     // nach jeder zehnten Übung ganz zum Schluss der Leitspruch
     if (mottoDue(app, 1)) said.push(cheer('motto'));
