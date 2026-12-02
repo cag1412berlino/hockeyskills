@@ -13,6 +13,7 @@ import { careerState } from './career.js';
 import { rankOf, BADGES, badgeProgress, weekStart, dayBefore } from './profile.js';
 import { IdleWatch } from './idle.js';
 import { pauseLight } from './colorguard.js';
+import { badgeArt } from './badgeart.js';
 import { barsIcon } from './stats.js';
 
 export { PlayScene } from './play.js';
@@ -664,16 +665,23 @@ export class ProfileScene extends ButtonScene {
       const has = !!p.badges[badge.id];
       const picked = this.chosen?.badge === badge;
       const r = picked ? R * 1.1 : R;
-      pauseLight(() => {
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        if (has) { ctx.fillStyle = 'hsl(222 85% 40%)'; ctx.fill(); }
-        ctx.lineWidth = has ? 5 : 3;
-        ctx.strokeStyle = this.app.config.inverted && !has ? 'hsl(222 80% 16%)' : '#ffffff';
-        ctx.stroke();
-        if (has) text(ctx, badge.sym, x, y + 2, R * (badge.sym.length > 3 ? 0.44 : badge.sym.length > 2 ? 0.54 : 0.74), '#fff', 'center', 0, 600);
-      });
-      if (!has) text(ctx, badge.sym, x, y + 2, R * (badge.sym.length > 3 ? 0.44 : badge.sym.length > 2 ? 0.54 : 0.74), '#fff', 'center', 0, 600);
+      // Gibt es ein Bild zum Abzeichen (assets/abzeichen), wird es gezeigt – geholt farbig, offen grau
+      const img = badgeArt(badge.id, has);
+      if (img) {
+        const s = r * 2.5;
+        pauseLight(() => ctx.drawImage(img, x - s / 2, y - s / 2, s, s));
+      } else {
+        pauseLight(() => {
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          if (has) { ctx.fillStyle = 'hsl(222 85% 40%)'; ctx.fill(); }
+          ctx.lineWidth = has ? 5 : 3;
+          ctx.strokeStyle = this.app.config.inverted && !has ? 'hsl(222 80% 16%)' : '#ffffff';
+          ctx.stroke();
+          if (has) text(ctx, badge.sym, x, y + 2, R * (badge.sym.length > 3 ? 0.44 : badge.sym.length > 2 ? 0.54 : 0.74), '#fff', 'center', 0, 600);
+        });
+        if (!has) text(ctx, badge.sym, x, y + 2, R * (badge.sym.length > 3 ? 0.44 : badge.sym.length > 2 ? 0.54 : 0.74), '#fff', 'center', 0, 600);
+      }
       if (picked) {
         ctx.beginPath();
         ctx.arc(x, y, r + 10, 0, Math.PI * 2);

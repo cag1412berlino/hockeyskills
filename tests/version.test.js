@@ -47,3 +47,14 @@ test('index.html trägt dieselbe Versionsnummer wie src/version.js', async () =>
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.equal(html.match(/data-version="(\d+)"/)?.[1], String(VERSION));
 });
+
+test('Abzeichen-Bilder: dunkler Hintergrund wird vom Rand her durchsichtig, das Innere bleibt', async () => {
+  const { clearBackground } = await import('../src/badgeart.js');
+  const size = 5;
+  const data = new Uint8ClampedArray(size * size * 4);
+  for (let i = 0; i < size * size; i++) data.set([5, 10, 26, 255], i * 4);
+  data.set([255, 255, 255, 255], (2 * size + 2) * 4);          // weißer Punkt in der Mitte
+  assert.equal(clearBackground(data, size), size * size - 1);
+  assert.equal(data[(2 * size + 2) * 4 + 3], 255);
+  assert.equal(data[3], 0);
+});

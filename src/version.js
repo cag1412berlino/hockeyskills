@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 175, time: '2026-12-02 09:35', text: '47 neue Abzeichen-Bilder im Comic-Stil (Emaille-Nadel, Blau/Silber/Gold)' },
   { v: 174, time: '2026-12-02 09:18', text: 'Symbol der Übung „Wolke“ weiß statt schwarz' },
   { v: 173, time: '2026-12-02 09:15', text: 'Ab und zu der Hinweis: Der Förderverein freut sich über eine Spende' },
   { v: 172, time: '2026-12-02 09:13', text: 'Erklärung vor einer Übung nur, wenn sie neu ist oder ein paar Tage nicht gespielt wurde' },
