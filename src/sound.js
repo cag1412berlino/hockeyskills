@@ -89,26 +89,61 @@ export function plan(text, lines) {
  * Sprachansagen für Kinder, die noch nicht lesen: nur fertige Aufnahmen aus assets/stimme/
  * (erzeugt mit tools/stimme.js). Eine Vorlesestimme des Browsers gibt es nicht mehr – was nicht
  * aufgenommen ist, wird nicht gesagt. Deshalb kommen in Ansagen keine Namen und Zahlen vor.
+ *
+ * Browser spielen Ton oft erst nach einem Tippen oder Klick ab (vor allem Safari auf iPad und Mac).
+ * Deshalb gibt es EIN Abspiel-Element, das beim ersten Tippen freigeschaltet wird (unlock()).
+ * Sperrt der Browser trotzdem, merkt sich die Stimme die Ansage, meldet es über onBlocked und
+ * spielt sie beim nächsten Tippen nach.
  */
 export class Voice {
   constructor(base = 'assets/stimme/') {
     this.enabled = true;
     this.base = base;
     this.lines = {}; // Satz -> Dateiname
-    this.audio = null;
+    this.audio = null;   // das eine Abspiel-Element (wird wiederverwendet)
     this.turn = 0;
+    this.playing = false;
+    this.blocked = false; // Browser hat den Ton gesperrt – wartet auf ein Tippen
+    this.pending = null;  // Ansage, die wegen der Sperre noch aussteht
+    this.onBlocked = () => {};
     if (typeof fetch === 'function') {
       fetch(base + 'index.json').then((r) => (r.ok ? r.json() : {})).then((l) => { this.lines = l; }).catch(() => {});
     }
   }
 
   /** Läuft gerade eine Ansage? */
-  get busy() { return !!this.audio && !this.audio.paused && !this.audio.ended; }
+  get busy() { return this.playing && !!this.audio && !this.audio.paused && !this.audio.ended; }
 
   stop() {
     this.turn++;
+    this.playing = false;
+    this.pending = null;
     this.audio?.pause();
-    this.audio = null;
+  }
+
+  element() {
+    this.audio ??= new Audio();
+    return this.audio;
+  }
+
+  /**
+   * Bei jedem Tippen, Klick oder Tastendruck aufrufen: schaltet das Abspiel-Element frei (mit einer
+   * stillen Datei) und spielt eine wegen der Sperre ausgefallene Ansage nach.
+   */
+  unlock() {
+    if (typeof Audio === 'undefined') return;
+    if (this.pending) {
+      const files = this.pending;
+      this.pending = null;
+      this.blocked = false;
+      this.play(files);
+      return;
+    }
+    if (this.unlocked || this.playing) return;
+    const a = this.element();
+    a.onended = a.onerror = null;
+    a.src = 'assets/stilles.mp3';
+    a.play().then(() => { this.unlocked = true; this.blocked = false; }).catch(() => {});
   }
 
   say(text) {
@@ -118,16 +153,27 @@ export class Voice {
     if (files.length && typeof Audio !== 'undefined') this.play(files);
   }
 
-  /** Spielt die Aufnahmen nacheinander ab. */
+  /** Spielt die Aufnahmen nacheinander ab (alle im selben Element). */
   play(files) {
     const turn = this.turn;
+    const a = this.element();
+    this.playing = true;
     const next = (i) => {
-      if (turn !== this.turn || i >= files.length) return;
-      const a = new Audio(this.base + files[i]);
-      this.audio = a;
+      if (turn !== this.turn) return;
+      if (i >= files.length) { this.playing = false; return; }
       a.onended = () => next(i + 1);
       a.onerror = () => next(i + 1);
-      a.play().catch(() => {});
+      a.src = this.base + files[i];
+      a.play().catch((err) => {
+        if (turn !== this.turn) return;
+        if (err?.name === 'NotAllowedError') {
+          // gesperrt: beim nächsten Tippen nachholen
+          this.playing = false;
+          this.blocked = true;
+          this.pending = files.slice(i);
+          this.onBlocked();
+        } else next(i + 1);
+      });
     };
     next(0);
   }

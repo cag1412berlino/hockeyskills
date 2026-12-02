@@ -1173,6 +1173,12 @@ $('#version').onclick = () => {
 showTab = initTabs();
 sound.muted = config.muted;
 voice.enabled = config.voice;
+// Ton freischalten: Browser spielen Ton oft erst nach einem Tippen ab. Jedes Tippen schaltet frei und
+// holt eine gesperrte Ansage nach; solange gesperrt ist, zeigt ein Knopf „Ton an“, was zu tun ist.
+const soundBtn = $('#sound-unlock');
+const unlockAudio = () => { voice.unlock(); sound.resume(); soundBtn.hidden = true; };
+['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.addEventListener(ev, unlockAudio, { capture: true }));
+voice.onBlocked = () => { soundBtn.hidden = false; };
 music.enabled = config.music;
 buildSetup();
 app.menu();

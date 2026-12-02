@@ -104,6 +104,7 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .foot { margin-top: 28px; color: var(--muted); font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; }
 .foot .link { padding: 6px 0; }
 .consent { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; width: min(880px, calc(100% - 32px)); display: flex; gap: 20px; align-items: center; padding: 18px 22px; border-radius: 18px; background: #0e1b45; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+.sound-unlock { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 1000; padding: 14px 26px; border-radius: 999px; border: 2px solid #fff; background: hsl(222 85% 40%); color: #fff; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 12px 36px rgba(0,0,0,0.5); }
 .consent p { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
 .consent-actions { display: flex; gap: 10px; flex-shrink: 0; }
 @media (max-width: 700px) { .consent { flex-direction: column; align-items: stretch; } }
