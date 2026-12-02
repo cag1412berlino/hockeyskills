@@ -1,6 +1,7 @@
 // Die Bildschirme rund ums Spielen: Hauptmenü, Schwerpunkt, Stufenwahl, Ergebnis, Profil.
 import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bubble, Confetti } from './ui.js';
 import { BRAND } from './config.js';
+import { theme } from './draw.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
@@ -259,12 +260,19 @@ export class MenuScene extends ButtonScene {
     // dabei tritt das Menü dahinter zurück, damit Robin und seine Sprechblase klar zu sehen sind
     if (k > 0.01) { ctx.fillStyle = `rgba(4,10,28,${(0.72 * k).toFixed(3)})`; ctx.fillRect(0, 0, this.field.w, this.field.h); }
     const clip = this.video && this.introActive() ? this.video.frame() : null;
+    // Bei der Vorstellung steht Robin in der Mitte, die Sprechblase neben seinem Kopf (passt sie
+    // nicht mehr ins Bild, rückt sie nach links)
+    const cxR = 92 + (w / 2 - 92) * k;
+    const bs = 26 + 6 * k;
+    ctx.font = `600 ${bs}px ${theme.family}`;
+    const bw = ctx.measureText(say).width + bs * 1.4;
+    let bx = 196 + (cxR + 120 - 196) * k, by = 910 - 640 * k;
+    if (bx + bw > w - 24) bx = Math.max(24, w - 24 - bw);
     if (clip) {
-      // Robin als Video, freigestellt, groß unten links
       const h = 820, wv = (h * clip.width) / clip.height;
-      ctx.drawImage(clip, 230 - wv / 2, 1010 - h, wv, h);
-    } else coachFigure.draw(ctx, 92 + 110 * k, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
-    bubble(ctx, say, 196 + 230 * k, 910 - 260 * k, 26 + 8 * k);
+      ctx.drawImage(clip, w / 2 - wv / 2, 1010 - h, wv, h);
+    } else coachFigure.draw(ctx, cxR, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
+    bubble(ctx, say, bx, by, bs);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
     quest.list.forEach((m, i) => {
