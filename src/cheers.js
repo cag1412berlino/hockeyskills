@@ -171,6 +171,40 @@ export const CHEERS = {
   ],
 };
 
+/**
+ * Einleitung vor der Erklärung einer Übung (statt immer „So geht's“). Jede ist ein ganzer Satz,
+ * damit sie als eigene Aufnahme vor der Erklärung abgespielt werden kann.
+ */
+export const HINT_INTROS = [
+  'Kurz erklärt.',
+  'Pass gut auf!',
+  "Und so funktioniert's.",
+  'Schau mal genau hin.',
+  'Aufgepasst!',
+  'Hör gut zu.',
+  'Hier ist deine Aufgabe.',
+  'Ganz einfach.',
+  "Jetzt wird's spannend.",
+  'Hier kommt deine Mission.',
+  "Achtung, jetzt kommt's.",
+  'Das ist zu tun.',
+  "Ich zeig's dir kurz.",
+  'Der Trick ist ganz einfach.',
+  'Kleiner Tipp vom Trainer.',
+  "So wird's gemacht.",
+  "Gleich geht's los.",
+  "Bereit? Dann los.",
+];
+
+let lastIntro = -1;
+/** Eine Einleitung, nie zweimal hintereinander dieselbe. */
+export function hintIntro(rnd = Math.random) {
+  let i = Math.floor(rnd() * HINT_INTROS.length);
+  if (i === lastIntro) i = (i + 1) % HINT_INTROS.length;
+  lastIntro = i;
+  return HINT_INTROS[i];
+}
+
 /** Ein Spruch zum Anlass, zufällig gewählt. */
 export function cheer(kind, rnd = Math.random) {
   const list = CHEERS[kind] ?? [];

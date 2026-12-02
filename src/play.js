@@ -6,7 +6,7 @@ import { TouchCounter } from './touches.js';
 import { BALL_RADIUS } from './engine.js';
 import { DwellButton, clickButtons, icons, text, title, caption, heart, star, orb, glow, noGlow, tone, bubble, Confetti } from './ui.js';
 import { shout, SHOUT_POSE } from './coach.js';
-import { cheer } from './cheers.js';
+import { cheer, hintIntro } from './cheers.js';
 import { coachFigure } from './coachfigure.js';
 import { Show } from './games/spectacle.js';
 import { SPEEDS, scoreKey, medals } from './scenebase.js';
@@ -120,9 +120,11 @@ export class PlayScene {
     const player = this.player();
     if (app.config.demos && goals[game.id] && player && !player.seen[game.id]) {
       this.demo = { instance: game.create(this.makeEnv(true)), bot: new Bot(SKILLS.medium, { x: app.engine.field.w / 2, y: 600 }), left: DEMO_SECONDS };
-      app.voice.say(`So geht's. ${game.hint ?? ''}`);
+      this.intro = hintIntro();
+      app.voice.say(`${this.intro} ${game.hint ?? ''}`);
     } else if (game.hint) {
-      app.voice.say(game.hint);
+      // jedes Mal eine andere kurze Einleitung vor der Erklärung
+      app.voice.say(`${hintIntro()} ${game.hint}`);
     }
   }
 
@@ -558,7 +560,7 @@ export class PlayScene {
       ctx.globalAlpha = 1;
       ctx.fillStyle = 'rgba(0,0,10,0.55)';
       ctx.fillRect(0, 0, w, 150);
-      caption(ctx, "So geht's", w / 2, 36, 18, 'rgba(255,255,255,0.7)', 'center');
+      caption(ctx, (this.intro ?? "So geht's").replace(/[.!]$/, ''), w / 2, 36, 18, 'rgba(255,255,255,0.7)', 'center');
       title(ctx, this.game.name, w / 2, 78, 52, this.accent);
       if (this.game.hint) text(ctx, this.game.hint, w / 2, 124, 26, 'rgba(255,255,255,0.9)', 'center', 0, 400);
       this.exit.draw(ctx);

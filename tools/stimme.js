@@ -68,9 +68,10 @@ async function collect() {
   const add = (text) => sentences(text).forEach((s) => said.add(s));
   const addPiece = (text) => said.add(pieceKey(text));
 
-  // 1. Hinweise aller Übungen, dazu das "So geht's." vor dem Vormachen
+  // 1. Hinweise aller Übungen, dazu die wechselnden Einleitungen davor
   const { allGames } = await import('../src/games/index.js');
-  add("So geht's.");
+  const { HINT_INTROS } = await import('../src/cheers.js');
+  HINT_INTROS.forEach(add);
   for (const g of allGames) add(g.hint);
 
   // 2. Feste Texte im Code: say('...') und say: '...'
