@@ -76,7 +76,7 @@
           <div class="steps">
             <article class="card step" id="step-camera">
               <header><span class="num">1</span><h3>Kamera</h3><span class="state"></span></header>
-              <p class="lead">Kamera wählen und starten. Sie sollte das ganze Feld sehen, am besten von oben.</p>
+              <p class="lead">Kamera starten – sie sollte das ganze Feld von oben sehen.</p>
               <div class="row">
                 <select id="camera-select" aria-label="Kamera"><option value="">Kamera – erscheint nach dem Start</option></select>
                 <button id="btn-camera" class="primary">Kamera starten</button>
@@ -106,10 +106,10 @@
 
             <article class="card step" id="step-ball">
               <header><span class="num">2</span><h3>Ball</h3><span class="state"></span></header>
-              <p class="lead"><b>Am besten funktioniert ein gelber Ball</b> – er hebt sich vom blauen Vereinsdesign am deutlichsten ab. Ball ins Feld legen und <b>im Kamerabild rechts auf den Ball klicken</b>. Die App lernt dann seine Farbe selbst – der Ball leuchtet im Kamerabild türkis. Eine Farbe auswählen muss man nicht.</p>
+              <p class="lead">Ball ins Feld legen und <b>rechts im Kamerabild draufklicken</b> – die App lernt die Farbe, der Ball leuchtet türkis. <b>Gelb</b> wird am besten erkannt.</p>
               <p class="note" id="ball-learned"></p>
               <label class="field">Farbspielraum <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
-              <p class="note">Wie genau die Farbe passen muss. <b>Kleiner</b>: nur genau der Ball – weniger Verwechslungen mit Schläger oder Kleidung. <b>Größer</b>: auch ähnliche Töne – hilft, wenn der Ball im Schatten oder unter anderem Licht verloren geht. Meist passt der Wert nach dem Klick auf den Ball.</p>
+              <p class="note"><b>Kleiner</b>: weniger Verwechslungen. <b>Größer</b>: findet den Ball auch im Schatten. Meist passt es nach dem Klick.</p>
               <div class="row">
                 <button id="btn-test">Erkennung testen</button>
                 <span class="muted">11 Sekunden: erst still liegen lassen, dann bewegen</span>
@@ -122,16 +122,16 @@
               </div>
               <details class="more">
                 <summary>Klicken klappt nicht? Farbe von Hand wählen</summary>
-                <p class="note">Nur nötig, wenn der Klick auf den Ball nicht funktioniert: ungefähre Ballfarbe wählen, danach trotzdem einmal auf den Ball klicken.</p>
+                <p class="note">Ungefähre Farbe wählen, danach trotzdem auf den Ball klicken.</p>
                 <div id="ball-presets" class="row"></div>
               </details>
               <details class="more">
                 <summary>Tipps zur Ballfarbe</summary>
                 <ul class="tips">
-                  <li>Ball und Schläger brauchen <b>verschiedene Farben</b> – sonst werden sie verwechselt.</li>
-                  <li><b>Gelb (Neongelb, Tennisball-Gelb) wird am sichersten erkannt</b>, weil im Spiel fast alles blau und weiß ist. Neonpink und Neonorange gehen auch.</li>
-                  <li>Noch kein Ball da? Ein Post-it in Neonfarbe geht zum Ausprobieren.</li>
-                  <li>Farbspielraum größer stellen, wenn der Ball im Kamerabild flackert; kleiner, wenn außer dem Ball noch anderes türkis aufleuchtet.</li>
+                  <li>Ball und Schläger in <b>verschiedenen Farben</b>.</li>
+                  <li><b>Gelb</b> ist am sichersten, Neonpink und Neonorange gehen auch.</li>
+                  <li>Zum Ausprobieren reicht ein Neon-Post-it.</li>
+                  <li>Ball flackert → Farbspielraum größer. Anderes leuchtet türkis → kleiner.</li>
                 </ul>
               </details>
             </article>
@@ -155,7 +155,7 @@
 
             <article class="card step" id="step-calib">
               <header><span class="num">4</span><h3>Kalibrieren</h3><span class="state"></span></header>
-              <p class="lead">Fenster auf den Beamer ziehen, Vollbild, dann „Automatisch“. Während der Messung nicht durchs Bild laufen. Danach blitzt das Feld ein paar Mal auf: So misst die App gleich die Verzögerung und stellt den Vorhalt ein.</p>
+              <p class="lead">Fenster auf den Beamer, Vollbild, „Automatisch“ – nicht durchs Bild laufen. Danach blitzt das Feld kurz: Die Verzögerung wird gleich mitgemessen.</p>
               <div class="row">
                 <button id="btn-fullscreen">Vollbild</button>
                 <button id="btn-auto" class="primary">Automatisch kalibrieren</button>
@@ -166,35 +166,45 @@
 
             <article class="card">
               <header class="card-head"><h3>Feinabstimmung</h3></header>
-              <p class="lock-note" id="needs-camera" hidden>Verzögerung messen, Test-Ball, Aufnahme und Foto brauchen das Kamerabild – erst bei 1 die Kamera starten.</p>
+              <p class="lock-note" id="needs-camera" hidden>Messen, Test-Ball, Aufnahme und Foto brauchen die Kamera (Schritt 1).</p>
               <h4 class="sub">Spielfeld</h4>
-              <label class="field">Feldhöhe
-                <select id="field-meters"><option value="1">1 m</option><option value="1.25">1,25 m</option><option value="1.5">1,5 m</option><option value="1.75">1,75 m</option><option value="2">2 m</option><option value="2.25">2,25 m</option><option value="2.5">2,5 m</option><option value="2.75">2,75 m</option><option value="3">3 m</option><option value="3.5">3,5 m</option></select>
-              </label>
-              <p class="note">Die <b>kurze Seite</b> des Spielfelds auf dem Boden (von der oberen bis zur unteren Kante des Lichtbilds), am besten mit dem Maßband messen. Daraus rechnet die App, wie groß Ball und Ziele sind und wie schnell der Ball war.</p>
-              <label class="field">Bande
-                <select id="board-size"><option value="full">ganze Breite</option><option value="two3">zwei Drittel (Mitte)</option><option value="half">halbe Breite (Mitte)</option><option value="third">ein Drittel (Mitte)</option></select>
-              </label>
-              <p class="note">Für „Über Bande“: Wie breit ist die Bande, die am oberen Rand des Lichtbilds liegt? Am besten liegt sie mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht.</p>
+              <div class="field-size">
+                <svg id="field-figure" viewBox="0 0 240 150" aria-hidden="true">
+                  <rect id="ff-rect" x="20" y="16" width="200" height="104" rx="6" class="ff-field"/>
+                  <path id="ff-arrow" d="M20 136h200M28 130l-8 6 8 6M212 130l8 6-8 6" class="ff-arrow"/>
+                  <text id="ff-long" x="120" y="132" class="ff-label">3 m</text>
+                  <text id="ff-short" x="120" y="72" class="ff-small">kurze Seite ≈ 1,9 m</text>
+                </svg>
+                <div>
+                  <label class="field">Feldbreite <select id="field-long"></select></label>
+                  <p class="note">Die <b>lange Seite</b> des Lichtbilds auf dem Boden – mit dem Maßband messen. Damit stimmen Ballgröße und km/h.</p>
+                </div>
+              </div>
+              <p class="field-label">Bande <span class="muted">für „Über Bande“: wie breit am oberen Rand?</span></p>
+              <div class="board-pick" role="radiogroup" aria-label="Breite der Bande">
+                <label><input type="radio" name="board" value="full"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="3" y="3" width="84" height="9" rx="3" class="bp-board"/></svg><span>ganz</span></label>
+                <label><input type="radio" name="board" value="two3"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="17" y="3" width="56" height="9" rx="3" class="bp-board"/></svg><span>zwei Drittel</span></label>
+                <label><input type="radio" name="board" value="half"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="24" y="3" width="42" height="9" rx="3" class="bp-board"/></svg><span>halb</span></label>
+              </div>
               <h4 class="sub">Verzögerung</h4>
               <label class="field">Vorhalt <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
-              <p class="note">Kamera und Beamer brauchen einen Moment – ohne Ausgleich hinkt der Ring dem Ball hinterher. Der Vorhalt schiebt den Ring um diese Zeit in Bewegungsrichtung voraus. Am einfachsten messen lassen:</p>
-              <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted" id="latency-measured">Feld blitzt kurz auf, Vorhalt wird gesetzt</span></div>
+              <p class="note">Gleicht aus, dass Kamera und Beamer etwas hinterherhinken. Wird beim Kalibrieren gemessen.</p>
+              <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted" id="latency-measured">nachmessen</span></div>
               <details class="more">
                 <summary>So wird die Verzögerung kleiner</summary>
                 <ul class="tips">
-                  <li><b>Kamera auf 30 Bilder pro Sekunde bringen</b> (Wert „Kamera“ beim Kamerabild): Bei 15 Bildern wartet jedes Bild doppelt so lange. Meist ist es zu dunkel – mehr Licht oder in Logi Options+ → BELICHTUNG die Belichtungszeit kürzer stellen.</li>
-                  <li><b>Beamer: Spielmodus (Game Mode) einschalten</b> und Bildverbesserungen (Rauschfilter, Zwischenbilder, Trapezkorrektur) ausschalten. Das allein spart oft 50–100 ms.</li>
-                  <li><b>Beamer per HDMI-Kabel direkt</b> anschließen, kein Funk-Adapter (AirPlay, Chromecast) und möglichst kein Mehrfach-Adapter.</li>
-                  <li><b>Bildschirm erweitern statt spiegeln</b> und das Spiel im Vollbild auf dem Beamer laufen lassen.</li>
-                  <li><b>Laptop am Strom</b>, andere Programme und Browser-Tabs schließen, Chrome verwenden.</li>
-                  <li>Kamera-Modus <b>„Schnell“</b> nur, wenn die Kamera wirklich 60 Bilder schafft (die C920 nicht – dann „Scharf“).</li>
-                  <li>Danach <b>„Verzögerung messen“</b> wiederholen – der Wert sollte deutlich unter 200 ms liegen.</li>
+                  <li><b>Kamera auf 30 Bilder/s</b>: mehr Licht oder kürzere Belichtung (Logi Options+).</li>
+                  <li><b>Beamer: Spielmodus an</b>, Bildverbesserungen aus – spart oft 50–100 ms.</li>
+                  <li><b>HDMI-Kabel</b> statt Funk-Adapter.</li>
+                  <li><b>Bildschirm erweitern</b>, Spiel im Vollbild auf dem Beamer.</li>
+                  <li><b>Laptop am Strom</b>, andere Programme zu, Chrome.</li>
+                  <li>Modus <b>„Schnell“</b> nur bei echten 60 Bildern/s (C920: „Scharf“).</li>
+                  <li>Danach neu messen – Ziel: unter 200 ms.</li>
                 </ul>
               </details>
               <h4 class="sub">Helligkeit</h4>
               <label class="field">Abdunkeln <input type="range" id="dim" min="0" max="60" step="5"> <span id="dim-value"></span></label>
-              <p class="note">Hilft, wenn der Ball im hellen Beamerbild schlechter erkannt wird.</p>
+              <p class="note">Hilft, wenn der Ball im hellen Licht schlecht erkannt wird.</p>
             </article>
 
             <article class="card">
@@ -204,7 +214,7 @@
                 <button id="btn-record">Aufnahme starten</button>
                 <button id="btn-snapshot">Kamerabild als Foto</button>
               </div>
-              <p class="note">Aufnahme: 30 Sekunden Film und Messwerte in den Download-Ordner (auch im Spiel mit Taste V).</p>
+              <p class="note">Aufnahme: 30 s Film und Messwerte in den Download-Ordner (im Spiel: Taste V).</p>
             </article>
           </div>
 

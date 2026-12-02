@@ -259,8 +259,8 @@ function refreshSetup() {
   }
   setBallHue(config.ball.h, config.ball.hTol); // Spielfarben meiden den Farbbereich um den Ball
   setFieldMeters(config.fieldMeters);
-  $('#field-meters').value = String(config.fieldMeters);
-  $('#board-size').value = config.board || 'full';
+  renderFieldSize();
+  for (const r of document.querySelectorAll('input[name=board]')) r.checked = r.value === (config.board || 'full');
   $('#latency').value = config.latency;
   $('#latency-value').textContent = config.latency ? `${config.latency} ms` : 'aus';
   if (config.latencyMeasured) $('#latency-measured').textContent = `Zuletzt gemessen: ${config.latencyMeasured} ms${config.latencyMeasured > 200 ? ' – viel, siehe Tipps unten' : ''}`;
@@ -402,6 +402,39 @@ function countFps() {
 let setupWasReady = null; // null = noch nie geprüft
 
 /**
+ * Seitenverhältnis des Spielfelds (lange durch kurze Seite): Quadrat 1; sonst so, wie das Beamerbild
+ * beim Kalibrieren war (ohne Kalibrierung 16:9 – das Fenster der Einrichtung sagt darüber nichts).
+ */
+const fieldAspect = () => {
+  if (config.fieldShape === 'square') return 1;
+  const a = config.calib?.aspect;
+  const r = a ? Math.max(a, 1 / a) : 16 / 9;
+  return Math.max(1.2, Math.min(2.4, r));
+};
+const meters = (m) => `${String(Math.round(m * 10) / 10).replace('.', ',')} m`;
+
+/** Feldbreite (lange Seite) als Auswahl und als kleine Grafik mit Maßpfeil. */
+function renderFieldSize() {
+  const aspect = fieldAspect();
+  const long = config.fieldMeters * aspect;
+  const select = $('#field-long');
+  const opts = [];
+  for (let m = 1.5; m <= 8.01; m += 0.5) opts.push(m);
+  const pick = opts.reduce((a, b) => (Math.abs(b - long) < Math.abs(a - long) ? b : a));
+  select.replaceChildren(...opts.map((m) => new Option(meters(m), String(m), false, m === pick)));
+  // Grafik: Rechteck im Seitenverhältnis des Felds, Pfeil unter der langen Seite
+  const w = 200, h = Math.max(40, Math.min(110, w / aspect));
+  const rect = $('#ff-rect');
+  rect.setAttribute('height', String(h));
+  $('#ff-arrow').setAttribute('d', `M20 ${h + 32}h200M28 ${h + 26}l-8 6 8 6M212 ${h + 26}l8 6-8 6`);
+  $('#ff-long').setAttribute('y', String(h + 54));
+  $('#ff-long').textContent = meters(pick);
+  $('#ff-short').setAttribute('y', String(16 + h / 2 + 5));
+  $('#ff-short').textContent = `kurze Seite ≈ ${meters(pick / aspect)}`;
+  $('#field-figure').setAttribute('viewBox', `0 0 240 ${h + 60}`);
+}
+
+/**
  * Führt durch die Einrichtung: Der Schritt, der als Nächstes dran ist, wird hervorgehoben. Was ohne
  * Kamerabild nicht geht (Ball anklicken, Erkennung testen, Kalibrieren, Verzögerung messen, Fehlersuche),
  * ist gesperrt – mit einem Satz, warum, und was zuerst zu tun ist.
@@ -409,8 +442,8 @@ let setupWasReady = null; // null = noch nie geprüft
 function guideSteps(state) {
   const next = !state.camera ? 'step-camera' : !state.ball ? 'step-ball' : !state.calib ? 'step-calib' : null;
   const camWhy = {
-    'step-ball': 'Gesperrt: Erst bei 1 die Kamera starten. Die App lernt die Ballfarbe aus dem Kamerabild.',
-    'step-calib': 'Gesperrt: Erst bei 1 die Kamera starten. Beim Kalibrieren schaut die Kamera, wohin der Beamer das Feld wirft.',
+    'step-ball': 'Erst bei 1 die Kamera starten – die Farbe wird im Kamerabild gelernt.',
+    'step-calib': 'Erst bei 1 die Kamera starten – sie sucht das Beamerbild.',
   };
   for (const id of ['step-camera', 'step-ball', 'step-field', 'step-calib']) {
     const card = document.getElementById(id);
@@ -420,9 +453,9 @@ function guideSteps(state) {
     card.classList.toggle('locked', locked);
     let note = card.querySelector('.lock-note');
     if (!note) { note = Object.assign(document.createElement('p'), { className: 'lock-note' }); card.querySelector('header').after(note); }
-    note.textContent = locked ? camWhy[id] : id === next && id === 'step-ball' ? 'Jetzt dran: Ball ins Feld legen und rechts im Kamerabild einmal auf den Ball klicken.'
-      : id === next && id === 'step-calib' ? 'Jetzt dran: Fenster auf den Beamer ziehen, Vollbild und „Automatisch kalibrieren“.'
-      : id === next && id === 'step-camera' ? 'Jetzt dran: Webcam per USB anschließen, unten auswählen und „Kamera starten“. Fragt der Browser nach der Kamera: „Zulassen“.' : '';
+    note.textContent = locked ? camWhy[id] : id === next && id === 'step-ball' ? 'Jetzt dran: rechts im Kamerabild auf den Ball klicken.'
+      : id === next && id === 'step-calib' ? 'Jetzt dran: Vollbild auf dem Beamer, dann „Automatisch kalibrieren“.'
+      : id === next && id === 'step-camera' ? 'Jetzt dran: Webcam anschließen, „Kamera starten“, im Browser „Zulassen“.' : '';
     note.hidden = !note.textContent;
     note.classList.toggle('now', !locked);
   }
@@ -806,8 +839,13 @@ function buildSetup() {
   };
 
   // Feinabstimmung für den Aufbau
-  $('#board-size').onchange = (e) => { config.board = e.target.value; saveConfig(); };
-  $('#field-meters').onchange = (e) => { config.fieldMeters = Number(e.target.value); saveConfig(); refreshSetup(); };
+  for (const r of document.querySelectorAll('input[name=board]')) r.onchange = () => { config.board = r.value; saveConfig(); };
+  $('#field-long').onchange = (e) => {
+    // gewählt wird die lange Seite; gespeichert (und gerechnet) wird wie bisher die kurze
+    config.fieldMeters = Math.round((Number(e.target.value) / fieldAspect()) * 100) / 100;
+    saveConfig();
+    refreshSetup();
+  };
   $('#camera-mode').value = config.cameraMode || 'sharp';
   $('#camera-mode').onchange = (e) => { config.cameraMode = e.target.value; saveConfig(); if (source === video) startCamera(config.cameraId); };
   $('#btn-latency').onclick = measureLatency;

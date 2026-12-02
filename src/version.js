@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 168, time: '2026-12-02 08:49', text: 'Einrichtung: Feldbreite (lange Seite) mit Grafik, Bande als drei Bilder, deutlich weniger Text' },
   { v: 167, time: '2026-12-02 08:42', text: 'Nach dem Kalibrieren wird die Verzögerung automatisch gemessen und der Vorhalt eingestellt' },
   { v: 166, time: '2026-12-02 08:40', text: 'Einrichtung führt Schritt für Schritt; was ohne Kamera nicht geht, ist gesperrt und erklärt' },
   { v: 165, time: '2026-12-02 08:31', text: 'Code aufgeräumt; alte, nicht mehr gebrauchte Sprachaufnahmen entfernt' },
