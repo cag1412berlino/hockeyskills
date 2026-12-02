@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 179, time: '2026-12-02 10:24', text: 'Einstellungen: Robins Vorstellung nochmal zeigen' },
   { v: 178, time: '2026-12-02 10:21', text: 'Robin steht bei der Vorstellung in der Mitte' },
   { v: 177, time: '2026-12-02 10:13', text: 'Neuer Name überall: TC Blau-Weiss Hockey Academy' },
   { v: 176, time: '2026-12-02 09:37', text: 'Robins Vorstellung als Video (freigestellt, 0,8 MB statt 21 MB)' },

@@ -1117,6 +1117,16 @@ $('#consent-yes').onclick = () => answerConsent(true);
 $('#consent-no').onclick = () => answerConsent(false);
 analyticsBox.onchange = () => answerConsent(analyticsBox.checked);
 
+// Robins Vorstellung zurücksetzen und gleich abspielen (zum Ansehen des Videos)
+$('#btn-intro').onclick = () => {
+  if (!app.profile) return;
+  app.profile.metCoach = false;
+  saveConfig();
+  if (!source) { mode = 'mouse'; setFakeBall(false); }
+  startPlaying();
+  app.menu();
+};
+
 $('#version').textContent = `Version ${VERSION} · ${versionTime()}`;
 $('#version').title = 'Was ist neu?';
 $('#changelog-list').replaceChildren(...CHANGELOG.slice(0, 8).map((c) => {
