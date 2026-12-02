@@ -915,6 +915,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function startPlaying() {
+  // Übungsmodus verlassen: die Übungs-Abzeichen verschwinden wieder
+  if (!practiceNow()) app.endPractice();
   // Ein noch laufender Erkennungstest wird abgebrochen, sonst sucht das Spiel im ganzen Kamerabild
   if (recognition) { recognition = null; $('#test-box').hidden = true; $('#btn-test').disabled = false; }
   updateRegion();

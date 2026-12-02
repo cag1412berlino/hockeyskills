@@ -386,7 +386,7 @@ export function bestLabel(app, game, level) {
 /** Zeilen für das, was eine Runde eingebracht hat: Punkte fürs Profil, Rangaufstieg, neue Abzeichen. */
 export function rewardLines(rewards, profile) {
   if (!rewards || !profile) return [];
-  if (rewards.practice) return ['Übungsmodus: nicht gewertet'];
+  if (rewards.practice) return ['Übungsmodus: zählt nicht fürs Profil', ...(rewards.badges ?? []).map((b) => `Zum Ausprobieren: ${b.name}`)];
   const lines = [`+${rewards.xp} Punkte${rewards.dailyBonus ? ' (Tagesbonus x2)' : ''}`];
   if (rewards.rankUp) lines.push(`Aufstieg: ${rankOf(profile.xp).name}!`);
   // Das Wichtigste zuerst: Im Ergebnis ist nur Platz für vier Zeilen.

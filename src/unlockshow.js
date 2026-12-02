@@ -146,6 +146,7 @@ export class UnlockShow {
       text(ctx, 'NEUES ABZEICHEN!', w / 2, h * 0.1, 46, '#9fc0ff', 'center', 0, 700);
       title(ctx, b.name, w / 2, h * 0.78, 84, '#ffffff');
       text(ctx, b.desc, w / 2, h * 0.87, 30, '#dbe6ff', 'center', 0, 500);
+      if (this.app.practice?.()) text(ctx, 'Übungsmodus – nur zum Ausprobieren, wird nicht gespeichert', w / 2, h * 0.92, 24, '#9fc0ff', 'center', 0, 500);
       ctx.restore();
     });
     ctx.restore();

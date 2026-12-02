@@ -129,18 +129,34 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
      * Liefert, was es dafür gab: Punkte, Rangaufstieg, neue Abzeichen.
      */
     record: (r, profile) => {
-      if (!profile || app.practice()) return { xp: 0, badges: [], practice: app.practice() };
-      const rewards = recordRound(profile, {
+      if (!profile) return { xp: 0, badges: [] };
+      const round = {
         gameId: r.game.id, level: r.level, score: r.score, stars: r.stars, maxMult: r.maxMult,
         lives: r.lives, livesLeft: r.livesLeft, topSpeed: r.topSpeed, hits: r.hits, touches: r.touches, seconds: r.seconds,
         daily: r.game === app.daily(), counts: !r.game.finale,
-      }, categories);
+      };
+      // Übungsmodus: Abzeichen gibt es zum Ausprobieren auf einer Kopie des Profils – nichts wird gespeichert
+      if (app.practice()) return { ...recordRound(app.practiceProfile(profile), round, categories), practice: true };
+      app.endPractice();
+      const rewards = recordRound(profile, round, categories);
       saveConfig();
       track('game_result', { game_id: r.game.id, level: r.level, stars: r.stars, score: Math.round(r.score) });
       for (const b of rewards.badges ?? []) track('badge_earned', { badge_id: b.id, badge_name: b.name });
       if (rewards.rankUp) track('rank_up', { rank: rankOf(profile.xp).name });
       return rewards;
     },
+
+    /**
+     * Übungsmodus: eine Kopie des Spielers, auf die Runden verbucht werden. So gibt es Abzeichen und
+     * die Explosion auch beim Ausprobieren, aber nichts davon bleibt: Die Kopie wird nie gespeichert
+     * und verschwindet, sobald der Übungsmodus endet (oder die Seite neu lädt).
+     */
+    practiceCopy: null,
+    practiceProfile: (profile) => {
+      if (app.practiceCopy?.id !== profile.id) app.practiceCopy = JSON.parse(JSON.stringify(profile));
+      return app.practiceCopy;
+    },
+    endPractice: () => { app.practiceCopy = null; },
 
     // ----- Profil -----
     profileScene: () => app.show(new ProfileScene(app)),
@@ -227,7 +243,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
           const best = app.profile.highscores[key] || 0;
           const counts = !app.practice();
           if (counts && total > best) app.profile.highscores[key] = total;
-          const badges = counts ? recordEvent(app.profile, s.kind, categories) : [];
+          const badges = recordEvent(counts ? app.profile : app.practiceProfile(app.profile), s.kind, categories);
           saveConfig();
           track('training_end', { kind: s.kind, level: s.level, score: total });
           app.show(new SessionResultScene(app, s, Math.max(best, total), counts && total > best, badges));
