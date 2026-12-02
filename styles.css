@@ -246,7 +246,12 @@ details.more + details.more { margin-top: 0; }
 .board-pick svg { width: 90px; height: 56px; }
 .bp-field { fill: rgba(80,140,255,0.15); stroke: #9fc0ff; stroke-width: 1.5; }
 .bp-board { fill: #fff; }
+.board-pick.four { display: grid; grid-template-columns: repeat(4, minmax(0, 92px)); }
+.board-pick.four svg { width: 100%; height: auto; }
+.bp-letter { fill: #fff; font: 700 22px system-ui, sans-serif; text-anchor: middle; }
+.bp-arrow { fill: none; stroke: #9fc0ff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .board-pick label:has(input:checked) { border-color: #fff; background: rgba(255,255,255,0.1); color: #fff; }
+.board-pick label:has(input:disabled) { opacity: 0.35; cursor: not-allowed; }
 .board-pick label:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 560px) { .field-size { grid-template-columns: 1fr; } .field-size svg { max-width: 220px; } .board-pick { gap: 8px; } .board-pick svg { width: 64px; height: 40px; } }
 .lock-note { margin: -4px 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 14px; background: rgba(255,190,80,0.12); border: 1px solid rgba(255,190,80,0.35); color: #ffe3b0; }

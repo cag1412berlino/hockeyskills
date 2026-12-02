@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 170, time: '2026-12-02 08:54', text: 'Spielfeld: Format und „Wo steht das Kind?“ als Bilder zum Antippen' },
   { v: 169, time: '2026-12-02 08:51', text: 'Nach einem Update lädt die Seite veraltete Dateien automatisch frisch nach' },
   { v: 168, time: '2026-12-02 08:49', text: 'Einrichtung: Feldbreite (lange Seite) mit Grafik, Bande als drei Bilder, deutlich weniger Text' },
   { v: 167, time: '2026-12-02 08:42', text: 'Nach dem Kalibrieren wird die Verzögerung automatisch gemessen und der Vorhalt eingestellt' },

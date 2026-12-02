@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="169">
+<html lang="de" data-version="170">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -163,18 +163,17 @@
 
             <article class="card step" id="step-field">
               <header><span class="num">3</span><h3>Spielfeld</h3><span class="state"></span></header>
-              <p class="lead">Wie groß soll das Spielfeld sein?</p>
-              <div class="segmented">
-                <label><input type="radio" name="shape" value="full"><span>Ganze Breite</span></label>
-                <label><input type="radio" name="shape" value="square"><span>Quadrat</span></label>
+              <p class="field-label">Format</p>
+              <div class="board-pick" role="radiogroup" aria-label="Format des Spielfelds">
+                <label><input type="radio" name="shape" value="full"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="7" y="7" width="76" height="42" rx="3" class="bp-board"/></svg><span>ganze Breite</span></label>
+                <label><input type="radio" name="shape" value="square"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="24" y="7" width="42" height="42" rx="3" class="bp-board"/></svg><span>Quadrat</span></label>
               </div>
-              <div class="row">
-                <label class="field">Drehen
-                  <select id="rotation">
-                    <option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option>
-                  </select>
-                </label>
-                <span class="muted">so, dass die Schrift zum Kind zeigt</span>
+              <p class="field-label">Wo steht das Kind? <span class="muted">Die Schrift zeigt zu ihm</span></p>
+              <div class="board-pick four" role="radiogroup" aria-label="Drehung des Spielfelds">
+                <label><input type="radio" name="rotation" value="0"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(0 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>unten</span></label>
+                <label><input type="radio" name="rotation" value="90"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(90 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>links</span></label>
+                <label><input type="radio" name="rotation" value="180"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(180 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>oben</span></label>
+                <label><input type="radio" name="rotation" value="270"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(270 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>rechts</span></label>
               </div>
             </article>
 

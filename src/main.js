@@ -273,7 +273,14 @@ function refreshSetup() {
   // Welche Ballfarbe gerade gesucht wird
   const learned = config.ball.preset === 'custom';
   $('#ball-learned').innerHTML = `<span class="swatch" style="background:hsl(${Math.round(config.ball.h)} 90% 55%)"></span>${learned ? 'Gelernte Ballfarbe' : `Voreinstellung „${BALL_PRESETS[config.ball.preset]?.name ?? config.ball.preset}“ – besser einmal auf den Ball klicken`}`;
-  $('#rotation').value = String(config.rotation);
+  // Beim Format „ganze Breite“ geht nur unten oder oben (ein Breitbild lässt sich nicht hochkant stellen)
+  const wide = config.fieldShape !== 'square';
+  for (const r of document.querySelectorAll('input[name=rotation]')) {
+    const side = Number(r.value) % 180 !== 0;
+    r.disabled = wide && side;
+    r.closest('label').title = r.disabled ? 'Nur beim Format „Quadrat“' : '';
+    r.checked = Number(r.value) === (wide ? Math.floor((config.rotation || 0) / 180) * 180 : Number(config.rotation || 0));
+  }
   $('#sound-on').checked = !config.muted;
   $('#voice-on').checked = config.voice;
   $('#music-on').checked = config.music;
@@ -738,7 +745,7 @@ function buildSetup() {
     saveConfig();
     refreshSetup();
   };
-  $('#rotation').onchange = (e) => setRotation(Number(e.target.value));
+  for (const r of document.querySelectorAll('input[name=rotation]')) r.onchange = () => setRotation(Number(r.value));
   $('#sound-on').onchange = (e) => setMuted(!e.target.checked);
   // Fokus: Autofokus aus und Schärfe auf die Bodenebene festhalten (wenn Kamera und Browser es erlauben)
   const focusUi = () => {
