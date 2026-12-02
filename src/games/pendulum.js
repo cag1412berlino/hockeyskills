@@ -6,6 +6,7 @@
 import { BALL_RADIUS, cm } from '../engine.js';
 import { glow, noGlow, creature, tone } from '../ui.js';
 import { Fx, penalty } from './common.js';
+import { drawSprite } from '../sprites.js';
 
 const LEVELS = {
   //   Feldgröße, Sekunden pro Wechsel bei normalem Abstand, kleinster und größter halber Abstand, schräge Lagen
@@ -148,7 +149,7 @@ class Pendulum {
           ctx.stroke();
           noGlow(ctx);
         }
-      } else {
+      } else if (!drawSprite(ctx, 'bullseye', pad.x, pad.y, (p.r * 2) / 0.74, { alpha: 0.85 })) {
         ctx.beginPath();
         ctx.arc(pad.x, pad.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = tone(c0, 10, 70);

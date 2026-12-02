@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 182, time: '2026-12-02 10:52', text: 'Einheitliches Design: neue Kugeln, Sterne und Zielscheiben überall, auch statt Schmetterlingen & Co.' },
   { v: 181, time: '2026-12-02 10:45', text: 'Gezeichnete Spielfiguren in allen Spielen: Monster, Kugeln, Sterne, Klötze, Hindernisse, Tore, Hütchen, Wolke, Torwart' },
   { v: 180, time: '2026-12-02 10:39', text: 'Neues Abzeichen: große Freischalt-Show mit Fanfare; Sprechblase über Robins Kopf; 39 Spielfiguren gezeichnet' },
   { v: 179, time: '2026-12-02 10:24', text: 'Einstellungen: Robins Vorstellung nochmal zeigen' },

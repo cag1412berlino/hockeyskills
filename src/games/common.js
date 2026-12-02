@@ -2,6 +2,7 @@
 import { glow, noGlow, text, collectible, tone } from '../ui.js';
 import { safeHue } from '../themes.js';
 import { METERS } from '../engine.js';
+import { drawSprite } from '../sprites.js';
 
 /** Sammelt alle kurzlebigen Effekte eines Spiels: Funken, Druckwellen, Punktetexte, Blitz. */
 export class Fx {
@@ -237,6 +238,8 @@ export class Rest {
 
 /** Zielscheibe aus drei Ringen; rings = Radien von innen nach außen. */
 export function drawBullseye(ctx, t, rings, color, time) {
+  // gezeichnete Zielscheibe, so groß wie der äußere Ring
+  if (drawSprite(ctx, 'bullseye', t.x, t.y, (Math.max(...rings) * 2) / 0.74)) return;
   rings.slice().reverse().forEach((r, i) => {
     ctx.beginPath();
     ctx.arc(t.x, t.y, r, 0, Math.PI * 2);

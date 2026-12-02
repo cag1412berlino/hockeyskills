@@ -107,13 +107,13 @@ export function butterfly(ctx, x, y, r, color, look = null) {
 }
 
 export function orb(ctx, x, y, r, color, look = null) {
-  const motif = MOTIFS[theme.figures];
-  if (motif) return motif.orb(ctx, x, y, r, color, look);
-  // gezeichnete Kugel, eingefärbt; mit Augen, wenn sie schaut
+  // gezeichnete Kugel, eingefärbt; mit Augen, wenn sie schaut (vor den Motiven: einheitliches Design)
   if (drawSprite(ctx, 'orb', x, y, r * 3.0, { tint: color })) {
     if (look) eyes(ctx, x, y + r * 0.05, r, look.x, look.y);
     return;
   }
+  const motif = MOTIFS[theme.figures];
+  if (motif) return motif.orb(ctx, x, y, r, color, look);
   const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.34, r * 0.05, x, y, r);
   g.addColorStop(0, tone(color, 84));
   g.addColorStop(0.35, tone(color, 62));
@@ -154,6 +154,12 @@ export function hazard(ctx, x, y, r, rot = 0, look = null) {
  * im Nachtwald ein Glühkäfer. Der Körper ist immer eine Kugel mit Radius r in der Farbe color.
  */
 export function creature(...args) {
+  // einheitliches Design: gezeichnete Kugel (eingefärbt) mit Augen, wenn geladen
+  const [ctx, x, y, r, color, look] = args;
+  if (drawSprite(ctx, 'orb', x, y, r * 3.0, { tint: color })) {
+    if (look) eyes(ctx, x, y + r * 0.05, r, look.x, look.y);
+    return;
+  }
   const motif = MOTIFS[theme.figures];
   if (motif?.creature) return motif.creature(...args);
   // Motive, die eine vorhandene Themenwelt nutzen (Weltraum, Dschungel): deren Wesen zeichnen
@@ -223,6 +229,9 @@ function worldCreature(ctx, x, y, r, color, look = null, time = 0) {
  * Kristall (Eis) oder Blüte (Nachtwald). rot dreht bzw. bewegt es.
  */
 export function collectible(...args) {
+  // einheitliches Design: gezeichneter Stern (eingefärbt), wenn geladen
+  const [ctx, x, y, r, color, rot = 0] = args;
+  if (drawSprite(ctx, 'star', x, y, r * 2.6, { tint: color, rot: Math.sin(rot) * 0.2 })) return;
   const motif = MOTIFS[theme.figures];
   if (motif?.collectible) return motif.collectible(...args);
   if (motif?.world) return asWorld(motif.world, () => worldCollectible(...args));

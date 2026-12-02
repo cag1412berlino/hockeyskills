@@ -3,6 +3,7 @@
 // so entsteht ein Vorhand-Rückhand-Wechsel im Takt. Auf "Leicht" zwei Bahnen, sonst drei.
 import { glow, noGlow, creature, tone } from '../ui.js';
 import { Fx } from './common.js';
+import { drawSprite } from '../sprites.js';
 
 const LEVELS = {
   1: { lanes: 2, every: 1.3, speed: 260 },
@@ -73,6 +74,10 @@ class Rhythm {
       ctx.fillRect(x - PAD, 160, PAD * 2, HIT_Y - 160);
       // Kreis am Ende der Bahn; leuchtet auf, wenn gleich eine Kugel ankommt
       const soon = this.notes.some((n) => n.lane === i && HIT_Y - n.y < 220);
+      if (drawSprite(ctx, 'bullseye', x, HIT_Y, ((PAD * 2) / 0.74) * (soon ? 1.08 : 1))) {
+        if (soon) { ctx.beginPath(); ctx.arc(x, HIT_Y, PAD + 10, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+        return;
+      }
       ctx.beginPath();
       ctx.arc(x, HIT_Y, PAD, 0, Math.PI * 2);
       ctx.fillStyle = tone(c0, soon ? 22 : 9, 70);
