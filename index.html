@@ -1,11 +1,36 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-version="169">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TC Blau-Weiss Skill Academy</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Nach einer neuen Version mischt der Browser manchmal kurz alte und neue Dateien aus seinem
+    // Zwischenspeicher (GitHub Pages hält sie bis zu 10 Minuten). Passt etwas nicht zusammen – ein Fehler
+    // beim Start oder eine andere Versionsnummer als diese Seite –, werden alle Dateien einmal frisch
+    // geladen und die Seite neu gestartet. Nur einmal je Version, damit es keine Schleife gibt.
+    (function () {
+      var want = document.documentElement.getAttribute('data-version');
+      var key = 'fresh-' + want;
+      function heal() {
+        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) { return; }
+        var urls = performance.getEntriesByType('resource').map(function (r) { return r.name; })
+          .filter(function (u) { return u.indexOf(location.origin) === 0; });
+        urls.push(location.href);
+        Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }))
+          .then(function () { location.reload(); });
+      }
+      addEventListener('error', function () { if (performance.now() < 15000) heal(); });
+      addEventListener('load', function () {
+        setTimeout(function () {
+          var shown = ((document.getElementById('version') || {}).textContent || '').match(/\d+/);
+          if (shown && shown[0] !== want) heal();
+        }, 2500);
+      });
+    })();
+  </script>
 </head>
 <body>
   <canvas id="stage"></canvas>

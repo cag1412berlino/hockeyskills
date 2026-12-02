@@ -2,7 +2,9 @@
 hockeyacademy.gerber-capital.com, hockeyacademy.tc1899.de {
 	root * /srv/hockeyskills
 	encode gzip
-	header /sw.js Cache-Control "no-cache"
+	# Seite, Programm und Stil immer frisch (sonst mischt der Browser nach einem Update alt und neu)
+	@code path / /index.html /sw.js /styles.css /src/* /data/*
+	header @code Cache-Control "no-cache"
 	# Werkzeuge, Tests und Git-Daten nicht ausliefern
 	@intern path /.git/* /.github/* /tools/* /tests/* /deploy/*
 	respond @intern 404

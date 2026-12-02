@@ -40,3 +40,10 @@ test('Spielliste: lesen, kommende Spiele, Einladungen', async () => {
   assert.equal(pickInvitation(list, now, 0.35, () => 0.9), null);
   assert.ok(pickInvitation(list, now, 0.35, () => 0.1).say);
 });
+
+test('index.html trägt dieselbe Versionsnummer wie src/version.js', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { VERSION } = await import('../src/version.js');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(html.match(/data-version="(\d+)"/)?.[1], String(VERSION));
+});
