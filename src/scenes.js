@@ -179,8 +179,10 @@ export class MenuScene extends ButtonScene {
       } else this.app.voice.say(`${INTRO} ${INTRO_GO}`);
     }
     // 20 Sekunden ohne Ballbewegung: Leerlauf mit Vereinslogo und Spielplan
+    // (nicht während Robins Vorstellung – die Zeit danach zählt neu)
     this.idle ??= new IdleWatch();
-    if (this.idle.update(dt, ball)) this.app.idle();
+    if (this.introActive() || this.introGoActive()) this.idle = new IdleWatch();
+    else if (this.idle.update(dt, ball)) this.app.idle();
   }
 
   /** Läuft gerade die Vorstellung des Trainers? */

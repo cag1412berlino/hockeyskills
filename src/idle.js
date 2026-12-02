@@ -1,6 +1,7 @@
 // Leerlauf: Rollt im Menü 20 Sekunden lang kein Ball, zeigt das Feld das Vereinslogo, das nächste
 // Spiel und den Tabellenstand der ersten Mannschaften. Sobald sich ein Ball bewegt, ist das Menü
-// wieder da. Die Daten stehen in data/verein.json (Stand und Quelle werden mit angezeigt).
+// wieder da. Das nächste Spiel kommt aus data/spiele.csv (derselbe Spielplan wie für die Einladungen),
+// der Tabellenstand aus data/verein.json (Stand und Quelle werden mit angezeigt).
 import { text, title, caption, bubble } from './ui.js';
 import { coachFigure } from './coachfigure.js';
 import { pauseLight } from './colorguard.js';
@@ -31,6 +32,19 @@ export function nextMatch(data, now = new Date()) {
   return all.find((m) => m.game.heim) ?? all[0] ?? null;
 }
 
+/** Spielplan aus data/spiele.csv (parseMatches) in die Form von verein.json bringen, für nextMatch(). */
+export function scheduleData(matches) {
+  const teams = ['Herren', 'Damen'].map((t) => ({
+    name: `1. ${t}`,
+    naechste: (matches ?? []).filter((m) => m.team === t).map((m) => ({
+      datum: `${m.date}T${String(m.hour).padStart(2, '0')}:${String(m.minute).padStart(2, '0')}`,
+      gegner: m.opponent,
+      heim: m.home,
+    })),
+  }));
+  return { teams };
+}
+
 /** Die zwei Zeilen der Ankündigung, z. B. „Samstag, 14 Uhr“ und „1. Damen zu Hause – kommt vorbei!“. */
 export function announcement(match, now = new Date()) {
   if (!match) return null;
@@ -39,7 +53,7 @@ export function announcement(match, now = new Date()) {
   const day = days === 0 ? 'Heute' : days === 1 ? 'Morgen' : days < 7 ? WEEKDAYS[date.getDay()] : `${WEEKDAYS[date.getDay()]}, ${date.getDate()}. ${MONTHS[date.getMonth()]}`;
   return [
     `${day}, ${clock(date)}`,
-    game.heim ? `${team.name} zu Hause – kommt vorbei!` : `${team.name} auswärts bei ${game.gegner}`,
+    game.heim ? `${team.name} gegen ${game.gegner} – bei uns in der Halle, kommt vorbei!` : `${team.name} auswärts bei ${game.gegner}`,
   ];
 }
 
@@ -75,7 +89,9 @@ export class IdleScene {
   draw(ctx) {
     const { w, h } = this.field;
     const logo = this.app.logo;
-    const lines = announcement(nextMatch(club));
+    // Nur der aktuelle Spielplan (spiele.csv); ohne Datei der aus verein.json
+    const plan = this.app.matches;
+    const lines = announcement(nextMatch(plan ? scheduleData(plan) : club));
     const teams = club?.teams ?? [];
     // Zwei Bilder im Wechsel, damit jedes groß sein kann: erst die Ankündigung, dann der Tabellenstand
     const both = !!lines && teams.length > 0;
@@ -87,7 +103,10 @@ export class IdleScene {
       }
       if (lines) {
         title(ctx, lines[0], w / 2, 540, w > 1200 ? 116 : 76, '#fff');
-        text(ctx, lines[1], w / 2, 650, w > 1200 ? 58 : 38, '#fff', 'center', 0, 600);
+        // so groß, dass die Zeile ins Feld passt
+        ctx.font = '600 100px Fredoka, sans-serif';
+        const fit = Math.floor((100 * (w - 100)) / ctx.measureText(lines[1]).width);
+        text(ctx, lines[1], w / 2, 650, Math.min(w > 1200 ? 58 : 38, fit), '#fff', 'center', 0, 600);
       } else {
         title(ctx, 'TC Blau-Weiss 1899', w / 2, 560, w > 1200 ? 96 : 62, '#fff');
       }
