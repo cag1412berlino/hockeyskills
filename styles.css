@@ -115,6 +115,9 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .w-nav-links .active { color: var(--ink); background: #fff; }
 .tab-home { color: var(--muted); padding: 10px 16px; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; border-right: 1px solid var(--line); margin-right: 4px; }
 .tab-home:hover { color: #fff; }
+.w-try { background: rgba(255,255,255,0.14); color: #fff; border: 2px solid #fff; }
+.w-try:hover { background: rgba(255,255,255,0.24); }
+.w-try-note { margin: 10px 0 0; color: var(--text-2); font-size: 15px; }
 .try-hint { margin: 6px 0 4px; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,0.14); font-weight: 600; }
 #btn-mouse.invite { background: #fff; color: var(--ink); border-color: #fff; animation: nudge 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { #btn-mouse.invite { animation: none; } }

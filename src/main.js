@@ -1062,7 +1062,8 @@ let showTab = () => {};
 const openWelcome = initWelcome({
   categories: app.menuCategories ?? app.categories,
   logo: new Promise((done) => { logoReady = done; }),
-  goto: (tab) => showTab(tab),
+  // „Schnellstart“: gleich ohne Kamera spielen (Maus als Ball)
+  goto: (tab) => (tab === 'try' ? $('#btn-mouse').click() : showTab(tab)),
   // Beispiel-Kennzahlen für die Begrüßungsseite: ein ausgedachter Spieler „Toni“ (keine echten Daten)
   stats: () => ({
     name: 'Toni',
