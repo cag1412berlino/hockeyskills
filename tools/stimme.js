@@ -98,6 +98,9 @@ async function collect() {
   const { allCheers } = await import('../src/cheers.js');
   const { INTRO } = await import('../src/coach.js');
   add(INTRO);
+  // Abschnitte im Rennen (die letzten erreicht das Mithören nicht immer)
+  const { ZONES } = await import('../src/games/run.js');
+  for (const z of ZONES) addPiece(z.name);
   allCheers().forEach(add);
   for (const g of allGames) addPiece(g.name);
   ['Nächste Übung', 'Nächste Station', 'Neues Abzeichen', 'Wechsel!', 'Jetzt das Finale!', 'Geschafft!',

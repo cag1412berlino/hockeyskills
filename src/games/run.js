@@ -21,7 +21,7 @@ const LEVELS = {
 };
 
 // Die Zonen der Strecke. mat = Material der Hindernisse, hue = Farbton von Rand und Belag.
-const ZONES = [
+export const ZONES = [
   { id: 'neon', name: 'Neonstraße', mat: null, hue: null },
   { id: 'brick', name: 'Backsteinstadt', mat: 'brick', hue: 10 },
   { id: 'wood', name: 'Holzbrücke', mat: 'wood', hue: 32 },
