@@ -11,6 +11,7 @@ import { BALL_RADIUS, FIT } from '../engine.js';
 import { text, glow, noGlow, star, tone } from '../ui.js';
 import { Fx, pickSpan } from './common.js';
 import { Show, drawPost, rainbow, fireHsl, gold, drawSign } from './spectacle.js';
+import { drawSprite } from '../sprites.js';
 
 // Materialien der Runden
 const KINDS = [
@@ -369,6 +370,7 @@ class Slalom {
       }
 
       for (const q of [a, b]) {
+        if (drawSprite(ctx, golden ? 'post-gold' : 'post', q.x, q.y - POST * 1.5, POST * 5)) continue;
         if (this.kind.mat !== 'neon' && !golden) { drawPost(ctx, this.kind.mat, q.x, q.y, POST, this.time); continue; }
         const g2 = ctx.createRadialGradient(q.x - 6, q.y - 8, 2, q.x, q.y, POST);
         g2.addColorStop(0, tone(color, 85));

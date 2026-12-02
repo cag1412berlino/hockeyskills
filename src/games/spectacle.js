@@ -7,6 +7,7 @@
 import { BALL_RADIUS } from '../engine.js';
 import { safeHue, hueGap, rainbowHues } from '../themes.js';
 import { glow, noGlow, star, text } from '../ui.js';
+import { drawSprite } from '../sprites.js';
 
 const TAU = Math.PI * 2;
 
@@ -77,7 +78,20 @@ export function drawFire(ctx, x, y, w, h, t, seed = 0, lit = true) {
  * Ein Hindernis aus einem Material, Mitte (x, y), Breite w, Höhe h.
  * Feuer wird als Flammenfeld gezeichnet, Fels als Brocken, der Rest als Block.
  */
-export function drawBlock(ctx, mat, x, y, w, h, t, seed = 0) {
+const BLOCK_SPRITES = {
+  // Material → Figur und welcher Teil des Bilds (Breite, Höhe) vom Hindernis gefüllt wird
+  brick: ['brickwall', 0.84, 0.36], wood: ['wood', 0.7, 0.52], stone: ['rock', 0.76, 0.56], ice: ['ice', 0.56, 0.6], fire: ['fire', 0.68, 0.62],
+};
+
+/** Hindernis als gezeichnete Figur (optional eingefärbt). Liefert false, wenn es keine gibt. */
+export function drawBlockSprite(ctx, mat, x, y, w, h, tintColor = null) {
+  const s = BLOCK_SPRITES[mat];
+  if (!s) return false;
+  return drawSprite(ctx, s[0], x, y, 0, { w: w / s[1], h: h / s[2], tint: tintColor ?? undefined });
+}
+
+export function drawBlock(ctx, mat, x, y, w, h, t, seed = 0, tintColor = null) {
+  if (drawBlockSprite(ctx, mat, x, y, w, h, tintColor)) return true;
   const x0 = x - w / 2, y0 = y - h / 2;
   ctx.save();
   ctx.lineJoin = 'round';
@@ -144,6 +158,8 @@ export function drawBlock(ctx, mat, x, y, w, h, t, seed = 0) {
 
 /** Pfosten (von oben gesehen) aus einem Material, für Tore. */
 export function drawPost(ctx, mat, x, y, r, t, color) {
+  // Torstange mit Fähnchen (steht mit dem Fuß auf dem Punkt)
+  if (drawSprite(ctx, 'post', x, y - r * 1.5, r * 5)) return;
   ctx.save();
   if (mat === 'fire') {
     // Fackel: Schale und Flamme
@@ -215,6 +231,7 @@ export class Show {
         x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 20,
         vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * TAU, spin: (Math.random() - 0.5) * 14,
         w: 8 + Math.random() * 14, h: 6 + Math.random() * 9, color: colors[i % colors.length], age: 0, life: 0.9 + Math.random() * 0.5,
+        sprite: { stone: 'chunk-rock', wood: 'chunk-wood', ice: 'chunk-ice', brick: 'chunk-brick' }[mat] ?? null,
       });
     }
     if (mat === 'fire' || mat === 'ice') this.sparkle(x, y, mat === 'fire' ? 'ember' : 'snow', 24);
@@ -449,8 +466,10 @@ export class Show {
       ctx.globalAlpha = Math.min(1, (c.life - c.age) * 3);
       ctx.translate(c.x, c.y);
       ctx.rotate(c.rot);
-      ctx.fillStyle = c.color;
-      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      if (!(c.sprite && drawSprite(ctx, c.sprite, 0, 0, Math.max(c.w, c.h) * 2.6))) {
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      }
       ctx.restore();
     }
 

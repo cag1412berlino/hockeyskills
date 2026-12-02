@@ -11,6 +11,7 @@
 import { BALL_RADIUS } from '../engine.js';
 import { glow, noGlow, villain, orb, text, tone } from '../ui.js';
 import { Fx, resample, nearestOnPath, OffTrack } from './common.js';
+import { drawSprite } from '../sprites.js';
 
 const arc = (r, from, to, n = 14) =>
   Array.from({ length: n + 1 }, (_, i) => {
@@ -352,7 +353,8 @@ class Tricks {
       ctx.strokeStyle = Math.hypot(d.dx || 0, d.dy || 0) > 8 ? '#ffffff' : 'rgba(255,255,255,0.4)';
       ctx.stroke();
       ctx.setLineDash([]);
-      villain(ctx, 'brute', x, y, REACH * (this.chainOf ? 0.7 : 0.8), this.time, this.look);
+      const rr = REACH * (this.chainOf ? 0.7 : 0.8);
+      if (!drawSprite(ctx, 'defender', x, y, rr * 3.4)) villain(ctx, 'brute', x, y, rr, this.time, this.look);
     }
 
     if (state === 'show') {

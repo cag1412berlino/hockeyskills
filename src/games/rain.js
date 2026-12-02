@@ -180,8 +180,8 @@ class Rain {
         ctx.beginPath();
         for (const fx of [-0.3, 0, 0.3]) { ctx.moveTo(it.x + fx * it.w, it.y - it.h / 2 - 12); ctx.lineTo(it.x + fx * it.w, it.y - it.h / 2 - 70); }
         ctx.stroke();
-        drawBlock(ctx, it.mat, it.x, it.y, it.w, it.h, this.time, it.seed ?? 0);
         // Gefahr: der Brocken selbst in kräftiger Farbe (Struktur bleibt sichtbar, kein Rahmen)
+        if (drawBlock(ctx, it.mat, it.x, it.y, it.w, it.h, this.time, it.seed ?? 0, hsl(it.hue ?? 330, 100, 62))) continue;
         ctx.save();
         ctx.globalCompositeOperation = 'color';
         ctx.fillStyle = hsl(it.hue ?? 330, 100, 55);

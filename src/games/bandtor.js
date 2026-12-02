@@ -2,6 +2,7 @@
 // Bande spielen, dass der Ball im Tor anschlägt. Ab "Mittel" wandert das Tor, auf "Schwer" läuft
 // zusätzlich ein Torwart davor hin und her.
 import { Fx } from './common.js';
+import { drawSprite } from '../sprites.js';
 import { text, glow, noGlow } from '../ui.js';
 import { BankWatch, boardRange, drawBoard, drawPassLine, PASS_Y, bankIcon } from './bank.js';
 
@@ -87,7 +88,9 @@ class BankGoal {
     glow(ctx, c1, 20);
     ctx.beginPath(); ctx.moveTo(g.x - g.w / 2, 0); ctx.lineTo(g.x - g.w / 2, 90); ctx.lineTo(g.x + g.w / 2, 90); ctx.lineTo(g.x + g.w / 2, 0); ctx.stroke();
     noGlow(ctx);
-    if (g.keeper) {
+    if (g.keeper && drawSprite(ctx, 'keeper', g.keeper.x, 96, Math.max(150, g.keeper.w * 1.6))) {
+      // gezeichneter Torwart
+    } else if (g.keeper) {
       ctx.fillStyle = c0;
       ctx.fillRect(g.keeper.x - g.keeper.w / 2, 70, g.keeper.w, 26);
       text(ctx, 'Torwart', g.keeper.x, 120, 18, c0, 'center', 0, 600);

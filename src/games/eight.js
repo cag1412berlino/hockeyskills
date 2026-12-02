@@ -4,6 +4,7 @@
 import { BALL_RADIUS, SIZE } from '../engine.js';
 import { glow, noGlow, tone } from '../ui.js';
 import { Fx } from './common.js';
+import { drawSprite } from '../sprites.js';
 
 const LEVELS = {
   //   halber Abstand der Hütchen, Radius der Schleifen, Größe der Wegpunkte
@@ -138,6 +139,7 @@ class Eight {
     ctx.globalAlpha = 1;
 
     for (const q of this.posts) {
+      if (drawSprite(ctx, 'cone', q.x, q.y - POST * 0.9, POST * 4.2)) continue;
       const g = ctx.createRadialGradient(q.x - 6, q.y - 8, 2, q.x, q.y, POST);
       g.addColorStop(0, '#fff');
       g.addColorStop(1, tone(c0, 55));

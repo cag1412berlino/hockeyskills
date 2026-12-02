@@ -2,6 +2,7 @@
 // und der Trainer als Maskottchen.
 import { theme, glow, noGlow, tone, star } from './draw.js';
 import { pauseLight } from './colorguard.js';
+import { drawSprite } from './sprites.js';
 
 /** Zwei Augen, die in Richtung (lookX, lookY) schauen. */
 export function eyes(ctx, x, y, r, lookX, lookY, angry = false) {
@@ -108,6 +109,11 @@ export function butterfly(ctx, x, y, r, color, look = null) {
 export function orb(ctx, x, y, r, color, look = null) {
   const motif = MOTIFS[theme.figures];
   if (motif) return motif.orb(ctx, x, y, r, color, look);
+  // gezeichnete Kugel, eingefärbt; mit Augen, wenn sie schaut
+  if (drawSprite(ctx, 'orb', x, y, r * 3.0, { tint: color })) {
+    if (look) eyes(ctx, x, y + r * 0.05, r, look.x, look.y);
+    return;
+  }
   const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.34, r * 0.05, x, y, r);
   g.addColorStop(0, tone(color, 84));
   g.addColorStop(0.35, tone(color, 62));
@@ -136,6 +142,7 @@ export function orb(ctx, x, y, r, color, look = null) {
 
 /** Gefahr sieht in allen Spielen gleich aus: ein weißgrauer Kugelfisch mit weichen Stacheln. */
 export function hazard(ctx, x, y, r, rot = 0, look = null) {
+  if (drawSprite(ctx, 'spike', x, y, r * 2.75, { rot: Math.sin(rot) * 0.25 })) return;
   VILLAIN_SHAPES.spike(ctx, x, y, r, rot / 2, look);
 }
 
@@ -278,7 +285,7 @@ function worldCollectible(ctx, x, y, r, color, rot = 0) {
     }
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(x, y, r * 0.24, 0, Math.PI * 2); ctx.fill();
-  } else {
+  } else if (!drawSprite(ctx, 'star', x, y, r * 2.6, { tint: color, rot: Math.sin(rot) * 0.2 })) {
     star(ctx, x, y, r, color, rot);
   }
 }
@@ -584,6 +591,9 @@ export function randomVillain() {
  * time bewegt ihn, look = {x, y} ist, wohin er schaut, dir die Flugrichtung (nur für 'dart').
  */
 export function villain(ctx, kind, x, y, r, time = 0, look = null, dir = 0) {
+  // gezeichnete Figur, wenn geladen (der Flitzer zeigt in Flugrichtung, Stachelball und Wirbel drehen sich)
+  const rot = kind === 'dart' ? dir : kind === 'saw' ? time * 4 : kind === 'spike' ? Math.sin(time * 2) * 0.25 : 0;
+  if (drawSprite(ctx, kind, x, y, r * 2.75, { rot })) return;
   (VILLAIN_SHAPES[kind] ?? VILLAIN_SHAPES.spike)(ctx, x, y, r, time, look, dir);
 }
 

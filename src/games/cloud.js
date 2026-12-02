@@ -5,6 +5,7 @@
 import { BALL_RADIUS, SIZE } from '../engine.js';
 import { glow, noGlow, creature, eyes } from '../ui.js';
 import { Fx, StopZones } from './common.js';
+import { drawSprite } from '../sprites.js';
 
 const LEVELS = {
   1: { r: 125, target: 95, sway: 0, chase: 0, stop: 380 },
@@ -38,6 +39,8 @@ class Blob {
 
   draw(ctx, t, look) {
     const { x, y } = this;
+    // gezeichnete Gewitterwolke, atmet leicht mit
+    if (drawSprite(ctx, 'cloud', x, y, this.radius(0, t) * 3.8)) return;
     const n = 56;
     ctx.beginPath();
     for (let i = 0; i <= n; i++) {
