@@ -559,10 +559,16 @@ function drawPreview(target) {
  * „hell“ bis zum ersten Kamerabild dauert, in dem das Feld hell ist. Das ist genau die Zeit, um die
  * der Ring dem Ball hinterherhinkt (Zeichnen + Beamer + Kamera + Auswertung). Der Vorhalt wird passend gesetzt.
  */
-async function measureLatency() {
-  if (!source || !config.calib) return setMessage('Für die Messung zuerst die Kamera starten und kalibrieren.');
-  if (!frameCallbacks && !sim) return setMessage('Dieser Browser kann die Verzögerung nicht messen. Den Vorhalt bitte von Hand einstellen.');
-  setMessage();
+/**
+ * Misst die Verzögerung (Feld blitzt auf, Kamera sieht es). chained: direkt nach dem Kalibrieren –
+ * dann bleibt die Einrichtung zu, und das Ergebnis (ms oder null) wird nur zurückgegeben.
+ */
+async function measureLatency(chained = false) {
+  chained = chained === true;
+  const fail = (msg) => (chained ? null : setMessage(msg));
+  if (!source || !config.calib) return fail('Für die Messung zuerst die Kamera starten und kalibrieren.');
+  if (!frameCallbacks && !sim) return fail('Dieser Browser kann die Verzögerung nicht messen. Den Vorhalt bitte von Hand einstellen.');
+  if (!chained) setMessage();
   updateRegion();
   calibrating = true;
   setupEl.hidden = true;
@@ -605,9 +611,9 @@ async function measureLatency() {
   } finally {
     engine.override = null;
     calibrating = false;
-    setupEl.hidden = false;
+    if (!chained) setupEl.hidden = false;
   }
-  if (results.length < 3) return setMessage('Die Messung hat nicht geklappt: Die Kamera hat das Aufblitzen nicht gesehen. Ist das Feld im Kamerabild und der Raum nicht zu hell?');
+  if (results.length < 3) return fail('Die Messung hat nicht geklappt: Die Kamera hat das Aufblitzen nicht gesehen. Ist das Feld im Kamerabild und der Raum nicht zu hell?');
   results.sort((a, b) => a - b);
   const median = results[Math.floor(results.length / 2)];
   // Voll vorhalten: Die Begrenzung im Engine verhindert weites Überschießen bei Richtungswechseln.
@@ -615,6 +621,7 @@ async function measureLatency() {
   config.latencyMeasured = Math.round(median);
   saveConfig();
   refreshSetup();
+  if (chained) return Math.round(median);
   setMessage(`Gemessene Verzögerung: ${Math.round(median)} ms (Kamera + Beamer + Rechnen). Vorhalt auf ${config.latency} ms gestellt.${median > 150 ? ' Das ist viel – Tipps unter „So wird die Verzögerung kleiner“ (Feinabstimmung): vor allem Kamera auf 30 Bilder pro Sekunde und am Beamer den Spielmodus.' : ''}`);
 }
 
@@ -935,14 +942,19 @@ async function calibrate(kind) {
     config.calib = { ...result, aspect: stage.width / stage.height, shape: config.fieldShape };
     saveConfig();
     updateRegion();
-    mode = 'camera';
     engine.override = null;
+    // Gleich danach die Verzögerung messen (Feld blitzt ein paar Mal auf) und den Vorhalt einstellen
+    const ms = result.missing?.length ? null : await measureLatency(true);
+    calibrating = true; // measureLatency gibt die Sperre frei – bis zum Ende hier noch halten
+    mode = 'camera';
     startPlaying();
     const pct = Math.round((result.seen ?? 1) * 100);
     if (result.missing?.length) {
       engine.showToast(`Achtung: Kamera sieht nur ${pct} % vom Feld. Es fehlt: ${result.missing.join(', ')}`, 8);
     } else {
-      engine.showToast('Kalibrierung fertig ✔ Die Kamera sieht das ganze Feld');
+      engine.showToast(ms != null
+        ? `Kalibrierung fertig ✔ Verzögerung ${ms} ms gemessen, Vorhalt eingestellt`
+        : 'Kalibrierung fertig ✔ Die Kamera sieht das ganze Feld', ms != null ? 6 : undefined);
     }
   } catch (err) {
     engine.override = null;
