@@ -694,6 +694,7 @@ function wrapText(ctx, str, x, y, maxWidth, size, lineHeight) {
 export { LeaderboardScene } from './leaderboard.js';
 
 export class PlayerPickScene extends ButtonScene {
+  backdrop = true; // Bild der Vereinsanlage, wie im Menü
   layout() {
     const { app } = this;
     const colors = app.palette();

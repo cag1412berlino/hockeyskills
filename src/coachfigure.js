@@ -40,14 +40,17 @@ function hslToRgb(h, s, l) {
 
 /**
  * Farbschutz für Bildpunkte (RGBA-Feld, wird verändert): Kräftige Farben, deren Farbton zu nah an der
- * Ballfarbe liegt (hueSafe schiebt ihn), werden auf 18 % Sättigung gedämpft. Liefert die Zahl der Änderungen.
+ * Ballfarbe liegt (hueSafe schiebt ihn), werden auf 18 % Sättigung gedämpft. Hauttöne bleiben natürlich:
+ * Sie sind viel blasser als ein Ball, und der Trainer steht nur am Rand. Liefert die Zahl der Änderungen.
  */
+export const isSkin = (h, s, l) => h >= 5 && h <= 45 && s <= 0.9 && l >= 0.3 && l <= 0.92 && !(s > 0.75 && l < 0.55);
+
 export function guardPixels(data, hueSafe = safeHue) {
   let n = 0;
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3] < 8) continue;
     const [h, s, l] = rgbToHsl(data[i], data[i + 1], data[i + 2]);
-    if (s <= SAFE_S || l <= 0.08 || l >= 0.95 || hueSafe(h) === h) continue;
+    if (s <= SAFE_S || l <= 0.08 || l >= 0.95 || hueSafe(h) === h || isSkin(h, s, l)) continue;
     const [r, g, b] = hslToRgb(h, SAFE_S, l);
     data[i] = r; data[i + 1] = g; data[i + 2] = b;
     n++;

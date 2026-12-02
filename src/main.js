@@ -36,6 +36,8 @@ const sound = new Sound();
 const voice = new Voice();
 const music = new Music(sound);
 const engine = new Engine(stage, config);
+// Farbigkeit des Vereinsbilds merken (wird bei schwieriger Ballerkennung automatisch blasser)
+engine.onBackdropColor = (v) => { config.backdropColor = v; saveConfig(); };
 const tracker = new BallTracker();
 const camera = new Camera(video);
 const mouse = { x: 0, y: 0, inside: false };
@@ -217,6 +219,7 @@ function trackFrame() {
   tracker.useRegion = setupEl.hidden && !recognition; // im Spiel nur im Feld suchen, in der Einrichtung überall
   detection = tracker.process(source, searchColor());
   detectionAt = performance.now();
+  engine.noteTrouble(tracker.trouble ?? 0);
   fps.tracked++;
   recent.push(detection ? 1 : 0);
   if (recent.length > 90) recent.shift();

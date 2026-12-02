@@ -83,6 +83,7 @@ export class Engine {
     this.seen = { x: 0, y: 0, vx: 0, vy: 0 }; // Ball, wie ihn die Kamera zuletzt gesehen hat
     this.trail = [];            // letzte Ballpositionen für den Schweif
     this.scene = null;
+    this.backdropColor = [0, 0.35, 0.7, 1].includes(config?.backdropColor) ? config.backdropColor : 1; // Farbigkeit des Vereinsbilds
     this.paused = false;        // true, solange die Einrichtung offen ist
     this.quality = 0;           // Stufe in QUALITY, steigt von selbst, wenn das Bild ruckelt
     this.pace = { since: 0, frames: 0, peak: 0, slow: 0, tick: 0 };
@@ -304,29 +305,48 @@ export class Engine {
   drawBackdrop(ctx) {
     const img = this.backdrop, f = this.field;
     if (!this.scene?.backdrop || !img?.complete || !img.naturalWidth) return false;
-    // Wiese und Wege des Bilds liegen farblich nah an gelben, grünen und orangen Bällen. Dann wird das
-    // Bild grau gezeigt, damit die Kamera nichts davon mit dem Ball verwechselt. Einmal vorbereiten.
-    const grey = hueGap(95) < 75 || hueGap(25) < 50;
+    // Die Wiese ist grün. Bei einem grünen Ball wird das Bild grau gezeigt; sonst so farbig, wie es die
+    // Ballerkennung gerade zulässt (backdropColor: 1 = volle Farbe, 0 = grau, siehe noteTrouble).
+    const level = hueGap(110) < 40 ? 0 : this.backdropColor;
     // Einmal in genau der Größe des Felds vorbereiten (beste Güte beim Skalieren, Abdunklung gleich mit):
     // schärfer als jedes Bild neu zu skalieren, und schneller.
     const pw = Math.round(f.pw), ph = Math.round(f.ph);
-    const key = `${ballKey()}|${grey}|${img.src}|${pw}x${ph}|${this.inverted}`;
+    const key = `${ballKey()}|${level}|${img.src}|${pw}x${ph}|${this.inverted}`;
     if (this.backdropKey !== key) {
       const c = this.backdropCanvas ??= document.createElement('canvas');
       c.width = pw; c.height = ph;
       const g = c.getContext('2d');
       g.imageSmoothingQuality = 'high';
-      g.filter = grey ? 'grayscale(1)' : 'none';
+      g.filter = `saturate(${(level * 1.25).toFixed(2)})`; // volle Farbe: etwas kräftiger als das Foto
       const k = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
       const w = img.naturalWidth * k, h = img.naturalHeight * k;
       g.drawImage(img, (pw - w) / 2, (ph - h) / 2, w, h);
       g.filter = 'none';
-      g.fillStyle = this.inverted ? 'rgba(255,255,255,0.72)' : 'rgba(4,9,26,0.66)';
+      g.fillStyle = this.inverted ? 'rgba(255,255,255,0.68)' : 'rgba(4,14,20,0.5)';
       g.fillRect(0, 0, pw, ph);
       this.backdropKey = key;
     }
     ctx.drawImage(this.backdropCanvas, 0, 0, f.w, f.h);
     return true;
+  }
+
+  /**
+   * Meldung der Ballerkennung, wie schwierig es gerade ist (0 bis 1). Solange das Vereinsbild zu sehen
+   * ist und die Erkennung sich schwertut, wird das Bild in Stufen blasser (bis grau); läuft sie lange
+   * gut, kommt die Farbe stufenweise zurück. Die Stufe wird gemerkt (config.backdropColor).
+   */
+  noteTrouble(trouble) {
+    if (!this.scene?.backdrop) return;
+    const now = performance.now() / 1000;
+    const steps = [0, 0.35, 0.7, 1];
+    let i = steps.indexOf(this.backdropColor);
+    if (i < 0) i = steps.length - 1;
+    if (trouble > 0.3 && i > 0 && now - (this.colorChanged ?? 0) > 3) i--;
+    else if (trouble < 0.04 && i < steps.length - 1 && now - (this.colorChanged ?? 0) > 20) i++;
+    else return;
+    this.colorChanged = now;
+    this.backdropColor = steps[i];
+    this.onBackdropColor?.(this.backdropColor);
   }
 
   /** Gemalter Hintergrund der Themenwelt. Bleibt dunkel, damit er den Ball nicht überstrahlt. */

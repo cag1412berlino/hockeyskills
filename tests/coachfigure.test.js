@@ -8,13 +8,15 @@ import { setBallHue, safeHue } from '../src/themes.js';
 const px = (...rgba) => new Uint8ClampedArray(rgba);
 const satOf = (d) => parseColor(`rgb(${d[0]}, ${d[1]}, ${d[2]})`).s;
 
-test('oranger Ball: Hautfarbe wird blass statt grün, Jacke und Weiß bleiben', () => {
+test('oranger Ball: Haut bleibt natürlich, kräftiges Orange wird blass, Jacke und Weiß bleiben', () => {
   setBallHue(18, 20);
   const skin = px(244, 184, 146, 255);
-  assert.equal(guardPixels(skin, safeHue), 1);
-  assert.ok(satOf(skin) <= 0.19, `Sättigung ${satOf(skin)}`);
-  const h = parseColor(`rgb(${skin[0]}, ${skin[1]}, ${skin[2]})`).h;
-  assert.ok(Math.abs(h - 23) < 8, `Farbton bleibt warm (${h})`); // nicht ins Grüne geschoben
+  assert.equal(guardPixels(skin, safeHue), 0);
+  const orange = px(255, 110, 0, 255);
+  assert.equal(guardPixels(orange, safeHue), 1);
+  assert.ok(satOf(orange) <= 0.19, `Sättigung ${satOf(orange)}`);
+  const h = parseColor(`rgb(${orange[0]}, ${orange[1]}, ${orange[2]})`).h;
+  assert.ok(Math.abs(h - 26) < 8, `Farbton bleibt warm (${h})`); // nicht ins Grüne geschoben
   const rest = px(31, 47, 110, 255, 255, 255, 255, 255, 20, 20, 20, 255);
   assert.equal(guardPixels(rest, safeHue), 0); // Vereinsblau, Weiß, Schwarz
 });

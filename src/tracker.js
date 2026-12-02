@@ -398,6 +398,12 @@ export class BallTracker {
     const b = this.follow.step(list);
     this.last = b;
     const rivals = b ? list.filter((c) => c !== b && c.area >= b.area * 0.3).length : 0;
+    // Wie schwierig ist die Erkennung gerade? Viele ballfarbene Flecken, Doppelgänger oder die
+    // Rettungssuche sprechen dafür, dass etwas im Bild dem Ball ähnelt (geglättet, 0 bis 1).
+    if (this.useRegion) {
+      const hard = rivals > 0 || list.length > 2 || this.widened ? 1 : 0;
+      this.trouble = (this.trouble ?? 0) * 0.97 + hard * 0.03;
+    }
     if (!b) return null;
     const p = this.fromFrame({ x: (b.x + 0.5) / w, y: (b.y + 0.5) / h });
     return { x: p.x, y: p.y, area: b.area, rivals };
