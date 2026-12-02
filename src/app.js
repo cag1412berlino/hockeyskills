@@ -73,7 +73,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       music.stop();
       app.show(new MenuScene(app));
     },
-    /** Leerlauf: Vereinslogo, nächstes Spiel und Tabellenstand, bis wieder ein Ball rollt. */
+    /** Leerlauf: Vereinslogo und nächstes Spiel, bis wieder ein Ball rollt. */
     idle: () => app.show(new IdleScene(app)),
     category: (cat) => (cat.games.length > 1 ? app.show(new CategoryScene(app, cat)) : app.levels(cat.games[0])),
     levelsFor: (opts) => app.show(new LevelScene(app, opts)),

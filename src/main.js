@@ -10,7 +10,6 @@ import { autoCalibrate, manualCalibrate, toGray, calibOk } from './calibration.j
 import { createApp } from './app.js';
 import { MenuScene } from './scenes.js';
 import { THEMES, THEME_IDS, randomTheme, setBallHue, setClubLogo } from './themes.js';
-import { loadClub } from './idle.js';
 import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
@@ -1100,7 +1099,6 @@ if (config.calib && !calibOk(config.calib)) { config.calib = null; saveConfig();
 setBallHue(config.ball.h, config.ball.hTol);
 setFieldMeters(config.fieldMeters);
 theme.figures = config.figures === 'random' ? randomMotif() : config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
-loadClub(); // Spielplan und Tabellenstand für den Leerlauf
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
 // Nutzungsstatistik: nur nach Zustimmung (Leiste unten, Schalter in den Einstellungen)
 loadTag();

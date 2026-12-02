@@ -7,7 +7,6 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
-    "balance": "node tools/balance.js",
-    "spielplan": "node tools/spielplan.js"
+    "balance": "node tools/balance.js"
   }
 }

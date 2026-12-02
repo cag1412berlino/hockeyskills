@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 190, time: '2026-12-02 12:49', text: 'Ruhebild ohne Tabellenstand: nur Vereinslogo und das nächste Hallenspiel' },
   { v: 189, time: '2026-12-02 12:48', text: 'Ruhebild zeigt das nächste Hallenspiel aus dem Spielplan statt des alten April-Termins; nicht mehr direkt nach Robins Vorstellung' },
   { v: 188, time: '2026-12-02 12:45', text: 'Nutzungsstatistik: Übungen kommen jetzt direkt in Google Analytics an (nur mit Zustimmung)' },
   { v: 187, time: '2026-12-02 12:19', text: 'Schnellstart auf der Startseite: gleich ohne Kamera und Beamer ausprobieren' },
