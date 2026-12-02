@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="185">
+<html lang="de" data-version="186">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,6 +50,7 @@
       </header>
 
       <nav class="tabs" role="tablist" aria-label="Bereiche">
+        <button class="tab-home" id="btn-home" type="button">Startseite</button>
         <span class="tab-pill" aria-hidden="true"></span>
         <button role="tab" data-tab="start">Start</button>
         <button role="tab" data-tab="setup">Einrichten</button>
@@ -64,12 +65,22 @@
       <section class="tab-panel" data-panel="start">
         <div class="start-grid">
           <div class="card hero">
-            <h2 class="hero-title">Bereit, <span id="start-player">los</span>?</h2>
+            <form id="name-ask" class="name-ask" hidden>
+              <h2 class="hero-title">Hallo! Wie heißt du?</h2>
+              <p class="lead">Dann begrüßt dich Trainer Robin mit Namen, und deine Rekorde und Abzeichen gehören dir.</p>
+              <div class="row">
+                <input type="text" id="name-input" maxlength="14" placeholder="Dein Vorname" aria-label="Dein Vorname" autocomplete="given-name">
+                <button type="submit" class="primary">Los geht’s</button>
+                <button type="button" class="link" id="name-skip">Später</button>
+              </div>
+            </form>
+            <h2 class="hero-title" id="hero-ready">Bereit, <span id="start-player">los</span>?</h2>
             <p class="lead" id="start-note">Einmal einrichten, dann nur noch spielen.</p>
             <div class="actions">
               <button id="btn-play" class="primary big">Spielen</button>
               <button class="link" data-goto="setup" id="start-setup">Einrichtung öffnen</button>
             </div>
+            <p class="try-hint" id="try-hint" hidden></p>
             <div class="actions quiet">
               <button id="btn-mouse" class="ghost">Ohne Kamera ausprobieren</button>
               <span class="muted">mit der Maus als Ball – ohne Wertung</span>
@@ -424,6 +435,17 @@
 
   <!-- ===================== Begrüßungsseite ===================== -->
   <div id="welcome" hidden>
+    <nav class="w-nav" aria-label="Navigation">
+      <span class="w-nav-brand">TC Blau-Weiss Hockey Akademie</span>
+      <div class="w-nav-links">
+        <a href="#" class="active" aria-current="page">Startseite</a>
+        <button class="w-enter" data-open="start">Spielen</button>
+        <button class="w-enter" data-open="setup">Einrichten</button>
+        <button class="w-enter" data-open="players">Spieler</button>
+        <button class="w-enter" data-open="help">Hilfe</button>
+        <a href="#w-spende">Spenden</a>
+      </div>
+    </nav>
     <section class="w-hero">
       <div class="w-inner w-brand">
         <img class="w-logo" alt="Vereinslogo" hidden>

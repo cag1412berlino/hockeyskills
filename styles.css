@@ -107,6 +107,19 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .consent p { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
 .consent-actions { display: flex; gap: 10px; flex-shrink: 0; }
 @media (max-width: 700px) { .consent { flex-direction: column; align-items: stretch; } }
+.w-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px max(16px, calc((100% - 1120px) / 2)); background: rgba(5,12,34,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.w-nav-brand { font-weight: 700; color: #fff; }
+.w-nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.w-nav-links a, .w-nav-links button { display: inline-flex; align-items: center; line-height: 1.2; padding: 8px 14px; border-radius: 999px; color: var(--text-2); text-decoration: none; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.w-nav-links a:hover, .w-nav-links button:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.w-nav-links .active { color: var(--ink); background: #fff; }
+.tab-home { color: var(--muted); padding: 10px 16px; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; border-right: 1px solid var(--line); margin-right: 4px; }
+.tab-home:hover { color: #fff; }
+.try-hint { margin: 6px 0 4px; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,0.14); font-weight: 600; }
+#btn-mouse.invite { background: #fff; color: var(--ink); border-color: #fff; animation: nudge 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #btn-mouse.invite { animation: none; } }
+.name-ask .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.name-ask input { flex: 1 1 220px; font-size: 18px; padding: 12px 16px; }
 .changelog { max-width: 640px; margin: 12px auto 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; color: var(--text-2); }
 .changelog ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .changelog .cl-v { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }

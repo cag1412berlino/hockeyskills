@@ -1070,6 +1070,7 @@ const openWelcome = initWelcome({
   }),
 });
 $('#btn-about').onclick = openWelcome;
+$('#btn-home').onclick = openWelcome;
 
 // Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
 engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
@@ -1118,6 +1119,35 @@ $('#consent').hidden = consent() !== null;
 $('#consent-yes').onclick = () => answerConsent(true);
 $('#consent-no').onclick = () => answerConsent(false);
 analyticsBox.onchange = () => answerConsent(analyticsBox.checked);
+
+// Beim ersten Besuch nach dem Namen fragen (solange der Spieler noch „Spieler 1“ heißt und nichts gespielt hat)
+function askName() {
+  const p = app.profile;
+  const fresh = p && /^Spieler \d+$/.test(p.name) && !p.history?.length && !config.nameAsked;
+  $('#name-ask').hidden = !fresh;
+  $('#hero-ready').hidden = fresh;
+  // solange gefragt wird, nur die Frage zeigen
+  for (const el of document.querySelectorAll('.hero > #start-note, .hero > .actions')) el.hidden = fresh;
+  if (fresh) setTimeout(() => $('#name-input').focus(), 50);
+}
+$('#name-ask').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('#name-input').value.trim();
+  if (!name) return $('#name-input').focus();
+  app.profile.name = name.slice(0, 14);
+  config.nameAsked = true;
+  saveConfig();
+  refreshSetup();
+  app.menu();
+  askName();
+  // gleich zum Ausprobieren einladen – ohne Kamera und Beamer, mit der Maus als Ball
+  const hint = $('#try-hint');
+  hint.textContent = `Schön, dass du da bist, ${app.profile.name}! Probier es gleich aus – ohne Kamera und Beamer, einfach mit der Maus als Ball.`;
+  hint.hidden = false;
+  $('#btn-mouse').classList.add('invite');
+};
+$('#name-skip').onclick = () => { config.nameAsked = true; saveConfig(); askName(); };
+askName();
 
 // Robins Vorstellung zurücksetzen und gleich abspielen (zum Ansehen des Videos)
 $('#btn-intro').onclick = () => {
