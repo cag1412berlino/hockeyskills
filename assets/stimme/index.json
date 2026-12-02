@@ -142,7 +142,6 @@
  "Du bist jetzt Techniker!": "du-bist-jetzt-techniker-98cdbac7.mp3",
  "Du bist jetzt Trickser!": "du-bist-jetzt-trickser-55f34191.mp3",
  "Du bist nicht zu bremsen!": "du-bist-nicht-zu-bremsen-5f66edd0.mp3",
- "Du bist nicht zu stoppen!": "du-bist-nicht-zu-stoppen-bdb001db.mp3",
  "Du brauchst drei Sterne": "du-brauchst-drei-sterne-c78b2cd8.mp3",
  "Du brauchst einen Stern": "du-brauchst-einen-stern-16436edd.mp3",
  "Du brauchst zwei Sterne": "du-brauchst-zwei-sterne-1be78d67.mp3",
@@ -315,6 +314,7 @@
  "Perfektionist": "perfektionist-2c8599c6.mp3",
  "Punktejäger": "punktejaeger-99cb1c97.mp3",
  "Punktlandung": "punktlandung-587f9dbb.mp3",
+ "Quadrat": "quadrat-24390c7a.mp3",
  "Rakete": "rakete-e749b5f5.mp3",
  "Regenbogen-Schweif": "regenbogen-schweif-50099c9d.mp3",
  "Regenbogenkette!": "regenbogenkette-c6d1697e.mp3",
@@ -497,5 +497,5 @@
  "Zwei Sterne!": "zwei-sterne-f55ccf28.mp3",
  "Zwei Wochen": "zwei-wochen-5dad0282.mp3",
  "Zylinder": "zylinder-6bec243f.mp3",
- "Quadrat": "quadrat-24390c7a.mp3"
+ "Du bist nicht zu stoppen!": "du-bist-nicht-zu-stoppen-bdb001db.mp3"
 }
