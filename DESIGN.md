@@ -1,5 +1,5 @@
 ---
-name: TC Blau-Weiss Hockey Academy
+name: TC Blau-Weiss Hockey Akademie
 description: Flat club patches on dark cloth, drawn for a weak projector on a floor.
 colors:
   cloth: "hsl(224 70% 6%)"
@@ -191,7 +191,7 @@ components:
     size: "18px"
 ---
 
-# Design System: TC Blau-Weiss Hockey Academy
+# Design System: TC Blau-Weiss Hockey Akademie
 
 ## Overview
 

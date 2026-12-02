@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 185, time: '2026-12-02 11:46', text: 'Name: TC Blau-Weiss Hockey Akademie' },
   { v: 184, time: '2026-12-02 11:42', text: 'Eigene Domain hockeyakademie.com über GitHub Pages' },
   { v: 183, time: '2026-12-02 11:22', text: 'Code aufgeräumt; Bilder, Figuren und Intro-Video in der Anleitung beschrieben' },
   { v: 182, time: '2026-12-02 10:52', text: 'Einheitliches Design: neue Kugeln, Sterne und Zielscheiben überall, auch statt Schmetterlingen & Co.' },

@@ -1,4 +1,4 @@
-# TC Blau-Weiss Hockey Academy
+# TC Blau-Weiss Hockey Akademie
 
 Interaktive Hockey-Übungen als Videospiel auf dem Fußboden: Ein Beamer projiziert das Spielfeld auf den Boden, eine Webcam filmt es, und die App erkennt den Hockeyball. Kinder steuern die Spiele mit Schläger und Ball.
 

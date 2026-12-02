@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-01T00:00:00Z",
-  "title": "Design System: TC Blau-Weiss Hockey Academy",
+  "title": "Design System: TC Blau-Weiss Hockey Akademie",
   "extensions": {
     "colorMeta": {
       "cloth": {
@@ -783,7 +783,7 @@
       "kind": "custom",
       "refersTo": "band-donate",
       "description": "The one solid royal surface of the welcome page, with the white donation button.",
-      "html": "<div class=\"ds-donate\"><h2 class=\"ds-donate-h\">Gefällt euch die Hockey Academy?</h2><a class=\"ds-donate-btn\" href=\"#\">Mit PayPal spenden</a></div>",
+      "html": "<div class=\"ds-donate\"><h2 class=\"ds-donate-h\">Gefällt euch die Hockey Akademie?</h2><a class=\"ds-donate-btn\" href=\"#\">Mit PayPal spenden</a></div>",
       "css": ".ds-donate { background: var(--royal, #1848c8); padding: 40px 24px; font-family: \"Fredoka\", system-ui, sans-serif; } .ds-donate-h { margin: 0 0 20px; font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; color: #fff; } .ds-donate-btn { display: inline-block; padding: 16px 36px; border-radius: 16px; background: #fff; color: var(--ink, #0a1a4a); font-weight: 600; font-size: 20px; line-height: 1.2; text-decoration: none; transition: background-color 0.15s; } .ds-donate-btn:hover { background: #dce8ff; } .ds-donate-btn:focus-visible { outline: 2px solid var(--focus, #a9c8ff); outline-offset: 2px; }"
     },
     {
