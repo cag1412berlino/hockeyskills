@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 172, time: '2026-12-02 09:13', text: 'Erklärung vor einer Übung nur, wenn sie neu ist oder ein paar Tage nicht gespielt wurde' },
   { v: 171, time: '2026-12-02 09:10', text: 'Statt immer „So geht’s“: 18 wechselnde Einleitungen vor der Erklärung' },
   { v: 170, time: '2026-12-02 08:54', text: 'Spielfeld: Format und „Wo steht das Kind?“ als Bilder zum Antippen' },
   { v: 169, time: '2026-12-02 08:51', text: 'Nach einem Update lädt die Seite veraltete Dateien automatisch frisch nach' },

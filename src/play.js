@@ -122,8 +122,9 @@ export class PlayScene {
       this.demo = { instance: game.create(this.makeEnv(true)), bot: new Bot(SKILLS.medium, { x: app.engine.field.w / 2, y: 600 }), left: DEMO_SECONDS };
       this.intro = hintIntro();
       app.voice.say(`${this.intro} ${game.hint ?? ''}`);
-    } else if (game.hint) {
-      // jedes Mal eine andere kurze Einleitung vor der Erklärung
+    } else if (game.hint && !this.knowsGame(player)) {
+      // Erklärung nur, wenn die Übung neu ist oder ein paar Tage nicht gespielt wurde – nicht beim
+      // sofortigen Wiederholen. Davor jedes Mal eine andere kurze Einleitung.
       app.voice.say(`${hintIntro()} ${game.hint}`);
     }
   }
@@ -489,6 +490,21 @@ export class PlayScene {
 
   togglePause() {
     this.userPaused = !this.userPaused;
+  }
+
+  /**
+   * Kennt der Spieler die Übung noch? Ja, wenn sie gerade wiederholt wird („Nochmal“), in den letzten
+   * drei Tagen gespielt wurde oder in dieser Sitzung schon erklärt wurde. Merkt sich die Erklärung.
+   */
+  knowsGame(player) {
+    const id = this.game.id;
+    const hinted = (this.app.hintedAt ??= {});
+    const now = Date.now();
+    const known = !!this.opts.quick
+      || now - (hinted[id] ?? -Infinity) < 3 * 3600 * 1000
+      || (player?.history ?? []).some((h) => h.g === id && now - new Date(`${h.d}T12:00:00`) < 3 * 86400000);
+    if (!known) hinted[id] = now;
+    return known;
   }
 
   /** Was über eine Runde gemeldet wird (keine Namen, nichts Persönliches). */
