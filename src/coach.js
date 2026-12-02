@@ -5,6 +5,9 @@
 
 import { CHEERS } from './cheers.js';
 
+/** Beim ersten Mal stellt sich der Trainer vor (einmal je Spieler). */
+export const INTRO = 'Hey, ich bin Robin, Sportlicher Leiter beim TC Blau-Weiss. Wahrscheinlich kennst du mich schon vom Sehen auf der Anlage. Wenn nicht, sag doch einfach mal Hallo und stell dich vor!';
+
 /** Zurufe während der Runde, je Anlass mehrere zur Abwechslung. */
 export const SHOUTS = {
   streak3: ['Stark!', 'Weiter so!', 'Läuft bei dir!', ...CHEERS.streak.slice(0, 6)],

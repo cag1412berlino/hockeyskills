@@ -96,6 +96,8 @@ async function collect() {
 
   // Bausteine für zusammengesetzte Ansagen (Übungsnamen, Ränge, Abzeichen) und die Anfeuer-Sprüche
   const { allCheers } = await import('../src/cheers.js');
+  const { INTRO } = await import('../src/coach.js');
+  add(INTRO);
   allCheers().forEach(add);
   for (const g of allGames) addPiece(g.name);
   ['Nächste Übung', 'Nächste Station', 'Neues Abzeichen', 'Wechsel!', 'Jetzt das Finale!', 'Geschafft!',

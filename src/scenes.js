@@ -4,7 +4,8 @@ import { BRAND } from './config.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
 import { todaysMissions } from './quests.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
-import { memories } from './coach.js';
+import { memories, INTRO } from './coach.js';
+import { sentences } from './sound.js';
 import { cheer } from './cheers.js';
 import { pickInvitation, weekday, clock } from './matches.js';
 import { coachFigure } from './coachfigure.js';
@@ -156,16 +157,33 @@ export class MenuScene extends ButtonScene {
 
   update(dt, ball) {
     super.update(dt, ball);
+    // Beim ersten Mal stellt sich der Trainer vor – erst, wenn das Menü wirklich zu sehen ist
+    const p = this.app.profile;
+    if (!this.intro && p && !p.metCoach && !this.app.engine.paused) {
+      this.intro = sentences(INTRO);
+      this.introAt = this.time;
+      p.metCoach = true;
+      this.app.save();
+      this.app.voice.say(INTRO);
+    }
     // 20 Sekunden ohne Ballbewegung: Leerlauf mit Vereinslogo und Spielplan
     this.idle ??= new IdleWatch();
     if (this.idle.update(dt, ball)) this.app.idle();
   }
+
+  /** Läuft gerade die Vorstellung des Trainers? */
+  introActive() { return !!this.intro && this.time - this.introAt < this.intro.length * 4.5; }
 
   /** Was der Trainer gerade sagt, mit Geste: wechselt alle paar Sekunden. Liefert [Satz, Geste]. */
   line() {
     const { app } = this;
     const p = app.profile;
     const today = app.today();
+    // Vorstellung beim ersten Mal: Satz für Satz in der Sprechblase
+    if (this.introActive()) {
+      const i = Math.floor((this.time - this.introAt) / 4.5);
+      return [this.intro[i], ['jubel', 'zeigt', 'daumen'][i] ?? 'neutral'];
+    }
     // Begrüßung und Erinnerungen an das letzte Training, dann der Hinweis zur Bedienung
     this.memo ??= memories(p, app.games, app.categories, today, new Date().getHours());
     const lines = [[this.memo[0], 'daumen'], ['Lege den Ball auf einen Kreis', 'zeigt'], ...this.memo.slice(1, 3).map((m) => [m, 'neutral'])];
@@ -209,7 +227,8 @@ export class MenuScene extends ButtonScene {
     // Der Trainer schaut unten links über den Feldrand (unter den Aufnähern ist nur ein flacher Streifen frei)
     const [say, pose] = this.line();
     // Er spricht nur den ersten Satz (die Begrüßung); die weiteren Zeilen wechseln still in der Sprechblase
-    if (!this.greeted) { coachFigure.sayOnce(say, pose); this.greeted = true; } else coachFigure.note(say);
+    if (this.introActive()) coachFigure.sayOnce(say, pose); // bei der Vorstellung bewegt sich der Mund zu jedem Satz
+    else if (!this.greeted) { coachFigure.sayOnce(say, pose); this.greeted = true; } else coachFigure.note(say);
     coachFigure.draw(ctx, 92, 1000, 420, { crop: 0.42 });
     bubble(ctx, say, 196, 910, 26);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
