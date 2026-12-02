@@ -1,6 +1,9 @@
 // Bestenliste: Ranglisten aller Spieler auf diesem Gerät (Woche, Spiele, Punkte, Rekorde),
 // wahlweise nur die eigene Altersklasse.
-import { DwellButton, icons, text, title } from './ui.js';
+import { DwellButton, icons, text, title, bubble } from './ui.js';
+import { coachFigure } from './coachfigure.js';
+
+const easeOut = (k) => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 import { pauseLight } from './colorguard.js';
 import { ButtonScene, initial } from './scenebase.js';
 import { rankOf, weekStats, ageOf, ageClass } from './profile.js';
@@ -82,9 +85,16 @@ export class LeaderboardScene extends ButtonScene {
     text(ctx, this.own ? `${board.sub.split(' – ')[0]} · nur Altersklasse ${ageClass(ageOf(me))}` : board.sub, w / 2, 142, 26, '#fff', 'center', 0, 500);
     if (this.view !== 'records') {
       let place = 0, last = null;
-      this.rows().forEach((row, i) => {
+      const rows = this.rows();
+      rows.forEach((row, i) => {
         // gleiche Zahl = gleicher Platz
         if (row.value !== last) { place = i + 1; last = row.value; }
+        // Zeilen gleiten nacheinander von rechts herein
+        const k = easeOut((this.time - 0.15 - i * 0.09) / 0.45);
+        if (k <= 0) return;
+        ctx.save();
+        ctx.globalAlpha *= k;
+        ctx.translate((1 - k) * 320, 0);
         // große Zeilen: die eigene als voller blauer Streifen, die anderen mit weißem Rand
         const y = 232 + i * 96;
         const mine = row.p.id === me.id;
@@ -97,7 +107,7 @@ export class LeaderboardScene extends ButtonScene {
           ctx.strokeStyle = this.app.config.inverted && !mine ? 'hsl(222 80% 16%)' : '#ffffff';
           ctx.stroke();
           if (mine) {
-            if (lead) { ctx.save(); ctx.translate(122, y); icons.crown(ctx, 40); ctx.restore(); } else text(ctx, String(place), 122, y + 2, 44, '#fff', 'center', 0, 600);
+            if (lead) { ctx.save(); ctx.translate(122, y + Math.sin(this.time * 3) * 4); ctx.rotate(Math.sin(this.time * 1.7) * 0.12); icons.crown(ctx, 40); ctx.restore(); } else text(ctx, String(place), 122, y + 2, 44, '#fff', 'center', 0, 600);
             text(ctx, row.p.name, 180, y - 12, 36, '#fff', 'left', 0, 600);
             text(ctx, row.small, 180, y + 22, 22, '#fff', 'left', 0, 500);
             text(ctx, row.big, w - 104, y - 8, 42, '#fff', 'right', 0, 600);
@@ -105,13 +115,21 @@ export class LeaderboardScene extends ButtonScene {
           }
         });
         if (!mine) {
-          if (lead) { ctx.save(); ctx.translate(122, y); icons.crown(ctx, 40); ctx.restore(); } else text(ctx, String(place), 122, y + 2, 44, '#fff', 'center', 0, 600);
+          if (lead) { ctx.save(); ctx.translate(122, y + Math.sin(this.time * 3) * 4); ctx.rotate(Math.sin(this.time * 1.7) * 0.12); icons.crown(ctx, 40); ctx.restore(); } else text(ctx, String(place), 122, y + 2, 44, '#fff', 'center', 0, 600);
           text(ctx, row.p.name, 180, y - 12, 36, '#fff', 'left', 0, 600);
           text(ctx, row.small, 180, y + 22, 22, '#fff', 'left', 0, 500);
           text(ctx, row.big, w - 104, y - 8, 42, '#fff', 'right', 0, 600);
           text(ctx, row.unit, w - 104, y + 24, 22, '#fff', 'right', 0, 500);
         }
+        ctx.restore();
       });
+      // Allein auf der Liste: Robin macht Lust auf mehr Mitspieler
+      if (rows.length <= 1 && this.time > 0.8) {
+        const say = rows.length ? 'Noch bist du allein! Leg unter „Wer spielt?“ deine Freunde an.' : 'Noch hat niemand gespielt – los geht’s!';
+        if (!this.spoke) { coachFigure.react('zeigt', 2); this.spoke = true; }
+        coachFigure.draw(ctx, 330, 1000, 420, { crop: 0.56 });
+        bubble(ctx, say, 500, 660, 28);
+      }
     } else {
       const rows = app.games.map((g) => {
         let best = null;
@@ -125,6 +143,11 @@ export class LeaderboardScene extends ButtonScene {
       const half = Math.ceil(rows.length / 2), colW = (w - 120) / 2;
       rows.forEach(({ g, best }, i) => {
         const x = 60 + Math.floor(i / half) * (colW + 20), y = 196 + (i % half) * 66;
+        const k = easeOut((this.time - 0.1 - (i % half) * 0.05) / 0.4);
+        if (k <= 0) return;
+        ctx.save();
+        ctx.globalAlpha *= k;
+        ctx.translate(0, (1 - k) * 30);
         ctx.beginPath();
         ctx.roundRect(x, y - 27, colW - 20, 54, 14);
         ctx.fillStyle = best?.mine ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.06)';
@@ -132,6 +155,7 @@ export class LeaderboardScene extends ButtonScene {
         text(ctx, g.name, x + 18, y - 9, 23, '#fff', 'left', 0, 600);
         text(ctx, best ? best.name : 'noch niemand', x + 18, y + 14, 18, '#fff', 'left', 0, 500);
         if (best) text(ctx, Math.round(best.score).toLocaleString('de-DE'), x + colW - 38, y + 2, 26, '#fff', 'right', 0, 600);
+        ctx.restore();
       });
     }
     super.draw(ctx);

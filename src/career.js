@@ -98,18 +98,49 @@ export class CareerScene extends ButtonScene {
     // Weg zwischen den Stationen
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    // Der Weg zeichnet sich beim Öffnen von Station 1 aus nach vorn
+    const T = this.time;
+    const reveal = (1 - (1 - Math.min(1, T / 1.4)) ** 3) * (this.spots.length - 1);
     for (let i = 1; i < this.spots.length; i++) {
       const a = this.spots[i - 1], b = this.spots[i];
+      const part = Math.min(1, reveal - (i - 1));
+      if (part <= 0) break;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part);
       ctx.lineWidth = 12;
       ctx.strokeStyle = i <= current ? '#ffffff' : 'rgba(255,255,255,0.3)';
       ctx.stroke();
+      // zur nächsten Station laufen kleine Punkte: da geht es weiter
+      if (i === current + 1 && part >= 1) {
+        ctx.save();
+        ctx.setLineDash([2, 22]);
+        ctx.lineDashOffset = -T * 40;
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
-    // Stationen
+    // Die aktuelle Station leuchtet in Wellen
+    const now = this.spots[Math.min(current, this.spots.length - 1)];
+    if (!finished && T > 0.6) {
+      for (let k = 0; k < 2; k++) {
+        const ph = ((T * 0.8 + k * 0.5) % 1);
+        ctx.beginPath();
+        ctx.arc(now.x, now.y, 62 + ph * 46, 0, Math.PI * 2);
+        ctx.lineWidth = 5 * (1 - ph);
+        ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - ph)})`;
+        ctx.stroke();
+      }
+    }
+    // Stationen (gesperrte erscheinen nacheinander)
     for (const s of this.spots) {
       const got = best[s.i] || 0;
+      if (s.i > current && reveal < s.i - 0.2) continue;
       if (s.i > current) {
         // noch gesperrt
         ctx.beginPath();

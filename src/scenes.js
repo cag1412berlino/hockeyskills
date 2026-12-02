@@ -272,7 +272,7 @@ export class MenuScene extends ButtonScene {
     else bubble(ctx, say, 196 + (cxR + 120 - 196) * k, 910 - 640 * k, 26 + 6 * k);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
-    caption(ctx, quest.chest ? 'Tagesaufgaben geschafft!' : 'Tagesaufgaben für heute', w - 170, 896, 20, '#fff', 'center');
+    caption(ctx, quest.chest ? 'Alle geschafft!' : 'Tagesaufgaben', w - 170, 896, 20, '#fff', 'center');
     quest.list.forEach((m, i) => {
       const done = m.n >= m.target;
       const x = w - 262 + i * 52;

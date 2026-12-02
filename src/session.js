@@ -1,5 +1,5 @@
 // Training und Duell: mehrere Übungen hintereinander, mit Pausen und Gesamtwertung.
-import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, Confetti } from './ui.js';
+import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, Confetti, bubbleAbove } from './ui.js';
 import { UnlockShow } from './unlockshow.js';
 import { coachFigure } from './coachfigure.js';
 import { ButtonScene } from './scenebase.js';
@@ -103,7 +103,16 @@ export class SessionSetupScene extends ButtonScene {
     title(ctx, 'Training', this.field.w / 2, 140, 86, this.app.palette()[1]);
     text(ctx, 'Alle Schwerpunkte hintereinander, zum Schluss ein Finale', this.field.w / 2, 240, 26, 'rgba(255,255,255,0.8)', 'center', 0, 400);
     super.draw(ctx);
+    coachCorner(ctx, this, 'Such dir ein Training aus – am Ende wartet ein Finale!', 'zeigt');
   }
+}
+
+/** Robin unten rechts mit einem Satz in der Sprechblase (für Auswahlseiten). */
+function coachCorner(ctx, scene, say, pose) {
+  const { w } = scene.field;
+  if (!scene.coachSaid) { coachFigure.react(pose, 2); scene.coachSaid = true; }
+  coachFigure.draw(ctx, w - 160, 1000, 400, { crop: 0.52 });
+  if (scene.time > 0.6) bubbleAbove(ctx, say, w - 160, 790, 26, 24, w - 24);
 }
 
 /** Pause zwischen zwei Übungen: zeigt, was als Nächstes kommt (und im Duell: wer dran ist). */
@@ -266,7 +275,16 @@ export class DuelSetupScene extends ButtonScene {
     text(ctx, `${this.app.profile.name} gegen …`, w / 2, 240, 30, 'rgba(255,255,255,0.85)', 'center', 0, 400);
     text(ctx, 'Drei Übungen, jeder spielt jede. Wer mehr Punkte holt, gewinnt.', w / 2, 752, 30, '#fff', 'center', 0, 500);
     text(ctx, 'Ist das Alter eingetragen, bekommt der Jüngere einen Altersbonus.', w / 2, 798, 25, '#fff', 'center', 0, 500);
+    // großes VS, das ab und zu aufblitzt
+    const t = this.time % 2.4, flash = t < 0.3 ? 1 + 0.25 * Math.sin((t / 0.3) * Math.PI) : 1;
+    ctx.save();
+    ctx.translate(w / 2, 330);
+    ctx.scale(flash, flash);
+    ctx.rotate(-0.06);
+    title(ctx, 'VS', 0, 0, 64, '#fff');
+    ctx.restore();
     super.draw(ctx);
+    coachCorner(ctx, this, 'Wer traut sich?', 'klatschen');
   }
 }
 

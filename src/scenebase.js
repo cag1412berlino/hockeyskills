@@ -34,7 +34,25 @@ export class ButtonScene {
     updateButtons(this.buttons, dt, ball);
   }
   onClick(x, y) { clickButtons(this.buttons, x, y); }
-  draw(ctx) { this.buttons.forEach((b) => b.draw(ctx)); }
+  /**
+   * Knöpfe federn beim Öffnen nacheinander herein und atmen danach ganz leicht (der Knopf unter dem
+   * Ball bleibt ruhig, damit man gut zielen kann).
+   */
+  draw(ctx) {
+    this.buttons.forEach((b, i) => {
+      const t = (this.time - 0.035 * Math.min(i, 12)) / 0.5;
+      if (t <= 0) return;
+      const pop = t >= 1 ? 1 : 1 - Math.cos(t * Math.PI * 3) * Math.exp(-t * 5.5);
+      const s = pop * (b.under || b.progress > 0 ? 1 : 1 + 0.012 * Math.sin(this.time * 2.2 + i * 0.8));
+      if (Math.abs(s - 1) < 0.001) { b.draw(ctx); return; }
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(s, s);
+      ctx.translate(-b.x, -b.y);
+      b.draw(ctx);
+      ctx.restore();
+    });
+  }
   /** Spielt den Auswahl-Ton und führt dann die Aktion aus. */
   act(fn) {
     return () => { this.app.sound.select(); fn(); };
