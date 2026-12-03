@@ -3,6 +3,7 @@
 import { newProfile, completeProfile, rankOf, analyze, ageOf } from '../profile.js';
 import { games, categories } from '../games/index.js';
 import { createCloud, deleteCloud, formatCode } from '../cloud.js';
+import { tr } from '../i18n.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -68,6 +69,9 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       const cloud = Object.assign(document.createElement('span'), { className: 'cloud' });
       if (p.cloud) {
         cloud.append(Object.assign(document.createElement('span'), { className: 'cloud-code', textContent: `Code ${formatCode(p.cloud)}`, title: 'Mit diesem Code holt man die Punkte und Abzeichen zurück' }));
+        const save = Object.assign(document.createElement('button'), { type: 'button', className: 'code-save', textContent: 'Als Bild speichern', title: 'Den Code als Bild herunterladen, zum Aufheben oder Ausdrucken' });
+        save.onclick = () => downloadCodeCard(p).catch(() => setMessage('Das Bild ließ sich nicht erstellen.'));
+        cloud.append(save);
       } else {
         // sollte automatisch kommen; hängt es, kann man es hier gleich nochmal versuchen
         const get = Object.assign(document.createElement('button'), { textContent: 'Code holen' });
@@ -390,4 +394,34 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       renderHistory();
     },
   };
+}
+
+/** Karte mit dem Spieler-Code als PNG herunterladen (entsteht nur im Browser, nichts geht an den Server). */
+async function downloadCodeCard(p) {
+  const W = 1200, H = 675;
+  const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const ctx = c.getContext('2d');
+  await document.fonts?.load?.('700 40px Fredoka').catch(() => {});
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0b2a78'); g.addColorStop(1, '#06102e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(24, 24, W - 48, H - 48, 36); ctx.stroke();
+  const logo = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'assets/logo.svg'; });
+  if (logo) ctx.drawImage(logo, 70, 62, 150, 150);
+  const font = (w, s) => `${w} ${s}px Fredoka, system-ui, sans-serif`;
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+  ctx.font = font(700, 54); ctx.fillText('TC Blau-Weiss', 250, 110);
+  ctx.fillStyle = '#9fc0ff'; ctx.fillText(tr('Hockey Akademie'), 250, 170);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#dbe6ff';
+  ctx.font = font(500, 36); ctx.fillText(tr('Spieler-Code von {}').replace('{}', p.name), W / 2, 300);
+  ctx.fillStyle = '#fff'; ctx.font = font(700, 150);
+  ctx.fillText(formatCode(p.cloud), W / 2, 420);
+  ctx.fillStyle = '#dbe6ff'; ctx.font = font(400, 28);
+  ctx.fillText(tr('Mit diesem Code holst du Punkte und Abzeichen zurück:'), W / 2, 540);
+  ctx.fillText(tr('hockeyakademie.com · „Ich habe schon einen Code“'), W / 2, 584);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `hockey-code-${p.cloud}.png` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
