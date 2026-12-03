@@ -1,5 +1,5 @@
-// Vereinsserver (api/server.js, MySQL): anonyme Statistik und – nur wenn man es beim Start wählt –
-// die Spieldaten eines Spielers unter einem Code. Der Code ist der Login: Wer ihn eingibt, holt
+// Vereinsserver (api/server.js, MySQL): anonyme Statistik und die Punktestände jedes Spielers unter
+// einem Code. Der Code ist der Login: Wer ihn eingibt, holt
 // Punkte, Sterne, Abzeichen und Verlauf auf jedes Gerät zurück. Name, Alter und Rückennummer
 // werden NIE gesendet; sie bleiben auf dem Gerät (beim Zurückholen gibt man den Namen neu ein).
 // Ist der Server nicht erreichbar, läuft alles wie bisher auf dem Gerät weiter.
@@ -65,10 +65,27 @@ export async function deleteCloud(profile) {
 }
 
 let timer = null;
-/** Nach dem Speichern: geänderte Spieler mit Code ein paar Sekunden später hochladen. */
-export function syncProfiles(profiles) {
+let creating = false;
+/** Ein Spieler, der wirklich genutzt wird (nicht der leere „Spieler 1“ vom ersten Start). */
+const used = (p) => p.history?.length > 0 || !/^Spieler \d+$/.test(p.name ?? '');
+
+/**
+ * Nach dem Speichern: geänderte Spieler ein paar Sekunden später hochladen. Wer noch keinen Code hat
+ * (Server war nicht erreichbar), bekommt jetzt einen; changed() speichert ihn dann am Gerät.
+ */
+export function syncProfiles(profiles, changed = () => {}) {
   clearTimeout(timer);
-  timer = setTimeout(() => {
+  timer = setTimeout(async () => {
+    if (!creating) {
+      creating = true;
+      let made = false;
+      for (const p of profiles ?? []) {
+        if (p.cloud || !used(p)) continue;
+        try { await createCloud(p); made = true; } catch { break; } // offline – beim nächsten Mal
+      }
+      creating = false;
+      if (made) changed();
+    }
     for (const p of profiles ?? []) {
       if (!p.cloud) continue;
       const json = JSON.stringify(publicData(p));

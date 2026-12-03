@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="201">
+<html lang="de" data-version="202">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,12 +74,7 @@
                 <button type="submit" class="primary">Los geht’s</button>
                 <button type="button" class="link" id="name-skip">Später</button>
               </div>
-              <fieldset class="cloud-ask">
-                <legend>Deine Punkte und Abzeichen auf dem Vereinsserver sichern?</legend>
-                <label class="check"><input type="radio" name="cloud" value="yes"> <span><b>Ja</b> – ich bekomme einen Code und hole damit meine Punkte und Abzeichen auf jedes Gerät zurück</span></label>
-                <label class="check"><input type="radio" name="cloud" value="no"> <span><b>Nein</b> – alles bleibt nur auf diesem Gerät</span></label>
-                <p class="note">Auf dem Server landen nur Punkte, Sterne, Abzeichen und der Spielverlauf. <b>Dein Name wird nie gespeichert</b> – auch Alter und Rückennummer bleiben auf diesem Gerät.</p>
-              </fieldset>
+              <p class="cloud-note">Wir speichern nichts außer den Punkteständen – Punkte, Sterne und Abzeichen, unter einem Code. Name, Alter und Rückennummer bleiben auf diesem Gerät.</p>
               <p class="cloud-msg" id="name-msg" role="status"></p>
               <button type="button" class="link" id="restore-open">Ich habe schon einen Code</button>
               <div class="restore" id="restore" hidden>
@@ -115,8 +110,7 @@
           <header class="card-head"><h3>Datenschutz</h3></header>
           <ul class="tips">
             <li>Die App läuft <b>komplett im Browser</b>. <b>Namen und Kamerabilder</b> verlassen nie dieses Gerät.</li>
-            <li><b>Nutzungsstatistik (nur mit Zustimmung):</b> Wer zustimmt, hilft dem TC Blau-Weiss zu sehen, welche Übungen wie oft gespielt werden – gezählt auf dem eigenen Vereinsserver, nicht bei Google. Gesendet werden nur Übung, Stufe, Spielzeit, Ballkontakte und Ergebnis, nie Namen oder Bilder. Ändern unter „Einstellungen“. Die Zahlen für alle: <a href="statistik.html">Statistik</a>.</li>
-            <li><b>Auf dem Server sichern (nur wenn man es wählt):</b> Dann liegen Punkte, Sterne, Abzeichen und Verlauf unter einem 6-stelligen Code auf dem Vereinsserver – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Löschen: unter „Spieler“ → „Vom Server löschen“.</li>
+            <li><b>Wir speichern nur Punktestände.</b> Auf dem eigenen Vereinsserver (nicht bei Google) liegen Punkte, Sterne, Abzeichen und Spielverlauf unter einem 6-stelligen Code – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Dazu zählt der Server anonym, welche Übungen wie oft gespielt werden: <a href="statistik.html">Statistik</a>.</li>
             <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme oder ein Foto startet (Fehlersuche), landet die Datei im eigenen Download-Ordner.</li>
             <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
           </ul>
@@ -336,7 +330,6 @@
               <label class="check"><input type="checkbox" id="music-on"> Musik</label>
               <label class="check"><input type="checkbox" id="demos-on"> Neue Übungen vormachen</label>
               <label class="check"><input type="checkbox" id="fullscreen-on"> Beim Spielen automatisch Vollbild</label>
-              <label class="check"><input type="checkbox" id="analytics-on"> Anonyme Nutzungsstatistik für den Verein (eigener Server, <a href="statistik.html">Statistik ansehen</a>)</label>
             </div>
             <div class="row"><button id="btn-intro">Robins Vorstellung nochmal zeigen</button><span class="muted">für den aktuellen Spieler</span></div>
           </div>
@@ -454,13 +447,6 @@
           <button class="primary" id="code-ok">Hab ich notiert</button>
         </div>
       </div>
-      <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consent-title">
-        <div>
-          <b id="consent-title">Dürfen wir anonym zählen, welche Übungen gespielt werden?</b>
-          <p>Das hilft dem TC Blau-Weiss, die Hockey Akademie besser zu machen. Gezählt wird auf dem eigenen Vereinsserver, nicht bei Google: nur Übung, Stufe, Spielzeit, Ballkontakte und Ergebnis – nie Namen oder Kamerabilder. Jederzeit änderbar unter „Einstellungen“.</p>
-        </div>
-        <div class="consent-actions"><button class="primary" id="consent-yes">Ja, gern</button><button id="consent-no">Nein, danke</button></div>
-      </div>
 
       <footer class="foot"><button class="link" id="btn-about">Über die Hockey Akademie und Spenden</button><span class="sep">·</span><button class="link" id="version" aria-expanded="false" aria-controls="changelog"></button></footer>
       <div class="changelog" id="changelog" hidden><b>Was ist neu?</b><ul id="changelog-list"></ul></div>
@@ -526,7 +512,7 @@
             </ul>
           </div>
         </div>
-        <p class="w-live-note">Anonym gezählt, ohne Namen – nur von Geräten, die der Statistik zugestimmt haben. Aktualisiert sich jede Minute.</p>
+        <p class="w-live-note">Anonym gezählt, ohne Namen. Aktualisiert sich jede Minute.</p>
       </div>
     </section>
 
@@ -588,25 +574,24 @@
 
     <section class="w-section w-privacy" id="w-datenschutz">
       <div class="w-inner">
-        <h2>Deine Daten – deine Wahl</h2>
-        <p class="w-text">Beim ersten Start fragt die App: Punkte und Abzeichen auf dem Vereinsserver sichern – ja oder nein. Beides ist in Ordnung, und beides lässt sich später ändern.</p>
+        <h2>Datenschutz: Wir speichern nur Punktestände</h2>
+        <p class="w-text">Kein Name, kein Alter, keine Rückennummer – auf dem Vereinsserver liegen nur Punkte, Sterne und Abzeichen, und zwar unter einem Code statt unter einem Namen.</p>
         <ul class="w-privacy-list">
           <li>
             <h3>Name und Alter bleiben am Rechner</h3>
-            <p>Der Name des Kindes, das Alter und die Rückennummer werden nie gesendet und nirgends auf dem Server gespeichert. Sie liegen nur auf diesem Rechner und lassen sich dort jederzeit unter „Spieler“ ändern oder löschen.</p>
+            <p>Der Name des Kindes, das Alter und die Rückennummer werden nie gesendet. Sie liegen nur auf diesem Rechner und lassen sich dort jederzeit unter „Spieler“ ändern oder löschen.</p>
           </li>
           <li>
-            <h3>Auf dem Server nur ein Code</h3>
-            <p>Wer „Ja“ wählt, bekommt einen 6-stelligen Code. Unter diesem Code – und nur unter diesem – liegen Punkte, Sterne, Abzeichen und der Spielverlauf. Der Code ist der Login: Damit holt man alles auf ein anderes Gerät zurück.</p>
+            <h3>Alles läuft über einen Code</h3>
+            <p>Jeder Spieler bekommt einen 6-stelligen Code. Nur unter diesem Code liegen die Punktestände. Der Code ist der Login: Damit holt man alles auf ein anderes Gerät zurück.</p>
           </li>
           <li>
-            <h3>Jederzeit änderbar</h3>
-            <p>Unter „Spieler“ lässt sich ein Spieler später noch sichern oder mit „Vom Server löschen“ wieder entfernen – auf dem Rechner bleibt dabei alles. Die anonyme Statistik schaltet man unter „Einstellungen“ an oder aus.</p>
+            <h3>Gezählt wird anonym</h3>
+            <p>Der Verein sieht nur, welche Übungen wie oft gespielt werden – so entstehen die Zahlen oben. Keine Namen, keine Kamerabilder: Das Kamerabild wird nur am Rechner ausgewertet und nie gespeichert.</p>
           </li>
         </ul>
         <div class="actions">
-          <button class="ghost w-enter" data-open="players">Spieler und Codes verwalten</button>
-          <button class="ghost w-enter" data-open="settings">Statistik an oder aus</button>
+          <button class="ghost w-enter" data-open="players">Spieler und Codes ansehen</button>
         </div>
       </div>
     </section>
@@ -631,7 +616,7 @@
 
     <footer class="w-foot">
       <div class="w-inner">
-        <p>Namen und Kamerabilder bleiben auf eurem Gerät. Nur wer zustimmt, schickt eine anonyme Nutzungsstatistik an den Vereinsserver (<a href="statistik.html">Statistik</a>) – und nur wer es wählt, sichert Punkte und Abzeichen unter einem Code, ohne Namen.</p>
+        <p>Wir speichern nur Punktestände – unter einem Code, ohne Namen. Namen, Alter und Kamerabilder bleiben auf eurem Gerät. <a href="statistik.html">Statistik</a></p>
         <button class="primary w-enter">Zur App</button>
       </div>
     </footer>

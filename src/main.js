@@ -16,7 +16,7 @@ import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
 import { VERSION, CHANGELOG, versionTime } from './version.js';
-import { consent, setConsent, loadTag, track } from './track.js';
+import { track } from './track.js';
 import { parseMatches } from './matches.js';
 import { preloadSprites } from './sprites.js';
 import { initTabs, confetti } from './setupui.js';
@@ -1104,24 +1104,11 @@ setBallHue(config.ball.h, config.ball.hTol);
 setFieldMeters(config.fieldMeters);
 theme.figures = config.figures === 'random' ? randomMotif() : config.figures || 'classic'; // Kugeln und Sterne oder Blumen und Schmetterlinge
 engine.theme = worldNow(); // jede Sitzung beginnt in einer anderen Welt (im Vereinsdesign immer Blau-Weiss)
-// Nutzungsstatistik: nur nach Zustimmung (Leiste unten, Schalter in den Einstellungen)
-loadTag();
+// anonyme Nutzungsstatistik (nur Zahlen, nie Namen – siehe track.js)
 track('app_open', { version: VERSION });
 preloadSprites(); // gezeichnete Spielfiguren gleich laden
 // Spiele der ersten Herren und Damen (für die Einladungen nach einer Übung)
 fetch('data/spiele.csv').then((r) => (r.ok ? r.text() : '')).then((csv) => { app.matches = parseMatches(csv); }).catch(() => {});
-const analyticsBox = $('#analytics-on');
-analyticsBox.checked = consent() === 'yes';
-const answerConsent = (yes) => {
-  setConsent(yes);
-  analyticsBox.checked = yes;
-  $('#consent').hidden = true;
-  if (yes) track('app_open', { version: VERSION });
-};
-$('#consent').hidden = consent() !== null;
-$('#consent-yes').onclick = () => answerConsent(true);
-$('#consent-no').onclick = () => answerConsent(false);
-analyticsBox.onchange = () => answerConsent(analyticsBox.checked);
 
 // Beim ersten Besuch nach dem Namen fragen (solange der Spieler noch „Spieler 1“ heißt und nichts gespielt hat)
 function askName() {
@@ -1134,7 +1121,7 @@ function askName() {
   if (fresh) setTimeout(() => $('#name-input').focus(), 50);
 }
 // Gesicherte Spieler nach jedem Speichern mit dem Vereinsserver abgleichen (ohne Namen, siehe cloud.js)
-afterSave.add(() => syncProfiles(config.profiles));
+afterSave.add(() => syncProfiles(config.profiles, () => saveConfig()));
 
 /** Den neuen Code groß zeigen – mit der Bitte, ihn aufzuschreiben. */
 export function showCode(id) {
@@ -1149,18 +1136,11 @@ $('#name-ask').onsubmit = async (e) => {
   e.preventDefault();
   const name = $('#name-input').value.trim();
   if (!name) return $('#name-input').focus();
-  // am Anfang muss man wählen: auf dem Server sichern – ja oder nein
-  const choice = document.querySelector('#name-ask input[name=cloud]:checked')?.value;
-  if (!choice) return nameMsg('Bitte noch wählen: Punkte und Abzeichen auf dem Server sichern – ja oder nein?');
   nameMsg('');
   app.profile.name = name.slice(0, 14);
-  if (choice === 'yes') {
-    try {
-      showCode(await createCloud(app.profile));
-    } catch {
-      setMessage('Der Vereinsserver ist gerade nicht erreichbar – alles bleibt erst einmal auf diesem Gerät. Sichern geht später unter „Spieler“.');
-    }
-  }
+  // Punktestände unter einem Code sichern (ohne Namen). Ist der Server nicht erreichbar, holt
+  // syncProfiles das später nach – der Code steht dann unter „Spieler“.
+  try { showCode(await createCloud(app.profile)); } catch { /* später */ }
   config.nameAsked = true;
   saveConfig();
   refreshSetup();

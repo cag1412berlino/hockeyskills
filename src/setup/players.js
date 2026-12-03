@@ -2,7 +2,7 @@
 // main.js übergibt, was gebraucht wird (Einstellungen, App, Rückmeldungen).
 import { newProfile, completeProfile, rankOf, analyze, ageOf } from '../profile.js';
 import { games, categories } from '../games/index.js';
-import { createCloud, deleteCloud, formatCode } from '../cloud.js';
+import { deleteCloud, formatCode } from '../cloud.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s);
  * ctx = { app, config, saveConfig, refreshSetup, setMessage, brand }.
  * Verbindet die Knöpfe und liefert render(), das Liste, Verlauf und Ankreuzliste neu zeichnet.
  */
-export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMessage, brand, restorePlayer, showCode }) {
+export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMessage, brand, restorePlayer }) {
   const BRAND = brand;
   function renderPlayers() {
     $('#players').replaceChildren(...config.profiles.map((p) => {
@@ -36,6 +36,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       del.onclick = () => {
         if (!confirm(`${p.name} mit allen Bestwerten und Abzeichen löschen?`)) return;
         config.profiles = config.profiles.filter((x) => x !== p);
+        deleteCloud(p).catch(() => {}); // auch die Punktestände auf dem Server
         if (config.current === p.id) config.current = config.profiles[0].id;
         saveConfig();
         refreshSetup();
@@ -63,24 +64,11 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         kit.append(Object.assign(document.createElement('option'), { value, textContent: label, selected: p.kit === value }));
       }
       kit.onchange = () => { p.kit = kit.value; saveConfig(); app.menu(); };
-      // Vereinsserver: Code zeigen und löschen – oder jetzt sichern
-      const cloud = document.createElement('span');
-      cloud.className = 'cloud';
-      if (p.cloud) {
-        const code = Object.assign(document.createElement('span'), { className: 'cloud-code', textContent: `Code ${formatCode(p.cloud)}`, title: 'Mit diesem Code holt man die Punkte und Abzeichen zurück' });
-        const off = Object.assign(document.createElement('button'), { textContent: 'Vom Server löschen' });
-        off.onclick = async () => {
-          if (!confirm(`Punkte und Abzeichen von ${p.name} vom Vereinsserver löschen? Auf diesem Gerät bleibt alles, der Code gilt dann nicht mehr.`)) return;
-          try { await deleteCloud(p); saveConfig(); renderPlayers(); setMessage('Vom Server gelöscht. Auf diesem Gerät bleibt alles.'); } catch { setMessage('Der Vereinsserver ist gerade nicht erreichbar.'); }
-        };
-        cloud.append(code, off);
-      } else {
-        const up = Object.assign(document.createElement('button'), { textContent: 'Auf Server sichern', title: 'Nur Punkte, Sterne, Abzeichen und Verlauf – ohne Namen' });
-        up.onclick = async () => {
-          try { const id = await createCloud(p); saveConfig(); renderPlayers(); showCode(id); } catch { setMessage('Der Vereinsserver ist gerade nicht erreichbar – bitte später nochmal.'); }
-        };
-        cloud.append(up);
-      }
+      // Vereinsserver: der Code des Spielers (dort liegen nur die Punktestände, ohne Namen)
+      const cloud = Object.assign(document.createElement('span'), { className: 'cloud' });
+      cloud.append(Object.assign(document.createElement('span'), p.cloud
+        ? { className: 'cloud-code', textContent: `Code ${formatCode(p.cloud)}`, title: 'Mit diesem Code holt man die Punkte und Abzeichen zurück' }
+        : { className: 'cloud-code muted', textContent: 'Code folgt', title: 'Sobald der Vereinsserver erreichbar ist' }));
       row.append(pick, name, number, kit, age, lefty, rank, cloud, del);
       return row;
     }));
