@@ -249,10 +249,10 @@ export class MenuScene extends ButtonScene {
     const crowned = weekLeader(app.config.profiles, app.today()) === app.profile;
     caption(ctx, `${BRAND.club}  ·  ${app.profile.name}${app.profile.number ? ` Nr. ${app.profile.number}` : ''}, ${rankOf(app.profile.xp).name}`, cx, 222, 22, '#fff', 'center');
 
-    // Wer die Woche anführt, trägt eine Krone über seinem Spieler-Knopf
-    if (crowned) { ctx.save(); ctx.translate(w - 82, 20); pauseLight(() => icons.crown(ctx, 44)); ctx.restore(); }
     // Die Aufnäher stehen ruhig in zwei Reihen (kein Schweben: das machte das Bild unruhig)
     this.buttons.forEach((b) => b.draw(ctx));
+    // Wer die Woche anführt, trägt eine Krone schräg auf seinem Spieler-Knopf
+    if (crowned) { ctx.save(); ctx.translate(w - 82 + 30, 84 - 46 + Math.sin(this.time * 2) * 1.5); ctx.rotate(0.38); pauseLight(() => icons.crown(ctx, 46)); ctx.restore(); }
     // Der Trainer schaut unten links über den Feldrand (unter den Aufnähern ist nur ein flacher Streifen frei)
     const [say, pose] = this.line();
     // Er spricht nur den ersten Satz (die Begrüßung); die weiteren Zeilen wechseln still in der Sprechblase

@@ -30,13 +30,42 @@ const stroke = (ctx, r) => {
 export const icons = {
   /** Krone: erster Platz und Wochensieger. Gefüllt in der aktuellen Füllfarbe des Aufrufers (Standard Gold). */
   crown(ctx, r, color = '#ffd76a') {
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.5, r * 0.32); ctx.lineTo(-r * 0.56, -r * 0.3); ctx.lineTo(-r * 0.24, 0);
-    ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.24, 0); ctx.lineTo(r * 0.56, -r * 0.3); ctx.lineTo(r * 0.5, r * 0.32);
-    ctx.closePath();
-    ctx.fillStyle = color;
+    ctx.save();
     ctx.lineJoin = 'round';
+    // Zacken mit Kugeln an den Spitzen, darunter ein Band mit Edelsteinen
+    const spikes = () => {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.5, r * 0.18); ctx.lineTo(-r * 0.58, -r * 0.3); ctx.lineTo(-r * 0.26, -r * 0.04);
+      ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.26, -r * 0.04); ctx.lineTo(r * 0.58, -r * 0.3); ctx.lineTo(r * 0.5, r * 0.18);
+      ctx.closePath();
+    };
+    const g = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.36);
+    g.addColorStop(0, '#fff1b0');
+    g.addColorStop(0.45, color);
+    g.addColorStop(1, '#c98a1a');
+    spikes();
+    ctx.fillStyle = g;
     ctx.fill();
+    ctx.lineWidth = Math.max(1.5, r * 0.05);
+    ctx.strokeStyle = '#9a6410';
+    ctx.stroke();
+    for (const [x, y] of [[-0.58, -0.3], [0, -0.42], [0.58, -0.3]]) {
+      ctx.beginPath(); ctx.arc(x * r, y * r, r * 0.075, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff6cf'; ctx.fill(); ctx.stroke();
+    }
+    // Band
+    ctx.beginPath(); ctx.roundRect(-r * 0.54, r * 0.14, r * 1.08, r * 0.22, r * 0.05);
+    ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+    // Edelsteine: Vereinsblau in der Mitte, weiß daneben
+    for (const [x, c, s] of [[0, '#1f5fbf', 0.075], [-0.3, '#ffffff', 0.05], [0.3, '#ffffff', 0.05]]) {
+      ctx.beginPath(); ctx.arc(x * r, r * 0.25, s * r, 0, Math.PI * 2);
+      ctx.fillStyle = c; ctx.fill();
+      ctx.lineWidth = Math.max(1, r * 0.025); ctx.stroke();
+    }
+    // Glanz
+    ctx.beginPath(); ctx.moveTo(-r * 0.4, -r * 0.08); ctx.lineTo(-r * 0.47, -r * 0.2);
+    ctx.lineCap = 'round'; ctx.lineWidth = r * 0.05; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.stroke();
+    ctx.restore();
   },
   /** Schatzkiste: Sammlung und Tagesaufgaben */
   chest(ctx, r) {
