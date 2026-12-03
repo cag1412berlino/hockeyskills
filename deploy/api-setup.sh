@@ -1,5 +1,5 @@
 #!/bin/bash
-# Richtet den Vereinsserver auf dem Hetzner-Server ein (oder bringt ihn auf den neuesten Stand):
+# Richtet den Server auf dem Hetzner-Server ein (oder bringt ihn auf den neuesten Stand):
 # MariaDB (MySQL) mit Datenbank „hockey“, Node.js, api/server.js als Dienst „hockey-api“.
 # Mehrfach ausführen schadet nicht. Als root: bash /srv/hockeyskills/deploy/api-setup.sh
 set -euo pipefail
@@ -27,7 +27,7 @@ mysql hockey < "$APP/api/schema.sql"
 
 cat > /etc/systemd/system/hockey-api.service <<UNIT
 [Unit]
-Description=Hockey Akademie Vereinsserver
+Description=Hockey Akademie Server
 After=network.target mariadb.service
 
 [Service]
@@ -46,4 +46,4 @@ systemctl enable hockey-api
 systemctl restart hockey-api
 cp "$APP/deploy/Caddyfile" /etc/caddy/Caddyfile
 systemctl reload caddy
-echo "Vereinsserver läuft."
+echo "Server läuft."

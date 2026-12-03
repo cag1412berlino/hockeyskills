@@ -1120,7 +1120,7 @@ function askName() {
   for (const el of document.querySelectorAll('.hero > #start-note, .hero > .actions')) el.hidden = fresh;
   if (fresh) setTimeout(() => $('#name-input').focus(), 50);
 }
-// Gesicherte Spieler nach jedem Speichern mit dem Vereinsserver abgleichen (ohne Namen, siehe cloud.js)
+// Gesicherte Spieler nach jedem Speichern mit dem Server abgleichen (ohne Namen, siehe cloud.js)
 afterSave.add(() => syncProfiles(config.profiles, () => saveConfig()));
 
 /** Den neuen Code groß zeigen – mit der Bitte, ihn aufzuschreiben. */
@@ -1178,7 +1178,7 @@ $('#restore-go').onclick = async () => {
     const p = await restorePlayer($('#restore-code').value, name);
     setMessage(`Willkommen zurück, ${p.name}! Deine Punkte und Abzeichen sind wieder da.`);
   } catch (err) {
-    nameMsg(err.status === 404 ? 'Diesen Code gibt es nicht – bitte genau abschreiben.' : err.status ? err.message : 'Der Vereinsserver ist gerade nicht erreichbar.');
+    nameMsg(err.status === 404 ? 'Diesen Code gibt es nicht – bitte genau abschreiben.' : err.status ? err.message : 'Der Server ist gerade nicht erreichbar.');
   }
 };
 askName();

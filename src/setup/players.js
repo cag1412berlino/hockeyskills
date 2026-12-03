@@ -64,11 +64,11 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         kit.append(Object.assign(document.createElement('option'), { value, textContent: label, selected: p.kit === value }));
       }
       kit.onchange = () => { p.kit = kit.value; saveConfig(); app.menu(); };
-      // Vereinsserver: der Code des Spielers (dort liegen nur die Punktestände, ohne Namen)
+      // Server: der Code des Spielers (dort liegen nur die Punktestände, ohne Namen)
       const cloud = Object.assign(document.createElement('span'), { className: 'cloud' });
       cloud.append(Object.assign(document.createElement('span'), p.cloud
         ? { className: 'cloud-code', textContent: `Code ${formatCode(p.cloud)}`, title: 'Mit diesem Code holt man die Punkte und Abzeichen zurück' }
-        : { className: 'cloud-code muted', textContent: 'Code folgt', title: 'Sobald der Vereinsserver erreichbar ist' }));
+        : { className: 'cloud-code muted', textContent: 'Code folgt', title: 'Sobald der Server erreichbar ist' }));
       row.append(pick, name, number, kit, age, lefty, rank, cloud, del);
       return row;
     }));
@@ -327,7 +327,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       $('#restore-name2').value = '';
       setMessage(`${p.name} ist wieder da – mit allen Punkten und Abzeichen.`);
     } catch (err) {
-      setMessage(err.status === 404 ? 'Diesen Code gibt es nicht – bitte genau abschreiben.' : err.status ? err.message : 'Der Vereinsserver ist gerade nicht erreichbar.');
+      setMessage(err.status === 404 ? 'Diesen Code gibt es nicht – bitte genau abschreiben.' : err.status ? err.message : 'Der Server ist gerade nicht erreichbar.');
     }
   };
 

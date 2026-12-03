@@ -5,7 +5,7 @@ import { publicData, normalizeCode, PRIVATE_FIELDS } from '../src/cloud.js';
 import { PRIVATE_FIELDS as SERVER_PRIVATE } from '../api/logic.js';
 import { newProfile } from '../src/profile.js';
 
-test('Vereinsserver: Codes sind 6 Zeichen ohne Verwechsler und lassen sich bequem eingeben', () => {
+test('Server: Codes sind 6 Zeichen ohne Verwechsler und lassen sich bequem eingeben', () => {
   const id = newId();
   assert.equal(id.length, ID_LENGTH);
   assert.ok([...id].every((c) => ID_CHARS.includes(c)));
@@ -17,7 +17,7 @@ test('Vereinsserver: Codes sind 6 Zeichen ohne Verwechsler und lassen sich beque
   assert.equal(normalizeCode('k7m 2qx'), 'K7M2QX'); // App prüft genauso
 });
 
-test('Vereinsserver: Name, Alter und Rückennummer werden nie gespeichert', () => {
+test('Server: Name, Alter und Rückennummer werden nie gespeichert', () => {
   const p = { ...newProfile('Toni'), birthYear: 2016, number: 7, cloud: 'K7M2QX', xp: 900 };
   const sent = publicData(p);
   for (const k of ['name', 'birthYear', 'number', 'cloud', 'id']) assert.ok(!(k in sent), k);
@@ -30,7 +30,7 @@ test('Vereinsserver: Name, Alter und Rückennummer werden nie gespeichert', () =
   assert.equal(cleanProfile({ big: 'x'.repeat(500_000) }), null);
 });
 
-test('Vereinsserver: nur bekannte Ereignisse, Zahlen begrenzt', () => {
+test('Server: nur bekannte Ereignisse, Zahlen begrenzt', () => {
   assert.equal(cleanEvent({ event: 'hack' }), null);
   const e = cleanEvent({ event: 'game_end', params: { game_id: 'slalom', level: 2, touches: 1e9, seconds: 61.4, practice: true, game_name: 'Slalom' }, lang: 'en' });
   assert.equal(e.game, 'slalom');
@@ -41,7 +41,7 @@ test('Vereinsserver: nur bekannte Ereignisse, Zahlen begrenzt', () => {
   assert.equal(cleanEvent({ event: 'game_end', params: { game_id: "x'; DROP TABLE" } }).game, null);
 });
 
-test('Vereinsserver: Bremse je Adresse und Stunde', () => {
+test('Server: Bremse je Adresse und Stunde', () => {
   const l = new Limiter();
   const t = Date.UTC(2026, 0, 1, 10);
   assert.ok(l.allow('a', 2, t) && l.allow('a', 2, t));

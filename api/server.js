@@ -1,4 +1,4 @@
-// Vereinsserver der Hockey Akademie: speichert anonyme Statistik (welche Übungen wie oft, Ballkontakte,
+// Server der Hockey Akademie: speichert anonyme Statistik (welche Übungen wie oft, Ballkontakte,
 // Minuten …) und auf Wunsch die Spieldaten eines Kindes unter einem Code – ohne Namen.
 // Läuft hinter Caddy (deploy/Caddyfile) unter /api/. Einstellungen über Umgebungsvariablen:
 //   DB_HOST, DB_USER, DB_PASSWORD, DB_NAME (Standard hockey), API_PORT (Standard 8787)
@@ -150,4 +150,4 @@ createServer((req, res) => {
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: 'Serverfehler' });
   });
-}).listen(port, '127.0.0.1', () => console.log(`Vereinsserver läuft auf Port ${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Server läuft auf Port ${port}`));

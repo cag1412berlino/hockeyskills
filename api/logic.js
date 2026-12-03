@@ -1,4 +1,4 @@
-// Regeln des Vereinsservers, ohne Datenbank (darum auch ohne Server testbar):
+// Regeln des Servers, ohne Datenbank (darum auch ohne Server testbar):
 // Codes für gespeicherte Spieler, welche Ereignisse gezählt werden und was von einem Spieler
 // gespeichert wird – nie der Name, das Alter oder die Rückennummer.
 import { randomInt } from 'node:crypto';

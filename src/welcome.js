@@ -70,7 +70,7 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
 }
 
 /**
- * Was gerade gespielt wird – heute und bisher insgesamt, vom Vereinsserver (anonym, ohne Namen).
+ * Was gerade gespielt wird – heute und bisher insgesamt, vom Server (anonym, ohne Namen).
  * Die Zahlen zählen hoch, sobald man hinscrollt, und kommen jede Minute neu. Ist der Server nicht
  * erreichbar, bleibt der Abschnitt einfach versteckt.
  */

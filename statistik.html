@@ -7,7 +7,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* Statistik aller Spieler: Zahlen vom Vereinsserver (api/server.js) */
+    /* Statistik aller Spieler: Zahlen vom Server (api/server.js) */
     html, body { height: auto; min-height: 100%; overflow: auto; background: #050b22; }
     .st { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; color: var(--text-2); }
     .st-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -37,7 +37,7 @@
     <div class="st-head">
       <div>
         <h1>Statistik aller Spieler</h1>
-        <p class="st-sub">Anonym gezählt auf dem Vereinsserver – ohne Namen.</p>
+        <p class="st-sub">Anonym gezählt auf dem Server – ohne Namen.</p>
       </div>
       <a href="./">← Zur Hockey Akademie</a>
     </div>
@@ -93,7 +93,7 @@
       $('#at').textContent = `${tr('Stand')}: ${new Date(s.at).toLocaleString()}`;
     } catch {
       $('#msg').hidden = false;
-      $('#msg').textContent = tr('Der Vereinsserver ist gerade nicht erreichbar – die Zahlen kommen, sobald er läuft.');
+      $('#msg').textContent = tr('Der Server ist gerade nicht erreichbar – die Zahlen kommen, sobald er läuft.');
     }
   </script>
 </body>

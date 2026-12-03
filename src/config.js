@@ -74,7 +74,7 @@ export function currentProfile() {
   return config.profiles.find((p) => p.id === config.current) ?? config.profiles[0];
 }
 
-/** Wird nach jedem Speichern aufgerufen (z. B. Abgleich mit dem Vereinsserver, siehe cloud.js). */
+/** Wird nach jedem Speichern aufgerufen (z. B. Abgleich mit dem Server, siehe cloud.js). */
 export const afterSave = new Set();
 
 export function saveConfig() {
