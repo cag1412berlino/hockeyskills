@@ -1,4 +1,4 @@
-// Vereinsserver (api/server.js, MySQL): anonyme Statistik und die Punktestände jedes Spielers unter
+// Vereinsserver (api/server.js auf Hetzner, SQLite): anonyme Statistik und die Punktestände jedes Spielers unter
 // einem Code. Der Code ist der Login: Wer ihn eingibt, holt
 // Punkte, Sterne, Abzeichen und Verlauf auf jedes Gerät zurück. Name, Alter und Rückennummer
 // werden NIE gesendet; sie bleiben auf dem Gerät (beim Zurückholen gibt man den Namen neu ein).

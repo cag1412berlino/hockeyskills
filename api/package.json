@@ -2,7 +2,7 @@
   "name": "hockeyskills-api",
   "private": true,
   "type": "module",
-  "description": "Vereinsserver der Hockey Akademie: Statistik und gespeicherte Spieler in MySQL",
+  "description": "Vereinsserver der Hockey Akademie: Statistik und gespeicherte Spieler in einer SQLite-Datei",
   "scripts": { "start": "node server.js" },
-  "dependencies": { "mysql2": "3.11.5" }
+  "dependencies": { "better-sqlite3": "11.10.0" }
 }

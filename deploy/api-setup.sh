@@ -1,37 +1,34 @@
 #!/bin/bash
 # Richtet den Vereinsserver auf dem Hetzner-Server ein (oder bringt ihn auf den neuesten Stand):
-# MariaDB (MySQL) mit Datenbank „hockey“, Node.js, api/server.js als Dienst „hockey-api“.
-# Mehrfach ausführen schadet nicht. Als root: bash /srv/hockeyskills/deploy/api-setup.sh
+# Node.js, api/server.js als Dienst „hockey-api“, Daten in einer SQLite-Datei (kein Datenbankserver nötig).
+# Außerdem holt der Server danach alle 10 Minuten den neuesten Stand von GitHub und richtet sich bei
+# Änderungen selbst neu ein. Mehrfach ausführen schadet nicht. Als root: bash /srv/hockeyskills/deploy/api-setup.sh
 set -euo pipefail
 APP=/srv/hockeyskills
-ENV=/etc/hockey-api.env
+DATA=/var/lib/hockey-api   # hier liegt hockey.db – das ist die ganze Datenbank
 
 timedatectl set-timezone Europe/Berlin || true # „heute“ in der Statistik nach deutscher Zeit
-command -v mysql >/dev/null || apt-get install -y -q mariadb-server
-command -v node >/dev/null || apt-get install -y -q nodejs npm
-systemctl enable --now mariadb
+command -v node >/dev/null || { apt-get update -q; apt-get install -y -q nodejs npm; }
 
-# Passwort für die Datenbank: einmal zufällig erzeugen, bleibt nur auf dem Server
-if [ ! -f "$ENV" ]; then
-  PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)
-  printf 'DB_HOST=localhost\nDB_USER=hockey\nDB_NAME=hockey\nDB_PASSWORD=%s\nAPI_PORT=8787\n' "$PW" > "$ENV"
-  chmod 600 "$ENV"
-fi
-. "$ENV"
-mysql -e "CREATE DATABASE IF NOT EXISTS hockey CHARACTER SET utf8mb4;
-  CREATE USER IF NOT EXISTS 'hockey'@'localhost' IDENTIFIED BY '$DB_PASSWORD';
-  GRANT SELECT, INSERT, UPDATE, DELETE ON hockey.* TO 'hockey'@'localhost';"
-mysql hockey < "$APP/api/schema.sql"
+mkdir -p "$DATA"
+chown www-data:www-data "$DATA"
+chmod 750 "$DATA"
 
-(cd "$APP/api" && npm ci --omit=dev --no-audit --no-fund -q)
+# better-sqlite3 bringt fertige Programmteile mit; nur falls das nicht klappt, wird selbst übersetzt
+cd "$APP/api"
+npm ci --omit=dev --no-audit --no-fund -q || {
+  apt-get update -q; apt-get install -y -q build-essential python3
+  npm ci --omit=dev --no-audit --no-fund -q
+}
 
 cat > /etc/systemd/system/hockey-api.service <<UNIT
 [Unit]
 Description=Hockey Akademie Vereinsserver
-After=network.target mariadb.service
+After=network.target
 
 [Service]
-EnvironmentFile=$ENV
+Environment=DB_FILE=$DATA/hockey.db
+Environment=API_PORT=8787
 WorkingDirectory=$APP/api
 ExecStart=/usr/bin/node server.js
 Restart=always
@@ -44,6 +41,11 @@ UNIT
 systemctl daemon-reload
 systemctl enable hockey-api
 systemctl restart hockey-api
+
 cp "$APP/deploy/Caddyfile" /etc/caddy/Caddyfile
 systemctl reload caddy
-echo "Vereinsserver läuft."
+
+# Automatisch aktualisieren: alle 10 Minuten bei GitHub nachsehen, bei Änderungen neu einrichten
+echo "*/10 * * * * root cd $APP && OLD=\$(git rev-parse HEAD) && git pull --ff-only -q && [ \"\$OLD\" != \"\$(git rev-parse HEAD)\" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1" > /etc/cron.d/skill-academy
+
+echo "Vereinsserver läuft. Datenbank: $DATA/hockey.db"

@@ -1,4 +1,4 @@
-// Anonyme Nutzungsstatistik auf dem eigenen Vereinsserver (api/server.js, MySQL), nicht bei Google:
+// Anonyme Nutzungsstatistik auf dem eigenen Vereinsserver (api/server.js auf Hetzner, SQLite), nicht bei Google:
 // welche Übungen wie oft und wie lange gespielt werden, Ballkontakte, Sterne. Es werden NIE Namen,
 // Alter, Kamerabilder oder andere persönliche Angaben gesendet. Die Zahlen für alle zeigt statistik.html.
 import { sendEvent } from './cloud.js';
