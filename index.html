@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="200">
+<html lang="de" data-version="201">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -501,6 +501,35 @@
       </div>
     </section>
 
+    <section class="w-live" id="w-live" hidden aria-live="polite">
+      <div class="w-inner">
+        <div class="w-live-head">
+          <h2><span class="w-live-dot" aria-hidden="true"></span>Gerade gespielt – auf allen Spielfeldern</h2>
+          <a class="w-live-more" href="statistik.html">Alle Zahlen ansehen →</a>
+        </div>
+        <div class="w-live-grid">
+          <div class="w-live-group">
+            <h3>Heute</h3>
+            <ul>
+              <li><b data-live="today.rounds">0</b><span>Runden</span></li>
+              <li><b data-live="today.touches">0</b><span>Ballkontakte</span></li>
+              <li><b data-live="today.minutes">0</b><span>Minuten</span></li>
+            </ul>
+          </div>
+          <div class="w-live-group">
+            <h3>Bisher insgesamt</h3>
+            <ul>
+              <li><b data-live="totals.rounds">0</b><span>Runden</span></li>
+              <li><b data-live="totals.touches">0</b><span>Ballkontakte</span></li>
+              <li><b data-live="totals.minutes">0</b><span>Minuten</span></li>
+              <li><b data-live="totals.stars">0</b><span>Sterne</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="w-live-note">Anonym gezählt, ohne Namen – nur von Geräten, die der Statistik zugestimmt haben. Aktualisiert sich jede Minute.</p>
+      </div>
+    </section>
+
     <section class="w-section">
       <div class="w-inner w-split">
         <div>
@@ -554,6 +583,31 @@
         <p class="w-text" id="w-stats-text">Die App merkt sich für jeden Spieler Trainingstage, Runden, Minuten, Sterne, Wechsel und Treffer und den schnellsten Ball – mit Kalender und Verlauf je Übung.</p>
         <ul class="cam-stats w-stats" id="w-stats" hidden></ul>
         <div class="actions"><button class="ghost w-enter" data-open="players">Zur Auswertung</button></div>
+      </div>
+    </section>
+
+    <section class="w-section w-privacy" id="w-datenschutz">
+      <div class="w-inner">
+        <h2>Deine Daten – deine Wahl</h2>
+        <p class="w-text">Beim ersten Start fragt die App: Punkte und Abzeichen auf dem Vereinsserver sichern – ja oder nein. Beides ist in Ordnung, und beides lässt sich später ändern.</p>
+        <ul class="w-privacy-list">
+          <li>
+            <h3>Name und Alter bleiben am Rechner</h3>
+            <p>Der Name des Kindes, das Alter und die Rückennummer werden nie gesendet und nirgends auf dem Server gespeichert. Sie liegen nur auf diesem Rechner und lassen sich dort jederzeit unter „Spieler“ ändern oder löschen.</p>
+          </li>
+          <li>
+            <h3>Auf dem Server nur ein Code</h3>
+            <p>Wer „Ja“ wählt, bekommt einen 6-stelligen Code. Unter diesem Code – und nur unter diesem – liegen Punkte, Sterne, Abzeichen und der Spielverlauf. Der Code ist der Login: Damit holt man alles auf ein anderes Gerät zurück.</p>
+          </li>
+          <li>
+            <h3>Jederzeit änderbar</h3>
+            <p>Unter „Spieler“ lässt sich ein Spieler später noch sichern oder mit „Vom Server löschen“ wieder entfernen – auf dem Rechner bleibt dabei alles. Die anonyme Statistik schaltet man unter „Einstellungen“ an oder aus.</p>
+          </li>
+        </ul>
+        <div class="actions">
+          <button class="ghost w-enter" data-open="players">Spieler und Codes verwalten</button>
+          <button class="ghost w-enter" data-open="settings">Statistik an oder aus</button>
+        </div>
       </div>
     </section>
 

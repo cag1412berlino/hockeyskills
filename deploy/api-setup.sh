@@ -6,6 +6,7 @@ set -euo pipefail
 APP=/srv/hockeyskills
 ENV=/etc/hockey-api.env
 
+timedatectl set-timezone Europe/Berlin || true # „heute“ in der Statistik nach deutscher Zeit
 command -v mysql >/dev/null || apt-get install -y -q mariadb-server
 command -v node >/dev/null || apt-get install -y -q nodejs npm
 systemctl enable --now mariadb

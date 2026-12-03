@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 201, time: '2026-12-03 08:15', text: 'Startseite: Live-Zähler, was heute und bisher insgesamt gespielt wurde (vom Vereinsserver, anonym). Neuer Abschnitt „Deine Daten – deine Wahl“: Name und Alter bleiben am Rechner, auf dem Server nur ein Code, alles jederzeit änderbar.', en: 'Welcome page: live counter of what was played today and in total (from the club server, anonymous). New section “Your data – your choice”: name and age stay on the computer, only a code on the server, everything can be changed any time.' },
   { v: 200, time: '2026-12-03 08:11', text: 'Eigener Vereinsserver mit MySQL statt Google Analytics: Statistik aller Spieler (statistik.html); beim Start wählbar „auf dem Server sichern“ – mit 6-stelligem Code zum Zurückholen, ohne Namen', en: 'Own club server instead of Google Analytics: statistics of all players; optionally save progress on the server with a 6-character code, without names' },
   { v: 199, time: '2026-12-03 07:52', text: 'Robin spricht jetzt auch Englisch: eigene englische Stimme, Aufnahmen werden automatisch erstellt', en: 'Coach Robin now speaks English too' },
   { v: 198, time: '2026-12-03 07:51', text: 'Sprachumschalter DE | EN oben auf der Startseite und in der Einrichtung', en: 'Language switch DE | EN at the top of the home page and setup' },

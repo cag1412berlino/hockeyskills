@@ -66,10 +66,13 @@ async function stats() {
   const days = await one(`SELECT DATE(at) AS day, COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches
     FROM events WHERE event = 'game_end' AND practice = 0 AND at >= CURDATE() - INTERVAL 29 DAY
     GROUP BY DATE(at) ORDER BY day`);
+  const [today] = await one(`SELECT COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches, COALESCE(SUM(seconds), 0) AS seconds
+    FROM events WHERE event = 'game_end' AND practice = 0 AND at >= CURDATE()`);
   const [saved] = await one('SELECT COUNT(*) AS n FROM profiles');
   const num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? 0 : Number(v)]));
   const body = {
     totals: { ...num(totals), saved: Number(saved.n) },
+    today: num(today),
     games: games.map((g) => ({ ...num(g), game: g.game })),
     days: days.map((d) => ({ day: new Date(d.day).toISOString().slice(0, 10), rounds: Number(d.rounds), touches: Number(d.touches) })),
     at: new Date().toISOString(),
