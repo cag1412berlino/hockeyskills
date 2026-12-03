@@ -31,6 +31,7 @@ import bandfelder from './bandfelder.js';
 import bandhart from './bandhart.js';
 import bandduell from './bandduell.js';
 import bricks from './bricks.js';
+import { gameArt } from '../iconart.js';
 
 export const categories = [
   // hue = Farbton des Schwerpunkts (wird an die Ballfarbe angepasst)
@@ -50,6 +51,9 @@ export const games = categories.flatMap((c) => c.games);
  */
 export const boardCategory = { id: 'bande', name: 'Über Bande', hue: 22, games: [bandtor, bandvr, banddreieck, bandzieher, bandstopp, bandwinkel, bandserie, banddoppel, bandfelder, bandhart, bandduell] };
 export const allCategories = [...categories, boardCategory];
+
+// gezeichnete Symbole für jede Übung (die ersten jedes Schwerpunkts setzen ihr Symbol selbst)
+for (const g of [...categories, boardCategory].flatMap((c) => c.games)) if (gameArt[g.id]) g.icon = gameArt[g.id];
 export const allGames = allCategories.flatMap((c) => c.games);
 
 /** Die drei Trainingslängen: Name, Übungen pro Kategorie, Sekunden pro Übung. */

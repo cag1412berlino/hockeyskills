@@ -97,15 +97,7 @@ export function dribble(ctx, r) {
 
 /** Wechsel: zwei Hütchen, der Ball pendelt hin und her. */
 export function switchSides(ctx, r) {
-  for (const s of [-1, 1]) {
-    const x = s * r * 0.46, y = r * 0.3;
-    ctx.beginPath();
-    ctx.moveTo(x - r * 0.15, y); ctx.lineTo(x, y - r * 0.42); ctx.lineTo(x + r * 0.15, y); ctx.closePath();
-    ctx.fillStyle = SOFT; ctx.fill();
-    line(ctx, r, 0.05); ctx.stroke();
-    line(ctx, r, 0.06); ctx.beginPath(); ctx.moveTo(x - r * 0.08, y - r * 0.16); ctx.lineTo(x + r * 0.08, y - r * 0.16); ctx.stroke();
-    line(ctx, r, 0.07); ctx.beginPath(); ctx.moveTo(x - r * 0.22, y); ctx.lineTo(x + r * 0.22, y); ctx.stroke();
-  }
+  for (const s of [-1, 1]) cone(ctx, r, s * r * 0.46, r * 0.3, 1.2);
   // Bogen mit zwei Spitzen über dem Ball
   line(ctx, r, 0.06);
   ctx.beginPath(); ctx.arc(0, r * 0.12, r * 0.3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
@@ -286,4 +278,310 @@ export const speedArrows = (n) => (ctx, r) => {
     const x = (i - (n - 1) / 2) * s * 1.5;
     ctx.beginPath(); ctx.moveTo(x - s * 0.5, -s); ctx.lineTo(x + s * 0.5, 0); ctx.lineTo(x - s * 0.5, s); ctx.stroke();
   }
+};
+
+// ---------------------------------------------------------------------------------------------
+// Symbole der einzelnen Übungen (die ersten Übungen der Schwerpunkte stehen oben).
+
+const P = Math.PI;
+/** Gestrichelter Weg (halb weiß). */
+function dashed(ctx, r, draw, w = 0.05) {
+  line(ctx, r, w, HALF);
+  ctx.setLineDash([r * 0.02, r * 0.1]);
+  ctx.beginPath(); draw(); ctx.stroke();
+  ctx.setLineDash([]);
+}
+/** Hütchen mit Streifen, Spitze nach oben, Fuß bei (x, y). */
+function cone(ctx, r, x, y, s = 1) {
+  const k = r * s;
+  ctx.beginPath(); ctx.moveTo(x - k * 0.13, y); ctx.lineTo(x - k * 0.035, y - k * 0.34); ctx.quadraticCurveTo(x, y - k * 0.37, x + k * 0.035, y - k * 0.34); ctx.lineTo(x + k * 0.13, y); ctx.closePath();
+  ctx.fillStyle = W; ctx.fill();
+  ctx.fillStyle = 'rgba(12,40,110,0.35)';
+  ctx.beginPath(); ctx.moveTo(x - k * 0.095, y - k * 0.1); ctx.lineTo(x - k * 0.065, y - k * 0.19); ctx.lineTo(x + k * 0.065, y - k * 0.19); ctx.lineTo(x + k * 0.095, y - k * 0.1); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x - k * 0.2, y - k * 0.02, k * 0.4, k * 0.06, k * 0.03); ctx.fillStyle = W; ctx.fill();
+}
+/** Leuchtkugel: Ring mit Kern. */
+function orb(ctx, r, x, y, s) {
+  dot(ctx, x, y, s, SOFT);
+  line(ctx, r, 0.045); ctx.beginPath(); ctx.arc(x, y, s, 0, P * 2); ctx.stroke();
+  dot(ctx, x, y, s * 0.42);
+}
+/** Bande oben im Bild, wie bei „Über Bande“. */
+function wall(ctx, r) {
+  ctx.beginPath(); ctx.roundRect(-r * 0.62, -r * 0.62, r * 1.24, r * 0.14, r * 0.04);
+  ctx.fillStyle = SOFT; ctx.fill();
+  line(ctx, r, 0.045); ctx.stroke();
+}
+/** Pfeil von a nach b (gerade). */
+function arrow(ctx, r, x0, y0, x1, y1, w = 0.06) {
+  line(ctx, r, w);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  head(ctx, r, x1, y1, Math.atan2(y1 - y0, x1 - x0), 0.12);
+}
+/** Stachelball. */
+function spiky(ctx, r, x, y, s) {
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = (i * P) / 8, k = i % 2 ? 0.72 : 1.18;
+    ctx.lineTo(x + Math.cos(a) * s * k, y + Math.sin(a) * s * k);
+  }
+  ctx.closePath();
+  ctx.fillStyle = SOFT; ctx.fill();
+  line(ctx, r, 0.04); ctx.stroke();
+}
+
+export const gameArt = {
+  // ---- Treffen
+  cloud(ctx, r) {
+    for (const [x, y, s] of [[-0.3, -0.22, 0.2], [-0.08, -0.32, 0.24], [0.16, -0.22, 0.19], [-0.08, -0.12, 0.2]]) dot(ctx, x * r, y * r, s * r, HALF);
+    line(ctx, r, 0.04, SOFT);
+    for (const x of [-0.26, -0.06, 0.14]) { ctx.beginPath(); ctx.moveTo(x * r, r * 0.06); ctx.lineTo((x - 0.05) * r, r * 0.18); ctx.stroke(); }
+    orb(ctx, r, r * 0.34, r * 0.3, r * 0.15);
+    ball(ctx, -r * 0.34, r * 0.38, r * 0.13);
+  },
+  dodge(ctx, r) {
+    spiky(ctx, r, -r * 0.26, -r * 0.2, r * 0.2);
+    star(ctx, r * 0.36, -r * 0.3, r * 0.15, W);
+    line(ctx, r, 0.06);
+    ctx.beginPath(); ctx.moveTo(-r * 0.2, r * 0.42); ctx.quadraticCurveTo(r * 0.3, r * 0.4, r * 0.32, -r * 0.08); ctx.stroke();
+    head(ctx, r, r * 0.32, -r * 0.08, -P / 2 - 0.1, 0.12);
+    ball(ctx, -r * 0.3, r * 0.42, r * 0.13);
+  },
+  chase(ctx, r) {
+    // Verfolger mit Augen, vorne der Ball mit Tempostrichen
+    dot(ctx, -r * 0.3, r * 0.08, r * 0.24, SOFT);
+    line(ctx, r, 0.045); ctx.beginPath(); ctx.arc(-r * 0.3, r * 0.08, r * 0.24, 0, P * 2); ctx.stroke();
+    for (const x of [-0.36, -0.2]) { dot(ctx, x * r, 0, r * 0.06); dot(ctx, (x + 0.02) * r, 0, r * 0.025, 'rgba(12,40,110,0.6)'); }
+    line(ctx, r, 0.045, HALF);
+    for (const y of [-0.08, 0.04, 0.16]) { ctx.beginPath(); ctx.moveTo(r * 0.04, r * y); ctx.lineTo(r * 0.18, r * y); ctx.stroke(); }
+    ball(ctx, r * 0.36, r * 0.04, r * 0.15);
+  },
+  bricks(ctx, r) {
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 4; i++) {
+      if (row === 2 && i === 1) continue; // ein Klotz ist schon weg
+      ctx.fillStyle = (row + i) % 2 ? W : HALF;
+      ctx.beginPath(); ctx.roundRect((-0.5 + i * 0.25) * r, (-0.52 + row * 0.15) * r, r * 0.22, r * 0.12, r * 0.02); ctx.fill();
+    }
+    dashed(ctx, r, () => { ctx.moveTo(r * 0.06, r * 0.32); ctx.lineTo(-r * 0.2, -r * 0.1); });
+    dot(ctx, r * 0.08, r * 0.28, r * 0.08);
+    ctx.beginPath(); ctx.roundRect(-r * 0.3, r * 0.4, r * 0.6, r * 0.1, r * 0.05); ctx.fillStyle = W; ctx.fill();
+  },
+  // ---- Führen
+  slalom(ctx, r) {
+    // drei Stangen mit Fähnchen, der Ball schlängelt sich durch
+    line(ctx, r, 0.075, HALF);
+    ctx.beginPath(); ctx.moveTo(-r * 0.56, r * 0.3);
+    ctx.bezierCurveTo(-r * 0.4, -r * 0.3, -r * 0.2, -r * 0.3, -r * 0.1, r * 0.06);
+    ctx.bezierCurveTo(r * 0.0, r * 0.42, r * 0.2, r * 0.42, r * 0.3, r * 0.06);
+    ctx.bezierCurveTo(r * 0.36, -r * 0.16, r * 0.46, -r * 0.24, r * 0.56, -r * 0.2);
+    ctx.stroke();
+    for (const [x, y, d] of [[-0.3, 0.38, 1], [0.1, -0.02, -1], [0.44, 0.38, 1]]) {
+      line(ctx, r, 0.06); ctx.beginPath(); ctx.moveTo(x * r, y * r); ctx.lineTo(x * r, (y - 0.44) * r); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x * r, (y - 0.44) * r); ctx.lineTo((x + 0.18 * d) * r, (y - 0.37) * r); ctx.lineTo(x * r, (y - 0.3) * r); ctx.closePath();
+      ctx.fillStyle = W; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x * r, y * r, r * 0.08, r * 0.03, 0, 0, P * 2); ctx.fillStyle = HALF; ctx.fill();
+    }
+    ball(ctx, -r * 0.5, r * 0.16, r * 0.12);
+  },
+  run(ctx, r) {
+    // Bahn in die Tiefe, ein Hindernis, vorne der Ball
+    ctx.beginPath(); ctx.moveTo(-r * 0.12, -r * 0.55); ctx.lineTo(r * 0.12, -r * 0.55); ctx.lineTo(r * 0.5, r * 0.52); ctx.lineTo(-r * 0.5, r * 0.52); ctx.closePath();
+    ctx.fillStyle = SOFT; ctx.fill();
+    line(ctx, r, 0.05); ctx.beginPath(); ctx.moveTo(-r * 0.12, -r * 0.55); ctx.lineTo(-r * 0.5, r * 0.52); ctx.moveTo(r * 0.12, -r * 0.55); ctx.lineTo(r * 0.5, r * 0.52); ctx.stroke();
+    dashed(ctx, r, () => { ctx.moveTo(0, -r * 0.5); ctx.lineTo(0, r * 0.5); }, 0.04);
+    cone(ctx, r, r * 0.1, -r * 0.08, 0.7);
+    ball(ctx, -r * 0.12, r * 0.32, r * 0.14);
+  },
+  wire(ctx, r) {
+    const wave = (o) => { ctx.moveTo(-r * 0.6, o * r); ctx.bezierCurveTo(-r * 0.25, (o - 0.5) * r, r * 0.2, (o + 0.5) * r, r * 0.6, o * r); };
+    ctx.beginPath(); wave(-0.16); ctx.lineTo(r * 0.6, r * 0.16);
+    ctx.bezierCurveTo(r * 0.2, r * 0.66, -r * 0.25, -r * 0.34, -r * 0.6, r * 0.16); ctx.closePath();
+    ctx.fillStyle = SOFT; ctx.fill();
+    line(ctx, r, 0.055); ctx.beginPath(); wave(-0.16); ctx.stroke(); ctx.beginPath(); wave(0.16); ctx.stroke();
+    ball(ctx, -r * 0.06, -r * 0.01, r * 0.11);
+    sparkle(ctx, r * 0.42, -r * 0.42, r * 0.08, HALF);
+  },
+  eight(ctx, r) {
+    cone(ctx, r, -r * 0.26, r * 0.12, 0.75);
+    cone(ctx, r, r * 0.26, r * 0.12, 0.75);
+    dashed(ctx, r, () => {
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(r * 0.2, -r * 0.4, r * 0.62, -r * 0.3, r * 0.56, r * 0.06);
+      ctx.bezierCurveTo(r * 0.5, r * 0.42, r * 0.16, r * 0.3, 0, 0);
+      ctx.bezierCurveTo(-r * 0.16, -r * 0.3, -r * 0.5, -r * 0.42, -r * 0.56, -r * 0.06);
+      ctx.bezierCurveTo(-r * 0.62, r * 0.3, -r * 0.2, r * 0.4, 0, 0);
+    });
+    ball(ctx, r * 0.5, -r * 0.22, r * 0.12);
+  },
+  spotlight(ctx, r) {
+    ctx.beginPath(); ctx.moveTo(-r * 0.08, -r * 0.6); ctx.lineTo(r * 0.08, -r * 0.6); ctx.lineTo(r * 0.42, r * 0.28); ctx.lineTo(-r * 0.42, r * 0.28); ctx.closePath();
+    ctx.fillStyle = SOFT; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, r * 0.3, r * 0.44, r * 0.16, 0, 0, P * 2); ctx.fillStyle = HALF; ctx.fill();
+    ctx.fillStyle = W; ctx.beginPath(); ctx.roundRect(-r * 0.12, -r * 0.66, r * 0.24, r * 0.1, r * 0.03); ctx.fill();
+    ball(ctx, r * 0.04, r * 0.26, r * 0.13);
+  },
+  trace(ctx, r) {
+    // Herz zum Nachfahren: halb schon gefahren (durchgezogen), halb gestrichelt
+    const heart = () => {
+      ctx.moveTo(0, r * 0.42);
+      ctx.bezierCurveTo(-r * 0.62, r * 0.02, -r * 0.38, -r * 0.56, 0, -r * 0.2);
+      ctx.bezierCurveTo(r * 0.38, -r * 0.56, r * 0.62, r * 0.02, 0, r * 0.42);
+    };
+    ctx.beginPath(); heart(); ctx.fillStyle = SOFT; ctx.fill();
+    dashed(ctx, r, heart, 0.05);
+    line(ctx, r, 0.07);
+    ctx.beginPath(); ctx.moveTo(0, r * 0.42); ctx.bezierCurveTo(-r * 0.62, r * 0.02, -r * 0.38, -r * 0.56, 0, -r * 0.2); ctx.stroke();
+    ball(ctx, 0, -r * 0.2, r * 0.12);
+  },
+  // ---- Wechsel
+  taps(ctx, r) {
+    line(ctx, r, 0.06); ctx.beginPath(); ctx.moveTo(0, -r * 0.52); ctx.lineTo(0, r * 0.52); ctx.stroke();
+    line(ctx, r, 0.06);
+    ctx.beginPath(); ctx.moveTo(-r * 0.42, -r * 0.24); ctx.lineTo(r * 0.42, -r * 0.24); ctx.stroke();
+    head(ctx, r, r * 0.46, -r * 0.24, 0); head(ctx, r, -r * 0.46, -r * 0.24, P);
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.2, r * 0.24); ctx.lineTo(r * 0.2, r * 0.24); });
+    ball(ctx, -r * 0.3, r * 0.24, r * 0.13);
+    ball(ctx, r * 0.3, r * 0.24, r * 0.13);
+  },
+  rhythm(ctx, r) {
+    // Kreis, in den der Ball soll – die Kugel kommt im Takt auf einem Bogen angeflogen
+    dot(ctx, -r * 0.14, r * 0.22, r * 0.26, SOFT);
+    line(ctx, r, 0.055); ctx.beginPath(); ctx.arc(-r * 0.14, r * 0.22, r * 0.26, 0, P * 2); ctx.stroke();
+    for (const [x, y, s] of [[0.46, -0.34, 0.04], [0.34, -0.12, 0.055], [0.18, 0.04, 0.07]]) dot(ctx, x * r, y * r, s * r, HALF);
+    ball(ctx, -r * 0.14, r * 0.22, r * 0.12);
+    // Note
+    line(ctx, r, 0.05); ctx.beginPath(); ctx.moveTo(-r * 0.26, -r * 0.24); ctx.lineTo(-r * 0.26, -r * 0.56); ctx.lineTo(-r * 0.08, -r * 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.24, r * 0.08, r * 0.06, -0.4, 0, P * 2); ctx.fillStyle = W; ctx.fill();
+  },
+  rain(ctx, r) {
+    for (const [x, y, s] of [[-0.32, -0.36, 0.13], [0.12, -0.46, 0.1], [0.36, -0.14, 0.12]]) {
+      line(ctx, r, 0.04, HALF);
+      ctx.beginPath(); ctx.moveTo(x * r, (y - s - 0.16) * r); ctx.lineTo(x * r, (y - s - 0.04) * r); ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < 7; i++) { const a = (i * P * 2) / 7, k = 0.8 + ((i * 37) % 5) * 0.06; ctx.lineTo(x * r + Math.cos(a) * s * r * k, y * r + Math.sin(a) * s * r * k); }
+      ctx.closePath(); ctx.fillStyle = W; ctx.fill();
+    }
+    ctx.beginPath(); ctx.roundRect(-r * 0.56, r * 0.2, r * 1.12, r * 0.28, r * 0.06); ctx.fillStyle = SOFT; ctx.fill();
+    ball(ctx, -r * 0.1, r * 0.34, r * 0.12);
+    arrow(ctx, r, r * 0.06, r * 0.34, r * 0.34, r * 0.34, 0.05);
+  },
+  // ---- Stoppen
+  spot(ctx, r) {
+    dot(ctx, 0, r * 0.04, r * 0.46, SOFT);
+    line(ctx, r, 0.045);
+    for (const k of [0.46, 0.28]) { ctx.beginPath(); ctx.arc(0, r * 0.04, r * k, 0, P * 2); ctx.stroke(); }
+    for (const [x0, y0, x1, y1] of [[0, -0.56, 0, -0.34], [0, 0.42, 0, 0.64], [-0.6, 0.04, -0.38, 0.04], [0.38, 0.04, 0.6, 0.04]]) { ctx.beginPath(); ctx.moveTo(x0 * r, y0 * r); ctx.lineTo(x1 * r, y1 * r); ctx.stroke(); }
+    ball(ctx, 0, r * 0.04, r * 0.15);
+  },
+  roll(ctx, r) {
+    // Anschieben, rollen lassen, im Ziel liegen bleiben
+    arrow(ctx, r, -r * 0.6, r * 0.3, -r * 0.4, r * 0.3, 0.06);
+    ball(ctx, -r * 0.26, r * 0.3, r * 0.12);
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.12, r * 0.24); ctx.quadraticCurveTo(r * 0.1, -r * 0.1, r * 0.3, -r * 0.18); });
+    dot(ctx, r * 0.34, -r * 0.2, r * 0.22, SOFT);
+    line(ctx, r, 0.05); ctx.beginPath(); ctx.arc(r * 0.34, -r * 0.2, r * 0.22, 0, P * 2); ctx.stroke();
+    dot(ctx, r * 0.34, -r * 0.2, r * 0.07);
+  },
+  // ---- Über Bande
+  bandvr(ctx, r) {
+    wall(ctx, r);
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.38, r * 0.36); ctx.lineTo(0, -r * 0.46); ctx.lineTo(r * 0.38, r * 0.36); });
+    head(ctx, r, r * 0.38, r * 0.36, Math.atan2(0.82, 0.38), 0.12);
+    ball(ctx, -r * 0.38, r * 0.38, r * 0.12);
+    // Vorhand und Rückhand: zwei kleine Schläger, einer gespiegelt
+    stick(ctx, r * 0.6, -r * 0.56, r * 0.0, -r * 0.5, r * 0.3, 1);
+    stick(ctx, r * 0.6, r * 0.56, r * 0.0, r * 0.5, r * 0.3, -1);
+  },
+  banddreieck(ctx, r) {
+    wall(ctx, r);
+    ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.36); ctx.lineTo(-r * 0.02, -r * 0.46); ctx.lineTo(r * 0.38, r * 0.36); ctx.closePath();
+    ctx.fillStyle = SOFT; ctx.fill();
+    line(ctx, r, 0.05); ctx.stroke();
+    head(ctx, r, r * 0.0, r * 0.36, P, 0.12);
+    sparkle(ctx, -r * 0.02, -r * 0.44, r * 0.1);
+    ball(ctx, -r * 0.4, r * 0.36, r * 0.12);
+  },
+  bandzieher(ctx, r) {
+    wall(ctx, r);
+    line(ctx, r, 0.055);
+    ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.48); ctx.lineTo(-r * 0.1, r * 0.34); ctx.lineTo(-r * 0.38, r * 0.18); ctx.lineTo(-r * 0.08, r * 0.04); ctx.stroke();
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.08, r * 0.02); ctx.lineTo(r * 0.12, -r * 0.46); ctx.lineTo(r * 0.38, r * 0.2); });
+    for (const [x, y] of [[-0.1, 0.34], [-0.38, 0.18]]) dot(ctx, x * r, y * r, r * 0.05, HALF);
+    ball(ctx, -r * 0.08, r * 0.04, r * 0.11);
+    dot(ctx, r * 0.4, r * 0.24, r * 0.1, SOFT);
+  },
+  bandstopp(ctx, r) {
+    wall(ctx, r);
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.4, r * 0.0); ctx.lineTo(-r * 0.06, -r * 0.46); ctx.lineTo(r * 0.18, r * 0.16); });
+    dot(ctx, r * 0.22, r * 0.3, r * 0.22, SOFT);
+    line(ctx, r, 0.05); ctx.beginPath(); ctx.arc(r * 0.22, r * 0.3, r * 0.22, 0, P * 2); ctx.stroke();
+    ball(ctx, r * 0.22, r * 0.3, r * 0.12);
+    line(ctx, r, 0.05); ctx.beginPath(); ctx.moveTo(r * 0.08, r * 0.6); ctx.lineTo(r * 0.36, r * 0.6); ctx.stroke();
+  },
+  bandwinkel(ctx, r) {
+    wall(ctx, r);
+    // schräger Weg, der Winkel als Bogen, das Zielfeld auf der anderen Seite
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.46, r * 0.36); ctx.lineTo(-r * 0.06, -r * 0.46); ctx.lineTo(r * 0.36, r * 0.18); });
+    line(ctx, r, 0.035, HALF);
+    ctx.beginPath(); ctx.arc(-r * 0.06, -r * 0.46, r * 0.16, P * 0.36, P * 0.66); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(r * 0.2, r * 0.14, r * 0.34, r * 0.3, r * 0.05); ctx.fillStyle = SOFT; ctx.fill();
+    line(ctx, r, 0.045); ctx.stroke();
+    ball(ctx, -r * 0.46, r * 0.38, r * 0.12);
+    dot(ctx, r * 0.37, r * 0.29, r * 0.05);
+  },
+  bandserie(ctx, r) {
+    wall(ctx, r);
+    for (const [x, a] of [[-0.36, 0.45], [-0.02, 0.7], [0.32, 1]]) {
+      line(ctx, r, 0.045, `rgba(255,255,255,${a * 0.7})`);
+      ctx.beginPath(); ctx.moveTo((x - 0.08) * r, r * 0.3); ctx.lineTo((x + 0.04) * r, -r * 0.46); ctx.lineTo((x + 0.14) * r, r * 0.3); ctx.stroke();
+    }
+    line(ctx, r, 0.05); ctx.setLineDash([r * 0.06, r * 0.05]);
+    ctx.beginPath(); ctx.moveTo(-r * 0.56, r * 0.42); ctx.lineTo(r * 0.56, r * 0.42); ctx.stroke(); ctx.setLineDash([]);
+    ball(ctx, r * 0.46, r * 0.24, r * 0.12);
+  },
+  banddoppel(ctx, r) {
+    wall(ctx, r);
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.42, r * 0.36); ctx.lineTo(-r * 0.1, -r * 0.46); ctx.lineTo(r * 0.26, -r * 0.02); });
+    // loslaufen: Fußspuren zum leuchtenden Feld
+    for (const [x, y] of [[-0.28, 0.42], [-0.12, 0.34], [0.04, 0.26], [0.16, 0.16]]) { ctx.beginPath(); ctx.ellipse(x * r, y * r, r * 0.035, r * 0.055, -0.9, 0, P * 2); ctx.fillStyle = HALF; ctx.fill(); }
+    dot(ctx, r * 0.3, -r * 0.02, r * 0.18, SOFT);
+    line(ctx, r, 0.045); ctx.beginPath(); ctx.arc(r * 0.3, -r * 0.02, r * 0.18, 0, P * 2); ctx.stroke();
+    sparkle(ctx, r * 0.52, -r * 0.24, r * 0.08);
+    ball(ctx, -r * 0.42, r * 0.38, r * 0.12);
+  },
+  bandfelder(ctx, r) {
+    // Bande in drei Felder geteilt, das mittlere leuchtet und wird getroffen
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.roundRect((-0.62 + i * 0.42) * r, -r * 0.62, r * 0.38, r * 0.2, r * 0.04);
+      ctx.fillStyle = i === 1 ? W : SOFT; ctx.fill();
+      line(ctx, r, 0.035); ctx.stroke();
+    }
+    for (const [i, n] of [[0, 1], [2, 3]]) for (let k = 0; k < n; k++) dot(ctx, (-0.43 + i * 0.42 + (k - (n - 1) / 2) * 0.08) * r, -r * 0.52, r * 0.025, W);
+    dashed(ctx, r, () => { ctx.moveTo(-r * 0.32, r * 0.4); ctx.lineTo(0, -r * 0.4); ctx.lineTo(r * 0.3, r * 0.3); });
+    sparkle(ctx, 0, -r * 0.34, r * 0.1);
+    ball(ctx, -r * 0.32, r * 0.4, r * 0.12);
+  },
+  bandhart(ctx, r) {
+    wall(ctx, r);
+    // Tachometer mit Zeiger im roten Bereich, darunter der Ball mit Tempostrichen
+    line(ctx, r, 0.06); ctx.beginPath(); ctx.arc(0, r * 0.06, r * 0.3, P, 0); ctx.stroke();
+    line(ctx, r, 0.03, HALF);
+    for (let i = 0; i <= 4; i++) { const a = P + (i * P) / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.22, r * 0.06 + Math.sin(a) * r * 0.22); ctx.lineTo(Math.cos(a) * r * 0.27, r * 0.06 + Math.sin(a) * r * 0.27); ctx.stroke(); }
+    line(ctx, r, 0.05); ctx.beginPath(); ctx.moveTo(0, r * 0.06); ctx.lineTo(Math.cos(-P * 0.2) * r * 0.24, r * 0.06 + Math.sin(-P * 0.2) * r * 0.24); ctx.stroke();
+    dot(ctx, 0, r * 0.06, r * 0.05);
+    line(ctx, r, 0.045, HALF);
+    for (const y of [0.3, 0.4, 0.5]) { ctx.beginPath(); ctx.moveTo(-r * 0.46, r * y); ctx.lineTo(-r * 0.2, r * y); ctx.stroke(); }
+    ball(ctx, -r * 0.06, r * 0.4, r * 0.12);
+  },
+  bandduell(ctx, r) {
+    wall(ctx, r);
+    dashed(ctx, r, () => { ctx.moveTo(0, -r * 0.44); ctx.lineTo(0, r * 0.56); }, 0.04);
+    line(ctx, r, 0.05);
+    ctx.beginPath(); ctx.moveTo(-r * 0.36, r * 0.3); ctx.lineTo(-r * 0.14, -r * 0.46); ctx.lineTo(r * 0.34, r * 0.18); ctx.stroke();
+    head(ctx, r, r * 0.34, r * 0.18, Math.atan2(0.64, 0.48), 0.12);
+    ball(ctx, -r * 0.36, r * 0.32, r * 0.12);
+    // zwei Spieler: links voll, rechts zart
+    dot(ctx, -r * 0.4, r * 0.06, r * 0.07);
+    dot(ctx, r * 0.42, r * 0.38, r * 0.07, HALF);
+  },
 };
