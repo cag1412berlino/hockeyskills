@@ -1199,7 +1199,13 @@ $('#btn-intro').onclick = () => {
 // Sprachumschalter oben (Startseite und Einrichtung)
 for (const b of document.querySelectorAll('.lang-switch button')) {
   b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-  b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); };
+  b.onclick = () => {
+    if (b.dataset.lang === lang) return;
+    // nach dem Neuladen genau hier weitermachen: Startseite (mit Scroll-Position) oder derselbe Reiter
+    const w = $('#welcome');
+    try { sessionStorage.setItem('hockeyskills.back', JSON.stringify({ welcome: !w.hidden, scroll: w.hidden ? scrollY : w.scrollTop })); } catch { /* egal */ }
+    setLang(b.dataset.lang);
+  };
 }
 
 $('#version').textContent = `Version ${VERSION} · ${versionTime()}`;

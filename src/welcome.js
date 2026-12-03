@@ -63,9 +63,18 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
     } catch { /* Link zu lang für den QR-Code: dann nur der Knopf */ }
   }).catch(() => {});
 
-  let seen = false;
-  try { seen = sessionStorage.getItem(SEEN) === '1'; } catch { /* egal */ }
-  if (!seen && !/[?&#](app|sim)\b/.test(location.search + location.hash)) open();
+  let seen = false, back = null;
+  try {
+    seen = sessionStorage.getItem(SEEN) === '1';
+    back = JSON.parse(sessionStorage.getItem('hockeyskills.back') ?? 'null'); // nach einem Sprachwechsel
+    sessionStorage.removeItem('hockeyskills.back');
+  } catch { /* egal */ }
+  if (back) {
+    // gleiche Stelle wie vor dem Sprachwechsel
+    if (back.welcome) open();
+    const y = back.scroll ?? 0;
+    requestAnimationFrame(() => (back.welcome ? root.scrollTo(0, y) : window.scrollTo(0, y)));
+  } else if (!seen && !/[?&#](app|sim)\b/.test(location.search + location.hash)) open();
   return open;
 }
 
