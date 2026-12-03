@@ -2,19 +2,21 @@
 // die er rollt – Stück für Stück kommt ein Bild zum Vorschein. Es gibt keine Fehler, nur Farbe:
 // gut für die Kleinen.
 import { Fx } from './common.js';
+import { text } from '../ui.js';
 import { BALL_RADIUS } from '../engine.js';
 import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon, sideways, above, upright } from './pair.js';
 
 const LEVELS = {
-  1: { cell: 150, done: 0.85 },
-  2: { cell: 125, done: 0.9 },
-  3: { cell: 105, done: 0.94 },
+  1: { cell: 150 },
+  2: { cell: 125 },
+  3: { cell: 105 },
 };
 
 /** Die Bilder, die nach und nach erscheinen. box = { x, y, w, h }, c = Spielfarben. */
 const PICTURES = [
   // Regenbogen
   (ctx, b, c) => {
+    ctx.fillStyle = '#ffcf4d'; ctx.fillRect(b.x, b.y, b.w, b.h); // Hintergrund, damit kein Kästchen leer aussieht
     const cx = b.x + b.w / 2, cy = b.y + b.h * 1.05;
     [c[0], c[1], c[2], c[3], '#ffffff'].forEach((col, i) => {
       ctx.beginPath(); ctx.arc(cx, cy, b.h * (1 - i * 0.16), Math.PI, 0); ctx.lineWidth = b.h * 0.16; ctx.strokeStyle = col; ctx.stroke();
@@ -22,6 +24,7 @@ const PICTURES = [
   },
   // Sonne
   (ctx, b, c) => {
+    ctx.fillStyle = c[0]; ctx.fillRect(b.x, b.y, b.w, b.h);
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = b.h * 0.3;
     ctx.fillStyle = c[1];
     for (let i = 0; i < 12; i++) {
@@ -105,7 +108,7 @@ class PassPaint {
         env.combo(3 * fresh, 8);
         env.sound.pop(Math.min(5, 1 + Math.floor(this.painted.size / 6) % 5));
       }
-      if (this.painted.size >= this.cols * this.rows * this.p.done) {
+      if (this.painted.size >= this.cols * this.rows) { // fertig erst, wenn wirklich jedes Kästchen bunt ist
         const points = env.combo(30, 8);
         fx.text(env.field.w / 2, sides(env.field).mid, `Bild fertig! +${points}`, '#fff', 56);
         fx.flash(0.3);
@@ -143,7 +146,22 @@ class PassPaint {
     ctx.lineWidth = 2;
     for (let c = 0; c <= this.cols; c++) { ctx.beginPath(); ctx.moveTo(box.x + c * cw, box.y); ctx.lineTo(box.x + c * cw, box.y + box.h); ctx.stroke(); }
     for (let r = 0; r <= this.rows; r++) { ctx.beginPath(); ctx.moveTo(box.x, box.y + r * ch); ctx.lineTo(box.x + box.w, box.y + r * ch); ctx.stroke(); }
+    // gegen Ende: die noch weißen Kästchen blinken, damit man die Lücken findet
+    const all = this.cols * this.rows, left = all - this.painted.size;
+    if (left <= Math.max(3, all * 0.25)) {
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = `rgba(255,255,255,${0.45 + 0.4 * Math.sin(T * 6)})`;
+      for (let key = 0; key < all; key++) {
+        if (this.painted.has(key)) continue;
+        const c = key % this.cols, r = Math.floor(key / this.cols);
+        ctx.strokeRect(box.x + c * cw + 6, box.y + r * ch + 6, cw - 12, ch - 12);
+      }
+    }
     ctx.restore();
+    if (left <= Math.max(3, all * 0.25)) {
+      const at = above(env, box.x + box.w / 2, box.y, -40);
+      text(ctx, left === 1 ? 'Noch 1 Kästchen!' : `Noch ${left} Kästchen`, env.rotated ? box.x + box.w - 30 : at.x, env.rotated ? box.y + box.h / 2 : at.y, 26, '#fff', 'center', 0, 600);
+    }
     if (!this.watch.flying) drawTurn(ctx, field, this.watch.side, T, 90);
     this.fx.draw(ctx, field);
   }
@@ -155,8 +173,8 @@ export default {
   hint: 'Jeder Pass malt die Kästchen aus, durch die er rollt – malt zusammen das ganze Bild frei!',
   name: 'Pass-Malen',
   duration: 90,
-  scale: 0.35,
-  medals: [[280, 540, 760], [270, 530, 740], [270, 540, 760]],
+  scale: 0.4,
+  medals: [[250, 520, 730], [280, 560, 790], [300, 550, 780]],
   icon: pairIcon((ctx, r) => {
     for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ctx.fillRect(r * (-0.42 + i * 0.28), r * (-0.3 + j * 0.3), r * 0.26, r * 0.28);
     ctx.lineWidth = r * 0.03;

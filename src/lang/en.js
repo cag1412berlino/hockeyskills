@@ -1535,6 +1535,8 @@ export default {
   "Nichts getroffen": "Nothing hit",
   "Bild fertig! +{}": "Picture done! +{}",
   "Bild fertig!": "Picture done!",
+  "Noch 1 Kästchen!": "1 square to go!",
+  "Noch {} Kästchen": "{} squares to go",
   "Zu kurz – holen!": "Too short – go get it!",
   "Gelandet! +{}": "Landed! +{}",
   "Nicht im Feld": "Not in the circle",
