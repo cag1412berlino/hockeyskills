@@ -96,6 +96,11 @@ export class MenuScene extends ButtonScene {
       x: w - 82, y: 84, r: 50, color: app.profile.kit === 'weiss' ? '#1f5fbf' : '#fff', icon: jersey(app.profile),
       onActivate: this.act(() => app.profileScene()),
     }));
+    // Schatzkiste unten rechts: führt zu den Tagesaufgaben und der Sammlung
+    this.buttons.push(new DwellButton({
+      x: w - 76, y: 934, r: 50, color: colors[0], icon: icons.chest,
+      onActivate: this.act(() => app.collection()),
+    }));
   }
 
   update(dt, ball) {
@@ -216,10 +221,10 @@ export class MenuScene extends ButtonScene {
     else bubble(ctx, say, 196 + (cxR + 120 - 196) * k, 910 - 640 * k, 26 + 6 * k);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
-    caption(ctx, quest.chest ? 'Alle geschafft!' : 'Tagesaufgaben', w - 170, 896, 20, '#fff', 'center');
+    caption(ctx, quest.chest ? 'Alle geschafft!' : 'Tagesaufgaben', w - 180, 890, 20, '#fff', 'center');
     quest.list.forEach((m, i) => {
       const done = m.n >= m.target;
-      const x = w - 262 + i * 52;
+      const x = w - 282 + i * 52;
       ctx.beginPath();
       ctx.arc(x, 940, 19, 0, Math.PI * 2);
       if (done) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
@@ -235,10 +240,6 @@ export class MenuScene extends ButtonScene {
         ctx.stroke();
       }
     });
-    ctx.save();
-    ctx.translate(w - 76, 934);
-    icons.chest(ctx, 74);
-    ctx.restore();
   }
 }
 

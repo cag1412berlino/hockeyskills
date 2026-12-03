@@ -114,7 +114,7 @@ export class CollectionScene extends ButtonScene {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
       }
-      if (!done && m.target > 1) caption(ctx, `${m.n.toLocaleString('de-DE')} / ${m.target.toLocaleString('de-DE')}`, barX + 214, y, 20, '#fff', 'left');
+      if (!done) caption(ctx, `${m.n.toLocaleString('de-DE')} / ${m.target.toLocaleString('de-DE')}`, barX + 214, y, 20, '#fff', 'left');
     });
     // die Schatzkiste: wackelt, je näher sie ist; offen glitzert sie
     const cx = barX + 380, cy = 880;

@@ -5,7 +5,7 @@ import { config, saveConfig, paletteFor, currentProfile } from './config.js';
 import { MenuScene, CategoryScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
 import { SessionSetupScene, IntermissionScene, SessionResultScene, DuelSetupScene, DuelResultScene, makeFinale, duelTotals } from './session.js';
 import { games, categories, allCategories, allGames, SESSIONS, sessionPlan } from './games/index.js';
-import { rankOf, recordRound, recordEvent, dailyGame, dateString, addGameBadges } from './profile.js';
+import { rankOf, recordRound, recordEvent, dailyGame, dateString, addGameBadges, awardBadges } from './profile.js';
 import { CollectionScene } from './collection.js';
 import { TrickMenuScene } from './trickmenu.js';
 import { CareerScene, careerRecord } from './career.js';
@@ -69,7 +69,20 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       engine.bloomTo(0.35);
       engine.setScene(scene);
     },
+    /**
+     * Abzeichen nachtragen, die schon verdient sind, aber nie geprüft wurden (z. B. neu dazugekommene
+     * Abzeichen für Runden, die vor ihrer Einführung gespielt wurden). Sonst kämen sie erst nach der nächsten Runde.
+     */
+    catchUpBadges: () => {
+      const p = app.profile;
+      if (!p?.badges || !p.stats) return;
+      const fresh = awardBadges(p, categories);
+      if (!fresh.length) return;
+      saveConfig();
+      for (const b of fresh) track('badge_earned', { badge_id: b.id, badge_name: b.name });
+    },
     menu: () => {
+      app.catchUpBadges();
       app.session = null;
       music.stop();
       app.show(new MenuScene(app));
@@ -159,7 +172,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
     endPractice: () => { app.practiceCopy = null; },
 
     // ----- Profil -----
-    profileScene: () => app.show(new ProfileScene(app)),
+    profileScene: () => { app.catchUpBadges(); app.show(new ProfileScene(app)); },
     stats: () => app.show(new StatsScene(app)),
     playerPick: () => app.show(new PlayerPickScene(app)),
     leaderboard: () => app.show(new LeaderboardScene(app)),
