@@ -29,7 +29,7 @@ const STEP = 2;         // feste Schrittweite der Kugel (Feldeinheiten)
  * Ein Schritt der Kugel mit Abprallern an Wänden und Klötzen – gemeinsam für Spiel und Ziellinie.
  * Liefert die berührten Klötze (die Feuerkugel schlägt durch alle durch). skip = Klötze, die nicht mehr da sind.
  */
-function stepPuck(k, field, bricks, fire, skip = null) {
+function stepPuck(k, field, bricks, fire, skip = null, sunk = 0) {
   k.x += k.vx * STEP; k.y += k.vy * STEP;
   let turned = false;
   if (k.x < R) { k.x = R; k.vx = Math.abs(k.vx); turned = true; }
@@ -38,7 +38,8 @@ function stepPuck(k, field, bricks, fire, skip = null) {
   const hits = [];
   for (const b of bricks) {
     if (skip?.has(b)) continue;
-    const nx = Math.max(b.x, Math.min(b.x + b.w, k.x)), ny = Math.max(b.y, Math.min(b.y + b.h, k.y));
+    const by = b.y + sunk; // Vorhersage: so weit sind die Klötze bis dahin gesunken
+    const nx = Math.max(b.x, Math.min(b.x + b.w, k.x)), ny = Math.max(by, Math.min(by + b.h, k.y));
     const dx = k.x - nx, dy = k.y - ny;
     if (dx * dx + dy * dy > R * R) continue;
     hits.push(b);
@@ -184,9 +185,15 @@ class Bricks {
     const fire = this.fire > 0;
     const gone = new Set(); // Klötze, die bei diesem Treffer zerbrechen würden
     const pts = [{ x: k.x, y: k.y }];
+    // Die Klötze sinken, während die Kugel fliegt: je Schritt um so viel, wie das Spiel sie in der Zeit absenkt
+    const ramp = this.p.steady ? 1 : this.env.ramp;
+    const speed = this.p.speed * ramp * this.warm * (fire ? 1.15 : 1);
+    const sinkStep = (this.p.sink * ramp * this.warm * STEP) / speed;
+    let sunk = 0;
     for (let i = 0; i < 5000; i++) {
       const vx = k.vx, vy = k.vy;
-      const hits = stepPuck(k, field, this.bricks, fire, gone);
+      sunk += sinkStep;
+      const hits = stepPuck(k, field, this.bricks, fire, gone, sunk);
       for (const h of hits) if (h.hp <= (fire ? 2 : 1)) gone.add(h);
       if (k.vx !== vx || k.vy !== vy) pts.push({ x: k.x, y: k.y });
       if (k.vy > 0 && k.y + R >= this.padY) { pts.push({ x: k.x, y: this.padY - R }); return pts; }
@@ -201,8 +208,9 @@ class Bricks {
     const k = this.puck;
     // Den Weg nur neu berechnen, wenn die Kugel die Richtung ändert oder Klötze verschwinden;
     // dazwischen bleibt er gleich und wird nur vorn gekürzt. So steht die Linie ruhig.
+    // Zusätzlich alle 0,2 s neu, damit die Vorhersage dem Spiel nicht davonläuft.
     const key = `${Math.sign(k.vx)}${Math.sign(k.vy)}${k.vx.toFixed(3)}|${this.bricks.length}|${this.fire > 0}`;
-    if (key !== this.aimKey) { this.aimKey = key; this.aimPath = this.path(); }
+    if (key !== this.aimKey || this.time - (this.aimAt ?? 0) > 0.2) { this.aimKey = key; this.aimAt = this.time; this.aimPath = this.path(); }
     const full = this.aimPath;
     if (!full) return;
     // Punkte, an denen die Kugel schon vorbei ist, weglassen
