@@ -1487,4 +1487,7 @@ export default {
   "{} Tage": "{} days",
   "Meine": "Mine",
   "Meine Abzeichen: {}": "My badges: {}",
+  "Vom Start aus Vorhand und Rückhand ziehen (V und R), dann an die Bande, annehmen und zurück zum Start!": "From the start, drag forehand and backhand (F and B), then to the board, receive and back to the start!",
+  "Zurück zum Start!": "Back to the start!",
+  "Start": "Start",
 };
