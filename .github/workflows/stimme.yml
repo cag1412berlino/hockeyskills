@@ -10,6 +10,7 @@ on:
       - 'data/ansagen.json'
       - 'data/spiele.csv'
       - 'tools/stimme.js'
+      - 'src/lang/**'
   workflow_dispatch:
 
 permissions:
@@ -34,12 +35,14 @@ jobs:
           # optional als Repository-Variable: welche Stimme (ID oder Name)
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
           ELEVENLABS_VOICE_NAME: ${{ vars.ELEVENLABS_VOICE_NAME }}
+          ELEVENLABS_VOICE_ID_EN: ${{ vars.ELEVENLABS_VOICE_ID_EN }}
         run: |
           if [ -z "$ELEVENLABS_API_KEY" ]; then
             echo "::warning::Secret ELEVENLABS_API_KEY fehlt – keine Aufnahmen."
             exit 0
           fi
           node tools/stimme.js
+          node tools/stimme.js --en
       - name: Aufnahmen speichern
         if: ${{ !cancelled() }}
         run: |

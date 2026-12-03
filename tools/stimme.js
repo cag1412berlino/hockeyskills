@@ -5,6 +5,8 @@
 //   node tools/stimme.js               fehlende Aufnahmen erzeugen
 //   node tools/stimme.js --liste       nur anzeigen, was gesprochen wird und was fehlt (kostet nichts)
 //   node tools/stimme.js --aufraeumen  zusätzlich Aufnahmen löschen, deren Satz nicht mehr vorkommt
+//   node tools/stimme.js --en          dasselbe auf Englisch: Sätze aus src/lang/en.js, Aufnahmen in
+//                                      assets/stimme/en/ mit der englischen Stimme (ELEVENLABS_VOICE_ID_EN)
 //                                      (sonst bleiben sie: manche Sätze fallen beim Mithören nur zufällig)
 //
 // Braucht ELEVENLABS_API_KEY (Umgebungsvariable oder Datei .env im Projektordner).
@@ -17,10 +19,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sentences, pieceKey } from '../src/sound.js';
 import { spoken } from '../src/spoken.js';
+import { setDictionary, tr } from '../src/i18n.js';
+import EN from '../src/lang/en.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const out = join(root, 'assets/stimme');
 const args = new Set(process.argv.slice(2));
+// Englisch: Jede Ansage wird so übersetzt, wie die App sie zeigt (sentences() übersetzt selbst)
+const ENGLISH = args.has('--en');
+if (ENGLISH) setDictionary(EN);
+const out = join(root, ENGLISH ? 'assets/stimme/en' : 'assets/stimme');
 
 // .env lesen, falls vorhanden (KEY=wert pro Zeile)
 if (existsSync(join(root, '.env'))) {
@@ -31,7 +38,9 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const VOICE = {
-  id: process.env.ELEVENLABS_VOICE_ID || 'MBBrqC8SDLOOWSvNd9nF', // deutsche Trainerstimme
+  id: ENGLISH
+    ? process.env.ELEVENLABS_VOICE_ID_EN || 'IKne3meq5aSn9XLyUdCD' // englische Trainerstimme
+    : process.env.ELEVENLABS_VOICE_ID || 'MBBrqC8SDLOOWSvNd9nF', // deutsche Trainerstimme
   model: process.env.ELEVENLABS_MODEL || 'eleven_v4',
   settings: { stability: 0.54, similarity_boost: 0.75 },
 };
@@ -50,7 +59,7 @@ async function resolveVoice(key) {
   if (own.ok) return;
   // Schlüssel darf Stimmen nicht lesen: einfach mit der eingestellten Stimme versuchen
   if (own.status === 401) return;
-  if (process.env.ELEVENLABS_VOICE_ID) throw new Error(`Stimme ${VOICE.id} (ELEVENLABS_VOICE_ID) gibt es in diesem Konto nicht.`);
+  if (ENGLISH || process.env.ELEVENLABS_VOICE_ID) throw new Error(`Stimme ${VOICE.id} gibt es in diesem Konto nicht.`);
   const list = await get('/v1/voices');
   if (!list.ok) throw new Error(`Stimme ${VOICE.id} nicht gefunden, und die Stimmenliste ist nicht lesbar (${list.status}). In ElevenLabs beim API-Schlüssel das Recht "Voices: Read" erlauben oder ELEVENLABS_VOICE_ID setzen.`);
   const voices = list.body.voices ?? [];
@@ -66,7 +75,7 @@ async function resolveVoice(key) {
 async function collect() {
   const said = new Set();
   const add = (text) => sentences(text).forEach((s) => said.add(s));
-  const addPiece = (text) => said.add(pieceKey(text));
+  const addPiece = (text) => said.add(pieceKey(tr(text)));
 
   // 1. Hinweise aller Übungen, dazu die wechselnden Einleitungen davor
   const { allGames } = await import('../src/games/index.js');
@@ -167,7 +176,7 @@ async function collect() {
   // Einladungen zu den kommenden Spielen der ersten Herren und Damen (data/spiele.csv)
   const { parseMatches, invitations, kickoff } = await import('../src/matches.js');
   const csvFile = join(root, 'data/spiele.csv');
-  if (existsSync(csvFile)) {
+  if (existsSync(csvFile) && !ENGLISH) { // Gegner-Namen sind deutsch ausgesprochen – auf Englisch keine Einladung
     for (const m of parseMatches(readFileSync(csvFile, 'utf8'))) if (kickoff(m) > new Date()) invitations(m, true).forEach(add);
   }
 
@@ -175,15 +184,20 @@ async function collect() {
   const extra = join(root, 'data/ansagen.json');
   if (existsSync(extra)) JSON.parse(readFileSync(extra, 'utf8')).forEach(add);
 
-  return [...said].filter((s) => /[a-zäöüß]/i.test(s)).sort((a, b) => a.localeCompare(b, 'de'));
+  // Englisch: was (noch) nicht übersetzt ist, nicht mit der englischen Stimme aufnehmen
+  const german = (s) => /[äöüßÄÖÜ]|\b(und|der|die|das|ist|du|nicht|ein|eine|mit|auf|zu|noch|dich|dir)\b/i.test(s);
+  return [...said].filter((s) => /[a-zäöüß]/i.test(s) && !(ENGLISH && german(s))).sort((a, b) => a.localeCompare(b, 'de'));
 }
+
+/** Was ElevenLabs bekommt: auf Deutsch Zahlen als Wörter, Englisch liest Ziffern selbst richtig. */
+const say = (text) => (ENGLISH ? text : spoken(text));
 
 /** Dateiname: lesbarer Anfang plus Prüfsumme über Text, Stimme und Modell. */
 function fileName(text) {
   const slug = text.toLowerCase()
     .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
-  const hash = createHash('sha1').update(JSON.stringify([spoken(text), VOICE])).digest('hex').slice(0, 8);
+  const hash = createHash('sha1').update(JSON.stringify([say(text), VOICE])).digest('hex').slice(0, 8);
   return `${slug || 'satz'}-${hash}.mp3`;
 }
 
@@ -193,7 +207,7 @@ async function record(text, key) {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text: spoken(text), model_id: VOICE.model, language_code: 'de', voice_settings: VOICE.settings }),
+      body: JSON.stringify({ text: say(text), model_id: VOICE.model, language_code: ENGLISH ? 'en' : 'de', voice_settings: VOICE.settings }),
     });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     if (res.status === 429 && attempt < 5) { await new Promise((r) => setTimeout(r, 2000 * attempt)); continue; }
