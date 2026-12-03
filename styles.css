@@ -472,6 +472,7 @@ button.big:active { transform: scale(0.96); }
 .w-brand { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); margin-bottom: 28px; }
 .w-logo { height: clamp(96px, 17vw, 200px); width: auto; flex: none; }
 .w-club { margin: 0 0 6px; font: 600 clamp(20px, 2.6vw, 34px)/1.2 "Fredoka", system-ui, sans-serif; color: #fff; }
+.w-hero h1 .w-club { display: block; }
 .w-hero { background: linear-gradient(90deg, rgba(6, 16, 48, 0.78) 0%, rgba(6, 16, 48, 0.5) 45%, rgba(6, 16, 48, 0.08) 100%), url("assets/platz.webp") center / cover no-repeat; padding: clamp(48px, 10vh, 112px) 0; }
 .w-hero h1, .w-hero .w-club, .w-hero .w-lead { text-shadow: 0 2px 14px rgba(4, 10, 32, 0.55); }
 .w-hero h1 { margin: 0; font: 600 clamp(44px, 9vw, 92px)/1 "Fredoka", system-ui, sans-serif; letter-spacing: -0.01em; color: #fff; }
@@ -592,14 +593,6 @@ button.big:active { transform: scale(0.96); }
 }
 @media (max-width: 760px) {
   .burger { display: block; }
-  /* Startseite */
-  .w-nav { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 10px 16px; }
-  .w-nav-brand { font-size: 15px; line-height: 1.25; }
-  .w-nav .lang-switch { grid-column: 2; grid-row: 1; }
-  .w-burger { grid-column: 3; grid-row: 1; }
-  .w-nav-links { grid-column: 1 / -1; display: none; flex-direction: column; gap: 2px; padding: 6px 0 8px; border-top: 1px solid var(--line); }
-  .w-nav.open .w-nav-links { display: flex; animation: menu-in 0.22s var(--ease); }
-  .w-nav-links a, .w-nav-links button { width: 100%; padding: 13px 14px; border-radius: 12px; font-size: 17px; text-align: left; justify-content: flex-start; }
   /* App-Seiten */
   .topbar .chips, .topbar .fs-btn { display: none; }
   .topbar .brand { flex: 1 1 0; flex-basis: auto; }
@@ -613,6 +606,19 @@ button.big:active { transform: scale(0.96); }
   .tabs .tab-home { border-right: 0; border-bottom: 1px solid var(--line); margin: 0 0 4px; border-radius: 0; }
   .tabs button, .tabs .tab-home { width: 100%; text-align: left; padding: 13px 14px; font-size: 17px; }
   .tabs button[aria-selected="true"], .tab-pill.ready ~ button[aria-selected="true"], .tab-pill.ready ~ button[aria-selected="true"]:hover { background: #fff; color: var(--ink); }
+}
+@media (max-width: 1440px) { .w-nav { flex-wrap: nowrap; gap: 10px; } .w-nav-links { flex-wrap: nowrap; gap: 0; } .w-nav-links a, .w-nav-links button { padding: 8px 10px; font-size: 15px; white-space: nowrap; } .w-nav-brand { font-size: 15px; } }
+/* Startseite: Menü-Knopf schon bei mittleren Breiten, sonst bricht die Leiste um */
+@media (max-width: 1180px) {
+  .w-burger { display: block; }
+  /* Startseite */
+  .w-nav { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 10px 16px; }
+  .w-nav-brand { font-size: 15px; line-height: 1.25; }
+  .w-nav .lang-switch { grid-column: 2; grid-row: 1; }
+  .w-burger { grid-column: 3; grid-row: 1; }
+  .w-nav-links { grid-column: 1 / -1; display: none; flex-direction: column; gap: 2px; padding: 6px 0 8px; border-top: 1px solid var(--line); }
+  .w-nav.open .w-nav-links { display: flex; animation: menu-in 0.22s var(--ease); }
+  .w-nav-links a, .w-nav-links button { width: 100%; padding: 13px 14px; border-radius: 12px; font-size: 17px; text-align: left; justify-content: flex-start; }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .w-nav.open .w-nav-links, #setup.menu-open .tabs { animation: none; } .burger span { transition: none; } }

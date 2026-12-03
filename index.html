@@ -1,10 +1,62 @@
 <!doctype html>
-<html lang="de" data-version="213">
+<html lang="de" data-version="214">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TC Blau-Weiss Hockey Akademie</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta name="description" content="Hockey-Training als Videospiel auf dem Boden: Ein Beamer zeigt das Spielfeld, eine Webcam erkennt den Ball, Kinder trainieren Treffen, Führen, Stoppen und Spiel über Bande. Kostenlos im Browser – vom TC Blau-Weiss 1899.">
+  <link rel="canonical" href="https://hockeyakademie.com/">
+  <script>
+    // englische Fassung (?lang=en) hat ihre eigene Adresse für Suchmaschinen
+    if (/[?&]lang=en\b/.test(location.search)) document.querySelector('link[rel=canonical]').href = 'https://hockeyakademie.com/?lang=en';
+  </script>
+  <link rel="alternate" hreflang="de" href="https://hockeyakademie.com/">
+  <link rel="alternate" hreflang="en" href="https://hockeyakademie.com/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://hockeyakademie.com/">
+  <meta name="theme-color" content="#050b22">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TC Blau-Weiss Hockey Akademie">
+  <meta property="og:title" content="TC Blau-Weiss Hockey Akademie – Hockey-Training als Videospiel">
+  <meta property="og:description" content="Beamer, Webcam und Ball: Kinder trainieren Hockey mit Spielen auf dem Boden. Kostenlos im Browser.">
+  <meta property="og:url" content="https://hockeyakademie.com/">
+  <meta property="og:image" content="https://hockeyakademie.com/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TC Blau-Weiss 1899 Hockey Akademie – Logo vor dem Vereinsgelände">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SportsClub",
+        "@id": "https://hockeyakademie.com/#verein",
+        "name": "TC Blau-Weiss 1899",
+        "logo": "https://hockeyakademie.com/assets/icon-512.png",
+        "url": "https://hockeyakademie.com/"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "TC Blau-Weiss Hockey Akademie",
+        "url": "https://hockeyakademie.com/",
+        "description": "Hockey-Training als Videospiel auf dem Boden: Ein Beamer zeigt das Spielfeld, eine Webcam erkennt den Ball, Kinder trainieren Treffen, Führen, Stoppen und Spiel über Bande. Kostenlos im Browser – vom TC Blau-Weiss 1899.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Browser (Laptop oder PC mit Webcam und Beamer)",
+        "inLanguage": ["de", "en"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "image": "https://hockeyakademie.com/assets/og.jpg",
+        "publisher": { "@id": "https://hockeyakademie.com/#verein" }
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script>
     // Nach einer neuen Version mischt der Browser manchmal kurz alte und neue Dateien aus seinem
@@ -33,6 +85,7 @@
   </script>
 </head>
 <body>
+  <noscript><p style="padding:24px;font:18px system-ui;color:#fff;background:#050b22">TC Blau-Weiss Hockey Akademie: Hockey-Training als Videospiel auf dem Boden. Bitte JavaScript einschalten – die App läuft komplett im Browser.</p></noscript>
   <canvas id="stage"></canvas>
   <video id="cam" playsinline muted hidden></video>
   <div id="debug" hidden><canvas id="debug-view" width="480" height="270"></canvas><p id="debug-info"></p></div>
@@ -476,8 +529,7 @@
       <div class="w-inner w-brand">
         <img class="w-logo" alt="Vereinslogo" hidden>
         <div>
-          <p class="w-club">TC Blau-Weiss 1899</p>
-          <h1>Hockey Akademie</h1>
+          <h1><span class="w-club">TC Blau-Weiss 1899</span> Hockey Akademie</h1>
         </div>
       </div>
       <div class="w-inner">
