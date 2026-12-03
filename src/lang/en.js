@@ -1479,4 +1479,5 @@ export default {
   "dritten": "third",
   "Schnellster Ball {} km/h": "Fastest ball {} km/h",
   "Tempo-Rekord {} km/h": "Speed record {} km/h",
+  "Auf dem Handy funktioniert das Spiel nicht richtig und ist dafür nicht optimiert. Gespielt wird am Laptop oder PC mit Beamer und Webcam.": "The game doesn't work properly on a phone and isn't made for it. You play on a laptop or PC with a projector and webcam.",
 };

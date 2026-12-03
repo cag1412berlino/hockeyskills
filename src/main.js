@@ -19,7 +19,7 @@ import { VERSION, CHANGELOG, versionTime } from './version.js';
 import { track } from './track.js';
 import { parseMatches } from './matches.js';
 import { preloadSprites } from './sprites.js';
-import { initTabs, confetti } from './setupui.js';
+import { initTabs, initBurgers, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
 import { startHowTo } from './howto.js';
 import { Recorder, saveSnapshot, MAX_SECONDS } from './recorder.js';
@@ -1222,6 +1222,7 @@ $('#version').onclick = () => {
   $('#version').setAttribute('aria-expanded', String(!box.hidden));
 };
 showTab = initTabs();
+initBurgers();
 sound.muted = config.muted;
 voice.enabled = config.voice;
 // Ton freischalten: Browser spielen Ton oft erst nach einem Tippen ab. Jedes Tippen schaltet frei und

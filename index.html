@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="211">
+<html lang="de" data-version="212">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,10 +47,11 @@
         </div>
         <ul id="checklist" class="chips" aria-label="Stand der Einrichtung"></ul>
         <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+        <button type="button" class="burger tabs-burger" aria-expanded="false" aria-controls="app-tabs" aria-label="Menü"><span></span><span></span><span></span></button>
         <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Vollbild</span></button>
       </header>
 
-      <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <nav class="tabs" id="app-tabs" role="tablist" aria-label="Bereiche">
         <button class="tab-home" id="btn-home" type="button">Startseite</button>
         <span class="tab-pill" aria-hidden="true"></span>
         <button role="tab" data-tab="start">Spielen</button>
@@ -60,6 +61,7 @@
         <button role="tab" data-tab="help">Hilfe</button>
       </nav>
 
+      <p class="mobile-note" role="note"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Auf dem Handy funktioniert das Spiel nicht richtig und ist dafür nicht optimiert. Gespielt wird am Laptop oder PC mit Beamer und Webcam.</span></p>
       <p id="message" class="alert" role="status"></p>
 
       <!-- ===================== Start ===================== -->
@@ -457,7 +459,8 @@
   <div id="welcome" hidden>
     <nav class="w-nav" aria-label="Navigation">
       <span class="w-nav-brand">TC Blau-Weiss Hockey Akademie</span>
-      <div class="w-nav-links">
+      <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>
+      <div class="w-nav-links" id="w-nav-links">
         <a href="#" class="active" aria-current="page">Startseite</a>
         <button class="w-enter" data-open="try">Schnellstart</button>
         <button class="w-enter" data-open="start">Spielen</button>
