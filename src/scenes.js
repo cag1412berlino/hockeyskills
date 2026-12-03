@@ -17,6 +17,7 @@ import { pauseLight } from './colorguard.js';
 import { badgeArt } from './badgeart.js';
 import { UnlockShow } from './unlockshow.js';
 import { IntroVideo } from './introvideo.js';
+import { pairCategory } from './games/index.js';
 import { barsIcon } from './stats.js';
 import { career, stopwatch, duel, sunny, levelStars, speedArrows, endless } from './iconart.js';
 
@@ -67,7 +68,7 @@ export class MenuScene extends ButtonScene {
       { name: 'Karriere', icon: career, sub: careerSub(app), go: () => app.career(), white: true },
       { name: 'Training', icon: stopwatch, sub: 'alles am Stück', go: () => app.sessionSetup(), white: true },
       { name: 'Heute', icon: sunny(daily.icon), sub: app.profile.daily === app.today() ? daily.name : `${daily.name} · Punkte x2`, go: () => app.levels(daily), white: true },
-      { name: 'Duell', icon: duel, sub: 'zu zweit', go: () => app.duelSetup(), white: true },
+      { name: 'Zu zweit', icon: pairArt, sub: 'miteinander und Duell', go: () => app.pair(), white: true },
     ];
     // Oben die fünf Schwerpunkte, darunter Karriere, Training, Heute und Duell
     this.buttons = grid(items, w, (item, x, y, r, i) => new DwellButton({
@@ -221,7 +222,7 @@ export class MenuScene extends ButtonScene {
     else bubble(ctx, say, 196 + (cxR + 120 - 196) * k, 910 - 640 * k, 26 + 6 * k);
     // Tagesaufgaben unten rechts: drei Punkte und die Schatzkiste
     const quest = todaysMissions(app.profile, app.categories, app.today());
-    caption(ctx, quest.chest ? 'Alle geschafft!' : 'Tagesaufgaben', w - 180, 890, 20, '#fff', 'center');
+    caption(ctx, quest.chest ? 'Alle geschafft!' : 'Tagesaufgaben', w - 236, 892, 20, '#fff', 'center');
     quest.list.forEach((m, i) => {
       const done = m.n >= m.target;
       const x = w - 282 + i * 52;
@@ -269,6 +270,97 @@ export class CategoryScene extends ButtonScene {
     super.draw(ctx);
   }
 }
+
+/** Symbol für „Zu zweit“: zwei Spieler oben und unten, dazwischen der Pass. */
+function pairArt(ctx, r) {
+  ctx.save();
+  ctx.fillStyle = 'hsl(222 80% 30%)';
+  ctx.strokeStyle = 'hsl(222 80% 30%)';
+  ctx.lineCap = 'round';
+  for (const [y, dir] of [[-0.48, 1], [0.48, -1]]) {
+    ctx.beginPath(); ctx.arc(0, r * y - dir * r * 0.06, r * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, r * y + dir * r * 0.15, r * 0.2, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.setLineDash([r * 0.08, r * 0.07]);
+  ctx.lineWidth = r * 0.06;
+  ctx.beginPath(); ctx.moveTo(-r * 0.12, r * 0.22); ctx.lineTo(r * 0.12, -r * 0.22); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(r * 0.12, -r * 0.22, r * 0.07, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/** „Zu zweit“: Spiele miteinander, das Duell, wer mitspielt und auf welcher Seite ein Kind steht. */
+export class PairScene extends ButtonScene {
+  backdrop = true;
+
+  layout() {
+    const { app } = this;
+    const { w } = this.field;
+    const cat = pairCategory;
+    const color = app.accentOf(cat);
+    const best = app.config.pairBest ?? {};
+    const items = [...cat.games, { id: 'duell', name: 'Duell', icon: duel }];
+    this.buttons = grid(items, w, (game, x, y, r) => new DwellButton({
+      x, y: y - 30, r,
+      color: game.id === 'duell' ? '#fff' : color,
+      icon: game.icon, label: game.name,
+      sub: game.id === 'duell' ? 'gegeneinander' : best[game.id] ? `${best[game.id].score} · ${best[game.id].names}` : '★'.repeat(app.profile.stats.best[game.id] || 0),
+      onActivate: this.act(() => (game.id === 'duell' ? app.duelSetup() : app.levels(game))),
+    }));
+    this.buttons.push(new DwellButton({ x: 110, y: 890, r: 62, icon: icons.back, onActivate: this.act(() => app.menu()) }));
+    // Mitspieler: ein anderer Spieler auf diesem Gerät oder Gast
+    const others = app.config.profiles.filter((p) => p !== app.profile);
+    const partner = app.partnerName();
+    this.buttons.push(new DwellButton({
+      x: w - 440, y: 885, r: 44, color: '#fff', icon: (ctx, rr) => initialIcon(ctx, rr, partner),
+      label: `Mit: ${partner}`,
+      onActivate: this.act(() => {
+        const ids = [...others.map((p) => p.id), null];
+        const i = ids.indexOf(others.some((p) => p.id === app.config.pairPartner) ? app.config.pairPartner : null);
+        app.config.pairPartner = ids[(i + 1) % ids.length];
+        app.save();
+        this.layout();
+      }),
+    }));
+    // Kinderseite: größere Ziele und mehr Zeit für die Seite, auf der das Kind steht
+    const kid = app.config.pairKid ?? 'aus';
+    this.buttons.push(new DwellButton({
+      x: w - 170, y: 885, r: 44, color: kid === 'aus' ? app.palette()[2] : '#fff', icon: kidIcon(kid),
+      label: { aus: 'Kinderseite: aus', oben: 'Kinderseite: oben', unten: 'Kinderseite: unten' }[kid],
+      onActivate: this.act(() => {
+        app.config.pairKid = { aus: 'unten', unten: 'oben', oben: 'aus' }[kid];
+        app.save();
+        this.layout();
+      }),
+    }));
+  }
+
+  draw(ctx) {
+    const { w } = this.field;
+    const cat = pairCategory;
+    title(ctx, 'Zu zweit', w / 2, 110, 80, this.app.accentOf(cat));
+    text(ctx, 'Stellt euch an die beiden langen Seiten und spielt euch den Ball zu.', w / 2, 168, 24, '#dbe6ff', 'center', 0, 500);
+    super.draw(ctx);
+  }
+}
+
+/** Anfangsbuchstabe des Mitspielers (dunkel auf weißem Knopf). */
+function initialIcon(ctx, r, name) {
+  text(ctx, (name || '?')[0].toUpperCase(), 0, r * 0.06, r * 0.9, 'hsl(222 80% 30%)', 'center', 0, 700);
+}
+
+/** Kinderseite: Feld mit einem kleinen Kopf oben oder unten (aus: beide gleich groß). */
+const kidIcon = (kid) => (ctx, r) => {
+  const ink = kid === 'aus' ? '#ffffff' : 'hsl(222 80% 30%)';
+  ctx.save();
+  ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = r * 0.06;
+  ctx.strokeRect(-r * 0.5, -r * 0.42, r, r * 0.84);
+  for (const [y, side] of [[-0.62, 'oben'], [0.62, 'unten']]) {
+    const k = kid === side ? 0.62 : 1;
+    ctx.beginPath(); ctx.arc(0, r * y, r * 0.15 * k, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+};
 
 /** Stufenwahl. opts: title, sub(level) = Zeile unter dem Button, onPick(level), onBack(). */
 export class LevelScene extends ButtonScene {

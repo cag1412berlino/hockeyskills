@@ -2,7 +2,7 @@
 // Training und Duell. Die Bildschirme rufen nur diese Funktionen auf und kennen einander nicht.
 import { track } from './track.js';
 import { config, saveConfig, paletteFor, currentProfile } from './config.js';
-import { MenuScene, CategoryScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
+import { MenuScene, CategoryScene, PairScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
 import { SessionSetupScene, IntermissionScene, SessionResultScene, DuelSetupScene, DuelResultScene, makeFinale, duelTotals } from './session.js';
 import { games, categories, allCategories, allGames, SESSIONS, sessionPlan } from './games/index.js';
 import { rankOf, recordRound, recordEvent, dailyGame, dateString, addGameBadges, awardBadges } from './profile.js';
@@ -16,7 +16,7 @@ import { IdleScene } from './idle.js';
 import { StatsScene } from './stats.js';
 
 // Skin Blau-Weiss: Schwerpunkte in verschiedenen Blautönen, die Tricks in Weiß
-const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, bande: 220, tricks: null };
+const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, bande: 220, zuzweit: 204, tricks: null };
 
 /** Drei zufällige, verschiedene Einträge einer Liste. */
 function pick3(list) {
@@ -34,8 +34,8 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
   addGameBadges(allCategories); // je Übung ein Abzeichen für den ersten Stern
   const app = {
     engine, config, sound, voice, music, games, categories,
-    /** Für das Menü: alle Schwerpunkte, auch „Über Bande“. */
-    menuCategories: allCategories, allGames,
+    /** Für das Menü: alle Schwerpunkte, auch „Über Bande“ („Zu zweit“ hat einen eigenen Knopf). */
+    menuCategories: allCategories.filter((c) => c.id !== 'zuzweit'), allGames,
     logo: null,    // Vereinslogo, sobald geladen
     session: null, // laufendes Training oder Duell
     freePlay: false, // freies Spiel: ohne Punkte, Herzen und Zeit (Schalter in der Stufenwahl)
@@ -89,7 +89,11 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
     },
     /** Leerlauf: Vereinslogo und nächstes Spiel, bis wieder ein Ball rollt. */
     idle: () => app.show(new IdleScene(app)),
-    category: (cat) => (cat.games.length > 1 ? app.show(new CategoryScene(app, cat)) : app.levels(cat.games[0])),
+    category: (cat) => (cat.id === 'zuzweit' ? app.pair() : cat.games.length > 1 ? app.show(new CategoryScene(app, cat)) : app.levels(cat.games[0])),
+    /** Zu zweit: Spiele miteinander, Duell, Mitspieler und Kinderseite. */
+    pair: () => app.show(new PairScene(app)),
+    /** Name des Mitspielers bei „Zu zweit“ (ein anderer Spieler auf diesem Gerät oder „Gast“). */
+    partnerName: () => config.profiles.find((p) => p.id === config.pairPartner && p !== app.profile)?.name ?? 'Gast',
     levelsFor: (opts) => app.show(new LevelScene(app, opts)),
     levels: (game) => {
       // Beim Tricktrainer kommt erst die Wahl: Runde auf Zeit oder ein Thema
@@ -152,6 +156,12 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       if (app.practice()) return { ...recordRound(app.practiceProfile(profile), round, categories), practice: true };
       app.endPractice();
       const rewards = recordRound(profile, round, categories);
+      // Zu zweit: bestes Paar je Übung (Namen bleiben auf diesem Gerät)
+      if (r.game.pair) {
+        config.pairBest ??= {};
+        const best = config.pairBest[r.game.id];
+        if (!best || r.score > best.score) config.pairBest[r.game.id] = { names: `${profile.name} & ${app.partnerName()}`, score: Math.round(r.score), day: dateString() };
+      }
       saveConfig();
       track('game_result', { game_id: r.game.id, level: r.level, stars: r.stars, score: Math.round(r.score) });
       for (const b of rewards.badges ?? []) track('badge_earned', { badge_id: b.id, badge_name: b.name });

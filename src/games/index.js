@@ -31,6 +31,14 @@ import bandfelder from './bandfelder.js';
 import bandhart from './bandhart.js';
 import bandduell from './bandduell.js';
 import bricks from './bricks.js';
+import pairtor from './pairtor.js';
+import pairwaechter from './pairwaechter.js';
+import pairansage from './pairansage.js';
+import pairballons from './pairballons.js';
+import pairmalen from './pairmalen.js';
+import pairlande from './pairlande.js';
+import pairrally from './pairrally.js';
+import pairkartoffel from './pairkartoffel.js';
 import { gameArt } from '../iconart.js';
 
 export const categories = [
@@ -50,7 +58,12 @@ export const games = categories.flatMap((c) => c.games);
  * `categories` und `games`).
  */
 export const boardCategory = { id: 'bande', name: 'Über Bande', hue: 22, games: [bandtor, bandvr, banddreieck, bandzieher, bandstopp, bandwinkel, bandserie, banddoppel, bandfelder, bandhart, bandduell] };
-export const allCategories = [...categories, boardCategory];
+/**
+ * „Zu zweit“: zwei Spieler an den langen Seiten spielen sich den Ball zu. Wie „Über Bande“ nicht in
+ * Training, Duell, Karriere, „Heute“ oder Tagesaufgaben (allein geht es nicht).
+ */
+export const pairCategory = { id: 'zuzweit', name: 'Zu zweit', hue: 95, games: [pairtor, pairwaechter, pairansage, pairballons, pairmalen, pairlande, pairrally, pairkartoffel] };
+export const allCategories = [...categories, boardCategory, pairCategory];
 
 // gezeichnete Symbole für jede Übung (die ersten jedes Schwerpunkts setzen ihr Symbol selbst)
 for (const g of [...categories, boardCategory].flatMap((c) => c.games)) if (gameArt[g.id]) g.icon = gameArt[g.id];

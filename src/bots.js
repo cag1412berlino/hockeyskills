@@ -7,6 +7,7 @@
 // { x, y } = dorthin, null = still liegen lassen, { x, y, roll: true } = anschieben und loslassen.
 
 import { bankShot, mirror, PASS_Y } from './games/bank.js';
+import { sideOf, other, homeY } from './games/pair.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const ahead = (path, idx, n = 6) => path[Math.min(path.length - 1, idx + n)];
@@ -26,7 +27,67 @@ function flee(ball, dangers, near, field, otherwise) {
   };
 }
 
+/**
+ * Zu zweit: Ein simulierter Ball wird abwechselnd von beiden Seiten gespielt. Liegt er auf einer Seite,
+ * rollt er zur anderen – so, dass er unterwegs durch den Punkt `via` läuft (oder zum Ziel `to`).
+ * Liegt er in der Mitte, wird er zur nächsten Seite geführt.
+ */
+function pairPass(g, ball, { via = null, to = null } = {}) {
+  const { field } = g.env;
+  if (g.watch.flying) return null;
+  const s = sideOf(field, ball.y);
+  if (!s) return { x: ball.x, y: homeY(field, ball.y < field.h / 2 ? 'oben' : 'unten') };
+  const ty = to?.y ?? homeY(field, other(s));
+  let tx = to?.x ?? ball.x;
+  if (via && Math.abs(via.y - ball.y) > 1) tx = ball.x + ((via.x - ball.x) * (ty - ball.y)) / (via.y - ball.y);
+  // zu schräg (der Pass ginge ins Aus): erst auf der eigenen Seite unter das Ziel führen
+  if (via && (tx < 50 || tx > field.w - 50 || Math.abs(tx - ball.x) > field.w * 0.45)) return { x: via.x, y: homeY(field, s) };
+  return { x: Math.max(50, Math.min(field.w - 50, tx)), y: ty, roll: true };
+}
+
 export const goals = {
+  pairtor(g, ball) {
+    return pairPass(g, ball, { via: { x: g.gx, y: g.env.field.h / 2 } });
+  },
+  pairwaechter(g, ball) {
+    // dort hinüber, wo gerade am wenigsten Wächter sind
+    const { w } = g.env.field;
+    let best = ball.x, far = -1;
+    for (let x = 80; x <= w - 80; x += 40) {
+      const d = Math.min(...g.guards.map((q) => Math.abs(q.x + q.dir * q.speed * 0.6 - x)));
+      if (d > far) { far = d; best = x; }
+    }
+    return pairPass(g, ball, { via: { x: best, y: g.env.field.h / 2 } });
+  },
+  pairansage(g, ball) {
+    const gate = g.gates(sideOf(g.env.field, ball.y)).find((q) => q.id === g.want);
+    return pairPass(g, ball, { via: gate && { x: gate.x, y: g.env.field.h / 2 } });
+  },
+  pairballons(g, ball) {
+    const b = [...g.balloons].sort((p, q) => Math.abs(p.x - ball.x) - Math.abs(q.x - ball.x))[0];
+    return pairPass(g, ball, { via: b });
+  },
+  pairmalen(g, ball) {
+    // durch die Spalte mit den meisten noch weißen Kästchen
+    let col = 0, most = -1;
+    for (let c = 0; c < g.cols; c++) {
+      let n = 0;
+      for (let r = 0; r < g.rows; r++) if (!g.painted.has(r * g.cols + c)) n++;
+      if (n > most) { most = n; col = c; }
+    }
+    return pairPass(g, ball, { via: { x: g.box.x + (col + 0.5) * g.cw, y: g.env.field.h / 2 } });
+  },
+  pairlande(g, ball) {
+    if (g.left > 0 && g.zone) return g.zone; // drüben: in den Kreis führen und anhalten
+    return pairPass(g, ball, { to: g.zone && g.zone.side !== sideOf(g.env.field, ball.y) ? g.zone : null });
+  },
+  pairrally(g, ball) {
+    if (g.state === 'catch') return null; // ruhig annehmen
+    return pairPass(g, ball);
+  },
+  pairkartoffel(g, ball) {
+    return pairPass(g, ball);
+  },
   bricks(g) {
     // das Brett unter die Kugel schieben (leicht vorhalten, wohin sie fliegt)
     return { x: g.puck.x + g.puck.vx * 60, y: g.padY + 40 };
