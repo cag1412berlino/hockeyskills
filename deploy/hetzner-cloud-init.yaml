@@ -12,4 +12,4 @@ runcmd:
   - git clone --depth 1 --branch claude/sharp-gauss-03x14p https://github.com/cag1412berlino/hockeyskills.git /srv/hockeyskills
   - systemctl enable --now caddy
   - bash /srv/hockeyskills/deploy/api-setup.sh
-  - echo '*/10 * * * * root cd /srv/hockeyskills && OLD=$(git rev-parse HEAD) && git pull --ff-only -q && [ "$OLD" != "$(git rev-parse HEAD)" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1' > /etc/cron.d/skill-academy
+  - echo '*/10 * * * * root cd /srv/hockeyskills && OLD=$(git rev-parse HEAD) && git fetch -q origin claude/sharp-gauss-03x14p && git reset -q --hard FETCH_HEAD && [ "$OLD" != "$(git rev-parse HEAD)" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1' > /etc/cron.d/skill-academy

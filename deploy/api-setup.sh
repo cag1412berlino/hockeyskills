@@ -45,7 +45,9 @@ systemctl restart hockey-api
 cp "$APP/deploy/Caddyfile" /etc/caddy/Caddyfile
 systemctl reload caddy
 
-# Automatisch aktualisieren: alle 10 Minuten bei GitHub nachsehen, bei Änderungen neu einrichten
-echo "*/10 * * * * root cd $APP && OLD=\$(git rev-parse HEAD) && git pull --ff-only -q && [ \"\$OLD\" != \"\$(git rev-parse HEAD)\" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1" > /etc/cron.d/skill-academy
+# Automatisch aktualisieren: alle 10 Minuten bei GitHub nachsehen, bei Änderungen neu einrichten.
+# fetch + reset statt pull: klappt auch, wenn die Versionsgeschichte auf GitHub einmal umgeschrieben wurde.
+# Die Datenbank liegt außerhalb ($DATA) und bleibt dabei unberührt.
+echo "*/10 * * * * root cd $APP && OLD=\$(git rev-parse HEAD) && git fetch -q origin claude/sharp-gauss-03x14p && git reset -q --hard FETCH_HEAD && [ \"\$OLD\" != \"\$(git rev-parse HEAD)\" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1" > /etc/cron.d/skill-academy
 
 echo "Server läuft. Datenbank: $DATA/hockey.db"
