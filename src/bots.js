@@ -144,6 +144,7 @@ export const goals = {
     return bankShot(ball, g.to);
   },
   bandzieher(g, ball) {
+    if (g.state === 'home') return g.start;
     if (g.state === 'zig') return g.marks[g.idx];
     if (g.state === 'receive') return dist(ball, g.zone) > g.zone.r * 0.4 ? g.zone : null;
     if (g.watch.passing) return null;

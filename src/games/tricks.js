@@ -45,11 +45,11 @@ export const MOVES = [
   // im Bogen außen herum
   { name: 'Umlaufen', pts: [[0, 320], ...arc(185, 90, -90)], diff: 1, topics: ['dribbeln'] },
   // an, ein Stück zurück, seitlich weg
-  { name: 'Rückzieher', pts: [[0, 320], [0, 115], [0, 250], [190, 195], [190, -230]], diff: 2, topics: ['zieher'] },
+  { name: 'Rückzieher', pts: [[0, 320], [0, 115], [0, 250], [190, 195], [190, -230]], diff: 2, topics: ['zieher', 'vorhand', 'rueckhand'] },
   // zwei schnelle Haken
   { name: 'Zickzack', pts: [[0, 320], [110, 190], [-120, 70], [-120, -230]], diff: 2, topics: ['dribbeln', 'taeuschen'] },
   // kurz zur einen Seite antäuschen, dann zur anderen vorbei
-  { name: 'Körpertäuschung', pts: [[0, 320], [0, 205], [-75, 175], [0, 150], [190, 110], [190, -230]], diff: 2, topics: ['taeuschen'] },
+  { name: 'Körpertäuschung', pts: [[0, 320], [0, 205], [-75, 175], [0, 150], [190, 110], [190, -230]], diff: 2, topics: ['taeuschen', 'vorhand', 'rueckhand'] },
   // schräg an, zurückziehen, zur anderen Seite weg – die Spur sieht aus wie ein V
   { name: 'V-Zieher', pts: [[-40, 320], [-130, 95], [-10, 230], [150, 70], [150, -230]], diff: 2, topics: ['zieher', 'taeuschen'] },
   // erst zur einen Seite antäuschen, dann weit zur anderen ziehen
@@ -65,8 +65,8 @@ export const MOVES = [
 /** Themen für das Dauertraining. */
 export const TOPICS = [
   { id: 'zieher', name: 'Zieher', sub: 'Vorhand, Rückhand, V, Rück', icon: 'V-Zieher' },
-  { id: 'vorhand', name: 'Vorhand', sub: 'mit der Vorhand nach links vorbei', icon: 'Vorhandzieher' },
-  { id: 'rueckhand', name: 'Rückhand', sub: 'mit der Rückhand nach rechts vorbei', icon: 'Rückhandzieher' },
+  { id: 'vorhand', name: 'Vorhand', sub: 'Zieher, Rückzieher, Täuschung, Indisch', icon: 'Vorhandzieher' },
+  { id: 'rueckhand', name: 'Rückhand', sub: 'Zieher, Rückzieher, Täuschung, Indisch', icon: 'Rückhandzieher' },
   { id: 'dribbeln', name: 'Dribbeln', sub: 'Indisch, Zickzack, Bogen', icon: 'Indisches Dribbling' },
   { id: 'drehung', name: 'Drehungen', sub: 'Drehung, Rückwärtsdrehung', icon: 'Drehung' },
   { id: 'taeuschen', name: 'Täuschen', sub: 'Antäuschen und weg', icon: 'Körpertäuschung' },
@@ -117,10 +117,11 @@ export function variants(level, topic = null, lefty = false) {
     for (const mirror of [1, -1]) {
       const side = exitSide(move) * mirror;
       if (move.only && side !== move.only * hand) continue;
-      // Vorhand: alles, was auf der Vorhandseite vorbeigeht (Rechtshänder links), Rückhand: die andere Seite
+      // Vorhand/Rückhand: nur die Tricks dieses Themas (keine Drehungen oder Bögen), und nur auf der
+      // passenden Seite – Vorhand geht bei Rechtshändern links vorbei, Rückhand rechts
       if (pick === 'vorhand' && side * hand > 0) continue;
       if (pick === 'rueckhand' && side * hand < 0) continue;
-      if (pick && !['alle', 'vorhand', 'rueckhand'].includes(pick) && !move.topics.includes(pick)) continue;
+      if (pick && pick !== 'alle' && !move.topics.includes(pick)) continue;
       if (!pick && move.diff > level) continue;
       out.push({ move, mirror, side });
     }
@@ -186,7 +187,7 @@ class Tricks {
       this.path = resample(pts);
       const name = (v, made) => (made.label ? `${made.label} ${v.move.name}` : v.move.name);
       this.name = `${name(a, pa)} + ${name(b, pb)}`;
-      this.env.say(`Trick-Kette! ${name(a, pa)}. Dann: ${name(b, pb)}.`);
+      this.announce = `Trick-Kette! ${name(a, pa)}. Dann: ${name(b, pb)}.`;
     } else {
       const { move, mirror, side } = this.current;
       this.defenders = [{ ...this.home }];
@@ -195,7 +196,7 @@ class Tricks {
       const full = made.label ? `${made.label} ${move.name}` : move.name;
       this.name = `${full}${side > 0 ? ' →' : ' ←'}`;
       this.path = resample(made.pts.map(([px, py]) => ({ x: x + px * mirror, y: y + py })));
-      this.env.say(move.only ? full : `${full} nach ${side > 0 ? 'rechts' : 'links'}`);
+      this.announce = move.only ? full : `${full} nach ${side > 0 ? 'rechts' : 'links'}`;
     }
     this.ghostTime = (this.path.length * 10) / GHOST_SPEED;
     this.state = 'show'; // 'show' = vormachen, 'ready' = Ball zum Start, 'do' = nachmachen
@@ -248,6 +249,8 @@ class Tricks {
     this.t += dt;
     this.look = ball.visible ? { x: ball.x, y: ball.y } : null;
     fx.update(dt);
+    // Ansage erst, wenn die Übung läuft (nicht schon während der Erklärung und des Countdowns)
+    if (this.announce) { env.say(this.announce); this.announce = null; }
     this.moveDefenders(dt, ball);
     if (this.state !== 'do') this.guard.update(dt, false, env, fx, ball);
 
@@ -397,6 +400,7 @@ export default module.default = {
   id: 'tricks',
   hint: 'Schau dir den Trick an und mach ihn nach!',
   name: 'Tricks',
+  ownDemo: true, // der Geisterball zeigt jeden Trick selbst vor – kein zusätzliches Vormachen
   duration: 75,
   scale: 0.95,
   medals: [[150, 830, 1620], [50, 590, 1450], [20, 90, 480]],

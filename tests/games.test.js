@@ -138,6 +138,8 @@ test('Vormachen: beim ersten Mal spielt ein Geisterball, danach nicht mehr', () 
     const app = fakeApp();
     const scene = new PlayScene(app, game, 1);
     scene.layout();
+    // Tricks zeigt jeden Trick selbst mit dem Geisterball vor – dort kein zusätzliches Vormachen
+    if (game.ownDemo) { assert.equal(scene.demo, null, `${game.name} macht selbst vor`); continue; }
     assert.ok(scene.demo, `${game.name} wird vorgemacht`);
     const ball = { x: 0, y: 0, vx: 0, vy: 0, visible: false };
     for (let i = 0; i < 60 * 6; i++) {

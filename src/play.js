@@ -19,6 +19,9 @@ const DEMO_SECONDS = 5;
 const SUPER_POINTS = 100; // für das Vereinslogo (etwa ein Zehntel einer guten Runde)
 
 // Zufallsereignisse, die eine Runde auflockern
+// Zeitlupe nur dort, wo sich etwas bewegt (Ziele, Gegner, fallende Steine …) – bei ruhenden Übungen wie
+// Slalom, Bande oder Tricks würde sie nur die Uhr der Übung verlangsamen und hätte keinen Sinn.
+const SLOWMO_GAMES = new Set(['targets', 'cloud', 'dodge', 'chase', 'bricks', 'rain', 'run', 'spotlight', 'rhythm']);
 const EVENTS = {
   double: { label: 'Doppelte Punkte!', say: 'Doppelte Punkte!', seconds: 10 },
   slow: { label: 'Zeitlupe!', say: 'Zeitlupe!', seconds: 5 },
@@ -96,7 +99,7 @@ export class PlayScene {
     // Ein bis zwei Zufallsereignisse je Runde, wenn sie lang genug ist
     this.events = [];
     if (opts.events !== false && this.duration >= 30 && !this.free) {
-      const kinds = Object.keys(EVENTS).filter((k) => !EVENTS[k].rare && k !== 'lucky');
+      const kinds = Object.keys(EVENTS).filter((k) => !EVENTS[k].rare && k !== 'lucky' && (k !== 'slow' || SLOWMO_GAMES.has(game.id)));
       for (const [from, to] of [[0.22, 0.42], [0.58, 0.8]]) {
         // selten (etwa jede zehnte Runde) kommt der Goldregen
         const kind = Math.random() < 0.06 ? 'gold' : kinds[Math.floor(Math.random() * kinds.length)];
@@ -118,7 +121,7 @@ export class PlayScene {
     // Beim ersten Mal macht ein Geisterball die Übung kurz vor.
     this.demo = null;
     const player = this.player();
-    if (app.config.demos && goals[game.id] && player && !player.seen[game.id]) {
+    if (app.config.demos && !game.ownDemo && goals[game.id] && player && !player.seen[game.id]) {
       this.demo = { instance: game.create(this.makeEnv(true)), bot: new Bot(SKILLS.medium, { x: app.engine.field.w / 2, y: 600 }), left: DEMO_SECONDS };
       this.intro = hintIntro();
       app.voice.say(`${this.intro} ${game.hint ?? ''}`);
