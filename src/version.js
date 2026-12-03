@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 200, time: '2026-12-03 08:11', text: 'Eigener Vereinsserver mit MySQL statt Google Analytics: Statistik aller Spieler (statistik.html); beim Start wählbar „auf dem Server sichern“ – mit 6-stelligem Code zum Zurückholen, ohne Namen', en: 'Own club server instead of Google Analytics: statistics of all players; optionally save progress on the server with a 6-character code, without names' },
   { v: 199, time: '2026-12-03 07:52', text: 'Robin spricht jetzt auch Englisch: eigene englische Stimme, Aufnahmen werden automatisch erstellt', en: 'Coach Robin now speaks English too' },
   { v: 198, time: '2026-12-03 07:51', text: 'Sprachumschalter DE | EN oben auf der Startseite und in der Einrichtung', en: 'Language switch DE | EN at the top of the home page and setup' },
   { v: 197, time: '2026-12-03 00:10', text: 'Englische Version: schaltet automatisch nach der Browsersprache um (nicht Deutsch = Englisch; zum Testen ?lang=en oder ?lang=de). Auf Englisch ist Robin stumm, bis es englische Aufnahmen gibt.', en: 'English version: switches automatically by browser language. Coach Robin stays silent in English for now.' },

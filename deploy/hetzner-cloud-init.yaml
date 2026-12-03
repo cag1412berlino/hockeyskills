@@ -1,13 +1,16 @@
 #cloud-config
 # Beim Anlegen eines Hetzner-Cloud-Servers (Ubuntu 24.04) ins Feld „Cloud config“ einfügen.
-# Der Server installiert dann selbst: Caddy (mit HTTPS), die App und ein Update alle 10 Minuten.
+# Der Server installiert dann selbst: Caddy (mit HTTPS), die App, den Vereinsserver mit MariaDB (MySQL)
+# und ein Update alle 10 Minuten (bei neuen Änderungen wird der Vereinsserver neu eingerichtet).
 package_update: true
 packages:
   - git
   - caddy
+  - mariadb-server
+  - nodejs
+  - npm
 runcmd:
   - git clone --depth 1 --branch claude/sharp-gauss-03x14p https://github.com/cag1412berlino/hockeyskills.git /srv/hockeyskills
-  - cp /srv/hockeyskills/deploy/Caddyfile /etc/caddy/Caddyfile
   - systemctl enable --now caddy
-  - systemctl reload caddy
-  - echo '*/10 * * * * root git -C /srv/hockeyskills pull --ff-only -q && cmp -s /srv/hockeyskills/deploy/Caddyfile /etc/caddy/Caddyfile || (cp /srv/hockeyskills/deploy/Caddyfile /etc/caddy/Caddyfile && systemctl reload caddy)' > /etc/cron.d/skill-academy
+  - bash /srv/hockeyskills/deploy/api-setup.sh
+  - echo '*/10 * * * * root cd /srv/hockeyskills && OLD=$(git rev-parse HEAD) && git pull --ff-only -q && [ "$OLD" != "$(git rev-parse HEAD)" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1' > /etc/cron.d/skill-academy

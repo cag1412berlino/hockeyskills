@@ -129,6 +129,25 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 @media (prefers-reduced-motion: reduce) { #btn-mouse.invite { animation: none; } }
 .name-ask .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .name-ask input { flex: 1 1 220px; font-size: 18px; padding: 12px 16px; }
+.name-ask input[type=radio] { flex: none; padding: 0; }
+/* Erststart: auf dem Vereinsserver sichern? Ja / Nein */
+.cloud-ask { margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 8px; }
+.cloud-ask legend { padding: 0 6px; font-weight: 700; color: #fff; }
+.cloud-ask label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.35; }
+.cloud-ask label.check input { margin-top: 3px; width: 18px; height: 18px; }
+.cloud-ask .note { margin: 4px 0 0; }
+.cloud-msg { min-height: 1em; margin: 8px 0 0; color: #ffd27a; font-weight: 600; }
+.cloud-msg:empty { display: none; }
+.restore { margin-top: 6px; }
+/* Code nach dem Sichern: groß, mit Bitte zum Aufschreiben */
+.code-box { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(2,6,20,0.72); }
+.code-box[hidden] { display: none; }
+.code-card { width: min(460px, 100%); padding: 26px 24px; border-radius: 20px; background: #0e1b45; border: 1px solid var(--line); text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+.code-card b { font-size: 18px; color: var(--text-2); }
+.code-card .code { margin: 10px 0; font-size: 46px; font-weight: 700; letter-spacing: 0.14em; color: #fff; font-variant-numeric: tabular-nums; }
+.code-card .code-warn { margin: 0 0 10px; font-weight: 700; color: #ffd27a; font-size: 18px; }
+.code-card p { color: var(--text-2); }
+.player .cloud-code { font-weight: 700; letter-spacing: 0.08em; color: #fff; white-space: nowrap; }
 .changelog { max-width: 640px; margin: 12px auto 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; color: var(--text-2); }
 .changelog ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .changelog .cl-v { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
@@ -305,6 +324,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .settings-grid .wide { grid-column: 1 / -1; }
 .toggles { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
 .player { display: flex; gap: 10px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.player .cloud { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .player:first-child { padding-top: 0; }
 .player input[type=text] { flex: 1 1 160px; }
 .player .rank { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }

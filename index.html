@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="199">
+<html lang="de" data-version="200">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,6 +74,21 @@
                 <button type="submit" class="primary">Los geht’s</button>
                 <button type="button" class="link" id="name-skip">Später</button>
               </div>
+              <fieldset class="cloud-ask">
+                <legend>Deine Punkte und Abzeichen auf dem Vereinsserver sichern?</legend>
+                <label class="check"><input type="radio" name="cloud" value="yes"> <span><b>Ja</b> – ich bekomme einen Code und hole damit meine Punkte und Abzeichen auf jedes Gerät zurück</span></label>
+                <label class="check"><input type="radio" name="cloud" value="no"> <span><b>Nein</b> – alles bleibt nur auf diesem Gerät</span></label>
+                <p class="note">Auf dem Server landen nur Punkte, Sterne, Abzeichen und der Spielverlauf. <b>Dein Name wird nie gespeichert</b> – auch Alter und Rückennummer bleiben auf diesem Gerät.</p>
+              </fieldset>
+              <p class="cloud-msg" id="name-msg" role="status"></p>
+              <button type="button" class="link" id="restore-open">Ich habe schon einen Code</button>
+              <div class="restore" id="restore" hidden>
+                <p class="note">Code eingeben und oben deinen Vornamen – dann sind deine Punkte und Abzeichen wieder da.</p>
+                <div class="row">
+                  <input type="text" id="restore-code" maxlength="7" placeholder="Code, z. B. K7M 2QX" aria-label="Code" autocomplete="off" spellcheck="false">
+                  <button type="button" class="primary" id="restore-go">Zurückholen</button>
+                </div>
+              </div>
             </form>
             <h2 class="hero-title" id="hero-ready">Bereit, <span id="start-player">los</span>?</h2>
             <p class="lead" id="start-note">Einmal einrichten, dann nur noch spielen.</p>
@@ -99,8 +114,9 @@
         <div class="card privacy">
           <header class="card-head"><h3>Datenschutz</h3></header>
           <ul class="tips">
-            <li>Die App läuft <b>komplett im Browser</b>. <b>Namen, Kamerabilder und Spielstände</b> verlassen nie dieses Gerät.</li>
-            <li><b>Nutzungsstatistik (nur mit Zustimmung):</b> Wer zustimmt, hilft dem TC Blau-Weiss zu sehen, welche Übungen wie oft gespielt werden – über den Google Tag Manager. Gesendet werden nur Übung, Stufe, Spielzeit und Ergebnis, nie Namen oder Bilder. Ändern unter „Einstellungen“.</li>
+            <li>Die App läuft <b>komplett im Browser</b>. <b>Namen und Kamerabilder</b> verlassen nie dieses Gerät.</li>
+            <li><b>Nutzungsstatistik (nur mit Zustimmung):</b> Wer zustimmt, hilft dem TC Blau-Weiss zu sehen, welche Übungen wie oft gespielt werden – gezählt auf dem eigenen Vereinsserver, nicht bei Google. Gesendet werden nur Übung, Stufe, Spielzeit, Ballkontakte und Ergebnis, nie Namen oder Bilder. Ändern unter „Einstellungen“. Die Zahlen für alle: <a href="statistik.html">Statistik</a>.</li>
+            <li><b>Auf dem Server sichern (nur wenn man es wählt):</b> Dann liegen Punkte, Sterne, Abzeichen und Verlauf unter einem 6-stelligen Code auf dem Vereinsserver – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Löschen: unter „Spieler“ → „Vom Server löschen“.</li>
             <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme oder ein Foto startet (Fehlersuche), landet die Datei im eigenen Download-Ordner.</li>
             <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
           </ul>
@@ -276,6 +292,13 @@
             <button id="btn-add-player" class="primary">Hinzufügen</button>
           </div>
           <p class="note">Alter für faire Ranglisten nach Altersklasse. „Linkshänder“ spiegelt Vorhand und Rückhand im Tricktrainer.</p>
+          <h4 class="sub">Spieler mit Code zurückholen</h4>
+          <div class="row">
+            <input type="text" id="restore-code2" maxlength="7" placeholder="Code, z. B. K7M 2QX" aria-label="Code" autocomplete="off" spellcheck="false">
+            <input type="text" id="restore-name2" maxlength="14" placeholder="Vorname" aria-label="Vorname">
+            <button id="restore-go2">Zurückholen</button>
+          </div>
+          <p class="note">Gesicherte Spieler zeigen ihren Code in der Liste. Auf dem Server liegen nur Punkte, Sterne, Abzeichen und Verlauf – nie der Name.</p>
         </div>
         <div class="card">
           <header class="card-head"><h3>Verlauf und Auswertung</h3><span class="muted" id="history-title"></span></header>
@@ -313,7 +336,7 @@
               <label class="check"><input type="checkbox" id="music-on"> Musik</label>
               <label class="check"><input type="checkbox" id="demos-on"> Neue Übungen vormachen</label>
               <label class="check"><input type="checkbox" id="fullscreen-on"> Beim Spielen automatisch Vollbild</label>
-              <label class="check"><input type="checkbox" id="analytics-on"> Anonyme Nutzungsstatistik für den Verein (Google Analytics)</label>
+              <label class="check"><input type="checkbox" id="analytics-on"> Anonyme Nutzungsstatistik für den Verein (eigener Server, <a href="statistik.html">Statistik ansehen</a>)</label>
             </div>
             <div class="row"><button id="btn-intro">Robins Vorstellung nochmal zeigen</button><span class="muted">für den aktuellen Spieler</span></div>
           </div>
@@ -422,10 +445,19 @@
       </section>
 
       <button class="sound-unlock" id="sound-unlock" hidden>🔊 Ton an – einmal hier tippen</button>
+      <div class="code-box" id="code-box" hidden role="dialog" aria-labelledby="code-title" aria-modal="true">
+        <div class="code-card">
+          <b id="code-title">Dein Code</b>
+          <p class="code" id="code-value"></p>
+          <p class="code-warn">Bitte diesen Code aufschreiben oder ein Foto davon machen!</p>
+          <p>Mit dem Code holst du deine Punkte, Sterne und Abzeichen auf jedem Gerät zurück. Ohne Code geht das nicht – dein Name ist auf dem Server nicht gespeichert. Den Code findest du auch später unter „Spieler“.</p>
+          <button class="primary" id="code-ok">Hab ich notiert</button>
+        </div>
+      </div>
       <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consent-title">
         <div>
           <b id="consent-title">Dürfen wir anonym zählen, welche Übungen gespielt werden?</b>
-          <p>Das hilft dem TC Blau-Weiss, die Hockey Akademie besser zu machen. Dafür wird der Google Tag Manager geladen. Gesendet werden nur Übung, Stufe, Spielzeit und Ergebnis – nie Namen oder Kamerabilder. Jederzeit änderbar unter „Einstellungen“.</p>
+          <p>Das hilft dem TC Blau-Weiss, die Hockey Akademie besser zu machen. Gezählt wird auf dem eigenen Vereinsserver, nicht bei Google: nur Übung, Stufe, Spielzeit, Ballkontakte und Ergebnis – nie Namen oder Kamerabilder. Jederzeit änderbar unter „Einstellungen“.</p>
         </div>
         <div class="consent-actions"><button class="primary" id="consent-yes">Ja, gern</button><button id="consent-no">Nein, danke</button></div>
       </div>
@@ -545,7 +577,7 @@
 
     <footer class="w-foot">
       <div class="w-inner">
-        <p>Namen, Kamerabilder und Spielstände bleiben auf eurem Gerät. Nur wer zustimmt, schickt eine anonyme Nutzungsstatistik (welche Übungen gespielt werden).</p>
+        <p>Namen und Kamerabilder bleiben auf eurem Gerät. Nur wer zustimmt, schickt eine anonyme Nutzungsstatistik an den Vereinsserver (<a href="statistik.html">Statistik</a>) – und nur wer es wählt, sichert Punkte und Abzeichen unter einem Code, ohne Namen.</p>
         <button class="primary w-enter">Zur App</button>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
 import { english, lang, setLang } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
-import { config, saveConfig, BRAND } from './config.js';
+import { config, saveConfig, BRAND, afterSave } from './config.js';
+import { createCloud, restoreCloud, syncProfiles, formatCode } from './cloud.js';
 import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
 import { Camera } from './camera.js';
@@ -62,7 +63,7 @@ const fps = { frames: 0, tracked: 0, since: performance.now(), render: 0, camera
 // ---------- Die App: Navigation, Abrechnung, Training (siehe app.js) ----------
 
 const app = createApp({ engine, sound, voice, music, onPlayerChange: () => refreshSetup() });
-const playersPanel = initPlayersPanel({ app, config, saveConfig, refreshSetup: () => refreshSetup(), setMessage: (m) => setMessage(m), brand: BRAND });
+const playersPanel = initPlayersPanel({ app, config, saveConfig, refreshSetup: () => refreshSetup(), setMessage: (m) => setMessage(m), brand: BRAND, restorePlayer: (c, n) => restorePlayer(c, n), showCode: (id) => showCode(id) });
 window.hockey = app; // zum Ausprobieren in der Browser-Konsole
 
 // Übungsmodus: Mit der Maus als Ball, mit dem gemalten Test-Ball oder mit der simulierten Kamera
@@ -1132,11 +1133,34 @@ function askName() {
   for (const el of document.querySelectorAll('.hero > #start-note, .hero > .actions')) el.hidden = fresh;
   if (fresh) setTimeout(() => $('#name-input').focus(), 50);
 }
-$('#name-ask').onsubmit = (e) => {
+// Gesicherte Spieler nach jedem Speichern mit dem Vereinsserver abgleichen (ohne Namen, siehe cloud.js)
+afterSave.add(() => syncProfiles(config.profiles));
+
+/** Den neuen Code groß zeigen – mit der Bitte, ihn aufzuschreiben. */
+export function showCode(id) {
+  $('#code-value').textContent = formatCode(id);
+  $('#code-box').hidden = false;
+  $('#code-ok').focus();
+}
+$('#code-ok').onclick = () => { $('#code-box').hidden = true; };
+
+const nameMsg = (t) => { $('#name-msg').textContent = t; };
+$('#name-ask').onsubmit = async (e) => {
   e.preventDefault();
   const name = $('#name-input').value.trim();
   if (!name) return $('#name-input').focus();
+  // am Anfang muss man wählen: auf dem Server sichern – ja oder nein
+  const choice = document.querySelector('#name-ask input[name=cloud]:checked')?.value;
+  if (!choice) return nameMsg('Bitte noch wählen: Punkte und Abzeichen auf dem Server sichern – ja oder nein?');
+  nameMsg('');
   app.profile.name = name.slice(0, 14);
+  if (choice === 'yes') {
+    try {
+      showCode(await createCloud(app.profile));
+    } catch {
+      setMessage('Der Vereinsserver ist gerade nicht erreichbar – alles bleibt erst einmal auf diesem Gerät. Sichern geht später unter „Spieler“.');
+    }
+  }
   config.nameAsked = true;
   saveConfig();
   refreshSetup();
@@ -1149,6 +1173,34 @@ $('#name-ask').onsubmit = (e) => {
   $('#btn-mouse').classList.add('invite');
 };
 $('#name-skip').onclick = () => { config.nameAsked = true; saveConfig(); askName(); };
+$('#restore-open').onclick = () => { $('#restore').hidden = !$('#restore').hidden; if (!$('#restore').hidden) $('#restore-code').focus(); };
+
+/** Spieler mit Code zurückholen; ersetzt einen frischen, noch leeren Spieler, sonst kommt er dazu. */
+export async function restorePlayer(code, name) {
+  const p = await restoreCloud(code, name.slice(0, 14));
+  const fresh = app.profile && /^Spieler \d+$/.test(app.profile.name) && !app.profile.history?.length;
+  const same = config.profiles.findIndex((x) => x.cloud === p.cloud);
+  if (same >= 0) config.profiles[same] = p;
+  else if (fresh) config.profiles[config.profiles.indexOf(app.profile)] = p;
+  else config.profiles.push(p);
+  config.current = p.id;
+  config.nameAsked = true;
+  saveConfig();
+  refreshSetup();
+  app.menu();
+  askName();
+  return p;
+}
+$('#restore-go').onclick = async () => {
+  const name = $('#name-input').value.trim();
+  if (!name) { nameMsg('Bitte oben deinen Vornamen eingeben.'); return $('#name-input').focus(); }
+  try {
+    const p = await restorePlayer($('#restore-code').value, name);
+    setMessage(`Willkommen zurück, ${p.name}! Deine Punkte und Abzeichen sind wieder da.`);
+  } catch (err) {
+    nameMsg(err.status === 404 ? 'Diesen Code gibt es nicht – bitte genau abschreiben.' : err.status ? err.message : 'Der Vereinsserver ist gerade nicht erreichbar.');
+  }
+};
 askName();
 
 // Robins Vorstellung zurücksetzen und gleich abspielen (zum Ansehen des Videos)

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistik – TC Blau-Weiss Hockey Akademie</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Statistik aller Spieler: Zahlen vom Vereinsserver (api/server.js) */
+    html, body { height: auto; min-height: 100%; overflow: auto; background: #050b22; }
+    .st { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; color: var(--text-2); }
+    .st-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .st-head h1 { margin: 0; color: #fff; font-size: clamp(26px, 4vw, 40px); }
+    .st-head a { color: var(--text-2); }
+    .st-sub { margin: 4px 0 0; }
+    .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 18px 0 26px; padding: 0; list-style: none; }
+    .st-tiles li { padding: 16px 18px; border-radius: 16px; background: #0e1b45; border: 1px solid var(--line); }
+    .st-tiles b { display: block; font-size: 30px; color: #fff; font-variant-numeric: tabular-nums; }
+    .st-tiles span { font-size: 14px; }
+    .st-card { padding: 18px; border-radius: 18px; background: #0e1b45; border: 1px solid var(--line); margin-bottom: 18px; }
+    .st-card h2 { margin: 0 0 12px; font-size: 20px; color: #fff; }
+    .st-bars { display: flex; align-items: flex-end; gap: 3px; height: 160px; }
+    .st-bars div { flex: 1; min-width: 4px; background: #5b8cff; border-radius: 4px 4px 0 0; position: relative; }
+    .st-bars div:hover { background: #fff; }
+    .st-axis { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
+    table.st-games { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .st-games th, .st-games td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+    .st-games th:first-child, .st-games td:first-child { text-align: left; }
+    .st-games th { color: #fff; font-weight: 600; }
+    .st-wrap { overflow-x: auto; }
+    .st-msg { padding: 14px 18px; border-radius: 14px; background: #3a2a0a; color: #ffd27a; }
+  </style>
+</head>
+<body>
+  <main class="st">
+    <div class="st-head">
+      <div>
+        <h1>Statistik aller Spieler</h1>
+        <p class="st-sub">Anonym gezählt auf dem Vereinsserver – nur von Geräten, die der Statistik zugestimmt haben. Ohne Namen.</p>
+      </div>
+      <a href="./">← Zur Hockey Akademie</a>
+    </div>
+    <p class="st-msg" id="msg" hidden></p>
+    <ul class="st-tiles" id="tiles"></ul>
+    <section class="st-card">
+      <h2>Runden der letzten 30 Tage</h2>
+      <div class="st-bars" id="bars"></div>
+      <div class="st-axis"><span id="from"></span><span>heute</span></div>
+    </section>
+    <section class="st-card">
+      <h2>Übungen</h2>
+      <div class="st-wrap"><table class="st-games">
+        <thead><tr><th>Übung</th><th>Runden</th><th>Ballkontakte</th><th>Minuten</th><th>Ø Punkte</th><th>Bestwert</th></tr></thead>
+        <tbody id="games"></tbody>
+      </table></div>
+    </section>
+    <p class="st-sub" id="at"></p>
+  </main>
+  <script type="module">
+    import { tr } from './src/i18n.js';
+    import { API } from './src/cloud.js';
+    import { allGames } from './src/games/index.js';
+
+    const $ = (s) => document.querySelector(s);
+    const fmt = (n) => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en' : 'de');
+    const names = Object.fromEntries(allGames.map((g) => [g.id, g.name]));
+    const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+    try {
+      const res = await fetch(`${API}/stats`);
+      if (!res.ok) throw new Error(res.status);
+      const s = await res.json();
+      const t = s.totals;
+      const tiles = [
+        [t.rounds, 'Runden gespielt'], [t.touches, 'Ballkontakte'], [t.seconds / 60, 'Minuten trainiert'],
+        [t.stars, 'Sterne geholt'], [t.badges, 'Abzeichen verdient'], [t.trainings, 'Trainings geschafft'],
+        [t.duels, 'Duelle'], [t.saved, 'Spieler mit Code gesichert'], [t.tried, 'Runden zum Ausprobieren (Maus)'],
+      ];
+      $('#tiles').replaceChildren(...tiles.map(([n, label]) => el('li', {}, el('b', { textContent: fmt(n) }), el('span', { textContent: tr(label) }))));
+      // letzte 30 Tage, auch Tage ohne Runden
+      const byDay = Object.fromEntries(s.days.map((d) => [d.day, d]));
+      const days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+      const max = Math.max(1, ...days.map((d) => byDay[d]?.rounds ?? 0));
+      $('#bars').replaceChildren(...days.map((d) => {
+        const n = byDay[d]?.rounds ?? 0;
+        return el('div', { title: `${d}: ${n} ${tr('Runden')}`, style: `height:${Math.max(2, (n / max) * 100)}%` });
+      }));
+      $('#from').textContent = days[0].split('-').reverse().join('.');
+      $('#games').replaceChildren(...s.games.map((g) => el('tr', {},
+        el('td', { textContent: tr(names[g.game] ?? g.game) }), el('td', { textContent: fmt(g.rounds) }), el('td', { textContent: fmt(g.touches) }),
+        el('td', { textContent: fmt(g.seconds / 60) }), el('td', { textContent: fmt(g.avg_score) }), el('td', { textContent: fmt(g.best) }))));
+      $('#at').textContent = `${tr('Stand')}: ${new Date(s.at).toLocaleString()}`;
+    } catch {
+      $('#msg').hidden = false;
+      $('#msg').textContent = tr('Der Vereinsserver ist gerade nicht erreichbar – die Zahlen kommen, sobald er läuft.');
+    }
+  </script>
+</body>
+</html>
