@@ -378,7 +378,9 @@ export class ResultScene extends ButtonScene {
     said.push(cheer(r.stars ? `stars${Math.min(3, r.stars)}` : r.record ? '' : 'none'));
     const rw = r.rewards ?? {};
     if (rw.rankUp) said.push(`Du bist jetzt ${rankOf(app.profile.xp).name}!`, cheer('club'));
-    for (const b of (rw.badges ?? []).slice(0, 2)) said.push(`Neues Abzeichen: ${b.name}.`, b.desc);
+    // Abzeichen werden einzeln angesagt – genau dann, wenn sie groß ins Bild fliegen (siehe unten)
+    const head = said.length;
+    const badgeSays = this.unlock.badges.map((b) => `Neues Abzeichen: ${b.name}. ${b.desc ?? ''}`);
     for (const m of (rw.missions ?? []).slice(0, 2)) said.push(`Aufgabe geschafft: ${m}.`);
     if (rw.chest) said.push(`Schatzkiste geöffnet!${rw.chest.item ? ` Neu: ${rw.chest.item.name}.` : ''}`);
     // Was als Nächstes in Reichweite liegt – und fast immer noch ein Blau-Weiss-Spruch obendrauf
@@ -399,7 +401,31 @@ export class ResultScene extends ButtonScene {
     } else if (!rw.rankUp && Math.random() < 0.75) said.push(cheer('after'));
     // nach jeder zehnten Übung ganz zum Schluss der Leitspruch
     if (mottoDue(app, 1)) said.push(cheer('motto'));
-    app.voice.say(said.filter(Boolean).join(' '));
+    this.linesAt = 1.2; // ab wann die Zeilen fürs Profil erscheinen
+    if (!badgeSays.length) { app.voice.say(said.filter(Boolean).join(' ')); return; }
+    // Mit Abzeichen: Ansage und Bild laufen im selben Takt
+    const start = said.slice(0, head).filter(Boolean).join(' ');
+    const rest = said.slice(head).filter(Boolean).join(' ');
+    const wait = (s) => new Promise((res) => setTimeout(res, s * 1000));
+    const here = () => app.engine.scene === this;
+    this.unlock.wait();
+    this.linesAt = Infinity;
+    (async () => {
+      await Promise.all([app.voice.say(start), wait(1.6)]); // erst Sterne und Punkte, dann die Abzeichen
+      for (const [i, line] of badgeSays.entries()) {
+        if (!here()) return;
+        this.unlock.cue(i, this.time);
+        await wait(0.5); // gesprochen wird, sobald das Abzeichen eingeschlagen ist
+        if (!here()) return;
+        // das Abzeichen bleibt stehen, bis der Satz zu Ende ist; dann blendet es aus und das nächste kommt
+        await Promise.all([app.voice.say(line), wait(UnlockShow.PER - 0.85)]);
+        this.unlock.release(i, this.time);
+        await wait(0.4);
+      }
+      if (!here()) return;
+      this.linesAt = this.time;
+      if (rest) app.voice.say(rest);
+    })();
   }
   /** Spielankündigung: Karte fliegt von rechts ins Bild, mit Logo, Gegner, Tag und Uhrzeit. */
   drawInvite(ctx) {
@@ -513,7 +539,7 @@ export class ResultScene extends ButtonScene {
 
     // Was es fürs Profil gab, erscheint Zeile für Zeile
     this.lines.forEach((line, i) => {
-      if (this.time < 1.2 + i * 0.5) return;
+      if (this.time < this.linesAt + i * 0.5) return;
       text(ctx, line, cx, 562 + down + i * 40, 28, '#fff', 'center', 0, 500);
     });
     // Der Trainer steht groß unten links, Rang und Sprechblase rechts neben ihm.
@@ -523,10 +549,11 @@ export class ResultScene extends ButtonScene {
       coachFigure.react(this.stars >= 2 || this.record ? 'klatschen' : this.stars ? 'daumen' : 'nachdenklich', 2);
       this.reacted = true;
     }
-    const goal = this.goals.length && this.time > 2 ? this.goals[Math.floor((this.time - 2) / 3.5) % this.goals.length] : null;
+    const from = Math.max(2, this.linesAt + 0.8); // die Sprechblase kommt nach den Zeilen
+    const goal = this.goals.length && this.time > from ? this.goals[Math.floor((this.time - from) / 3.5) % this.goals.length] : null;
     if (goal) { if (!this.spoke) { coachFigure.sayOnce(goal); this.spoke = true; } else coachFigure.note(goal); }
     coachFigure.draw(ctx, 205, 1000, 700, { crop: 0.56 });
-    if (goal && !this.invite) bubble(ctx, goal, 410, 650, 24);
+    if (goal && !this.invite) bubble(ctx, goal, 410, 760, 24); // unter den Zeilen, damit nichts verdeckt wird
     if (this.invite) this.drawInvite(ctx);
     super.draw(ctx);
     this.unlock.draw(ctx, this.time, this.field);

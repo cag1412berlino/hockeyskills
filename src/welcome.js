@@ -6,13 +6,14 @@ import { API } from './cloud.js';
 import { english } from './i18n.js';
 
 const SEEN = 'skill-academy-begruesst';
+const HERE = 'hockeyskills.home'; // Startseite ist gerade offen (nach dem Neuladen wieder zeigen)
 /** Richtet die Begrüßungsseite ein. Liefert open(), um sie später wieder zu zeigen. */
 export function initWelcome({ categories, logo, stats = null, goto = null }) {
   const root = document.querySelector('#welcome');
   const $ = (q) => root.querySelector(q);
   const close = () => {
     root.hidden = true;
-    try { sessionStorage.setItem(SEEN, '1'); } catch { /* ohne Speicher erscheint sie eben wieder */ }
+    try { sessionStorage.setItem(SEEN, '1'); sessionStorage.removeItem(HERE); } catch { /* ohne Speicher erscheint sie eben wieder */ }
   };
   /** Zahlen des aktuellen Spielers (falls er schon gespielt hat). */
   const showStats = () => {
@@ -27,7 +28,10 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
       return li;
     }));
   };
-  const open = () => { root.hidden = false; root.scrollTop = 0; showStats(); };
+  const open = () => {
+    root.hidden = false; root.scrollTop = 0; showStats();
+    try { sessionStorage.setItem(HERE, '1'); } catch { /* egal */ }
+  };
   for (const b of root.querySelectorAll('.w-enter')) b.onclick = () => { close(); if (b.dataset.open) goto?.(b.dataset.open); };
   root.querySelector('.w-link').onclick = (e) => {
     e.preventDefault();
@@ -63,9 +67,10 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
     } catch { /* Link zu lang für den QR-Code: dann nur der Knopf */ }
   }).catch(() => {});
 
-  let seen = false, back = null;
+  let seen = false, back = null, here = false;
   try {
     seen = sessionStorage.getItem(SEEN) === '1';
+    here = sessionStorage.getItem(HERE) === '1';
     back = JSON.parse(sessionStorage.getItem('hockeyskills.back') ?? 'null'); // nach einem Sprachwechsel
     sessionStorage.removeItem('hockeyskills.back');
   } catch { /* egal */ }
@@ -74,7 +79,7 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
     if (back.welcome) open();
     const y = back.scroll ?? 0;
     requestAnimationFrame(() => (back.welcome ? root.scrollTo(0, y) : window.scrollTo(0, y)));
-  } else if (!seen && !/[?&#](app|sim)\b/.test(location.search + location.hash)) open();
+  } else if ((here || !seen) && !/[?&#](app|sim)\b/.test(location.search + location.hash)) open();
   return open;
 }
 

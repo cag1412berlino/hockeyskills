@@ -1474,4 +1474,9 @@ export default {
   "Sobald der Server erreichbar ist": "As soon as the server can be reached",
   "Code holen": "Get code",
   "Der Server ist gerade nicht erreichbar – der Code kommt automatisch, sobald er läuft.": "The server can't be reached right now – the code will come automatically once it's running.",
+  "ersten": "first",
+  "zweiten": "second",
+  "dritten": "third",
+  "Schnellster Ball {} km/h": "Fastest ball {} km/h",
+  "Tempo-Rekord {} km/h": "Speed record {} km/h",
 };

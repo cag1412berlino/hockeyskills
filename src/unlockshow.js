@@ -14,17 +14,37 @@ export class UnlockShow {
   constructor(app, badges, delay = 0.6) {
     this.app = app;
     this.badges = (badges ?? []).slice(0, 3);
-    this.delay = delay;
+    // wann jedes Abzeichen einschlägt (Szenenzeit); cue() setzt es passend zur Ansage
+    this.cues = this.badges.map((_, i) => delay + i * PER);
+    this.lens = this.badges.map(() => PER); // wie lange jedes Abzeichen stehen bleibt
     this.shown = -1;
     this.boomed = -1;
     this.sparks = [];
   }
 
-  /** Läuft die Show (zu Zeitpunkt time der Szene)? */
-  active(time) {
-    const t = time - this.delay;
-    return this.badges.length > 0 && t >= 0 && t < this.badges.length * PER;
+  /** Die Show wartet, bis die Ansage sie mit cue() startet. */
+  wait() { this.cues = this.cues.map(() => Infinity); }
+
+  /** Abzeichen i jetzt zeigen (time = Szenenzeit). */
+  cue(i, time) { if (i < this.cues.length) { this.cues[i] = time; this.lens[i] = Infinity; } }
+
+  /** Abzeichen i darf gehen: Die Ansage ist fertig (mindestens PER Sekunden, dann kurz ausblenden). */
+  release(i, time) { if (i < this.lens.length) this.lens[i] = Math.max(PER, time - this.cues[i] + 0.35); }
+
+  /** Dauer je Abzeichen in Sekunden. */
+  static get PER() { return PER; }
+
+  /** Welches Abzeichen gerade läuft und seit wann – oder null. */
+  current(time) {
+    for (let i = this.badges.length - 1; i >= 0; i--) {
+      const lt = time - this.cues[i];
+      if (lt >= 0 && lt < this.lens[i]) return { i, lt, len: this.lens[i] };
+    }
+    return null;
   }
+
+  /** Läuft die Show (zu Zeitpunkt time der Szene)? */
+  active(time) { return !!this.current(time); }
 
   /** Funken und Sterne vom Mittelpunkt aus in alle Richtungen. */
   explode(cx, cy) {
@@ -41,10 +61,10 @@ export class UnlockShow {
 
   /** Zeichnet die Show; liefert true, solange sie läuft. */
   draw(ctx, time, field) {
-    if (!this.active(time)) return false;
-    const t = time - this.delay;
-    const i = Math.floor(t / PER);
-    const b = this.badges[i], lt = t - i * PER;
+    const now = this.current(time);
+    if (!now) return false;
+    const { i, lt, len } = now;
+    const b = this.badges[i];
     const { w, h } = field;
     const cx = w / 2, cy = h * 0.42;
     if (this.shown !== i) {
@@ -59,7 +79,7 @@ export class UnlockShow {
       this.explode(cx, cy);
     }
     const since = lt - IMPACT; // Zeit seit dem Einschlag (negativ = noch im Anflug)
-    const fadeOut = Math.min(1, Math.max(0, (PER - lt) / 0.35));
+    const fadeOut = Math.min(1, Math.max(0, (len - lt) / 0.35));
     const a = Math.min(Math.min(1, lt / 0.25), fadeOut);
     // Wackeln nach dem Einschlag
     const shake = since > 0 && since < 0.5 ? 22 * (1 - since / 0.5) : 0;

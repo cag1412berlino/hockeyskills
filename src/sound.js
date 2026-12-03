@@ -135,6 +135,9 @@ export class Voice {
 
   stop() {
     this.turn++;
+    const done = this.done;
+    this.done = null;
+    done?.(); // wer auf die alte Ansage wartet, darf weiter
     this.playing = false;
     this.pending = null;
     this.audio?.pause();
@@ -165,21 +168,31 @@ export class Voice {
     a.play().then(() => { this.unlocked = true; this.blocked = false; }).catch(() => {});
   }
 
+  /**
+   * Spricht text. Liefert ein Versprechen, das sich erfüllt, wenn die Ansage zu Ende ist – oder
+   * abgebrochen wurde. Ohne Ton (aus, gesperrt, keine Aufnahme) wartet es ungefähr so lange, wie
+   * das Sprechen gedauert hätte, damit Abläufe, die auf die Ansage warten, im selben Takt bleiben.
+   */
   say(text) {
-    if (!this.enabled) return;
+    const guess = () => new Promise((res) => setTimeout(res, Math.min(9, 0.4 + String(text ?? '').length * 0.06) * 1000));
+    if (!this.enabled) return guess();
     this.stop(); // Neues ist wichtiger als Altes
     const files = plan(tr(text), this.lines);
-    if (files.length && typeof Audio !== 'undefined') this.play(files);
+    if (!files.length || typeof Audio === 'undefined') return guess();
+    return new Promise((res) => this.play(files, res));
   }
 
   /** Spielt die Aufnahmen nacheinander ab (alle im selben Element). */
-  play(files) {
+  play(files, finished = () => {}) {
     const turn = this.turn;
+    let called = false;
+    const done = () => { if (!called) { called = true; if (this.done === done) this.done = null; finished(); } };
+    this.done = done;
     const a = this.element();
     this.playing = true;
     const next = (i) => {
-      if (turn !== this.turn) return;
-      if (i >= files.length) { this.playing = false; return; }
+      if (turn !== this.turn) return undefined;
+      if (i >= files.length) { this.playing = false; return done(); }
       a.onended = () => next(i + 1);
       a.onerror = () => next(i + 1);
       a.src = this.base + files[i];
@@ -191,6 +204,7 @@ export class Voice {
           this.blocked = true;
           this.pending = files.slice(i);
           this.onBlocked();
+          setTimeout(done, files.slice(i).length * 2200); // gesperrt: ungefähr im Takt weiter
         } else next(i + 1);
       });
     };

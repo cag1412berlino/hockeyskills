@@ -59,10 +59,10 @@ function stats() {
   const one = (sql) => db.prepare(sql).get();
   const today = "date('now', 'localtime')";
   const totals = one(`SELECT
-      SUM(event = 'game_end' AND practice = 0) AS rounds,
+      SUM(event = 'game_end') AS rounds,
       SUM(event = 'game_end' AND practice = 1) AS tried,
-      COALESCE(SUM(IIF(event = 'game_end' AND practice = 0, touches, 0)), 0) AS touches,
-      COALESCE(SUM(IIF(event = 'game_end' AND practice = 0, seconds, 0)), 0) AS seconds,
+      COALESCE(SUM(IIF(event = 'game_end', touches, 0)), 0) AS touches,
+      COALESCE(SUM(IIF(event = 'game_end', seconds, 0)), 0) AS seconds,
       COALESCE(SUM(IIF(event = 'game_result' AND practice = 0, stars, 0)), 0) AS stars,
       SUM(event = 'badge_earned') AS badges,
       SUM(event = 'training_end') AS trainings,
@@ -71,13 +71,13 @@ function stats() {
     FROM events`);
   const games = all(`SELECT game, COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches,
       COALESCE(SUM(seconds), 0) AS seconds, ROUND(AVG(score)) AS avg_score, MAX(score) AS best
-    FROM events WHERE event = 'game_end' AND practice = 0 AND game IS NOT NULL
+    FROM events WHERE event = 'game_end' AND game IS NOT NULL
     GROUP BY game ORDER BY rounds DESC`);
   const days = all(`SELECT date(at) AS day, COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches
-    FROM events WHERE event = 'game_end' AND practice = 0 AND at >= date(${today}, '-29 days')
+    FROM events WHERE event = 'game_end' AND at >= date(${today}, '-29 days')
     GROUP BY date(at) ORDER BY day`);
   const todayRow = one(`SELECT COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches, COALESCE(SUM(seconds), 0) AS seconds
-    FROM events WHERE event = 'game_end' AND practice = 0 AND at >= ${today}`);
+    FROM events WHERE event = 'game_end' AND at >= ${today}`);
   const saved = one('SELECT COUNT(*) AS n FROM profiles');
   const num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? 0 : Number(v)]));
   const body = {
