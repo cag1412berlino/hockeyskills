@@ -597,21 +597,33 @@ export class ProfileScene extends ButtonScene {
       x: w - 70, y: 190, r: 42, color: colors[1], icon: barsIcon,
       onActivate: this.act(() => this.app.stats()),
     }));
+    // Umschalter: alle Abzeichen oder nur die eigenen (neueste zuerst)
+    const p = this.app.profile;
+    const mine = BADGES.filter((b) => p.badges[b.id]).sort((a, b) => String(p.badges[b.id]).localeCompare(String(p.badges[a.id])));
+    if (!mine.length) this.mine = false;
+    if (mine.length) {
+      this.buttons.push(new DwellButton({
+        x: 70, y: 190, r: 42, color: this.mine ? '#fff' : colors[2], icon: icons.medal,
+        label: this.mine ? 'Alle' : 'Meine',
+        onActivate: this.act(() => { this.mine = !this.mine; this.page = 0; this.chosen = null; this.layout(); }),
+      }));
+    }
+    const list = this.mine ? mine : BADGES;
     // Album in Seiten: drei Reihen großer Abzeichen, mit den Pfeilen links und rechts wird geblättert
     const cols = w > 1300 ? 8 : 5, rows = 3;
     const cell = (w - 300) / cols;
     this.badgeR = Math.min(56, cell * 0.36);
     this.per = cols * rows;
-    this.pages = Math.ceil(BADGES.length / this.per);
+    this.pages = Math.max(1, Math.ceil(list.length / this.per));
     this.page = Math.min(this.page ?? 0, this.pages - 1);
-    this.spots = BADGES.slice(this.page * this.per, (this.page + 1) * this.per).map((badge, i) => ({
+    this.spots = list.slice(this.page * this.per, (this.page + 1) * this.per).map((badge, i) => ({
       badge,
       x: w / 2 + ((i % cols) - (cols - 1) / 2) * cell,
       y: 330 + Math.floor(i / cols) * 168,
     }));
     const turn = (d) => this.act(() => { this.page = (this.page + d + this.pages) % this.pages; this.chosen = null; this.layout(); });
-    this.buttons.push(new DwellButton({ x: 70, y: 500, r: 46, icon: icons.back, onActivate: turn(-1) }));
-    this.buttons.push(new DwellButton({ x: w - 70, y: 500, r: 46, icon: (ctx, r) => { ctx.scale(-1, 1); icons.back(ctx, r); }, onActivate: turn(1) }));
+    if (this.pages > 1) this.buttons.push(new DwellButton({ x: 70, y: 500, r: 46, icon: icons.back, onActivate: turn(-1) }));
+    if (this.pages > 1) this.buttons.push(new DwellButton({ x: w - 70, y: 500, r: 46, icon: (ctx, r) => { ctx.scale(-1, 1); icons.back(ctx, r); }, onActivate: turn(1) }));
     this.chosen ??= null;
   }
 
@@ -690,8 +702,11 @@ export class ProfileScene extends ButtonScene {
         ctx.stroke();
       }
       text(ctx, badge.name, x, y + R + 30, badge.name.length > 13 ? 17 : badge.name.length > 10 ? 19 : 22, '#fff', 'center', 0, has ? 600 : 500);
+      // eigene Ansicht: wann es geholt wurde
+      if (this.mine && typeof p.badges[badge.id] === 'string') text(ctx, niceDay(p.badges[badge.id]), x, y + R + 52, 15, 'rgba(255,255,255,0.65)', 'center', 0, 400);
     });
-    if (this.pages > 1) caption(ctx, `Seite ${this.page + 1} von ${this.pages}`, w / 2, 822, 22, '#fff', 'center');
+    const heading = this.mine ? `Meine Abzeichen: ${earned}` : '';
+    if (this.pages > 1 || this.mine) caption(ctx, [heading, this.pages > 1 ? `Seite ${this.page + 1} von ${this.pages}` : ''].filter(Boolean).join(' · '), w / 2, 822, 22, '#fff', 'center');
 
     // Erklärung zum gewählten Abzeichen
     const x0 = 165, x1 = w - (this.app.config.profiles.length > 1 ? 165 : 30);
@@ -726,6 +741,13 @@ export class ProfileScene extends ButtonScene {
     }
     super.draw(ctx);
   }
+}
+
+/** Tag als kurzes Datum ("2026-12-03" -> "3.12.2026", auf Englisch "3 Dec 2026"). */
+function niceDay(key) {
+  const d = new Date(`${key}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  return document.documentElement.lang === 'en' ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 }
 
 /** Text mit Zeilenumbruch, mittig; höchstens zwei Zeilen. */

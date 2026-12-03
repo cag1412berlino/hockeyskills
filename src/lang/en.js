@@ -1485,4 +1485,6 @@ export default {
   "Trainingstage der letzten drei Monate: {} Tage insgesamt": "Training days of the last three months: {} days in total",
   "{} Tag": "{} day",
   "{} Tage": "{} days",
+  "Meine": "Mine",
+  "Meine Abzeichen: {}": "My badges: {}",
 };
