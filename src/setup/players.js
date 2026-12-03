@@ -2,7 +2,7 @@
 // main.js übergibt, was gebraucht wird (Einstellungen, App, Rückmeldungen).
 import { newProfile, completeProfile, rankOf, analyze, ageOf } from '../profile.js';
 import { games, categories } from '../games/index.js';
-import { deleteCloud, formatCode } from '../cloud.js';
+import { createCloud, deleteCloud, formatCode } from '../cloud.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -66,9 +66,20 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       kit.onchange = () => { p.kit = kit.value; saveConfig(); app.menu(); };
       // Server: der Code des Spielers (dort liegen nur die Punktestände, ohne Namen)
       const cloud = Object.assign(document.createElement('span'), { className: 'cloud' });
-      cloud.append(Object.assign(document.createElement('span'), p.cloud
-        ? { className: 'cloud-code', textContent: `Code ${formatCode(p.cloud)}`, title: 'Mit diesem Code holt man die Punkte und Abzeichen zurück' }
-        : { className: 'cloud-code muted', textContent: 'Code folgt', title: 'Sobald der Server erreichbar ist' }));
+      if (p.cloud) {
+        cloud.append(Object.assign(document.createElement('span'), { className: 'cloud-code', textContent: `Code ${formatCode(p.cloud)}`, title: 'Mit diesem Code holt man die Punkte und Abzeichen zurück' }));
+      } else {
+        // sollte automatisch kommen; hängt es, kann man es hier gleich nochmal versuchen
+        const get = Object.assign(document.createElement('button'), { textContent: 'Code holen' });
+        get.onclick = async () => {
+          get.disabled = true;
+          try { await createCloud(p); saveConfig(); renderPlayers(); } catch {
+            get.disabled = false;
+            setMessage('Der Server ist gerade nicht erreichbar – der Code kommt automatisch, sobald er läuft.');
+          }
+        };
+        cloud.append(get);
+      }
       row.append(pick, name, number, kit, age, lefty, rank, cloud, del);
       return row;
     }));

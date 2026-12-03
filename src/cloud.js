@@ -69,6 +69,22 @@ let creating = false;
 /** Ein Spieler, der wirklich genutzt wird (nicht der leere „Spieler 1“ vom ersten Start). */
 const used = (p) => p.history?.length > 0 || !/^Spieler \d+$/.test(p.name ?? '');
 
+/** Jedem genutzten Spieler ohne Code jetzt einen geben. Liefert true, wenn ein neuer Code dazukam. */
+export async function ensureCodes(profiles) {
+  if (creating) return false;
+  creating = true;
+  let made = false;
+  try {
+    for (const p of profiles ?? []) {
+      if (p.cloud || !used(p)) continue;
+      await createCloud(p); // offline: Fehler – beim nächsten Mal
+      made = true;
+    }
+  } catch { /* Server nicht erreichbar */ }
+  creating = false;
+  return made;
+}
+
 /**
  * Nach dem Speichern: geänderte Spieler ein paar Sekunden später hochladen. Wer noch keinen Code hat
  * (Server war nicht erreichbar), bekommt jetzt einen; changed() speichert ihn dann am Gerät.
@@ -76,16 +92,7 @@ const used = (p) => p.history?.length > 0 || !/^Spieler \d+$/.test(p.name ?? '')
 export function syncProfiles(profiles, changed = () => {}) {
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    if (!creating) {
-      creating = true;
-      let made = false;
-      for (const p of profiles ?? []) {
-        if (p.cloud || !used(p)) continue;
-        try { await createCloud(p); made = true; } catch { break; } // offline – beim nächsten Mal
-      }
-      creating = false;
-      if (made) changed();
-    }
+    if (await ensureCodes(profiles)) changed();
     for (const p of profiles ?? []) {
       if (!p.cloud) continue;
       const json = JSON.stringify(publicData(p));

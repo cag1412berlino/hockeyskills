@@ -1,7 +1,7 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
 import { english, lang, setLang } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
 import { config, saveConfig, BRAND, afterSave } from './config.js';
-import { createCloud, restoreCloud, syncProfiles, formatCode } from './cloud.js';
+import { createCloud, restoreCloud, syncProfiles, ensureCodes, formatCode } from './cloud.js';
 import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
 import { Camera } from './camera.js';
@@ -63,7 +63,7 @@ const fps = { frames: 0, tracked: 0, since: performance.now(), render: 0, camera
 // ---------- Die App: Navigation, Abrechnung, Training (siehe app.js) ----------
 
 const app = createApp({ engine, sound, voice, music, onPlayerChange: () => refreshSetup() });
-const playersPanel = initPlayersPanel({ app, config, saveConfig, refreshSetup: () => refreshSetup(), setMessage: (m) => setMessage(m), brand: BRAND, restorePlayer: (c, n) => restorePlayer(c, n), showCode: (id) => showCode(id) });
+const playersPanel = initPlayersPanel({ app, config, saveConfig, refreshSetup: () => refreshSetup(), setMessage: (m) => setMessage(m), brand: BRAND, restorePlayer: (c, n) => restorePlayer(c, n) });
 window.hockey = app; // zum Ausprobieren in der Browser-Konsole
 
 // Übungsmodus: Mit der Maus als Ball, mit dem gemalten Test-Ball oder mit der simulierten Kamera
@@ -1121,7 +1121,10 @@ function askName() {
   if (fresh) setTimeout(() => $('#name-input').focus(), 50);
 }
 // Gesicherte Spieler nach jedem Speichern mit dem Server abgleichen (ohne Namen, siehe cloud.js)
-afterSave.add(() => syncProfiles(config.profiles, () => saveConfig()));
+const codesMade = () => { saveConfig(); playersPanel.render(); };
+afterSave.add(() => syncProfiles(config.profiles, codesMade));
+// gleich beim Start: Spieler, die noch keinen Code haben (z. B. von vor der Umstellung), bekommen jetzt einen
+ensureCodes(config.profiles).then((made) => made && codesMade());
 
 /** Den neuen Code groß zeigen – mit der Bitte, ihn aufzuschreiben. */
 export function showCode(id) {

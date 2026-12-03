@@ -75,7 +75,6 @@
       const tiles = [
         [t.rounds, 'Runden gespielt'], [t.touches, 'Ballkontakte'], [t.seconds / 60, 'Minuten trainiert'],
         [t.stars, 'Sterne geholt'], [t.badges, 'Abzeichen verdient'], [t.trainings, 'Trainings geschafft'],
-        [t.duels, 'Duelle'], [t.saved, 'Spieler mit Code gesichert'], [t.tried, 'Runden zum Ausprobieren (Maus)'],
       ];
       $('#tiles').replaceChildren(...tiles.map(([n, label]) => el('li', {}, el('b', { textContent: fmt(n) }), el('span', { textContent: tr(label) }))));
       // letzte 30 Tage, auch Tage ohne Runden

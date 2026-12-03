@@ -1472,4 +1472,6 @@ export default {
   "Anonym gezählt auf dem Server – ohne Namen.": "Counted anonymously on the server – without names.",
   "Code folgt": "Code coming",
   "Sobald der Server erreichbar ist": "As soon as the server can be reached",
+  "Code holen": "Get code",
+  "Der Server ist gerade nicht erreichbar – der Code kommt automatisch, sobald er läuft.": "The server can't be reached right now – the code will come automatically once it's running.",
 };
