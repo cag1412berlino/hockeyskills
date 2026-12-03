@@ -326,7 +326,10 @@ test('Tricks: elf Tricks, Themen fürs Dauertraining, Dauertraining endet erst a
   const { MOVES, TOPICS, variants, topicGame } = await import('../src/games/tricks.js');
 
   assert.ok(MOVES.length >= 11);
-  for (const t of TOPICS) assert.ok(variants(1, t.id).length >= 4, `${t.name}: genug Tricks`);
+  for (const t of TOPICS) if (!['vorhand', 'rueckhand'].includes(t.id)) assert.ok(variants(1, t.id).length >= 4, `${t.name}: genug Tricks`);
+  // Vorhand und Rückhand: nur der eine Zieher
+  assert.deepEqual(variants(1, 'vorhand').map((v) => v.move.name), ['Vorhandzieher']);
+  assert.deepEqual(variants(1, 'rueckhand').map((v) => v.move.name), ['Rückhandzieher']);
   assert.ok(variants(1).length < variants(2).length && variants(2).length < variants(3).length, 'mehr Tricks auf höherer Stufe');
   assert.ok(variants(1, 'vorhand').every((v) => v.side < 0) && variants(1, 'rueckhand').every((v) => v.side > 0));
   // Jeder Weg geht am Verteidiger vorbei, ohne ihn zu berühren

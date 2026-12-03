@@ -45,17 +45,17 @@ export const MOVES = [
   // im Bogen außen herum
   { name: 'Umlaufen', pts: [[0, 320], ...arc(185, 90, -90)], diff: 1, topics: ['dribbeln'] },
   // an, ein Stück zurück, seitlich weg
-  { name: 'Rückzieher', pts: [[0, 320], [0, 115], [0, 250], [190, 195], [190, -230]], diff: 2, topics: ['zieher', 'vorhand', 'rueckhand'] },
+  { name: 'Rückzieher', pts: [[0, 320], [0, 115], [0, 250], [190, 195], [190, -230]], diff: 2, topics: ['zieher'] },
   // zwei schnelle Haken
   { name: 'Zickzack', pts: [[0, 320], [110, 190], [-120, 70], [-120, -230]], diff: 2, topics: ['dribbeln', 'taeuschen'] },
   // kurz zur einen Seite antäuschen, dann zur anderen vorbei
-  { name: 'Körpertäuschung', pts: [[0, 320], [0, 205], [-75, 175], [0, 150], [190, 110], [190, -230]], diff: 2, topics: ['taeuschen', 'vorhand', 'rueckhand'] },
+  { name: 'Körpertäuschung', pts: [[0, 320], [0, 205], [-75, 175], [0, 150], [190, 110], [190, -230]], diff: 2, topics: ['taeuschen'] },
   // schräg an, zurückziehen, zur anderen Seite weg – die Spur sieht aus wie ein V
   { name: 'V-Zieher', pts: [[-40, 320], [-130, 95], [-10, 230], [150, 70], [150, -230]], diff: 2, topics: ['zieher', 'taeuschen'] },
   // erst zur einen Seite antäuschen, dann weit zur anderen ziehen
   { name: 'Doppelzieher', pts: [[0, 320], [0, 185], [-160, 165], [160, 95], [160, -230]], diff: 3, topics: ['zieher', 'taeuschen'] },
   // Indisches Dribbling: schnell links-rechts vor dem Körper, dann vorbei
-  { name: 'Indisches Dribbling', pts: [[0, 330], [-55, 290], [55, 250], [-55, 210], [55, 170], [-40, 135], [180, 95], [180, -230]], diff: 3, topics: ['dribbeln', 'vorhand', 'rueckhand'] },
+  { name: 'Indisches Dribbling', pts: [[0, 330], [-55, 290], [55, 250], [-55, 210], [55, 170], [-40, 135], [180, 95], [180, -230]], diff: 3, topics: ['dribbeln'] },
   // Drehung: vor dem Verteidiger eine ganze Runde um sich selbst, dann vorbei
   { name: 'Drehung', pts: [[0, 330], [0, 225], ...arc(62, 180, -180, 22).map(([x, y]) => [x + 62, y + 225]), [190, 150], [190, -230]], diff: 3, topics: ['drehung'] },
   // Rückwärtsdrehung: vor dem Verteidiger abdrehen, mit dem Rücken zu ihm herum und seitlich weg
@@ -65,8 +65,8 @@ export const MOVES = [
 /** Themen für das Dauertraining. */
 export const TOPICS = [
   { id: 'zieher', name: 'Zieher', sub: 'Vorhand, Rückhand, V, Rück', icon: 'V-Zieher' },
-  { id: 'vorhand', name: 'Vorhand', sub: 'Zieher, Rückzieher, Täuschung, Indisch', icon: 'Vorhandzieher' },
-  { id: 'rueckhand', name: 'Rückhand', sub: 'Zieher, Rückzieher, Täuschung, Indisch', icon: 'Rückhandzieher' },
+  { id: 'vorhand', name: 'Vorhand', sub: 'nur Vorhandzieher, kurz und lang', icon: 'Vorhandzieher' },
+  { id: 'rueckhand', name: 'Rückhand', sub: 'nur Rückhandzieher, kurz und lang', icon: 'Rückhandzieher' },
   { id: 'dribbeln', name: 'Dribbeln', sub: 'Indisch, Zickzack, Bogen', icon: 'Indisches Dribbling' },
   { id: 'drehung', name: 'Drehungen', sub: 'Drehung, Rückwärtsdrehung', icon: 'Drehung' },
   { id: 'taeuschen', name: 'Täuschen', sub: 'Antäuschen und weg', icon: 'Körpertäuschung' },
@@ -117,8 +117,8 @@ export function variants(level, topic = null, lefty = false) {
     for (const mirror of [1, -1]) {
       const side = exitSide(move) * mirror;
       if (move.only && side !== move.only * hand) continue;
-      // Vorhand/Rückhand: nur die Tricks dieses Themas (keine Drehungen oder Bögen), und nur auf der
-      // passenden Seite – Vorhand geht bei Rechtshändern links vorbei, Rückhand rechts
+      // Vorhand/Rückhand: nur der Zieher dieser Seite (immer wieder anders weit und nah gezogen) –
+      // Vorhand geht bei Rechtshändern links vorbei, Rückhand rechts
       if (pick === 'vorhand' && side * hand > 0) continue;
       if (pick === 'rueckhand' && side * hand < 0) continue;
       if (pick && pick !== 'alle' && !move.topics.includes(pick)) continue;

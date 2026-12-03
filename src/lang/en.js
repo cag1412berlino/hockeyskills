@@ -1492,6 +1492,8 @@ export default {
   "Spieler-Code von {}": "Player code of {}",
   "Mit diesem Code holst du Punkte und Abzeichen zurück:": "With this code you get your points and badges back:",
   "hockeyakademie.com · „Ich habe schon einen Code“": "hockeyakademie.com · “I already have a code”",
+  "nur Vorhandzieher, kurz und lang": "forehand drags only, short and long",
+  "nur Rückhandzieher, kurz und lang": "backhand drags only, short and long",
   "Meine Abzeichen: {}": "My badges: {}",
   "Vom Start aus Vorhand und Rückhand ziehen (V und R), dann an die Bande, annehmen und zurück zum Start!": "From the start, drag forehand and backhand (F and B), then to the board, receive and back to the start!",
   "Zurück zum Start!": "Back to the start!",
