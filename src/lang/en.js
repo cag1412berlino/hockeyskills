@@ -1361,4 +1361,5 @@ export default {
   "günstiger für rund 100": "cheap one for about 100",
   "Langer {}": "Long {}",
   "Kurzer {}": "Short {}",
+  "Sprache": "Language",
 };

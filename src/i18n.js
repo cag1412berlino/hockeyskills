@@ -24,6 +24,14 @@ function pick() {
 }
 
 export const lang = pick();
+
+/** Sprache von Hand wechseln (Umschalter oben): merken und die Seite neu laden. */
+export function setLang(l) {
+  try { globalThis.localStorage?.setItem(KEY, l); } catch { /* egal */ }
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  location.replace(url);
+}
 export const english = lang === 'en';
 
 let dict = null;     // normalisierter deutscher Text -> englischer Text

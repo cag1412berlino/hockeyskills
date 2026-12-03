@@ -114,6 +114,11 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .w-nav-links a, .w-nav-links button { display: inline-flex; align-items: center; line-height: 1.2; padding: 8px 14px; border-radius: 999px; color: var(--text-2); text-decoration: none; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .w-nav-links a:hover, .w-nav-links button:hover { color: #fff; background: rgba(255,255,255,0.08); }
 .w-nav-links .active { color: var(--ink); background: #fff; }
+/* Sprachumschalter DE | EN (Startseite und Einrichtung) */
+.lang-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.06); flex: none; }
+.lang-switch button { padding: 5px 11px; border: 0; border-radius: 999px; background: none; color: var(--text-2); font: inherit; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; cursor: pointer; }
+.lang-switch button:hover { color: #fff; }
+.lang-switch button[aria-pressed="true"] { background: #fff; color: var(--ink); }
 .tab-home { color: var(--muted); padding: 10px 16px; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; border-right: 1px solid var(--line); margin-right: 4px; }
 .tab-home:hover { color: #fff; }
 .w-try { background: rgba(255,255,255,0.14); color: #fff; border: 2px solid #fff; }

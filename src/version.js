@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 198, time: '2026-12-03 07:51', text: 'Sprachumschalter DE | EN oben auf der Startseite und in der Einrichtung', en: 'Language switch DE | EN at the top of the home page and setup' },
   { v: 197, time: '2026-12-03 00:10', text: 'Englische Version: schaltet automatisch nach der Browsersprache um (nicht Deutsch = Englisch; zum Testen ?lang=en oder ?lang=de). Auf Englisch ist Robin stumm, bis es englische Aufnahmen gibt.', en: 'English version: switches automatically by browser language. Coach Robin stays silent in English for now.' },
   { v: 196, time: '2026-12-02 23:52', text: 'Über Bande: zwei neue Übungen. „Bande-Dreieck“: Rückhand an die Bande, Vorhand annehmen, großer Vorhand-Zieher hinter der Linie zurück – nach zwei Dreiecken andersherum. „Zieher & Bande“: hinter der Linie Vorhand und Rückhand im Wechsel ziehen (V und R), dann an die Bande und annehmen.' },
   { v: 195, time: '2026-12-02 22:17', text: 'Keine Spielankündigung, wenn ein Abzeichen kommt' },

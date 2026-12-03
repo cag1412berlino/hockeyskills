@@ -1,5 +1,5 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
-import { english } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
+import { english, lang, setLang } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
 import { config, saveConfig, BRAND } from './config.js';
 import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
@@ -1160,6 +1160,12 @@ $('#btn-intro').onclick = () => {
   startPlaying();
   app.menu();
 };
+
+// Sprachumschalter oben (Startseite und Einrichtung)
+for (const b of document.querySelectorAll('.lang-switch button')) {
+  b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); };
+}
 
 $('#version').textContent = `Version ${VERSION} · ${versionTime()}`;
 $('#version').title = 'Was ist neu?';
