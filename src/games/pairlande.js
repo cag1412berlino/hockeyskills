@@ -2,7 +2,7 @@
 // und der Partner nimmt ihn genau darin an. Dann leuchtet ein neuer Kreis auf der anderen Seite.
 import { Fx } from './common.js';
 import { drawZone } from './bank.js';
-import { PassWatch, Hold, drawSides, drawTurn, ease, other, homeY, pairIcon } from './pair.js';
+import { PassWatch, Hold, drawSides, drawTurn, ease, other, homeY, pairIcon, sideways, above } from './pair.js';
 
 const LEVELS = {
   1: { r: 115, time: 3 },
@@ -43,7 +43,8 @@ class LandingZone {
       if (ev.to === this.zone.side) this.left = this.p.time * ease(ev.to) / Math.max(1, env.ramp * 0.9);
     } else if (ev?.type === 'stuck') {
       env.miss();
-      fx.text(ev.x, ev.y - 60, 'Zu kurz – holen!', '#fff', 34);
+      const at = above(env, ev.x, ev.y, 60);
+      fx.text(at.x, at.y, 'Zu kurz – holen!', '#fff', 34);
     }
     // Ziel immer auf der Gegenseite des Balls (sobald er auf einer Seite liegt und nicht gerade angenommen wird)
     const side = this.watch.side;
@@ -54,14 +55,14 @@ class LandingZone {
         const points = env.combo(14, 8);
         env.sound.pop(Math.min(5, env.mult));
         fx.ring(this.zone.x, this.zone.y, env.palette[1], this.zone.r * 1.6);
-        fx.text(this.zone.x, this.zone.side === 'oben' ? this.zone.y + this.zone.r + 50 : this.zone.y - this.zone.r - 40, `Gelandet! +${points}`, env.palette[1], 40);
+        fx.text(this.zone.x, this.zone.side === 'links' ? this.zone.y + this.zone.r + 50 : this.zone.y - this.zone.r - 40, `Gelandet! +${points}`, env.palette[1], 40);
         this.left = 0;
         this.hold.reset();
         this.place(this.zone.side);
       } else if (this.left <= 0) {
         env.miss();
         env.sound.bad();
-        fx.text(this.zone.x, this.zone.side === 'oben' ? this.zone.y + this.zone.r + 50 : this.zone.y - this.zone.r - 40, 'Nicht im Feld', '#fff', 36);
+        fx.text(this.zone.x, this.zone.side === 'links' ? this.zone.y + this.zone.r + 50 : this.zone.y - this.zone.r - 40, 'Nicht im Feld', '#fff', 36);
         this.left = 0;
         this.hold.reset();
         this.place(this.zone.side);
@@ -96,11 +97,11 @@ export default {
   name: 'Landefeld',
   duration: 90,
   scale: 1.8,
-  medals: [[170, 600, 2420], [140, 520, 2240], [120, 530, 1740]],
+  medals: [[160, 620, 2520], [130, 530, 2050], [110, 460, 1570]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.arc(r * 0.2, -r * 0.3, r * 0.17, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.42); ctx.lineTo(r * 0.12, -r * 0.18); ctx.stroke();
     ctx.beginPath(); ctx.arc(-r * 0.3, r * 0.42, r * 0.08, 0, Math.PI * 2); ctx.fill();
   }),
-  create: (env) => new LandingZone(env),
+  create: sideways(LandingZone),
 };

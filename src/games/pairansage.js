@@ -2,7 +2,7 @@
 // Robin sagt an, durch welches der nächste Pass muss. Auf höheren Stufen tauschen die Tore ihre Plätze.
 import { Fx } from './common.js';
 import { star } from '../ui.js';
-import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon } from './pair.js';
+import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon, sideways, above, upright } from './pair.js';
 
 const LEVELS = {
   1: { n: 3, k: 0.62, shuffle: false },
@@ -72,16 +72,19 @@ class CallGates {
         const points = env.combo(14, 7);
         env.sound.pop(Math.min(5, env.mult));
         fx.ring(gate.x, mid, env.palette[1], 130);
-        fx.text(gate.x, mid - 90, `Richtig! +${points}`, env.palette[1], 42);
+        const at = above(env, gate.x, mid, 90);
+        fx.text(at.x, at.y, `Richtig! +${points}`, env.palette[1], 42);
       } else {
         env.miss();
         env.sound.bad();
-        fx.text(ev.x, mid - 90, gate ? 'Falsches Tor' : 'Daneben', '#fff', 38);
+        const at = above(env, ev.x, mid, 90);
+        fx.text(at.x, at.y, gate ? 'Falsches Tor' : 'Daneben', '#fff', 38);
       }
       if (this.p.shuffle) this.order.sort(() => Math.random() - 0.5);
       this.next();
     } else if (ev.type === 'stuck') {
-      fx.text(ev.x, ev.y - 60, 'Liegen geblieben – holen!', '#fff', 34);
+      const at = above(env, ev.x, ev.y, 60);
+      fx.text(at.x, at.y, 'Liegen geblieben – holen!', '#fff', 34);
     }
   }
 
@@ -99,7 +102,7 @@ class CallGates {
       ctx.fillStyle = on ? env.palette[1] : '#ffffff';
       for (const x of [g.x - g.half, g.x + g.half]) { ctx.beginPath(); ctx.roundRect(x - 10, mid - 60, 20, 120, 10); ctx.fill(); }
       const pulse = on ? 1 + 0.1 * Math.sin(T * 6) : 1;
-      sign(ctx, g.id, g.x, mid, Math.min(46, g.half * 0.6) * pulse, on ? '#ffffff' : 'rgba(255,255,255,0.8)');
+      upright(ctx, env, g.x, mid, () => sign(ctx, g.id, 0, 0, Math.min(46, g.half * 0.6) * pulse, on ? '#ffffff' : 'rgba(255,255,255,0.8)'));
       ctx.restore();
     }
     if (!this.watch.flying) drawTurn(ctx, field, this.watch.side, T, 90);
@@ -114,11 +117,11 @@ export default {
   name: 'Ansage-Tore',
   duration: 90,
   scale: 0.55,
-  medals: [[200, 530, 750], [230, 570, 800], [200, 570, 800]],
+  medals: [[190, 520, 740], [210, 550, 780], [170, 540, 780]],
   icon: pairIcon((ctx, r) => {
     star(ctx, -r * 0.3, 0, r * 0.17, '#fff');
     ctx.beginPath(); ctx.arc(r * 0.3, 0, r * 0.13, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.5); ctx.lineTo(-r * 0.3, r * 0.25); ctx.moveTo(-r * 0.3, -r * 0.25); ctx.lineTo(-r * 0.3, -r * 0.5); ctx.stroke();
   }),
-  create: (env) => new CallGates(env),
+  create: sideways(CallGates),
 };

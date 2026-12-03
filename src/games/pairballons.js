@@ -2,7 +2,7 @@
 // platzen. Gemeinsam räumt ihr die Mitte leer – dann kommt die nächste Ladung.
 import { Fx } from './common.js';
 import { BALL_RADIUS } from '../engine.js';
-import { PassWatch, drawSides, drawTurn, ease, sides, segDist, pairIcon } from './pair.js';
+import { PassWatch, drawSides, drawTurn, ease, sides, segDist, pairIcon, sideways, above, upright } from './pair.js';
 
 const LEVELS = {
   1: { n: 7, r: 58, drift: 0 },
@@ -55,7 +55,8 @@ class Balloons {
         const points = env.combo(8, 7);
         env.sound.pop(Math.min(5, this.pops));
         fx.burst(b.x, b.y, env.palette[b.color], 24);
-        fx.text(b.x, b.y - 60, `+${points}`, env.palette[b.color], 40);
+        const at = above(env, b.x, b.y, 70);
+        fx.text(at.x, at.y, `+${points}`, env.palette[b.color], 40);
       }
       if (!this.balloons.length) {
         const points = env.combo(25, 7);
@@ -65,8 +66,8 @@ class Balloons {
         this.fill();
       }
     }
-    if (ev?.type === 'arrive' && !this.pops) fx.text(ev.x, ev.to === 'oben' ? ev.y + 90 : ev.y - 90, 'Nichts getroffen', '#fff', 32);
-    if (ev?.type === 'stuck') fx.text(ev.x, ev.y - 60, 'Liegen geblieben – holen!', '#fff', 34);
+    if (ev?.type === 'arrive' && !this.pops) fx.text(ev.x, ev.to === 'links' ? ev.y + 90 : ev.y - 90, 'Nichts getroffen', '#fff', 32);
+    if (ev?.type === 'stuck') { const at = above(env, ev.x, ev.y, 60); fx.text(at.x, at.y, 'Liegen geblieben – holen!', '#fff', 34); }
   }
 
   draw(ctx) {
@@ -79,18 +80,18 @@ class Balloons {
     for (const b of this.balloons) {
       const y = b.y + Math.sin(T * 1.6 + b.wob) * 6;
       const c = env.palette[b.color];
-      ctx.save();
-      // Schnur
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(b.x, y + r); ctx.quadraticCurveTo(b.x + 10, y + r * 1.4, b.x - 4, y + r * 1.7); ctx.stroke();
-      // Ballon mit Glanz
-      ctx.beginPath(); ctx.ellipse(b.x, y, r * 0.88, r, 0, 0, Math.PI * 2);
-      ctx.fillStyle = c; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(b.x - r * 0.3, y - r * 0.35, r * 0.16, r * 0.26, -0.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
-      ctx.restore();
+      upright(ctx, env, b.x, y, () => {
+        // Schnur
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, r); ctx.quadraticCurveTo(10, r * 1.4, -4, r * 1.7); ctx.stroke();
+        // Ballon mit Glanz
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2);
+        ctx.fillStyle = c; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.35, r * 0.16, r * 0.26, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+      });
     }
     if (!this.watch.flying) drawTurn(ctx, field, this.watch.side, T, 90);
     this.fx.draw(ctx, field);
@@ -104,10 +105,10 @@ export default {
   name: 'Mitte abräumen',
   duration: 90,
   scale: 0.4,
-  medals: [[300, 610, 850], [260, 600, 840], [190, 410, 620]],
+  medals: [[290, 610, 850], [240, 590, 830], [170, 430, 640]],
   icon: pairIcon((ctx, r) => {
     for (const [x, y] of [[-0.25, -0.05], [0.22, 0.08]]) { ctx.beginPath(); ctx.ellipse(r * x, r * y, r * 0.15, r * 0.18, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.beginPath(); ctx.moveTo(-r * 0.45, r * 0.45); ctx.lineTo(r * 0.4, -r * 0.45); ctx.stroke();
   }),
-  create: (env) => new Balloons(env),
+  create: sideways(Balloons),
 };

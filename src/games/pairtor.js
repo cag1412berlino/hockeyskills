@@ -1,7 +1,7 @@
 // Zu zweit – „Wandertor“: In der Mitte wandert ein Tor hin und her. Jeder Pass zum Partner muss
 // hindurch. Mit der Zeit wird das Tor schmaler und wandert schneller.
 import { Fx } from './common.js';
-import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon } from './pair.js';
+import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon, sideways, above } from './pair.js';
 
 const LEVELS = {
   1: { w: 380, speed: 0.35 },
@@ -32,7 +32,7 @@ class WanderGate {
     this.time += dt;
     fx.update(dt);
     this.phase += dt * this.p.speed * env.ramp;
-    const amp = Math.max(0, w / 2 - this.p.w / 2 - 70);
+    const amp = Math.max(0, w / 2 - this.p.w / 2 - 120); // nicht unter die Punkteanzeige
     this.gx = w / 2 + amp * Math.sin(this.phase);
     const ev = this.watch.update(dt, ball);
     if (!ev) return;
@@ -43,14 +43,17 @@ class WanderGate {
         const points = env.combo(10, 6);
         env.sound.pop(Math.min(5, env.mult));
         fx.ring(ev.x, mid, env.palette[1], 120);
-        fx.text(ev.x, mid - 70, `Durchs Tor! +${points}`, env.palette[1], 40);
+        const at = above(env, ev.x, mid, 110);
+        fx.text(at.x, at.y, `Durchs Tor! +${points}`, env.palette[1], 40);
       } else {
         env.miss();
         env.sound.bad();
-        fx.text(ev.x, mid - 70, 'Am Tor vorbei', '#fff', 38);
+        const at = above(env, ev.x, mid, 110);
+        fx.text(at.x, at.y, 'Am Tor vorbei', '#fff', 38);
       }
     } else if (ev.type === 'stuck') {
-      fx.text(ev.x, ev.y - 60, 'Liegen geblieben – holen!', '#fff', 34);
+      const at = above(env, ev.x, ev.y, 60);
+      fx.text(at.x, at.y, 'Liegen geblieben – holen!', '#fff', 34);
     }
   }
 
@@ -86,12 +89,12 @@ export default {
   hint: 'Spielt euch den Ball zu – jeder Pass muss durch das wandernde Tor in der Mitte!',
   name: 'Wandertor',
   duration: 90,
-  scale: 1.35,
-  medals: [[330, 980, 1490], [170, 500, 850], [50, 190, 350]],
+  scale: 1.4,
+  medals: [[310, 1060, 1540], [160, 540, 880], [40, 180, 400]],
   icon: pairIcon((ctx, r) => {
     ctx.fillRect(-r * 0.36, -r * 0.16, r * 0.09, r * 0.32);
     ctx.fillRect(r * 0.27, -r * 0.16, r * 0.09, r * 0.32);
     ctx.beginPath(); ctx.moveTo(-r * 0.05, r * 0.5); ctx.lineTo(r * 0.05, -r * 0.5); ctx.stroke();
   }),
-  create: (env) => new WanderGate(env),
+  create: sideways(WanderGate),
 };

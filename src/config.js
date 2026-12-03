@@ -28,7 +28,7 @@ const defaults = () => ({
   inverted: false,      // heller Modus: weißer Hintergrund, dunkle Figuren (Test)
   board: 'full',        // Über Bande: wie breit die Bande am oberen Rand ist (full, two3, half, third)
   custom: null,         // eigenes Training: { ids: [...], seconds }
-  pairKid: 'aus',       // Zu zweit: Seite, auf der ein Kind steht (größere Ziele, mehr Zeit): 'aus', 'oben', 'unten'
+  pairKid: 'aus',       // Zu zweit: Seite, auf der ein Kind steht (größere Ziele, mehr Zeit): 'aus', 'links', 'rechts'
   pairPartner: null,    // Zu zweit: Mitspieler (id eines Spielers oder null = Gast)
   pairBest: {},         // Zu zweit: bestes Paar je Übung { [id]: { names, score, day } } – bleibt auf diesem Gerät
 });

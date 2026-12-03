@@ -1,6 +1,10 @@
-// Gemeinsames für die Kategorie „Zu zweit“: Zwei Spieler stehen sich an den beiden langen Seiten des
-// Feldes gegenüber (oben und unten) und spielen sich den Ball quer über das Feld zu. Sie spielen
-// miteinander, nicht gegeneinander – die Punkte gehören beiden.
+// Gemeinsames für die Kategorie „Zu zweit“: Zwei Spieler stehen sich links und rechts neben dem Bild
+// gegenüber und spielen sich den Ball quer hinüber zu (nicht von oben nach unten: dort stünde einer
+// im Licht des Beamers). Sie spielen miteinander, nicht gegeneinander – die Punkte gehören beiden.
+//
+// Die Spiele selbst rechnen in einem gedrehten Feld, in dem „links“ oben und „rechts“ unten liegt
+// (Passrichtung = y). sideways() dreht Ball, Feld und Bild passend; Schrift bleibt aufrecht, und mit
+// upright() lassen sich auch Figuren aufrecht zeichnen.
 // Hier steckt, was alle Spiele zu zweit brauchen: die beiden Seiten, das Erkennen eines Passes
 // (los, über die Mitte, angekommen oder liegen geblieben), die Annahme und die leichtere Kinderseite.
 import { BALL_RADIUS } from '../engine.js';
@@ -16,21 +20,20 @@ export function sides(field) {
   return { top: s, bottom: field.h - s, mid: field.h / 2, s };
 }
 
-/** Auf welcher Seite liegt die Höhe y? 'oben', 'unten' oder null (Mitte). */
+/** Auf welcher Seite liegt die Höhe y? 'links', 'rechts' oder null (Mitte). */
 export function sideOf(field, y) {
   const { top, bottom } = sides(field);
-  return y < top ? 'oben' : y > bottom ? 'unten' : null;
+  return y < top ? 'links' : y > bottom ? 'rechts' : null;
 }
 
-export const other = (side) => (side === 'oben' ? 'unten' : 'oben');
+export const other = (side) => (side === 'links' ? 'rechts' : 'links');
 
-/** Mitte der Seite (in der Höhe): dorthin rollt ein Pass. */
-// oben etwas tiefer, damit Ziele nicht unter der Punkteanzeige liegen
-export const homeY = (field, side) => (side === 'oben' ? field.h * SIDE * 0.6 : field.h * (1 - SIDE * 0.5));
+/** Mitte der Seite (in Passrichtung): dorthin rollt ein Pass. */
+export const homeY = (field, side) => (side === 'links' ? field.h * SIDE * 0.5 : field.h * (1 - SIDE * 0.5));
 
 /**
  * Kinderseite: Steht ein Kind auf einer Seite, bekommt es größere Ziele und mehr Zeit.
- * config.pairKid: 'aus' | 'oben' | 'unten'. Liefert den Faktor für die Seite, von der gespielt wird.
+ * config.pairKid: 'aus' | 'links' | 'rechts'. Liefert den Faktor für die Seite, von der gespielt wird.
  */
 export const KID_EASE = 1.35;
 export function ease(side) {
@@ -122,11 +125,11 @@ export class Hold {
   }
 }
 
-/** Die beiden Seiten zeichnen: zarte Flächen oben und unten, gestrichelte Grenzen, Mittellinie. */
+/** Die beiden Seiten zeichnen: zarte Flächen links und rechts, gestrichelte Grenzen, Mittellinie. */
 export function drawSides(ctx, field, time, active = null) {
   const { top, bottom, mid } = sides(field);
   ctx.save();
-  for (const [side, y0, y1] of [['oben', 0, top], ['unten', bottom, field.h]]) {
+  for (const [side, y0, y1] of [['links', 0, top], ['rechts', bottom, field.h]]) {
     ctx.fillStyle = side === active ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.05)';
     ctx.fillRect(0, y0, field.w, y1 - y0);
   }
@@ -141,8 +144,8 @@ export function drawSides(ctx, field, time, active = null) {
   ctx.beginPath(); ctx.moveTo(40, mid); ctx.lineTo(field.w - 40, mid); ctx.stroke();
   // Kinderseite: kleines Schild „leichter“
   if (config.pairKid && config.pairKid !== 'aus') {
-    const y = config.pairKid === 'oben' ? top - 26 : bottom + 30;
-    text(ctx, 'Kinderseite: größere Ziele, mehr Zeit', field.w - 60, y, 20, 'rgba(255,255,255,0.7)', 'right', 0, 500);
+    const left = config.pairKid === 'links';
+    text(ctx, 'Kinderseite: größere Ziele, mehr Zeit', 40, left ? top - 18 : bottom + 18, 20, 'rgba(255,255,255,0.7)', left ? 'right' : 'left', 0, 500);
   }
   ctx.restore();
 }
@@ -151,7 +154,7 @@ export function drawSides(ctx, field, time, active = null) {
 export function drawTurn(ctx, field, side, time, x = field.w / 2) {
   if (!side) return;
   const { mid } = sides(field);
-  const dir = side === 'unten' ? -1 : 1;
+  const dir = side === 'rechts' ? -1 : 1;
   ctx.save();
   ctx.globalAlpha = 0.35 + 0.25 * Math.sin(time * 4);
   ctx.fillStyle = '#ffffff';
@@ -167,9 +170,86 @@ export function drawTurn(ctx, field, side, time, x = field.w / 2) {
   ctx.restore();
 }
 
-/** Symbol der Kategorie: zwei Spieler oben und unten, dazwischen der Pass. extra(ctx, r) zeichnet Zusätzliches. */
+/** Punkt d über (x, y) – so, wie man aufs Bild schaut (im gedrehten Feld ist „oben“ die x-Richtung). */
+export const above = (env, x, y, d) => (env.rotated ? { x: x + d, y } : { x, y: y - d });
+
+/**
+ * Zeichnet fn() um den Punkt (x, y) aufrecht – auch wenn das Spielfeld gedreht ist (Figuren, Bilder).
+ * fn zeichnet um den Ursprung.
+ */
+export function upright(ctx, env, x, y, fn) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (env.rotated) ctx.rotate(Math.PI / 2);
+  fn();
+  ctx.restore();
+}
+
+/**
+ * Macht aus einer Spielklasse ein Spiel, bei dem quer über das Bild (links ↔ rechts) gespielt wird.
+ * Die Klasse rechnet in einem gedrehten Feld (Breite = Bildhöhe, Höhe = Bildbreite, „links“ oben);
+ * Ball und Bild werden umgerechnet. Für die simulierten Spieler gibt es toVirtual/toScreen.
+ */
+export function sideways(Game) {
+  return (env) => new Sideways(env, Game);
+}
+
+class Sideways {
+  constructor(env, Game) {
+    this.env = env;
+    this.vfield = { w: env.field.h, h: env.field.w };
+    const self = this;
+    const inner = Object.create(env, { field: { get: () => self.vfield }, rotated: { value: true } });
+    this.inner = new Game(inner);
+  }
+
+  sync() {
+    this.vfield.w = this.env.field.h;
+    this.vfield.h = this.env.field.w;
+  }
+
+  /** Bild → gedrehtes Feld: links wird oben. */
+  toVirtual(b) {
+    return { ...b, x: this.env.field.h - b.y, y: b.x, vx: -(b.vy || 0), vy: b.vx || 0 };
+  }
+
+  /** Gedrehtes Feld → Bild. */
+  toScreen(p) {
+    return p && { ...p, x: p.y, y: this.env.field.h - p.x };
+  }
+
+  update(dt, ball) {
+    this.sync();
+    this.inner.update(dt, this.toVirtual(ball));
+  }
+
+  draw(ctx) {
+    this.sync();
+    ctx.save();
+    ctx.translate(0, this.env.field.h);
+    ctx.rotate(-Math.PI / 2);
+    // Schrift aufrecht: jede Zeile um ihren Ankerpunkt zurückdrehen
+    const fill = ctx.fillText;
+    ctx.fillText = function (str, x, y, ...rest) {
+      this.save();
+      this.translate(x, y);
+      this.rotate(Math.PI / 2);
+      fill.call(this, str, 0, 0, ...rest);
+      this.restore();
+    };
+    try {
+      this.inner.draw(ctx);
+    } finally {
+      delete ctx.fillText;
+      ctx.restore();
+    }
+  }
+}
+
+/** Symbol der Kategorie: zwei Spieler links und rechts, dazwischen der Pass. extra(ctx, r) zeichnet Zusätzliches. */
 export function pairIcon(extra) {
   return (ctx, r) => {
+    ctx.rotate(-Math.PI / 2); // gezeichnet wie im gedrehten Feld: Seiten oben/unten → links/rechts
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#fff';
     ctx.lineCap = 'round';

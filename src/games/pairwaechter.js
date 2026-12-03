@@ -2,7 +2,7 @@
 // Partner kommen, ohne einen zu berühren. Auf höheren Stufen sind es mehr, und sie werden schneller.
 import { Fx } from './common.js';
 import { BALL_RADIUS } from '../engine.js';
-import { PassWatch, drawSides, drawTurn, ease, sides, segDist, pairIcon } from './pair.js';
+import { PassWatch, drawSides, drawTurn, ease, sides, segDist, pairIcon, sideways, above } from './pair.js';
 
 const LEVELS = {
   1: { n: 2, r: 46, speed: 130 },
@@ -56,16 +56,18 @@ class Guards {
         g.flash = 1;
         env.miss();
         env.sound.bad();
-        fx.text(g.x, g.y - 70, 'Erwischt!', '#fff', 40);
+        const at = above(env, g.x, g.y, 80);
+        fx.text(at.x, at.y, 'Erwischt!', '#fff', 40);
       }
     }
     if (ev?.type === 'arrive' && !this.caught) {
       const points = env.combo(12, 6);
       env.sound.pop(Math.min(5, env.mult));
       fx.ring(ev.x, ev.y, env.palette[1], 110);
-      fx.text(ev.x, ev.to === 'oben' ? ev.y + 90 : ev.y - 90, `Vorbei! +${points}`, env.palette[1], 40);
+      fx.text(ev.x, ev.to === 'links' ? ev.y + 90 : ev.y - 90, `Vorbei! +${points}`, env.palette[1], 40);
     } else if (ev?.type === 'stuck') {
-      fx.text(ev.x, ev.y - 60, 'Liegen geblieben – holen!', '#fff', 34);
+      const at = above(env, ev.x, ev.y, 60);
+      fx.text(at.x, at.y, 'Liegen geblieben – holen!', '#fff', 34);
     }
   }
 
@@ -79,6 +81,8 @@ class Guards {
     for (const g of this.guards) {
       ctx.save();
       ctx.translate(g.x, g.y);
+      if (env.rotated) ctx.rotate(Math.PI / 2); // aufrecht, auch im gedrehten Feld
+      const look = env.rotated ? 0 : g.dir; // gedreht laufen sie auf und ab: Augen geradeaus
       // Körper
       ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fillStyle = g.flash > 0 ? '#ffffff' : env.palette[0];
@@ -87,7 +91,7 @@ class Guards {
       // Augen schauen in Laufrichtung
       for (const sx of [-1, 1]) {
         ctx.beginPath(); ctx.arc(sx * r * 0.32, -r * 0.18, r * 0.2, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.beginPath(); ctx.arc(sx * r * 0.32 + g.dir * r * 0.08, -r * 0.16, r * 0.1, 0, Math.PI * 2); ctx.fillStyle = '#1b2140'; ctx.fill();
+        ctx.beginPath(); ctx.arc(sx * r * 0.32 + look * r * 0.08, -r * 0.16 - (env.rotated ? g.dir * r * 0.06 : 0), r * 0.1, 0, Math.PI * 2); ctx.fillStyle = '#1b2140'; ctx.fill();
       }
       // ausgestreckte Arme
       ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff';
@@ -105,11 +109,11 @@ export default {
   hint: 'Spielt euch den Ball zu – an den Wächtern in der Mitte vorbei, ohne einen zu berühren!',
   name: 'Wächter',
   duration: 90,
-  scale: 2.3,
-  medals: [[170, 600, 1700], [180, 550, 1350], [170, 420, 960]],
+  scale: 2.35,
+  medals: [[170, 590, 2090], [170, 590, 1470], [180, 410, 980]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.arc(-r * 0.2, 0, r * 0.17, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(r * 0.25, r * 0.5); ctx.lineTo(r * 0.22, -r * 0.5); ctx.stroke();
   }),
-  create: (env) => new Guards(env),
+  create: sideways(Guards),
 };

@@ -271,9 +271,10 @@ export class CategoryScene extends ButtonScene {
   }
 }
 
-/** Symbol für „Zu zweit“: zwei Spieler oben und unten, dazwischen der Pass. */
+/** Symbol für „Zu zweit“: zwei Spieler links und rechts, dazwischen der Pass. */
 function pairArt(ctx, r) {
   ctx.save();
+  ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = 'hsl(222 80% 30%)';
   ctx.strokeStyle = 'hsl(222 80% 30%)';
   ctx.lineCap = 'round';
@@ -323,12 +324,12 @@ export class PairScene extends ButtonScene {
       }),
     }));
     // Kinderseite: größere Ziele und mehr Zeit für die Seite, auf der das Kind steht
-    const kid = app.config.pairKid ?? 'aus';
+    const kid = ['links', 'rechts'].includes(app.config.pairKid) ? app.config.pairKid : 'aus';
     this.buttons.push(new DwellButton({
       x: w - 170, y: 885, r: 44, color: kid === 'aus' ? app.palette()[2] : '#fff', icon: kidIcon(kid),
-      label: { aus: 'Kinderseite: aus', oben: 'Kinderseite: oben', unten: 'Kinderseite: unten' }[kid],
+      label: { aus: 'Kinderseite: aus', links: 'Kinderseite: links', rechts: 'Kinderseite: rechts' }[kid],
       onActivate: this.act(() => {
-        app.config.pairKid = { aus: 'unten', unten: 'oben', oben: 'aus' }[kid];
+        app.config.pairKid = { aus: 'links', links: 'rechts', rechts: 'aus' }[kid];
         app.save();
         this.layout();
       }),
@@ -339,7 +340,7 @@ export class PairScene extends ButtonScene {
     const { w } = this.field;
     const cat = pairCategory;
     title(ctx, 'Zu zweit', w / 2, 110, 80, this.app.accentOf(cat));
-    text(ctx, 'Stellt euch an die beiden langen Seiten und spielt euch den Ball zu.', w / 2, 168, 24, '#dbe6ff', 'center', 0, 500);
+    text(ctx, 'Stellt euch links und rechts neben das Bild und spielt euch den Ball quer hinüber zu.', w / 2, 168, 24, '#dbe6ff', 'center', 0, 500);
     super.draw(ctx);
   }
 }
@@ -349,15 +350,15 @@ function initialIcon(ctx, r, name) {
   text(ctx, (name || '?')[0].toUpperCase(), 0, r * 0.06, r * 0.9, 'hsl(222 80% 30%)', 'center', 0, 700);
 }
 
-/** Kinderseite: Feld mit einem kleinen Kopf oben oder unten (aus: beide gleich groß). */
+/** Kinderseite: Feld mit einem kleinen Kopf links oder rechts (aus: beide gleich groß). */
 const kidIcon = (kid) => (ctx, r) => {
   const ink = kid === 'aus' ? '#ffffff' : 'hsl(222 80% 30%)';
   ctx.save();
   ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = r * 0.06;
-  ctx.strokeRect(-r * 0.5, -r * 0.42, r, r * 0.84);
-  for (const [y, side] of [[-0.62, 'oben'], [0.62, 'unten']]) {
+  ctx.strokeRect(-r * 0.42, -r * 0.5, r * 0.84, r);
+  for (const [x, side] of [[-0.62, 'links'], [0.62, 'rechts']]) {
     const k = kid === side ? 0.62 : 1;
-    ctx.beginPath(); ctx.arc(0, r * y, r * 0.15 * k, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(r * x, 0, r * 0.15 * k, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 };

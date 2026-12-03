@@ -2,7 +2,7 @@
 // ist, muss er drüben beim Partner sein – und nach jedem Pass brennt sie ein bisschen schneller.
 // Brennt sie ab: Bumm – ein Herz ist weg.
 import { Fx } from './common.js';
-import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon } from './pair.js';
+import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon, sideways, upright } from './pair.js';
 
 const LEVELS = {
   1: { fuse: 6, min: 3.2 },
@@ -40,7 +40,7 @@ class HotPotato {
       this.passes++;
       const points = env.combo(8 + Math.min(this.passes, 10), 9);
       env.sound.pop(Math.min(5, env.mult));
-      fx.text(ev.x, ev.to === 'oben' ? ev.y + 90 : ev.y - 90, `Gerettet! +${points}`, env.palette[1], 40);
+      fx.text(ev.x, ev.to === 'links' ? ev.y + 90 : ev.y - 90, `Gerettet! +${points}`, env.palette[1], 40);
       this.light(ev.to);
       return;
     }
@@ -89,14 +89,14 @@ class HotPotato {
       // Kartoffel in der Mitte, zittert, je knapper es wird
       const shake = (1 - k) * 6;
       const px = field.w / 2 + Math.sin(T * 40) * shake, py = mid - 70;
-      ctx.save();
-      ctx.beginPath(); ctx.ellipse(px, py, 46, 34, 0.2, 0, Math.PI * 2);
-      ctx.fillStyle = k < 0.3 ? env.palette[0] : 'hsl(32 55% 55%)'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-      ctx.fillStyle = '#1b2140';
-      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(px + sx * 14, py - 6, 5, 0, Math.PI * 2); ctx.fill(); }
-      ctx.beginPath(); ctx.arc(px, py + 10, 9, 0, Math.PI, k > 0.3); ctx.lineWidth = 3; ctx.strokeStyle = '#1b2140'; ctx.stroke();
-      ctx.restore();
+      upright(ctx, env, px, py, () => {
+        ctx.beginPath(); ctx.ellipse(0, 0, 46, 34, 0.2, 0, Math.PI * 2);
+        ctx.fillStyle = k < 0.3 ? env.palette[0] : 'hsl(32 55% 55%)'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.fillStyle = '#1b2140';
+        for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * 14, -6, 5, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(0, 10, 9, 0, Math.PI, k > 0.3); ctx.lineWidth = 3; ctx.strokeStyle = '#1b2140'; ctx.stroke();
+      });
     }
     if (!this.watch.flying) drawTurn(ctx, field, this.watch.side, T, 90);
     this.fx.draw(ctx, field);
@@ -111,10 +111,10 @@ export default {
   duration: 90,
   lives: 3,
   scale: 1.5,
-  medals: [[220, 700, 2150], [220, 560, 1120], [170, 400, 820]],
+  medals: [[230, 620, 1990], [210, 510, 1170], [140, 420, 820]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.26, r * 0.19, 0.2, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(r * 0.2, -r * 0.1); ctx.quadraticCurveTo(r * 0.35, -r * 0.35, r * 0.25, -r * 0.45); ctx.stroke();
   }),
-  create: (env) => new HotPotato(env),
+  create: sideways(HotPotato),
 };

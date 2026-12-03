@@ -45,11 +45,17 @@ function pairPass(g, ball, { via = null, to = null } = {}) {
   return { x: Math.max(50, Math.min(field.w - 50, tx)), y: ty, roll: true };
 }
 
+/**
+ * Die Spiele zu zweit rechnen in einem gedrehten Feld (siehe sideways in pair.js): Ball hinein-,
+ * Ziel zurückrechnen.
+ */
+const turned = (fn) => (g, ball) => (g.inner ? g.toScreen(fn(g.inner, g.toVirtual(ball))) : fn(g, ball));
+
 export const goals = {
-  pairtor(g, ball) {
+  pairtor: turned((g, ball) => {
     return pairPass(g, ball, { via: { x: g.gx, y: g.env.field.h / 2 } });
-  },
-  pairwaechter(g, ball) {
+  }),
+  pairwaechter: turned((g, ball) => {
     // dort hinüber, wo gerade am wenigsten Wächter sind
     const { w } = g.env.field;
     let best = ball.x, far = -1;
@@ -58,16 +64,16 @@ export const goals = {
       if (d > far) { far = d; best = x; }
     }
     return pairPass(g, ball, { via: { x: best, y: g.env.field.h / 2 } });
-  },
-  pairansage(g, ball) {
+  }),
+  pairansage: turned((g, ball) => {
     const gate = g.gates(sideOf(g.env.field, ball.y)).find((q) => q.id === g.want);
     return pairPass(g, ball, { via: gate && { x: gate.x, y: g.env.field.h / 2 } });
-  },
-  pairballons(g, ball) {
+  }),
+  pairballons: turned((g, ball) => {
     const b = [...g.balloons].sort((p, q) => Math.abs(p.x - ball.x) - Math.abs(q.x - ball.x))[0];
     return pairPass(g, ball, { via: b });
-  },
-  pairmalen(g, ball) {
+  }),
+  pairmalen: turned((g, ball) => {
     // durch die Spalte mit den meisten noch weißen Kästchen
     let col = 0, most = -1;
     for (let c = 0; c < g.cols; c++) {
@@ -76,18 +82,18 @@ export const goals = {
       if (n > most) { most = n; col = c; }
     }
     return pairPass(g, ball, { via: { x: g.box.x + (col + 0.5) * g.cw, y: g.env.field.h / 2 } });
-  },
-  pairlande(g, ball) {
+  }),
+  pairlande: turned((g, ball) => {
     if (g.left > 0 && g.zone) return g.zone; // drüben: in den Kreis führen und anhalten
     return pairPass(g, ball, { to: g.zone && g.zone.side !== sideOf(g.env.field, ball.y) ? g.zone : null });
-  },
-  pairrally(g, ball) {
+  }),
+  pairrally: turned((g, ball) => {
     if (g.state === 'catch') return null; // ruhig annehmen
     return pairPass(g, ball);
-  },
-  pairkartoffel(g, ball) {
+  }),
+  pairkartoffel: turned((g, ball) => {
     return pairPass(g, ball);
-  },
+  }),
   bricks(g) {
     // das Brett unter die Kugel schieben (leicht vorhalten, wohin sie fliegt)
     return { x: g.puck.x + g.puck.vx * 60, y: g.padY + 40 };

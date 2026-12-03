@@ -4,7 +4,7 @@
 import { Fx } from './common.js';
 import { text } from '../ui.js';
 import { rainbow } from './spectacle.js';
-import { PassWatch, Hold, drawSides, drawTurn, ease, sides, pairIcon } from './pair.js';
+import { PassWatch, Hold, drawSides, drawTurn, ease, sides, pairIcon, sideways, above } from './pair.js';
 
 const LEVELS = {
   1: { turn: 6, min: 3.5 },
@@ -58,7 +58,7 @@ class Rally {
         this.best = Math.max(this.best, this.count);
         const points = env.combo(6 + Math.min(this.count, 12), 9);
         env.sound.pop(Math.min(5, 1 + Math.floor(this.count / 3)));
-        fx.text(ball.x, this.side === 'oben' ? ball.y + 90 : ball.y - 90, `${this.count}  +${points}`, rainbow(this.count), 44);
+        fx.text(ball.x, this.side === 'links' ? ball.y + 90 : ball.y - 90, `${this.count}  +${points}`, rainbow(this.count), 44);
         if (this.count % 10 === 0) env.say(`${this.count} am Stück!`);
         this.state = direct ? 'fly' : 'turn';
         this.left = this.limit(this.side);
@@ -75,12 +75,13 @@ class Rally {
     const T = this.time;
     drawSides(ctx, field, T, this.watch.flight?.from ?? this.watch.side);
     const { mid } = sides(field);
-    text(ctx, this.count, field.w / 2, mid - 10, 110, rainbow(this.count), 'center', 12, 600);
-    text(ctx, this.best > this.count ? `Pässe am Stück · Rekord ${this.best}` : 'Pässe am Stück', field.w / 2, mid + 62, 24, 'rgba(255,255,255,0.65)', 'center', 0, 500);
+    const big = above(env, field.w / 2, mid, 10), small = above(env, field.w / 2, mid, -70);
+    text(ctx, this.count, big.x, big.y, 110, rainbow(this.count), 'center', 12, 600);
+    text(ctx, this.best > this.count ? `Pässe am Stück · Rekord ${this.best}` : 'Pässe am Stück', small.x, small.y, 24, 'rgba(255,255,255,0.65)', 'center', 0, 500);
     // Zeit zum Weiterspielen als Balken auf der Seite des Balls
     if (this.state === 'turn' && this.side) {
       const k = Math.max(0, this.left / this.limit(this.side));
-      const y = this.side === 'oben' ? 14 : field.h - 26;
+      const y = this.side === 'links' ? 14 : field.h - 26;
       ctx.fillStyle = 'rgba(255,255,255,0.15)';
       ctx.fillRect(field.w * 0.2, y, field.w * 0.6, 12);
       ctx.fillStyle = k < 0.3 ? env.palette[0] : '#ffffff';
@@ -98,10 +99,10 @@ export default {
   name: 'Ballwechsel',
   duration: 90,
   scale: 1.3,
-  medals: [[190, 410, 2290], [200, 440, 1980], [200, 530, 2300]],
+  medals: [[210, 570, 2220], [140, 540, 2230], [190, 540, 2370]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.15, r * 0.45); ctx.lineTo(-r * 0.15, -r * 0.45); ctx.lineTo(-r * 0.27, -r * 0.3); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(r * 0.15, -r * 0.45); ctx.lineTo(r * 0.15, r * 0.45); ctx.lineTo(r * 0.27, r * 0.3); ctx.stroke();
   }),
-  create: (env) => new Rally(env),
+  create: sideways(Rally),
 };

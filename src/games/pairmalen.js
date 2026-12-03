@@ -3,7 +3,7 @@
 // gut für die Kleinen.
 import { Fx } from './common.js';
 import { BALL_RADIUS } from '../engine.js';
-import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon } from './pair.js';
+import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon, sideways, above, upright } from './pair.js';
 
 const LEVELS = {
   1: { cell: 150, done: 0.85 },
@@ -114,7 +114,7 @@ class PassPaint {
         this.grid();
       }
     }
-    if (ev?.type === 'stuck') fx.text(ev.x, ev.y - 60, 'Liegen geblieben – holen!', '#fff', 34);
+    if (ev?.type === 'stuck') { const at = above(env, ev.x, ev.y, 60); fx.text(at.x, at.y, 'Liegen geblieben – holen!', '#fff', 34); }
   }
 
   draw(ctx) {
@@ -133,7 +133,9 @@ class PassPaint {
     ctx.clip();
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     ctx.fillRect(box.x, box.y, box.w, box.h);
-    PICTURES[this.pic](ctx, box, env.palette);
+    // das Bild aufrecht (im gedrehten Feld sind Breite und Höhe vertauscht)
+    const bw = env.rotated ? box.h : box.w, bh = env.rotated ? box.w : box.h;
+    upright(ctx, env, box.x + box.w / 2, box.y + box.h / 2, () => PICTURES[this.pic](ctx, { x: -bw / 2, y: -bh / 2, w: bw, h: bh }, env.palette));
     ctx.restore();
     // Kästchen-Raster
     ctx.save();
@@ -154,11 +156,11 @@ export default {
   name: 'Pass-Malen',
   duration: 90,
   scale: 0.35,
-  medals: [[280, 540, 760], [270, 530, 740], [270, 550, 770]],
+  medals: [[280, 540, 760], [270, 530, 740], [270, 540, 760]],
   icon: pairIcon((ctx, r) => {
     for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ctx.fillRect(r * (-0.42 + i * 0.28), r * (-0.3 + j * 0.3), r * 0.26, r * 0.28);
     ctx.lineWidth = r * 0.03;
     ctx.strokeRect(-r * 0.42, -r * 0.3, r * 0.84, r * 0.58);
   }),
-  create: (env) => new PassPaint(env),
+  create: sideways(PassPaint),
 };
