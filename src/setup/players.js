@@ -251,21 +251,41 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       return el('li', {}, el('span', { textContent: k }), b);
     }));
 
-    // Kalender: zwölf Wochen als Spalten, Montag oben
+    // Kalender: die letzten drei Monate als Monatsblätter, Woche von Montag bis Sonntag
     const cal = $('#calendar');
-    cal.setAttribute('aria-label', `Trainingstage der letzten zwölf Wochen: ${t.days} Tage insgesamt`);
-    cal.replaceChildren(
-      el('div', { className: 'cal-days' }, ...['Mo', '', 'Mi', '', 'Fr', '', 'So'].map((d) => el('span', { textContent: d }))),
-      ...a.weeks.map((week, wi) => Object.assign(el('div', { className: 'cal-week' }, ...week.map((d) => {
-        const level = d.future ? 'f' : d.rounds >= 6 ? 3 : d.rounds >= 3 ? 2 : d.rounds >= 1 ? 1 : 0;
-        const label = d.future ? '' : d.rounds
-          ? `${niceDate(d.date)}: ${d.rounds} ${d.rounds === 1 ? 'Runde' : 'Runden'}, ${d.minutes} Minuten, Ø ${num(d.avg)} Punkte je Runde, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
-          : `${niceDate(d.date)}: nicht gespielt`;
-        const cell = el('i', { className: `c${level}`, title: label });
-        if (!d.future) cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
-        return cell;
-      })), { style: `--i:${wi}` })),
-    );
+    cal.setAttribute('aria-label', `Trainingstage der letzten drei Monate: ${t.days} Tage insgesamt`);
+    const loc = document.documentElement.lang === 'en' ? 'en-GB' : 'de-DE';
+    const pad = (n) => String(n).padStart(2, '0');
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const weekdays = [...Array(7)].map((_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc, { weekday: 'short' }).replace('.', '').slice(0, 2));
+    const months = [2, 1, 0].map((back) => new Date(now.getFullYear(), now.getMonth() - back, 1));
+    cal.replaceChildren(...months.map((first, mi) => {
+      const y = first.getFullYear(), m = first.getMonth();
+      const count = new Date(y, m + 1, 0).getDate();
+      const lead = (first.getDay() + 6) % 7; // leere Felder vor dem 1. (Woche beginnt Montag)
+      const played = Object.keys(a.days).filter((k) => k.startsWith(`${y}-${pad(m + 1)}-`)).length;
+      const cells = [...Array(lead)].map(() => el('span', { className: 'cal-gap' }));
+      for (let day = 1; day <= count; day++) {
+        const key = `${y}-${pad(m + 1)}-${pad(day)}`;
+        const d = a.days[key];
+        const future = key > todayKey;
+        const rounds = d?.rounds ?? 0;
+        const level = future ? 'f' : rounds >= 6 ? 3 : rounds >= 3 ? 2 : rounds >= 1 ? 1 : 0;
+        const label = future ? '' : rounds
+          ? `${niceDate(key)}: ${rounds} ${rounds === 1 ? 'Runde' : 'Runden'}, ${d.minutes} Minuten, Ø ${num(d.avg)} Punkte je Runde, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
+          : `${niceDate(key)}: nicht gespielt`;
+        const cell = el('i', { className: `c${level}${key === todayKey ? ' today' : ''}`, title: label, textContent: String(day) });
+        if (!future) cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
+        cells.push(cell);
+      }
+      return Object.assign(el('div', { className: 'cal-month' },
+        el('div', { className: 'cal-title' },
+          el('b', { textContent: first.toLocaleDateString(loc, { month: 'long', year: 'numeric' }) }),
+          el('span', { textContent: played ? `${played} ${played === 1 ? 'Tag' : 'Tage'}` : '' })),
+        el('div', { className: 'cal-grid' }, ...weekdays.map((w) => el('span', { className: 'cal-wd', textContent: w })), ...cells)),
+      { style: `--i:${mi}` });
+    }));
 
     // Zwei Diagramme über dieselben zwölf Wochen: Runden je Tag und Ø Punkte je Runde an dem Tag
     const dayList = a.weeks.flat().filter((d) => !d.future);

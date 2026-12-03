@@ -1481,4 +1481,8 @@ export default {
   "Tempo-Rekord {} km/h": "Speed record {} km/h",
   "Auf dem Handy funktioniert das Spiel nicht richtig und ist dafür nicht optimiert. Gespielt wird am Laptop oder PC mit Beamer und Webcam.": "The game doesn't work properly on a phone and isn't made for it. You play on a laptop or PC with a projector and webcam.",
   "Impressum": "Legal notice",
+  "mehr Runden am Tag · letzte drei Monate · weißer Rand = heute": "more rounds per day · last three months · white outline = today",
+  "Trainingstage der letzten drei Monate: {} Tage insgesamt": "Training days of the last three months: {} days in total",
+  "{} Tag": "{} day",
+  "{} Tage": "{} days",
 };
