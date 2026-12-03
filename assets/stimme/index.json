@@ -141,7 +141,6 @@
  "Draht-Stern": "draht-stern-94dee445.mp3",
  "Dranbleiben lohnt sich!": "dranbleiben-lohnt-sich-1a77d89b.mp3",
  "Dranbleiber": "dranbleiber-add5ac57.mp3",
- "Drehtore": "drehtore-1d7cf225.mp3",
  "Drehung": "drehung-f844f969.mp3",
  "Drehung nach links": "drehung-nach-links-ecf24b51.mp3",
  "Drehung nach rechts": "drehung-nach-rechts-2b71efb7.mp3",
@@ -336,7 +335,6 @@
  "Langer Vorhandzieher": "langer-vorhandzieher-cccc24ff.mp3",
  "Lass dich nicht fangen!": "lass-dich-nicht-fangen-ee331ea2.mp3",
  "Lauf!": "lauf-4976a33b.mp3",
- "Läuft bei dir!": "laeuft-bei-dir-65f13650.mp3",
  "Leg den Ball genau in die Mitte und lass ihn ruhig liegen!": "leg-den-ball-genau-in-die-mitte-und-lass-96346797.mp3",
  "Leg den Ball in den Kreis, wenn die Kugel ankommt!": "leg-den-ball-in-den-kreis-wenn-die-kugel-bd6d132a.mp3",
  "Legende": "legende-c571a1bc.mp3",
@@ -593,5 +591,7 @@
  "Zwei": "zwei-a2de3848.mp3",
  "Zwei Sterne!": "zwei-sterne-f55ccf28.mp3",
  "Zwei Wochen": "zwei-wochen-5dad0282.mp3",
- "Zylinder": "zylinder-6bec243f.mp3"
+ "Zylinder": "zylinder-6bec243f.mp3",
+ "Drehtore": "drehtore-1d7cf225.mp3",
+ "Läuft bei dir!": "laeuft-bei-dir-65f13650.mp3"
 }
