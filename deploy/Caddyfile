@@ -2,7 +2,7 @@
 hockeyacademy.gerber-capital.com, hockeyacademy.tc1899.de {
 	root * /srv/hockeyskills
 	encode gzip
-	# Vereinsserver (Statistik und gesicherte Spieler, api/server.js)
+	# Server (Statistik und gesicherte Spieler, api/server.js)
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8787
 	}
@@ -15,7 +15,7 @@ hockeyacademy.gerber-capital.com, hockeyacademy.tc1899.de {
 	file_server
 }
 
-# Nur der Vereinsserver – die App selbst liegt auf GitHub Pages (hockeyakademie.com) und fragt hier an.
+# Nur der Server – die App selbst liegt auf GitHub Pages (hockeyakademie.com) und fragt hier an.
 api.hockeyakademie.com {
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8787

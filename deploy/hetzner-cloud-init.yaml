@@ -1,12 +1,11 @@
 #cloud-config
 # Beim Anlegen eines Hetzner-Cloud-Servers (Ubuntu 24.04) ins Feld „Cloud config“ einfügen.
-# Der Server installiert dann selbst: Caddy (mit HTTPS), die App, den Vereinsserver mit MariaDB (MySQL)
-# und ein Update alle 10 Minuten (bei neuen Änderungen wird der Vereinsserver neu eingerichtet).
+# Der Server installiert dann selbst: Caddy (mit HTTPS), die App, den Server (Daten in einer SQLite-Datei)
+# und ein Update alle 10 Minuten (bei neuen Änderungen wird der Server neu eingerichtet).
 package_update: true
 packages:
   - git
   - caddy
-  - mariadb-server
   - nodejs
   - npm
 runcmd:

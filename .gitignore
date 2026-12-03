@@ -5,3 +5,4 @@ node_modules/
 .sprites-tmp/
 abzeichen-vorschau.png
 sprites-vorschau.png
+api/hockey.db*
