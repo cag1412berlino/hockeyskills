@@ -203,7 +203,6 @@
  "Go, go, go!": "go-go-go-e059452d.mp3",
  "Gold rain!": "gold-rain-1c10779d.mp3",
  "Gold trail": "gold-trail-a48f668f.mp3",
- "Goldlinie": "goldlinie-df6c91d1.mp3",
  "Good start, now let's add more!": "good-start-now-let-s-add-more-1b99b24f.mp3",
  "Grab the logo!": "grab-the-logo-4efe8df1.mp3",
  "Great ball control!": "great-ball-control-c865d31b.mp3",
@@ -389,7 +388,6 @@
  "Spin": "spin-f5908d2c.mp3",
  "Spin to the left": "spin-to-the-left-359a4bd9.mp3",
  "Spin to the right": "spin-to-the-right-a10221e9.mp3",
- "Spinning gates": "spinning-gates-1c78b21b.mp3",
  "Spot Landing": "spot-landing-33f6240a.mp3",
  "Spot Landing Star": "spot-landing-star-ed6557ca.mp3",
  "Spotlight": "spotlight-7904c216.mp3",
@@ -558,5 +556,7 @@
  "Your team can count on you!": "your-team-can-count-on-you-6cc4fc6c.mp3",
  "Zigzag": "zigzag-eef9c534.mp3",
  "Zigzag to the left": "zigzag-to-the-left-97b45220.mp3",
- "Zigzag to the right": "zigzag-to-the-right-784ca0e7.mp3"
+ "Zigzag to the right": "zigzag-to-the-right-784ca0e7.mp3",
+ "Goldlinie": "goldlinie-df6c91d1.mp3",
+ "Spinning gates": "spinning-gates-1c78b21b.mp3"
 }
