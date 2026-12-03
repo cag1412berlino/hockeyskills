@@ -5,6 +5,7 @@
 import { BALL_RADIUS, SIZE } from '../engine.js';
 import { glow, noGlow, villain, randomVillain, creature, text } from '../ui.js';
 import { Fx, StopZones } from './common.js';
+import { target } from '../iconart.js';
 
 const LEVELS = {
   1: { r: 120, speed: 25, life: 10, max: 3, every: 1.5, bombs: 0, stop: 380 },
@@ -195,18 +196,6 @@ export default {
   duration: 60,
   scale: 0.25,
   medals: [[220, 760, 1400], [150, 580, 1060], [30, 250, 550]],
-  icon(ctx, r) {
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = r * 0.055;
-    for (const k of [0.55, 0.32]) {
-      ctx.beginPath();
-      ctx.arc(0, 0, r * k, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2);
-    ctx.fill();
-  },
+  icon: target,
   create: (env) => new Targets(env),
 };

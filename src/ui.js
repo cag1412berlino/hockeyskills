@@ -267,9 +267,9 @@ export class DwellButton {
   }
 
   /**
-   * Aufnäher: flache, volle Fläche mit weißer Kante, ohne weitere Linien. Schwerpunkte sind blau mit
-   * weißem Symbol, die übrigen weiß mit blauem Symbol. Keine Verläufe, kein Schein – auf dem Boden
-   * zählt nur der Kontrast.
+   * Aufnäher: flache, volle Fläche mit weißer Kante und einer feinen Ziernaht. Schwerpunkte sind blau
+   * mit weißem Symbol, die übrigen weiß mit blauem Symbol. Keine Verläufe, kein Schein – auf dem Boden
+   * zählt der Kontrast; nur ein harter, leichter Schatten gibt den Symbolen etwas Tiefe.
    */
   /** Löst aus: Ein Ring springt vom Knopf ab (auch über den Szenenwechsel hinweg sichtbar). */
   fire() {
@@ -329,9 +329,25 @@ export class DwellButton {
       const thread = isLight() ? 'hsl(150 90% 28%)' : THREAD;
       pauseLight(() => { ctx.strokeStyle = thread; ctx.stroke(); });
     }
+    // Ziernaht wie bei einem gestickten Aufnäher
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.86, 0, Math.PI * 2);
+    ctx.setLineDash([r * 0.07, r * 0.055]);
+    ctx.lineWidth = Math.max(1.5, r * 0.025);
+    ctx.lineCap = 'round';
+    if (white) withInk(INK, () => { ctx.strokeStyle = 'rgba(255,255,255,0.28)'; });
+    else ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.stroke();
+    ctx.restore();
     if (this.icon) {
       ctx.save();
       ctx.translate(x, y);
+      // leichter Schatten unter dem Symbol, damit es nicht flach auf dem Stoff klebt
+      ctx.shadowColor = white ? 'rgba(20,45,110,0.2)' : 'rgba(0,10,45,0.42)';
+      ctx.shadowOffsetX = r * 0.02;
+      ctx.shadowOffsetY = r * 0.04;
+      ctx.shadowBlur = 0;
       if (white) withInk(INK, () => this.icon(ctx, r));
       else this.icon(ctx, r);
       ctx.restore();

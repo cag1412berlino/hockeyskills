@@ -5,6 +5,7 @@
 import { BALL_RADIUS } from '../engine.js';
 import { glow, noGlow, villain, collectible, tone, text } from '../ui.js';
 import { Fx, Rest, OffTrack, pickSpan } from './common.js';
+import { dribble } from '../iconart.js';
 
 const LEVELS = {
   1: { tol: 95, points: 4, obstacles: 0, period: 3.5 },
@@ -261,14 +262,6 @@ export default {
   duration: 60,
   scale: 0.5,
   medals: [[790, 2370, 4310], [30, 470, 1220], [20, 50, 250]],
-  icon(ctx, r) {
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = r * 0.065;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.55, r * 0.15);
-    ctx.bezierCurveTo(-r * 0.25, -r * 0.7, r * 0.2, r * 0.75, r * 0.55, -r * 0.15);
-    ctx.stroke();
-  },
+  icon: dribble,
   create: (env) => new Line(env),
 };

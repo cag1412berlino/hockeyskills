@@ -7,6 +7,7 @@ import { BALL_RADIUS, cm } from '../engine.js';
 import { glow, noGlow, creature, tone } from '../ui.js';
 import { Fx, penalty } from './common.js';
 import { drawSprite } from '../sprites.js';
+import { switchSides } from '../iconart.js';
 
 const LEVELS = {
   //   Feldgröße, Sekunden pro Wechsel bei normalem Abstand, kleinster und größter halber Abstand, schräge Lagen
@@ -172,21 +173,6 @@ export default {
   duration: 60,
   scale: 0.95,
   medals: [[250, 950, 1860], [140, 600, 1420], [60, 370, 900]],
-  icon(ctx, r) {
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = r * 0.055;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (const s of [-1, 1]) {
-      ctx.beginPath();
-      ctx.arc(s * r * 0.38, 0, r * 0.16, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.14, 0); ctx.lineTo(r * 0.14, 0);
-    ctx.moveTo(-r * 0.06, -r * 0.08); ctx.lineTo(-r * 0.14, 0); ctx.lineTo(-r * 0.06, r * 0.08);
-    ctx.moveTo(r * 0.06, -r * 0.08); ctx.lineTo(r * 0.14, 0); ctx.lineTo(r * 0.06, r * 0.08);
-    ctx.stroke();
-  },
+  icon: switchSides,
   create: (env) => new Pendulum(env),
 };

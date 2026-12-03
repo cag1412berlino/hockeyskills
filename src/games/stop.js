@@ -4,6 +4,7 @@
 import { BALL_RADIUS } from '../engine.js';
 import { glow, noGlow, text, title } from '../ui.js';
 import { Fx, randomSpot, drawCollectible } from './common.js';
+import { stopBall } from '../iconart.js';
 
 const LEVELS = {
   //   Vorwarnung, Dauer Los-Phase, Dauer Stopp-Phase, erlaubte Bewegung im Stopp
@@ -150,20 +151,6 @@ export default {
   lives: 3,
   scale: 0.25,
   medals: [[220, 570, 920], [240, 580, 920], [230, 580, 890]],
-  icon(ctx, r) {
-    // Hand-Stopp-Zeichen: Achteck
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = r * 0.055;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = Math.PI / 8 + (i * Math.PI) / 4;
-      ctx.lineTo(Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46);
-    }
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(-r * 0.2, -r * 0.05, r * 0.4, r * 0.1);
-  },
+  icon: stopBall,
   create: (env) => new Stop(env),
 };

@@ -18,42 +18,12 @@ import { badgeArt } from './badgeart.js';
 import { UnlockShow } from './unlockshow.js';
 import { IntroVideo } from './introvideo.js';
 import { barsIcon } from './stats.js';
+import { career, stopwatch, duel, sunny, levelStars, speedArrows } from './iconart.js';
 
 export { PlayScene } from './play.js';
 export { medals } from './scenebase.js';
 
-/** Stoppuhr als Symbol für das Training. */
-function stopwatch(ctx, r) {
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = r * 0.06;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.arc(0, r * 0.06, r * 0.36, 0, Math.PI * 2);
-  ctx.moveTo(0, r * 0.06); ctx.lineTo(0, -r * 0.16);
-  ctx.moveTo(0, r * 0.06); ctx.lineTo(r * 0.14, r * 0.14);
-  ctx.moveTo(-r * 0.1, -r * 0.46); ctx.lineTo(r * 0.1, -r * 0.46);
-  ctx.moveTo(0, -r * 0.46); ctx.lineTo(0, -r * 0.3);
-  ctx.stroke();
-}
 
-/** Kurvenweg mit Fahne als Symbol für die Karriere. */
-function road(ctx, r) {
-  ctx.strokeStyle = '#fff';
-  ctx.fillStyle = '#fff';
-  ctx.lineWidth = r * 0.06;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.4, r * 0.4);
-  ctx.bezierCurveTo(r * 0.3, r * 0.4, -r * 0.4, -r * 0.05, r * 0.2, -r * 0.1);
-  ctx.stroke();
-  for (const [x, y] of [[-r * 0.4, r * 0.4], [-r * 0.05, r * 0.18], [r * 0.2, -r * 0.1]]) { ctx.beginPath(); ctx.arc(x, y, r * 0.07, 0, Math.PI * 2); ctx.fill(); }
-  ctx.beginPath();
-  ctx.moveTo(r * 0.2, -r * 0.1); ctx.lineTo(r * 0.2, -r * 0.5);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(r * 0.2, -r * 0.5); ctx.lineTo(r * 0.46, -r * 0.41); ctx.lineTo(r * 0.2, -r * 0.32);
-  ctx.fill();
-}
 
 /** Untertitel im Menü: welche Station als Nächstes dran ist. */
 function careerSub(app) {
@@ -61,38 +31,7 @@ function careerSub(app) {
   return finished ? 'alles geschafft' : `Station ${current + 1} von 30`;
 }
 
-/** Zwei Kugeln gegenüber als Symbol für das Duell. */
-function versus(ctx, r) {
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = r * 0.06;
-  ctx.lineCap = 'round';
-  for (const s of [-1, 1]) {
-    ctx.beginPath();
-    ctx.arc(s * r * 0.3, 0, r * 0.17, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.05, -r * 0.2); ctx.lineTo(r * 0.05, r * 0.2);
-  ctx.stroke();
-}
 
-/** Sonne als Symbol für die Übung des Tages (um das Symbol der Übung herum). */
-const sunny = (icon) => (ctx, r) => {
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = r * 0.05;
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66);
-    ctx.lineTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8);
-    ctx.stroke();
-  }
-  ctx.save();
-  ctx.scale(0.8, 0.8);
-  icon(ctx, r);
-  ctx.restore();
-};
 
 export { initial }; // Anfangsbuchstabe eines Spielers als Symbol (liegt in scenebase.js)
 
@@ -125,10 +64,10 @@ export class MenuScene extends ButtonScene {
         sub: cat.games.length > 1 ? `${cat.games.length} Übungen` : '',
         go: () => app.category(cat),
       })),
-      { name: 'Karriere', icon: road, sub: careerSub(app), go: () => app.career(), white: true },
+      { name: 'Karriere', icon: career, sub: careerSub(app), go: () => app.career(), white: true },
       { name: 'Training', icon: stopwatch, sub: 'alles am Stück', go: () => app.sessionSetup(), white: true },
       { name: 'Heute', icon: sunny(daily.icon), sub: app.profile.daily === app.today() ? daily.name : `${daily.name} · Punkte x2`, go: () => app.levels(daily), white: true },
-      { name: 'Duell', icon: versus, sub: 'zu zweit', go: () => app.duelSetup(), white: true },
+      { name: 'Duell', icon: duel, sub: 'zu zweit', go: () => app.duelSetup(), white: true },
     ];
     // Oben die fünf Schwerpunkte, darunter Karriere, Training, Heute und Duell
     this.buttons = grid(items, w, (item, x, y, r, i) => new DwellButton({
@@ -342,7 +281,7 @@ export class LevelScene extends ButtonScene {
     this.buttons = [1, 2, 3].map((level) => new DwellButton({
       x: (w / 3) * (level - 0.5), y: 480, r,
       color: this.opts.color ?? colors[level - 1],
-      icon: icons.stars(level), label: LEVEL_NAMES[level - 1],
+      icon: levelStars(level), label: LEVEL_NAMES[level - 1],
       sub: this.opts.sub?.(level) ?? '',
       onActivate: this.act(() => this.opts.onPick(level)),
     }));
@@ -361,7 +300,7 @@ export class LevelScene extends ButtonScene {
     // Tempo-Button: schaltet reihum Langsam, Normal, Schnell.
     const speed = this.app.config.speed;
     this.buttons.push(new DwellButton({
-      x: w - 130, y: 830, r: 70, color: colors[3], icon: icons.speed(speed + 1),
+      x: w - 130, y: 830, r: 70, color: colors[3], icon: speedArrows(speed + 1),
       label: SPEEDS[speed].name,
       onActivate: this.act(() => {
         this.app.config.speed = (speed + 1) % SPEEDS.length;
@@ -531,7 +470,7 @@ export class ResultScene extends ButtonScene {
         onActivate: this.act(() => this.app.play(this.game, this.level, { quick: true, career: this.career?.station.i })),
       }),
       new DwellButton({
-        x: w - 105, y: 835, r: 72, color: colors[2], icon: this.career ? road : icons.home, label: this.career ? 'Karte' : 'Menü',
+        x: w - 105, y: 835, r: 72, color: colors[2], icon: this.career ? career : icons.home, label: this.career ? 'Karte' : 'Menü',
         onActivate: this.act(() => (this.career ? this.app.career() : this.app.menu())),
       }),
     ];

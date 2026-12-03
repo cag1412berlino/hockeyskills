@@ -12,6 +12,7 @@ import { BALL_RADIUS } from '../engine.js';
 import { glow, noGlow, villain, orb, text, tone } from '../ui.js';
 import { Fx, resample, nearestOnPath, OffTrack } from './common.js';
 import { drawSprite } from '../sprites.js';
+import { trick } from '../iconart.js';
 
 const arc = (r, from, to, n = 14) =>
   Array.from({ length: n + 1 }, (_, i) => {
@@ -399,22 +400,7 @@ export default module.default = {
   duration: 75,
   scale: 0.95,
   medals: [[150, 830, 1620], [50, 590, 1450], [20, 90, 480]],
-  icon(ctx, r) {
-    ctx.strokeStyle = '#fff';
-    ctx.fillStyle = '#fff';
-    ctx.lineWidth = r * 0.055;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    // V-förmige Spur um einen Punkt
-    ctx.beginPath();
-    ctx.arc(0, -r * 0.12, r * 0.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.12, r * 0.5); ctx.lineTo(-r * 0.36, r * 0.02); ctx.lineTo(-r * 0.02, r * 0.26);
-    ctx.lineTo(r * 0.36, -r * 0.02); ctx.lineTo(r * 0.36, -r * 0.5);
-    ctx.moveTo(r * 0.24, -r * 0.38); ctx.lineTo(r * 0.36, -r * 0.5); ctx.lineTo(r * 0.48, -r * 0.38);
-    ctx.stroke();
-  },
+  icon: trick,
   create: (env) => new Tricks(env),
 };
 

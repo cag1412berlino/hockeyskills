@@ -4,7 +4,8 @@
 import { Fx } from './common.js';
 import { drawSprite } from '../sprites.js';
 import { text, glow, noGlow } from '../ui.js';
-import { BankWatch, boardRange, drawBoard, drawPassLine, PASS_Y, bankIcon } from './bank.js';
+import { BankWatch, boardRange, drawBoard, drawPassLine, PASS_Y } from './bank.js';
+import { board } from '../iconart.js';
 
 const LEVELS = {
   1: { goal: 0.36, move: 0, keeper: false },
@@ -109,10 +110,6 @@ export default {
   duration: 60,
   scale: 1.1,
   medals: [[250, 530, 760], [150, 460, 700], [30, 70, 120]],
-  icon: bankIcon((ctx, r) => {
-    ctx.strokeRect(-r * 0.2, -r * 0.5, r * 0.4, r * 0.25);
-    ctx.beginPath(); ctx.moveTo(-r * 0.35, r * 0.45); ctx.lineTo(0, -r * 0.42); ctx.stroke();
-    ctx.beginPath(); ctx.arc(-r * 0.35, r * 0.45, r * 0.09, 0, Math.PI * 2); ctx.fill();
-  }),
+  icon: board,
   create: (env) => new BankGoal(env),
 };
