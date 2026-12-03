@@ -177,6 +177,7 @@ export class Engine {
   }
 
   setScene(scene) {
+    if (this.scene && this.scene !== scene) this.scene.leave?.(); // z. B. Robins Video anhalten
     this.scene = scene;
     this.fade = 1;
     scene.layout?.();

@@ -127,6 +127,9 @@ export class MenuScene extends ButtonScene {
     else if (this.idle.update(dt, ball)) this.app.idle();
   }
 
+  /** Menü verlassen: Robins Vorstellungsvideo anhalten, sonst spricht er weiter über die nächste Ansage. */
+  leave() { this.video?.stop(); }
+
   /** Läuft gerade die Vorstellung des Trainers? */
   introActive() {
     if (this.video) return !this.video.done;
