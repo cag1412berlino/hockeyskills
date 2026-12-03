@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="212">
+<html lang="de" data-version="213">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +26,7 @@
       addEventListener('load', function () {
         setTimeout(function () {
           var shown = ((document.getElementById('version') || {}).textContent || '').match(/\d+/);
-          if (shown && shown[0] !== want) heal();
+          if (!shown || shown[0] !== want) heal(); // leer: das Programm ist gar nicht gestartet
         }, 2500);
       });
     })();
@@ -626,6 +626,23 @@
     </footer>
   </div>
 
+  <script>
+    // Menü-Knöpfe fürs Handy: absichtlich hier und ohne Module, damit das Menü immer aufgeht –
+    // auch wenn das eigentliche Programm noch lädt oder hängt.
+    (function () {
+      function box(btn) { return btn.classList.contains('w-burger') ? btn.closest('.w-nav') : document.getElementById('setup'); }
+      function set(btn, on) { var b = box(btn); if (!b) return; b.classList.toggle(btn.classList.contains('w-burger') ? 'open' : 'menu-open', on); btn.setAttribute('aria-expanded', String(on)); }
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.burger');
+        if (btn) { set(btn, btn.getAttribute('aria-expanded') !== 'true'); return; }
+        // nach der Wahl eines Punktes wieder zuklappen
+        if (e.target.closest && e.target.closest('.w-nav-links a, .w-nav-links button, #app-tabs button')) {
+          document.querySelectorAll('.burger').forEach(function (x) { set(x, false); });
+        }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.burger').forEach(function (x) { set(x, false); }); });
+    })();
+  </script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

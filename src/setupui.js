@@ -90,18 +90,3 @@ export function initTabs() {
   show(tabs.some((t) => t.dataset.tab === first) ? first : 'start');
   return Object.assign(show, { place: () => place(false) });
 }
-
-/** Menü-Knöpfe fürs Handy: klappen die Reiter (App) bzw. die Links (Startseite) auf und wieder zu. */
-export function initBurgers() {
-  const pairs = [[document.querySelector('.tabs-burger'), document.querySelector('#setup'), '#app-tabs button'],
-    [document.querySelector('.w-burger'), document.querySelector('.w-nav'), '.w-nav-links a, .w-nav-links button']];
-  for (const [btn, box, items] of pairs) {
-    if (!btn || !box) continue;
-    const cls = box.id === 'setup' ? 'menu-open' : 'open';
-    const set = (on) => { box.classList.toggle(cls, on); btn.setAttribute('aria-expanded', String(on)); };
-    btn.addEventListener('click', () => set(!box.classList.contains(cls)));
-    // nach der Wahl wieder zuklappen (die Knöpfe behalten ihre eigene Aufgabe)
-    for (const b of box.querySelectorAll(items)) b.addEventListener('click', () => set(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  }
-}
