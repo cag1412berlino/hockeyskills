@@ -18,7 +18,7 @@ import { badgeArt } from './badgeart.js';
 import { UnlockShow } from './unlockshow.js';
 import { IntroVideo } from './introvideo.js';
 import { barsIcon } from './stats.js';
-import { career, stopwatch, duel, sunny, levelStars, speedArrows } from './iconart.js';
+import { career, stopwatch, duel, sunny, levelStars, speedArrows, endless } from './iconart.js';
 
 export { PlayScene } from './play.js';
 export { medals } from './scenebase.js';
@@ -295,7 +295,7 @@ export class LevelScene extends ButtonScene {
     if (this.opts.free) {
       const on = !!this.app.freePlay;
       this.buttons.push(new DwellButton({
-        x: w / 2, y: 790, r: 56, color: on ? '#ffffff' : colors[2], icon: icons.infinity,
+        x: w / 2, y: 790, r: 56, color: on ? '#ffffff' : colors[2], icon: endless,
         label: on ? 'Freies Spiel: an' : 'Freies Spiel: aus',
         onActivate: this.act(() => { this.app.freePlay = !on; this.layout(); }),
       }));

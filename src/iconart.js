@@ -248,37 +248,77 @@ export const sunny = (icon) => (ctx, r) => {
   ctx.restore();
 };
 
-/** Schwierigkeit: 1 bis 3 Sterne im Bogen, darunter kleine Stufenbalken. */
+/** Schwierigkeit: ein Berg, je Stufe höher – oben das Fähnchen, unten so viele volle Sterne wie die Stufe. */
 export const levelStars = (n) => (ctx, r) => {
-  const s = r * (n === 1 ? 0.3 : n === 2 ? 0.24 : 0.2);
-  for (let i = 0; i < n; i++) {
-    const k = i - (n - 1) / 2;
-    const x = k * s * 2.3, y = -r * 0.08 + Math.abs(k) * s * 0.55;
-    star(ctx, x, y + s * 0.12, s * 1.06, SOFT, k * 0.18);
-    star(ctx, x, y, s, W, k * 0.18);
+  const base = r * 0.24;
+  const peak = [-0.06, -0.3, -0.5][n - 1] * r;
+  const wide = r * [0.5, 0.52, 0.58][n - 1];
+  const tip = r * 0.045;
+  const px = n === 3 ? r * 0.04 : 0;
+  // kleine Nachbarberge (zart)
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  if (n >= 2) { ctx.beginPath(); ctx.moveTo(-r * 0.62, base); ctx.lineTo(-r * 0.38, base - r * 0.36); ctx.lineTo(-r * 0.1, base); ctx.fill(); }
+  if (n >= 3) { ctx.beginPath(); ctx.moveTo(r * 0.1, base); ctx.lineTo(r * 0.42, base - r * 0.46); ctx.lineTo(r * 0.64, base); ctx.fill(); }
+  // Hauptberg
+  ctx.beginPath(); ctx.moveTo(px - wide, base);
+  if (n === 1) ctx.quadraticCurveTo(px, peak - r * 0.3, px + wide, base);
+  else { ctx.lineTo(px - tip, peak + tip * 0.6); ctx.quadraticCurveTo(px, peak - tip * 0.4, px + tip, peak + tip * 0.6); ctx.lineTo(px + wide, base); }
+  ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+  line(ctx, r, 0.05); ctx.stroke();
+  const top = n === 1 ? (peak - r * 0.3 + base) / 2 + r * 0.0 : peak;
+  // Schneekappe für die hohen Berge
+  if (n >= 2) {
+    const d = r * (n === 3 ? 0.32 : 0.24), k = (wide / (base - peak)) * d;
+    ctx.beginPath(); ctx.moveTo(px - k, peak + d);
+    ctx.lineTo(px - k * 0.4, peak + d * 0.78); ctx.lineTo(px, peak + d); ctx.lineTo(px + k * 0.45, peak + d * 0.74); ctx.lineTo(px + k, peak + d);
+    ctx.lineTo(px + tip, peak + tip * 0.6); ctx.quadraticCurveTo(px, peak - tip * 0.4, px - tip, peak + tip * 0.6);
+    ctx.closePath(); ctx.fillStyle = W; ctx.fill();
   }
-  // drei Balken: so viele voll, wie die Stufe schwer ist
+  // Fähnchen auf dem Gipfel
+  const fy = n === 1 ? top - r * 0.01 : peak;
+  line(ctx, r, 0.04); ctx.beginPath(); ctx.moveTo(px, fy); ctx.lineTo(px, fy - r * 0.24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px, fy - r * 0.24); ctx.quadraticCurveTo(px + r * 0.1, fy - r * 0.25, px + r * 0.17, fy - r * 0.19);
+  ctx.quadraticCurveTo(px + r * 0.1, fy - r * 0.14, px, fy - r * 0.14); ctx.closePath(); ctx.fillStyle = W; ctx.fill();
+  // Boden und Sterne
+  line(ctx, r, 0.05); ctx.beginPath(); ctx.moveTo(-r * 0.6, base); ctx.lineTo(r * 0.6, base); ctx.stroke();
   for (let i = 0; i < 3; i++) {
-    const h = r * (0.08 + i * 0.05), x = (i - 1) * r * 0.16;
-    ctx.beginPath(); ctx.roundRect(x - r * 0.055, r * 0.48 - h, r * 0.11, h, r * 0.025);
-    ctx.fillStyle = i < n ? W : SOFT; ctx.fill();
+    const x = (i - 1) * r * 0.3, y = r * 0.46;
+    star(ctx, x, y, r * 0.13, i < n ? W : SOFT);
   }
 };
 
-/** Tempo: Pfeilspitzen mit Fahrtwind. */
+/** Tempo: Tacho mit drei Feldern, der Zeiger steht auf langsam, normal oder schnell. */
 export const speedArrows = (n) => (ctx, r) => {
-  const s = r * 0.2;
+  const cy = r * 0.16, R = r * 0.5;
+  for (let i = 0; i < 3; i++) {
+    const a0 = Math.PI + (i * Math.PI) / 3 + 0.06, a1 = Math.PI + ((i + 1) * Math.PI) / 3 - 0.06;
+    line(ctx, r, 0.12, i < n ? W : SOFT); ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.arc(0, cy, R, a0, a1); ctx.stroke();
+  }
+  ctx.lineCap = 'round';
+  const a = Math.PI + ((n - 0.5) * Math.PI) / 3;
+  line(ctx, r, 0.07);
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(Math.cos(a) * R * 0.72, cy + Math.sin(a) * R * 0.72); ctx.stroke();
+  dot(ctx, 0, cy, r * 0.09);
+  dot(ctx, 0, cy, r * 0.035, 'rgba(12,40,110,0.45)');
+  // Fahrtwind unter dem Tacho, je schneller desto mehr
   line(ctx, r, 0.045, HALF);
-  for (const [y, len] of [[-0.14, 0.18], [0, 0.26], [0.14, 0.18]]) {
-    const x0 = -((n - 1) / 2) * s * 1.5 - s * 0.9;
-    ctx.beginPath(); ctx.moveTo(x0 - r * len, r * y); ctx.lineTo(x0, r * y); ctx.stroke();
-  }
-  line(ctx, r, 0.09);
-  for (let i = 0; i < n; i++) {
-    const x = (i - (n - 1) / 2) * s * 1.5;
-    ctx.beginPath(); ctx.moveTo(x - s * 0.5, -s); ctx.lineTo(x + s * 0.5, 0); ctx.lineTo(x - s * 0.5, s); ctx.stroke();
-  }
+  for (let i = 0; i < n; i++) { const y = cy + r * (0.16 + i * 0.1), l = r * (0.16 + i * 0.07); ctx.beginPath(); ctx.moveTo(-l, y); ctx.lineTo(l, y); ctx.stroke(); }
 };
+
+/** Freies Spiel: Unendlich-Schleife, auf der ein Ball endlos kreist. */
+export function endless(ctx, r) {
+  const loop = () => {
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(r * 0.2, -r * 0.34, r * 0.6, -r * 0.3, r * 0.6, 0);
+    ctx.bezierCurveTo(r * 0.6, r * 0.3, r * 0.2, r * 0.34, 0, 0);
+    ctx.bezierCurveTo(-r * 0.2, -r * 0.34, -r * 0.6, -r * 0.3, -r * 0.6, 0);
+    ctx.bezierCurveTo(-r * 0.6, r * 0.3, -r * 0.2, r * 0.34, 0, 0);
+  };
+  ctx.beginPath(); loop(); line(ctx, r, 0.16, SOFT); ctx.stroke();
+  line(ctx, r, 0.07); ctx.beginPath(); loop(); ctx.stroke();
+  ball(ctx, r * 0.46, -r * 0.18, r * 0.14);
+}
 
 // ---------------------------------------------------------------------------------------------
 // Symbole der einzelnen Übungen (die ersten Übungen der Schwerpunkte stehen oben).
