@@ -358,6 +358,24 @@ function quality() {
   return recent.length ? Math.round((recent.reduce((a, b) => a + b, 0) / recent.length) * 100) : 0;
 }
 
+/**
+ * Text unter dem Kamerabild. Entschieden wird nach dem Anteil der letzten Bilder mit Ball, nicht nach
+ * dem einzelnen Bild – sonst springt er bei wackliger Erkennung 60-mal pro Sekunde hin und her.
+ * Etwas Abstand zwischen den Schwellen (Hysterese), damit er auch an der Grenze ruhig bleibt.
+ */
+let statusLevel = 0;
+function trackStatus() {
+  const q = quality();
+  const up = [25, 75], down = [10, 60];
+  if (statusLevel < 2 && q >= up[1]) statusLevel = 2;
+  else if (statusLevel < 1 && q >= up[0]) statusLevel = 1;
+  else if (statusLevel === 2 && q < down[1]) statusLevel = 1;
+  if (statusLevel === 1 && q < down[0]) statusLevel = 0;
+  if (statusLevel === 2) return tr(`Ball erkannt ✔ (in ${q} % der letzten Bilder)`);
+  if (statusLevel === 1) return tr(`Ball nur zeitweise erkannt (in ${q} % der letzten Bilder). Im Kamerabild direkt auf den Ball klicken – dann lernt die App seine Farbe neu.`);
+  return tr('Kein Ball im Bild erkannt. Ball ins Bild legen und im Kamerabild direkt auf den Ball klicken – dann lernt die App seine Farbe.');
+}
+
 /** Kamerawerte unter dem Kamerabild in der Einrichtung (wie in der Einblendung mit Taste D). */
 function showCamStats() {
   const list = $('#cam-stats');
@@ -493,7 +511,7 @@ function renderChecklist() {
   const calibFits = !!config.calib && config.calib.shape === config.fieldShape;
   const state = {
     camera: !!source,
-    ball: !!source && quality() >= 80,
+    ball: !!source && statusLevel === 2, // dieselbe ruhige Entscheidung wie der Text unter dem Kamerabild
     calib: calibFits && !config.calib.missing?.length,
   };
   // kurze Statuspunkte oben rechts
@@ -599,7 +617,7 @@ function drawPreview(target) {
     ctx.stroke();
   }
   if (target === preview) {
-    $('#track-status').textContent = detection ? `Ball erkannt ✔ (in ${quality()} % der letzten Bilder)` : 'Kein Ball im Bild erkannt. Ball ins Bild legen und im Kamerabild direkt auf den Ball klicken – dann lernt die App seine Farbe.';
+    $('#track-status').textContent = trackStatus();
     renderChecklist();
   }
 }
