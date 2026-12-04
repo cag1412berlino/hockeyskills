@@ -105,7 +105,13 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 .foot .link { padding: 6px 0; }
 .sound-unlock { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 1000; padding: 14px 26px; border-radius: 999px; border: 2px solid #fff; background: hsl(222 85% 40%); color: #fff; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 12px 36px rgba(0,0,0,0.5); }
 .w-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px max(16px, calc((100% - 1120px) / 2)); background: rgba(5,12,34,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.w-nav-brand { font-weight: 700; color: #fff; text-decoration: none; }
+.w-nav-brand { font-weight: 700; color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
+/* Unterseiten mit der gemeinsamen Leiste: das Fenster scrollt (nicht body), sonst bleibt die Leiste nicht oben stehen */
+body:has(> .site-nav) { overflow: visible; }
+/* Logo in der Leiste: erscheint beim Scrollen neben dem Schriftzug */
+.w-nav-logo { flex: none; width: 0; height: 34px; margin-right: 0; opacity: 0; transform: scale(.5) rotate(-20deg); transition: width .35s var(--ease), margin .35s var(--ease), opacity .3s var(--ease), transform .45s var(--ease); }
+.w-nav.scrolled .w-nav-logo { width: 34px; margin-right: 10px; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .w-nav-logo { transition: none; } }
 .w-nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
 .w-nav-links a, .w-nav-links button { display: inline-flex; align-items: center; line-height: 1.2; padding: 8px 14px; border-radius: 999px; color: var(--text-2); text-decoration: none; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .w-nav-links a:hover, .w-nav-links button:hover { color: #fff; background: rgba(255,255,255,0.08); }

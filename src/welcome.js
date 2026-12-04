@@ -44,6 +44,11 @@ export function initWelcome({ logo, stats = null, goto = null }) {
   $('#w-count').textContent = `${total} Spiele in ${allCategories.length} Bereichen.`;
 
   initGames(root);
+  // Logo oben in der Leiste, sobald Logo und Name des Kopfbereichs aus dem Bild gescrollt sind
+  const nav = $('.w-nav'), head = $('.w-hero h1');
+  if (nav && head && typeof IntersectionObserver === 'function') {
+    new IntersectionObserver(([e]) => nav.classList.toggle('scrolled', !e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: '-80px 0px 0px 0px' }).observe(head);
+  }
   initLive(root);
 
   logo?.then?.((src) => { if (src) { $('.w-logo').src = src; $('.w-logo').hidden = false; } });

@@ -24,7 +24,7 @@ export function navHtml(current = null) {
     ? `<a href="${href}" class="active" aria-current="page">${label}</a>`
     : `<a href="${href}">${label}</a>`)).join('\n      ');
   return `<nav class="w-nav site-nav" aria-label="Navigation">
-    <a class="w-nav-brand" href="./?home">TC Blau-Weiss Hockey Akademie</a>
+    <a class="w-nav-brand" href="./?home"><img class="w-nav-logo" src="assets/logo.svg" alt="" width="34" height="34">TC Blau-Weiss Hockey Akademie</a>
     <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>
     <div class="w-nav-links" id="w-nav-links">
       ${links}
@@ -42,6 +42,10 @@ export function initSiteNav() {
   burger.onclick = () => set(burger.getAttribute('aria-expanded') !== 'true');
   nav.querySelector('.w-nav-links').addEventListener('click', () => set(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  // Logo neben dem Schriftzug, sobald man scrollt
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
   for (const b of nav.querySelectorAll('.lang-switch button')) {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
     b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); };
