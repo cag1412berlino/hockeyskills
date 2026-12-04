@@ -46,6 +46,7 @@
     @keyframes sp-pop { from { opacity: 0; transform: translateY(8px); } }
 
     /* ---------- Filter und Sortierung ---------- */
+    #spiele { scroll-margin-top: calc(var(--nav-h, 0px) + var(--tools-h, 64px) + 8px); }
     .sp-tools { position: sticky; top: var(--nav-h, 0px); z-index: 15; background: rgba(5, 11, 34, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .sp-tools .sp-wrap { display: flex; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
     .sp-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; padding: 2px; }
@@ -118,9 +119,14 @@
     }
     @media (max-width: 560px) {
       .sp-wrap { padding: 0 16px; }
-      .sp-tools .sp-wrap { flex-wrap: wrap; }
-      .sp-sort { flex: 1; }
-      .sp-sort select { flex: 1; }
+      .sp-tools .sp-wrap { flex-wrap: wrap; gap: 10px; }
+      /* Handy: Bereiche bekommen eine eigene, volle Zeile; Ansicht und Sortieren darunter */
+      .sp-chips { flex: 1 0 100%; margin: 0 -16px; padding: 2px 16px; scroll-padding: 0 16px;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 28px), transparent);
+                mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 28px), transparent); }
+      /* Ansicht und Sortieren in einer Zeile; das Wort „Sortieren“ bleibt nur für Vorleser (Feld sagt es selbst) */
+      .sp-sort { flex: 1 1 0; min-width: 0; font-size: 0; gap: 0; }
+      .sp-sort select { flex: 1; min-width: 0; width: 100%; font-size: 15px; }
       .sp-grid { grid-template-columns: 1fr; }
       .sp-area .w-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sp-dlg-body { padding: 18px; }
@@ -232,6 +238,9 @@
     // gemeinsame Navigation (wie auf der Startseite); die Filterleiste klebt darunter
     const nav = initSiteNav();
     new ResizeObserver(() => document.documentElement.style.setProperty('--nav-h', `${nav.offsetHeight}px`)).observe(nav);
+    // Höhe der Filterleiste: damit nach dem Filtern die Überschrift nicht darunter verschwindet
+    const tools = document.querySelector('.sp-tools');
+    new ResizeObserver(() => document.documentElement.style.setProperty('--tools-h', `${tools.offsetHeight}px`)).observe(tools);
 
     // Alle Spiele mit Bereich und laufender Nummer
     const all = allCategories.flatMap((c) => c.games.map((g) => ({ ...g, cat: c, info: INFO[g.id] ?? { text: '', skill: '' } })));
@@ -355,6 +364,9 @@
         area = id;
         for (const x of $('#chips').children) x.setAttribute('aria-pressed', String(x === b));
         render();
+        // gewählten Bereich in der Leiste ganz sichtbar machen, dann zur Liste
+        const bar = $('#chips');
+        bar.scrollTo({ left: b.offsetLeft - bar.offsetLeft - 16, behavior: calm ? 'auto' : 'smooth' });
         $('#spiele').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
       };
       return b;
