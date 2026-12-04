@@ -1,5 +1,5 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
-import { english, lang, setLang } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
+import { english, lang, setLang, tr } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
 import { config, saveConfig, BRAND, afterSave } from './config.js';
 import { createCloud, restoreCloud, syncProfiles, ensureCodes, formatCode } from './cloud.js';
 import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
@@ -387,7 +387,15 @@ function showCamStats() {
   }
   if (fps.camera && fps.camera < 25) {
     $('#cam-hint').hidden = false;
-    $('#cam-hint').textContent = `Die Kamera liefert nur ${fps.camera} Bilder pro Sekunde – meist ist es zu dunkel und sie belichtet länger. Mehr Licht oder in der Kamera-Software (z. B. Logi Options+ → BELICHTUNG) die Belichtungszeit kürzer stellen.`;
+    const asked = Math.round(camera.stream?.getVideoTracks()[0]?.getSettings?.().frameRate || 0);
+    const sharp = (config.cameraMode || 'sharp') === 'sharp' && h > 720;
+    $('#cam-hint').textContent = [
+      asked >= 25 ? tr(`Die Kamera liefert nur ${fps.camera} statt ${asked} Bilder pro Sekunde.`) : tr(`Die Kamera liefert nur ${fps.camera} Bilder pro Sekunde.`),
+      tr('Das liegt fast nie am Rechner, sondern an der Belichtungs-Automatik der Kamera: Kommt ihr etwas zu dunkel vor (z. B. ein Gesicht vor hellem Fenster), belichtet sie jedes Bild länger.'),
+      tr('Abhilfe: In Logi Tune bzw. Logi Options+ die Low-Light-Kompensation (RightLight) und HDR ausschalten oder die Belichtung von Hand kürzer stellen.'),
+      sharp ? tr('Außerdem hilft oben bei „Modus“ die Einstellung „Schnell (60 Bilder/s)“.') : '',
+      tr('Und die Kamera direkt an einen USB-3-Anschluss stecken, nicht über einen Hub.'),
+    ].filter(Boolean).join(' ');
   }
 }
 
