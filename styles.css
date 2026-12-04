@@ -61,13 +61,18 @@ body.fake-ball #stage { cursor: none; }
 
 /* ---------- Seite ---------- */
 #setup {
-  position: fixed; inset: 0; overflow: auto; padding: 24px 20px 40px;
+  position: fixed; inset: 0; overflow: auto; padding: 0 0 40px;
   scrollbar-color: rgba(130, 170, 255, 0.35) transparent; caret-color: var(--accent-2);
   background: var(--bg);
 }
 /* Vereinslogo groß und ausgegraut hinter allem */
 #setup::before { content: ''; position: fixed; inset: 0; background: url("assets/logo.svg") center / min(78vh, 78vw) no-repeat; filter: grayscale(1); opacity: 0.1; pointer-events: none; }
-.shell { position: relative; max-width: 1120px; margin: 0 auto; }
+.shell { position: relative; max-width: 1160px; margin: 0 auto; padding: 18px 20px 0; }
+/* App: schmale Zeile unter der Leiste – Stand der Einrichtung und Vollbild */
+.app-status { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.app-status:has(#checklist:empty) .chips { display: none; }
+/* der gewählte Bereich der App in der Leiste */
+.w-nav-links button[aria-selected="true"] { color: var(--ink); background: #fff; }
 
 .topbar { display: flex; align-items: center; gap: 12px 18px; margin-bottom: 20px; flex-wrap: wrap; }
 #logo { height: 64px; width: auto; }
@@ -411,7 +416,8 @@ button.game-row[aria-expanded="true"] > span:first-child { color: var(--accent-2
   .logi figure { max-width: 260px; }
 }
 @media (max-width: 560px) {
-  #setup { padding: 16px 16px 32px; }
+  #setup { padding: 0 0 32px; }
+  .shell { padding: 14px 16px 0; }
   .topbar { gap: 12px 14px; margin-bottom: 16px; }
   #logo { height: 48px; }
   .brand { min-width: 0; flex-basis: calc(100% - 62px); }
@@ -651,19 +657,8 @@ button.big:active { transform: scale(0.96); }
 }
 @media (max-width: 760px) {
   .burger { display: block; }
-  /* App-Seiten */
-  .topbar .chips, .topbar .fs-btn { display: none; }
-  .topbar .brand { flex: 1 1 0; flex-basis: auto; }
-  .topbar .tagline { display: none; }
-  .topbar { flex-wrap: nowrap; gap: 10px; }
-  .topbar #logo { height: 40px; }
-  .topbar h1 { font-size: 17px; line-height: 1.2; }
-  .tabs { display: none; flex-direction: column; width: 100%; gap: 2px; padding: 6px; }
-  #setup.menu-open .tabs { display: flex; animation: menu-in 0.22s var(--ease); }
-  .tabs .tab-pill { display: none; }
-  .tabs .tab-home { border-right: 0; border-bottom: 1px solid var(--line); margin: 0 0 4px; border-radius: 0; }
-  .tabs button, .tabs .tab-home { width: 100%; text-align: left; padding: 13px 14px; font-size: 17px; }
-  .tabs button[aria-selected="true"], .tab-pill.ready ~ button[aria-selected="true"], .tab-pill.ready ~ button[aria-selected="true"]:hover { background: #fff; color: var(--ink); }
+  /* App: Stand der Einrichtung und Vollbild sind auf dem Handy nicht nötig */
+  .app-status { display: none; }
 }
 /* eine Zeile bei jeder Breite: etwas kompakter und breiter als der Inhalt darunter */
 .w-nav { flex-wrap: nowrap; gap: 10px; padding-left: max(16px, calc((100% - 1280px) / 2)); padding-right: max(16px, calc((100% - 1280px) / 2)); }
@@ -683,5 +678,5 @@ button.big:active { transform: scale(0.96); }
   .w-nav-links a, .w-nav-links button { width: 100%; padding: 13px 14px; border-radius: 12px; font-size: 17px; text-align: left; justify-content: flex-start; }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .w-nav.open .w-nav-links, #setup.menu-open .tabs { animation: none; } .burger span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .w-nav.open .w-nav-links { animation: none; } .burger span { transition: none; } }
 .player .code-save { font-size: 13px; padding: 4px 10px; }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="233">
+<html lang="de" data-version="234">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,29 +91,28 @@
   <div id="debug" hidden><canvas id="debug-view" width="480" height="270"></canvas><p id="debug-info"></p></div>
 
   <div id="setup">
+    <!-- dieselbe Leiste wie auf der Startseite und den Unterseiten (Punkte wie in src/sitenav.js) -->
+    <nav class="w-nav app-nav" aria-label="Navigation">
+      <span class="w-nav-brand"><img class="w-nav-logo" src="assets/logo.svg" alt="" width="34" height="34"><span id="brand">TC Blau-Weiss Hockey Akademie</span></span>
+      <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="app-tabs" aria-label="Menü"><span></span><span></span><span></span></button>
+      <div class="w-nav-links" id="app-tabs" aria-label="Bereiche">
+        <button type="button" id="btn-home">Startseite</button>
+        <a href="spiele.html">Alle Spiele</a>
+        <button type="button" id="btn-try">Schnellstart</button>
+        <button type="button" role="tab" data-tab="start">Spielen</button>
+        <button type="button" role="tab" data-tab="setup">Einrichten</button>
+        <button type="button" role="tab" data-tab="players">Spieler</button>
+        <button type="button" role="tab" data-tab="settings">Einstellungen</button>
+        <button type="button" role="tab" data-tab="help">Hilfe</button>
+        <button type="button" id="btn-donate">Spenden</button>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+    </nav>
     <div class="shell">
-      <header class="topbar">
-        <img id="logo" alt="Vereinslogo" hidden>
-        <div class="brand">
-          <h1 id="brand">TC Blau-Weiss Hockey Akademie</h1>
-          <p class="tagline">Hockey-Training mit Beamer, Kamera und Ball</p>
-        </div>
+      <div class="app-status">
         <ul id="checklist" class="chips" aria-label="Stand der Einrichtung"></ul>
-        <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
-        <button type="button" class="burger tabs-burger" aria-expanded="false" aria-controls="app-tabs" aria-label="Menü"><span></span><span></span><span></span></button>
         <button id="btn-fullscreen-top" class="ghost fs-btn" title="Vollbild (Taste F)"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Vollbild</span></button>
-      </header>
-
-      <nav class="tabs" id="app-tabs" role="tablist" aria-label="Bereiche">
-        <button class="tab-home" id="btn-home" type="button">Startseite</button>
-        <a class="tab-home" href="spiele.html">Alle Spiele</a>
-        <span class="tab-pill" aria-hidden="true"></span>
-        <button role="tab" data-tab="start">Spielen</button>
-        <button role="tab" data-tab="setup">Einrichten</button>
-        <button role="tab" data-tab="players">Spieler</button>
-        <button role="tab" data-tab="settings">Einstellungen</button>
-        <button role="tab" data-tab="help">Hilfe</button>
-      </nav>
+      </div>
 
       <p class="mobile-note" role="note"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Auf dem Handy funktioniert das Spiel nicht richtig und ist dafür nicht optimiert. Gespielt wird am Laptop oder PC mit Beamer und Webcam.</span></p>
       <p id="message" class="alert" role="status"></p>

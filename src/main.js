@@ -1100,6 +1100,14 @@ const openWelcome = initWelcome({
 });
 $('#btn-about').onclick = openWelcome;
 $('#btn-home').onclick = openWelcome;
+// Leiste der App: dieselben Punkte wie auf der Startseite
+$('#btn-try').onclick = () => $('#btn-mouse').click();
+$('#btn-donate').onclick = () => { openWelcome(); requestAnimationFrame(() => $('#w-spende')?.scrollIntoView()); };
+{
+  // Logo neben dem Schriftzug, sobald man scrollt (wie auf der Startseite)
+  const setup = $('#setup'), nav = setup.querySelector('.app-nav');
+  setup.addEventListener('scroll', () => nav.classList.toggle('scrolled', setup.scrollTop > 40), { passive: true });
+}
 
 // Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
 engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
@@ -1111,8 +1119,6 @@ engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });
   img.onload = () => {
     app.logo = img;
     setClubLogo(img);
-    $('#logo').src = src;
-    $('#logo').hidden = false;
     logoReady(src);
   };
   img.onerror = () => loadLogo(rest);
