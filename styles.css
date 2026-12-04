@@ -115,7 +115,10 @@ h1 { margin: 0; font: 600 28px/1.15 "Fredoka", system-ui, sans-serif; letter-spa
 body:has(> .site-nav) { overflow: visible; }
 /* Logo in der Leiste: erscheint beim Scrollen neben dem Schriftzug */
 .w-nav-logo { flex: none; width: 0; height: 34px; margin-right: 0; opacity: 0; transform: scale(.5) rotate(-20deg); transition: width .35s var(--ease), margin .35s var(--ease), opacity .3s var(--ease), transform .45s var(--ease); }
-.w-nav.scrolled .w-nav-logo { width: 34px; margin-right: 10px; opacity: 1; transform: none; }
+/* Unterseiten und App haben oben kein großes Logo: dort steht es immer in der Leiste (ohne Einblenden,
+   unabhängig vom Skript – auch eine ältere, noch zwischengespeicherte Fassung kann es nicht ausblenden) */
+.w-nav.scrolled .w-nav-logo, .site-nav .w-nav-logo, .app-nav .w-nav-logo { width: 34px; margin-right: 10px; opacity: 1; transform: none; }
+.site-nav .w-nav-logo, .app-nav .w-nav-logo { transition: none; }
 @media (prefers-reduced-motion: reduce) { .w-nav-logo { transition: none; } }
 .w-nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
 .w-nav-links a, .w-nav-links button { display: inline-flex; align-items: center; line-height: 1.2; padding: 8px 14px; border-radius: 999px; color: var(--text-2); text-decoration: none; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
