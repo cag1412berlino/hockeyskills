@@ -26,7 +26,6 @@
 </head>
 <body>
   <main class="legal">
-    <a class="back" href="./">← Zur Hockey Akademie</a>
     <h1>Impressum</h1>
     <p class="muted">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</p>
 
@@ -52,5 +51,10 @@
     <p>Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
     <p class="muted" style="margin-top:36px"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="statistik.html">Statistik</a></p>
   </main>
+  <script type="module">
+    // gemeinsame Navigation wie auf der Startseite
+    import { mountSiteNav } from './src/sitenav.js';
+    mountSiteNav();
+  </script>
 </body>
 </html>

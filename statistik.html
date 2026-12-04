@@ -45,7 +45,6 @@
         <h1>Statistik aller Spieler</h1>
         <p class="st-sub">Anonym gezählt auf dem Server – ohne Namen.</p>
       </div>
-      <a href="./">← Zur Hockey Akademie</a>
     </div>
     <p class="mobile-note" role="note"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Auf dem Handy funktioniert das Spiel nicht richtig und ist dafür nicht optimiert. Gespielt wird am Laptop oder PC mit Beamer und Webcam.</span></p>
     <p class="st-msg" id="msg" hidden></p>
@@ -67,6 +66,8 @@
   </main>
   <script type="module">
     import { tr } from './src/i18n.js';
+    import { mountSiteNav } from './src/sitenav.js';
+    mountSiteNav(); // gemeinsame Navigation wie auf der Startseite
     import { API } from './src/cloud.js';
     import { allGames } from './src/games/index.js';
 

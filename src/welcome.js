@@ -69,6 +69,14 @@ export function initWelcome({ logo, stats = null, goto = null }) {
     } catch { /* Link zu lang für den QR-Code: dann nur der Knopf */ }
   }).catch(() => {});
 
+  // Links der Unterseiten (src/sitenav.js): ./?home = Startseite, ./?open=setup = Bereich der App
+  const q = new URLSearchParams(location.search);
+  const AREAS = ['try', 'start', 'setup', 'players', 'settings', 'help'];
+  const wanted = { home: q.has('home'), open: AREAS.includes(q.get('open')) ? q.get('open') : null };
+  if (wanted.home || q.has('open')) {
+    q.delete('home'); q.delete('open');
+    history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+  }
   let seen = false, back = null, here = false;
   try {
     seen = sessionStorage.getItem(SEEN) === '1';
@@ -81,7 +89,14 @@ export function initWelcome({ logo, stats = null, goto = null }) {
     if (back.welcome) open();
     const y = back.scroll ?? 0;
     requestAnimationFrame(() => (back.welcome ? root.scrollTo(0, y) : window.scrollTo(0, y)));
-  } else if ((here || !seen) && !/[?&#](app|sim)\b/.test(location.search + location.hash)) open();
+  } else if (wanted.open) {
+    // von einer Unterseite: gleich in den gewünschten Bereich der App (nach dem Start der App)
+    close();
+    setTimeout(() => goto?.(wanted.open), 0);
+  } else if (wanted.home || ((here || !seen) && !/[?&#](app|sim)\b/.test(location.search + location.hash))) {
+    open();
+    if (location.hash.length > 1) requestAnimationFrame(() => root.querySelector(location.hash)?.scrollIntoView());
+  }
   return open;
 }
 
