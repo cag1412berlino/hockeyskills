@@ -4,11 +4,12 @@
 import { qrSvg } from './qr.js';
 import { API } from './cloud.js';
 import { english } from './i18n.js';
+import { allCategories } from './games/index.js';
 
 const SEEN = 'skill-academy-begruesst';
 const HERE = 'hockeyskills.home'; // Startseite ist gerade offen (nach dem Neuladen wieder zeigen)
 /** Richtet die Begrüßungsseite ein. Liefert open(), um sie später wieder zu zeigen. */
-export function initWelcome({ categories, logo, stats = null, goto = null }) {
+export function initWelcome({ logo, stats = null, goto = null }) {
   const root = document.querySelector('#welcome');
   const $ = (q) => root.querySelector(q);
   const close = () => {
@@ -38,10 +39,11 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
     $('#w-spende').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
-  // die tatsächliche Zahl der Übungen
-  const total = categories.reduce((n, c) => n + c.games.length, 0);
-  $('#w-count').textContent = `${total} Übungen in ${categories.length} Schwerpunkten.`;
+  // die tatsächliche Zahl der Spiele (alle Bereiche, auch „Über Bande“ und „Zu zweit“)
+  const total = allCategories.reduce((n, c) => n + c.games.length, 0);
+  $('#w-count').textContent = `${total} Spiele in ${allCategories.length} Bereichen.`;
 
+  initGames(root);
   initLive(root);
 
   logo?.then?.((src) => { if (src) { $('.w-logo').src = src; $('.w-logo').hidden = false; } });
@@ -81,6 +83,62 @@ export function initWelcome({ categories, logo, stats = null, goto = null }) {
     requestAnimationFrame(() => (back.welcome ? root.scrollTo(0, y) : window.scrollTo(0, y)));
   } else if ((here || !seen) && !/[?&#](app|sim)\b/.test(location.search + location.hash)) open();
   return open;
+}
+
+/**
+ * Abschnitt „Spiele“: große Zahlen, „Zusammen spielen“ mit Video und alle Spiele als Kachelwand.
+ * Jede Kachel führt zur Seite spiele.html; am Computer läuft beim Drüberfahren das Video.
+ */
+function initGames(root) {
+  const grid = root.querySelector('#w-games-grid');
+  if (!grid) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const games = allCategories.flatMap((c) => c.games.map((g) => ({ g, c })));
+  const together = games.filter(({ g }) => g.pair || g.id === 'bandduell');
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const fact = (n, label) => el('li', {}, el('b', { textContent: String(n) }), el('span', { textContent: label }));
+  root.querySelector('#w-games-facts').replaceChildren(
+    fact(games.length, 'Spiele'),
+    fact(allCategories.length, 'Bereiche – vom Dribbeln bis zum Passen'),
+    fact(together.length, 'Spiele zum Zusammenspielen'),
+    fact(3, 'Stufen in jedem Spiel – von leicht bis schwer'),
+  );
+  root.querySelector('#w-together-list').replaceChildren(...together.map(({ g }) => el('li', { textContent: g.name })), el('li', { textContent: 'Duell' }));
+
+  grid.replaceChildren(...games.map(({ g, c }, i) => {
+    const a = el('a', { href: `spiele.html#${g.id}` },
+      el('img', { src: `assets/spiele/${g.id}.webp`, alt: '', loading: 'lazy', decoding: 'async', width: 960, height: 540 }),
+      el('span', { textContent: g.name }));
+    a.style.setProperty('--h', c.hue);
+    if (!calm && matchMedia('(hover: hover)').matches) {
+      a.addEventListener('mouseenter', () => {
+        let v = a.querySelector('video');
+        if (!v) {
+          v = el('video', { muted: true, loop: true, playsInline: true, src: `assets/spiele/${g.id}.mp4` });
+          v.setAttribute('aria-hidden', 'true');
+          a.insertBefore(v, a.querySelector('span'));
+        }
+        v.play().catch(() => {});
+      });
+      a.addEventListener('mouseleave', () => a.querySelector('video')?.pause());
+    }
+    const li = el('li', {}, a);
+    li.style.setProperty('--i', i);
+    return li;
+  }));
+
+  // Einblenden und das Video „Zusammen spielen“ nur, wenn der Abschnitt zu sehen ist
+  const video = root.querySelector('#w-together-video');
+  if (typeof IntersectionObserver !== 'function') { grid.classList.add('in'); return; }
+  new IntersectionObserver((entries, obs) => {
+    if (entries.some((e) => e.isIntersecting)) { grid.classList.add('in'); obs.disconnect(); }
+  }, { threshold: 0.1 }).observe(grid);
+  new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (calm) continue;
+      if (e.isIntersecting) { if (!video.src) video.src = 'assets/spiele/pairballons.mp4'; video.play().catch(() => {}); } else video.pause();
+    }
+  }, { threshold: 0.5 }).observe(video);
 }
 
 /**

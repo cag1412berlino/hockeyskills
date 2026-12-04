@@ -1089,7 +1089,6 @@ window.addEventListener('unhandledrejection', (e) => reportError(e.reason));
 let logoReady = () => {};
 let showTab = () => {};
 const openWelcome = initWelcome({
-  categories: app.menuCategories ?? app.categories,
   logo: new Promise((done) => { logoReady = done; }),
   // „Schnellstart“: gleich ohne Kamera spielen (Maus als Ball)
   goto: (tab) => (tab === 'try' ? $('#btn-mouse').click() : showTab(tab)),

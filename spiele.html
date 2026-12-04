@@ -64,6 +64,10 @@
     .sp-dot { width: 10px; height: 10px; border-radius: 50%; background: hsl(var(--h) 85% 58%); flex: none; }
     .sp-sort { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
     .sp-sort select { height: 40px; }
+    .sp-view { flex: none; display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--inset); }
+    .sp-view button { padding: 7px 12px; border: 0; border-radius: 9px; background: none; color: var(--text-2); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .sp-view button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+    .sp-area .w-games-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 
     /* ---------- Karten ---------- */
     .sp-list { padding: 8px 0 80px; }
@@ -122,9 +126,10 @@
     @media (max-width: 560px) {
       .sp-wrap { padding: 0 16px; }
       .sp-tools .sp-wrap { flex-wrap: wrap; }
-      .sp-sort { width: 100%; }
+      .sp-sort { flex: 1; }
       .sp-sort select { flex: 1; }
       .sp-grid { grid-template-columns: 1fr; }
+      .sp-area .w-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sp-dlg-body { padding: 18px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -140,7 +145,7 @@
     <a class="sp-brand" href="./">TC Blau-Weiss Hockey Akademie</a>
     <div class="sp-nav-links">
       <a href="./">Startseite</a>
-      <a href="spiele.html" class="active" aria-current="page">Spiele</a>
+      <a href="spiele.html" class="active" aria-current="page">Alle Spiele</a>
       <a href="statistik.html">Statistik</a>
       <a href="./?app">Zur App</a>
     </div>
@@ -168,6 +173,10 @@
   <div class="sp-tools">
     <div class="sp-wrap">
       <div class="sp-chips" id="chips" role="group" aria-label="Bereich"></div>
+      <div class="sp-view" role="group" aria-label="Ansicht">
+        <button type="button" data-view="overview" aria-pressed="true">Übersicht</button>
+        <button type="button" data-view="cards" aria-pressed="false">Ausführlich</button>
+      </div>
       <label class="sp-sort">Sortieren
         <select id="sort">
           <option value="area">Nach Bereich</option>
@@ -283,8 +292,29 @@
       return c;
     }
 
-    // ---------- Liste: Filter und Sortierung ----------
-    let area = 'all', sort = 'area', plays = null, shown = all;
+    /** Kleine Kachel für die Übersicht (gleiches Aussehen wie auf der Startseite). */
+    function tile(g, i) {
+      const a = el('a', { href: `#${g.id}` },
+        el('img', { src: media(g.id, 'webp'), alt: '', loading: 'lazy', decoding: 'async', width: 960, height: 540 }),
+        el('span', { textContent: g.name }));
+      a.style.setProperty('--h', g.cat.hue);
+      a.onclick = (e) => { e.preventDefault(); openDialog(g); };
+      if (!calm && matchMedia('(hover: hover)').matches) {
+        a.onmouseenter = () => {
+          let v = a.querySelector('video');
+          if (!v) { v = el('video', { muted: true, loop: true, playsInline: true, src: media(g.id, 'mp4') }); v.setAttribute('aria-hidden', 'true'); a.insertBefore(v, a.querySelector('span')); }
+          v.play().catch(() => {});
+        };
+        a.onmouseleave = () => a.querySelector('video')?.pause();
+      }
+      const li = el('li', {}, a);
+      li.style.setProperty('--i', i);
+      return li;
+    }
+
+    // ---------- Liste: Ansicht, Filter und Sortierung ----------
+    let view = 'overview', area = 'all', sort = 'area', plays = null, shown = all;
+    const grid = (games) => view === 'overview' ? el('ul', { className: 'w-games-grid' }, ...games.map(tile)) : el('ul', { className: 'sp-grid' }, ...games.map(card));
     function render() {
       watch.disconnect();
       const pool = all.filter((g) => area === 'all' || g.cat.id === area);
@@ -297,7 +327,7 @@
             el('div', { className: 'sp-area-head sp-reveal' },
               el('h2', {}, el('span', { className: 'sp-dot' }), el('span', { textContent: c.name })),
               el('p', { textContent: AREAS[c.id] ?? '' })),
-            el('ul', { className: 'sp-grid' }, ...games.map(card)));
+            grid(games));
           sec.style.setProperty('--h', c.hue);
           return sec;
         }));
@@ -309,9 +339,9 @@
           short: (a, b) => a.duration - b.duration || a.n - b.n,
         }[sort];
         shown = [...pool].sort(key);
-        list.replaceChildren(el('section', { className: 'sp-area' }, el('ul', { className: 'sp-grid' }, ...shown.map(card))));
+        list.replaceChildren(el('section', { className: 'sp-area' }, grid(shown)));
       }
-      for (const n of list.querySelectorAll('.sp-reveal')) calm ? n.classList.add('in') : reveal.observe(n);
+      for (const n of list.querySelectorAll('.sp-reveal, .w-games-grid')) calm ? n.classList.add('in') : reveal.observe(n);
       for (const n of list.querySelectorAll('.sp-card')) watch.observe(n);
     }
 
@@ -330,6 +360,13 @@
       return b;
     }));
     $('#sort').onchange = (e) => { sort = e.target.value; render(); };
+    for (const b of document.querySelectorAll('.sp-view button')) {
+      b.onclick = () => {
+        view = b.dataset.view;
+        for (const x of document.querySelectorAll('.sp-view button')) x.setAttribute('aria-pressed', String(x === b));
+        render();
+      };
+    }
     render();
 
     // „Am meisten gespielt“: Zahlen vom Server (anonym); ohne Server bleibt die Option aus
@@ -358,13 +395,18 @@
       v.src = media(g.id, 'mp4');
       if (!calm) v.play().catch(() => {}); else v.controls = true;
       if (!dlg.open) dlg.showModal();
+      history.replaceState(null, '', `#${g.id}`);
     }
     const step = (d) => { const i = shown.indexOf(current); openDialog(shown[(i + d + shown.length) % shown.length]); };
     $('#dlg-prev').onclick = () => step(-1);
     $('#dlg-next').onclick = () => step(1);
     $('#dlg-close').onclick = () => dlg.close();
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', () => $('#dlg-video').pause());
+    dlg.addEventListener('close', () => { $('#dlg-video').pause(); history.replaceState(null, '', location.pathname + location.search); });
+    // Direktlink, z. B. von der Startseite: spiele.html#pairtor öffnet das Spiel gleich groß
+    const fromHash = () => { const g = all.find((x) => `#${x.id}` === location.hash); if (g) openDialog(g); };
+    fromHash();
+    addEventListener('hashchange', fromHash);
     dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
     // ---------- Laufende Vorschau oben: ein Spiel nach dem anderen ----------
