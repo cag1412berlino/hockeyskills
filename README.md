@@ -495,6 +495,7 @@ Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus: reines HTML, CSS 
 | `src/config.js`, `src/version.js` | Gespeicherte Einstellungen und Vereinsangaben; Versionsnummer |
 | `sw.js` | Offline-Betrieb und immer die neueste Fassung |
 | `tools/balance.js`, `tests/` | Austarieren mit simulierten Spielern; automatische Tests |
+| `spiele.html`, `src/gamesinfo.js`, `tools/spielvideos.cjs`, `assets/spiele/` | Seite „Spiele“: alle Spiele mit Video und Erklärung. Die Videos nimmt `node tools/spielvideos.cjs` auf (ein Bot spielt, lokaler Server auf Port 8765, Playwright und ffmpeg nötig); bei einem neuen Spiel den Text in `src/gamesinfo.js` ergänzen und `node tools/spielvideos.cjs <id>` laufen lassen. |
 
 Bei jeder Veröffentlichung die Zahl in `src/version.js` um eins erhöhen.
 

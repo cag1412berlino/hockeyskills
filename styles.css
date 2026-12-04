@@ -498,6 +498,10 @@ button.big:active { transform: scale(0.96); }
 .w-media { margin: 0; }
 .w-media canvas { width: 100%; display: block; border-radius: var(--radius); cursor: pointer; }
 #w-count { display: inline; }
+.sp-teaser { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 22px; border-radius: 16px; background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; transition: background .2s var(--ease); }
+.sp-teaser:hover { background: #dce8ff; }
+.sp-teaser span { transition: transform .25s var(--ease); }
+.sp-teaser:hover span { transform: translateX(4px); }
 .w-media figcaption, .w-qr figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
 .w-needs-band { padding-top: 0; }
 /* Was man braucht: fünf Aufnäher wie die Knöpfe im Spiel. Zeigt man darauf, werden sie weiß –

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alle Spiele – TC Blau-Weiss Hockey Akademie</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta name="description" content="Alle Spiele der TC Blau-Weiss Hockey Akademie mit Video und Erklärung: Treffen, Führen, Wechsel, Stoppen, Tricks, Über Bande und Zu zweit.">
+  <link rel="canonical" href="https://hockeyakademie.com/spiele.html">
+  <meta name="theme-color" content="#050b22">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:title" content="Alle Spiele – TC Blau-Weiss Hockey Akademie">
+  <meta property="og:description" content="Hockey-Training als Videospiel auf dem Boden: alle Spiele mit Video und Erklärung.">
+  <meta property="og:image" content="https://hockeyakademie.com/assets/og.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Seite „Spiele“: alle Übungen mit Video, Erklärung, Filter und Sortierung */
+    html, body { height: auto; min-height: 100%; overflow: auto; background: #050b22; }
+    body { color: var(--text-2); }
+    .sp-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .sp-nav { position: relative; z-index: 20; display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 12px max(16px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line); background: rgba(5, 12, 34, 0.88); }
+    .sp-brand { font-weight: 700; color: #fff; text-decoration: none; margin-right: auto; }
+    .sp-nav-links { display: flex; gap: 2px; flex-wrap: wrap; }
+    .sp-nav-links a { padding: 8px 13px; border-radius: 999px; color: var(--text-2); text-decoration: none; font-weight: 600; font-size: 15px; }
+    .sp-nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .sp-nav-links .active { color: var(--ink); background: #fff; }
+    @media (max-width: 700px) { .sp-nav-links { order: 3; width: 100%; } .sp-nav-links a { padding: 7px 10px; } }
+
+    /* ---------- Kopf mit laufender Vorschau ---------- */
+    .sp-hero { padding: clamp(36px, 7vh, 80px) 0 40px; }
+    .sp-hero .sp-wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
+    .sp-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 6px 14px; border-radius: 999px; background: var(--royal); color: #fff; font-weight: 600; font-size: 14px; }
+    .sp-hero h1 { margin: 0; color: #fff; font-size: clamp(44px, 7vw, 84px); line-height: 1; letter-spacing: -0.01em; font-weight: 600; }
+    .sp-lead { margin: 18px 0 26px; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.5; max-width: 46ch; }
+    .sp-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .sp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 16px; font: inherit; font-weight: 600; font-size: 17px; text-decoration: none; cursor: pointer; border: 1px solid var(--control-border); background: var(--control); color: #fff; transition: background .2s var(--ease), transform .2s var(--ease); }
+    .sp-btn:hover { background: var(--control-hover); }
+    .sp-btn:active { transform: scale(.97); }
+    .sp-btn.primary { background: #fff; color: var(--ink); border-color: #fff; }
+    .sp-btn.primary:hover { background: #dce8ff; }
+
+    .sp-reel { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #000; border: 1px solid var(--card-border); cursor: pointer; }
+    .sp-reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .7s var(--ease), transform 4.5s linear; }
+    .sp-reel video.on { opacity: 1; transform: scale(1); }
+    .sp-reel-label { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 14px; background: rgba(5, 11, 34, 0.86); color: #fff; font-weight: 600; font-size: 18px; }
+    .sp-reel-label small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+    .sp-reel-label .sp-dot { width: 12px; height: 12px; }
+    .sp-reel-label > div { animation: sp-pop .5s var(--ease); }
+    .sp-reel-bar { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: rgba(255,255,255,0.12); }
+    .sp-reel-bar i { display: block; height: 100%; width: 0; background: #fff; }
+    .sp-reel-bar i.run { animation: sp-bar linear forwards; }
+    @keyframes sp-bar { to { width: 100%; } }
+    @keyframes sp-pop { from { opacity: 0; transform: translateY(8px); } }
+
+    /* ---------- Filter und Sortierung ---------- */
+    .sp-tools { position: sticky; top: 0; z-index: 15; background: rgba(5, 11, 34, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .sp-tools .sp-wrap { display: flex; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+    .sp-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; padding: 2px; }
+    .sp-chips::-webkit-scrollbar { display: none; }
+    .sp-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--inset); color: var(--text-2); font: inherit; font-weight: 500; font-size: 15px; cursor: pointer; white-space: nowrap; transition: background .2s var(--ease), color .2s var(--ease); }
+    .sp-chip:hover { color: #fff; background: rgba(255,255,255,0.09); }
+    .sp-chip[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
+    .sp-chip b { font-weight: 600; font-variant-numeric: tabular-nums; opacity: .7; }
+    .sp-dot { width: 10px; height: 10px; border-radius: 50%; background: hsl(var(--h) 85% 58%); flex: none; }
+    .sp-sort { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+    .sp-sort select { height: 40px; }
+
+    /* ---------- Karten ---------- */
+    .sp-list { padding: 8px 0 80px; }
+    .sp-area { padding-top: 44px; scroll-margin-top: 80px; }
+    .sp-area-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; }
+    .sp-area-head h2 { margin: 0; color: #fff; font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; display: flex; align-items: center; gap: 12px; }
+    .sp-area-head h2 .sp-dot { width: 14px; height: 14px; }
+    .sp-area-head p { margin: 0; color: var(--muted); }
+    .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; list-style: none; padding: 0; margin: 0; }
+    .sp-card { position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid var(--card-border); cursor: pointer; transition: transform .35s var(--ease), border-color .35s var(--ease); }
+    .sp-card:hover { transform: translateY(-4px); border-color: hsl(var(--h) 85% 62% / .8); }
+    .sp-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .sp-media { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+    .sp-media img, .sp-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), opacity .4s var(--ease); }
+    .sp-media video { opacity: 0; }
+    .sp-media video.on { opacity: 1; }
+    .sp-card:hover .sp-media img, .sp-card:hover .sp-media video { transform: scale(1.04); }
+    .sp-num { position: absolute; bottom: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(5, 11, 34, 0.8); color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .sp-play { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: transform .3s var(--ease), opacity .3s; }
+    .sp-play::before { content: ''; margin-left: 3px; border-left: 12px solid var(--ink); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+    .sp-card.playing .sp-play { opacity: 0; transform: scale(.6); }
+    .sp-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+    .sp-cat { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .sp-card h3 { margin: 0; color: #fff; font-size: 22px; font-weight: 600; line-height: 1.15; }
+    .sp-hint { margin: 0; color: #fff; font-weight: 500; line-height: 1.4; }
+    .sp-text { margin: 0; line-height: 1.5; font-size: 15px; }
+    .sp-skill { margin: auto 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+    .sp-skill b { color: hsl(var(--h) 90% 78%); font-weight: 600; }
+    .sp-meta { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 2px 0 0; }
+    .sp-meta li { padding: 3px 10px; border-radius: 999px; background: var(--inset); border: 1px solid var(--line); font-size: 13px; }
+
+    /* Einblenden beim Scrollen */
+    .sp-reveal { opacity: 0; transform: translateY(26px); }
+    .sp-reveal.in { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0s); }
+
+    /* ---------- Großansicht ---------- */
+    dialog.sp-dlg { width: min(980px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 1px solid var(--card-border); border-radius: 22px; background: #0c1a44; color: var(--text-2); overflow: auto; }
+    dialog.sp-dlg::backdrop { background: rgba(2, 6, 20, 0.78); }
+    dialog.sp-dlg[open] { animation: sp-zoom .45s var(--ease); }
+    @keyframes sp-zoom { from { opacity: 0; transform: scale(.94) translateY(12px); } }
+    .sp-dlg video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 58vh; object-fit: contain; background: #000; }
+    .sp-dlg-body { padding: 22px 26px 26px; display: grid; gap: 10px; }
+    .sp-dlg h2 { margin: 0; color: #fff; font-size: clamp(28px, 4vw, 40px); font-weight: 600; }
+    .sp-dlg .sp-hint { font-size: 19px; }
+    .sp-dlg .sp-text { font-size: 17px; max-width: 68ch; }
+    .sp-dlg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+    .sp-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; z-index: 2; }
+    .sp-dlg-nav { margin-left: auto; display: flex; gap: 8px; }
+
+    .sp-foot { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 14px; color: var(--muted); }
+    .sp-foot a { color: var(--text-2); }
+
+    @media (max-width: 860px) {
+      .sp-hero .sp-wrap { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 560px) {
+      .sp-wrap { padding: 0 16px; }
+      .sp-tools .sp-wrap { flex-wrap: wrap; }
+      .sp-sort { width: 100%; }
+      .sp-sort select { flex: 1; }
+      .sp-grid { grid-template-columns: 1fr; }
+      .sp-dlg-body { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sp-reveal { opacity: 1; transform: none; }
+      .sp-reel video, .sp-card, .sp-media img, .sp-media video { transition: none; }
+      .sp-card:hover { transform: none; }
+      dialog.sp-dlg[open], .sp-reel-label > div { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="sp-nav" aria-label="Navigation">
+    <a class="sp-brand" href="./">TC Blau-Weiss Hockey Akademie</a>
+    <div class="sp-nav-links">
+      <a href="./">Startseite</a>
+      <a href="spiele.html" class="active" aria-current="page">Spiele</a>
+      <a href="statistik.html">Statistik</a>
+      <a href="./?app">Zur App</a>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+  </nav>
+
+  <header class="sp-hero">
+    <div class="sp-wrap">
+      <div>
+        <p class="sp-eyebrow" id="count">Alle Spiele</p>
+        <h1>Such dir dein Spiel aus.</h1>
+        <p class="sp-lead">Der Beamer wirft das Spielfeld auf den Boden, die Kamera erkennt den Ball – und los geht's. Hier siehst du jedes Spiel in Aktion und was man dabei lernt.</p>
+        <div class="sp-actions">
+          <a class="sp-btn primary" href="./?app">Jetzt spielen</a>
+          <a class="sp-btn" href="#spiele">Alle Spiele ansehen</a>
+        </div>
+      </div>
+      <div class="sp-reel" id="reel" role="button" tabindex="0" aria-label="Laufende Vorschau – Klick zeigt das Spiel groß">
+        <div class="sp-reel-bar"><i></i></div>
+        <div class="sp-reel-label" id="reel-label"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sp-tools">
+    <div class="sp-wrap">
+      <div class="sp-chips" id="chips" role="group" aria-label="Bereich"></div>
+      <label class="sp-sort">Sortieren
+        <select id="sort">
+          <option value="area">Nach Bereich</option>
+          <option value="az">A–Z</option>
+          <option value="popular">Am meisten gespielt</option>
+          <option value="short">Kürzeste zuerst</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <main class="sp-list" id="spiele">
+    <div class="sp-wrap" id="list"></div>
+  </main>
+
+  <dialog class="sp-dlg" id="dlg" aria-labelledby="dlg-title">
+    <button class="sp-close" type="button" id="dlg-close" aria-label="Schließen">✕</button>
+    <video id="dlg-video" muted loop playsinline preload="none"></video>
+    <div class="sp-dlg-body">
+      <div class="sp-cat" id="dlg-cat"></div>
+      <h2 id="dlg-title"></h2>
+      <p class="sp-hint" id="dlg-hint"></p>
+      <p class="sp-text" id="dlg-text"></p>
+      <ul class="sp-meta" id="dlg-meta"></ul>
+      <p class="sp-skill" id="dlg-skill"></p>
+      <div class="sp-dlg-foot">
+        <a class="sp-btn primary" href="./?app">In der App spielen</a>
+        <div class="sp-dlg-nav">
+          <button class="sp-btn" type="button" id="dlg-prev" aria-label="Voriges Spiel">←</button>
+          <button class="sp-btn" type="button" id="dlg-next" aria-label="Nächstes Spiel">→</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="sp-foot">
+    <div class="sp-wrap">Die Videos zeigen den Computer-Spieler beim Üben – mit echtem Ball sieht man den weißen Ring um den Ball. · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></div>
+  </footer>
+
+  <script type="module">
+    import { tr, lang, setLang } from './src/i18n.js';
+    import { API } from './src/cloud.js';
+    import { allCategories } from './src/games/index.js';
+    import { INFO, AREAS } from './src/gamesinfo.js';
+
+    const $ = (s) => document.querySelector(s);
+    const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const media = (id, ext) => `assets/spiele/${id}.${ext}`;
+
+    // Sprache
+    for (const b of document.querySelectorAll('.lang-switch button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+      b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); };
+    }
+
+    // Alle Spiele mit Bereich und laufender Nummer
+    const all = allCategories.flatMap((c) => c.games.map((g) => ({ ...g, cat: c, info: INFO[g.id] ?? { text: '', skill: '' } })));
+    all.forEach((g, i) => { g.n = i + 1; });
+    $('#count').textContent = `${all.length} Spiele in ${allCategories.length} Bereichen`;
+
+    const facts = (g) => [
+      `${g.duration} s`,
+      g.pair || g.id === 'bandduell' ? 'Zu zweit' : 'Allein',
+      g.cat.id === 'bande' ? 'Mit Bande' : null,
+      g.id === 'tricks' ? 'Viele Tricks zur Auswahl' : null,
+    ].filter(Boolean);
+
+    // ---------- Videos: abspielen, wenn sichtbar (oder bei Maus darüber), sonst anhalten ----------
+    const ensureVideo = (card) => {
+      let v = card.querySelector('video');
+      if (v) return v;
+      v = el('video', { muted: true, loop: true, playsInline: true, preload: 'none', src: media(card.dataset.id, 'mp4') });
+      v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('playing', () => { v.classList.add('on'); card.classList.add('playing'); });
+      card.querySelector('.sp-media').append(v);
+      return v;
+    };
+    const play = (card) => { if (calm) return; const v = ensureVideo(card); v.play().catch(() => {}); };
+    const pause = (card) => { const v = card.querySelector('video'); if (v) { v.pause(); } card.classList.remove('playing'); };
+    const watch = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? play : pause)(e.target);
+    }, { threshold: 0.6 });
+    const reveal = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
+    }, { threshold: 0.12 });
+
+    function card(g, i) {
+      const c = el('li', { className: 'sp-card sp-reveal', tabIndex: 0 });
+      c.dataset.id = g.id;
+      c.style.setProperty('--h', g.cat.hue);
+      c.style.setProperty('--d', `${(i % 3) * 0.08}s`);
+      c.setAttribute('role', 'button');
+      c.setAttribute('aria-label', `${tr(g.name)} – ${tr('Details ansehen')}`);
+      c.append(
+        el('div', { className: 'sp-media' },
+          el('img', { src: media(g.id, 'webp'), alt: '', loading: 'lazy', decoding: 'async', width: 960, height: 540 }),
+          el('span', { className: 'sp-num', textContent: String(g.n).padStart(2, '0') }),
+          el('span', { className: 'sp-play' })),
+        el('div', { className: 'sp-body' },
+          el('div', { className: 'sp-cat' }, el('span', { className: 'sp-dot' }), el('span', { textContent: g.cat.name })),
+          el('h3', { textContent: g.name }),
+          el('p', { className: 'sp-hint', textContent: g.hint }),
+          el('p', { className: 'sp-text', textContent: g.info.text }),
+          el('ul', { className: 'sp-meta' }, ...facts(g).map((f) => el('li', { textContent: f }))),
+          el('p', { className: 'sp-skill' }, el('span', { textContent: 'Das übst du: ' }), el('b', { textContent: g.info.skill }))),
+      );
+      c.onclick = () => openDialog(g);
+      c.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDialog(g); } };
+      if (matchMedia('(hover: hover)').matches) {
+        c.onmouseenter = () => play(c);
+      }
+      return c;
+    }
+
+    // ---------- Liste: Filter und Sortierung ----------
+    let area = 'all', sort = 'area', plays = null, shown = all;
+    function render() {
+      watch.disconnect();
+      const pool = all.filter((g) => area === 'all' || g.cat.id === area);
+      const list = $('#list');
+      if (sort === 'area') {
+        const cats = allCategories.filter((c) => area === 'all' || c.id === area);
+        list.replaceChildren(...cats.map((c) => {
+          const games = pool.filter((g) => g.cat === c);
+          const sec = el('section', { className: 'sp-area', id: `bereich-${c.id}` },
+            el('div', { className: 'sp-area-head sp-reveal' },
+              el('h2', {}, el('span', { className: 'sp-dot' }), el('span', { textContent: c.name })),
+              el('p', { textContent: AREAS[c.id] ?? '' })),
+            el('ul', { className: 'sp-grid' }, ...games.map(card)));
+          sec.style.setProperty('--h', c.hue);
+          return sec;
+        }));
+        shown = cats.flatMap((c) => pool.filter((g) => g.cat === c));
+      } else {
+        const key = {
+          az: (a, b) => tr(a.name).localeCompare(tr(b.name), lang),
+          popular: (a, b) => (plays?.[b.id] ?? 0) - (plays?.[a.id] ?? 0) || a.n - b.n,
+          short: (a, b) => a.duration - b.duration || a.n - b.n,
+        }[sort];
+        shown = [...pool].sort(key);
+        list.replaceChildren(el('section', { className: 'sp-area' }, el('ul', { className: 'sp-grid' }, ...shown.map(card))));
+      }
+      for (const n of list.querySelectorAll('.sp-reveal')) calm ? n.classList.add('in') : reveal.observe(n);
+      for (const n of list.querySelectorAll('.sp-card')) watch.observe(n);
+    }
+
+    const chips = [['all', 'Alle', all.length, null], ...allCategories.map((c) => [c.id, c.name, c.games.length, c.hue])];
+    $('#chips').replaceChildren(...chips.map(([id, name, n, hue]) => {
+      const b = el('button', { type: 'button', className: 'sp-chip' },
+        hue != null ? el('span', { className: 'sp-dot' }) : null, el('span', { textContent: name }), el('b', { textContent: String(n) }));
+      if (hue != null) b.style.setProperty('--h', hue);
+      b.setAttribute('aria-pressed', String(id === area));
+      b.onclick = () => {
+        area = id;
+        for (const x of $('#chips').children) x.setAttribute('aria-pressed', String(x === b));
+        render();
+        $('#spiele').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+      };
+      return b;
+    }));
+    $('#sort').onchange = (e) => { sort = e.target.value; render(); };
+    render();
+
+    // „Am meisten gespielt“: Zahlen vom Server (anonym); ohne Server bleibt die Option aus
+    const popular = $('#sort').querySelector('[value=popular]');
+    popular.disabled = true;
+    fetch(`${API}/stats`).then((r) => (r.ok ? r.json() : null)).then((s) => {
+      if (!s?.games?.length) return;
+      plays = Object.fromEntries(s.games.map((g) => [g.game, g.rounds]));
+      popular.disabled = false;
+    }).catch(() => {});
+
+    // ---------- Großansicht ----------
+    const dlg = $('#dlg');
+    let current = null;
+    function openDialog(g) {
+      current = g;
+      dlg.style.setProperty('--h', g.cat.hue);
+      $('#dlg-cat').replaceChildren(el('span', { className: 'sp-dot' }), el('span', { textContent: g.cat.name }));
+      $('#dlg-title').textContent = g.name;
+      $('#dlg-hint').textContent = g.hint;
+      $('#dlg-text').textContent = g.info.text;
+      $('#dlg-meta').replaceChildren(...facts(g).map((f) => el('li', { textContent: f })));
+      $('#dlg-skill').replaceChildren(el('span', { textContent: 'Das übst du: ' }), el('b', { textContent: g.info.skill }));
+      const v = $('#dlg-video');
+      v.poster = media(g.id, 'webp');
+      v.src = media(g.id, 'mp4');
+      if (!calm) v.play().catch(() => {}); else v.controls = true;
+      if (!dlg.open) dlg.showModal();
+    }
+    const step = (d) => { const i = shown.indexOf(current); openDialog(shown[(i + d + shown.length) % shown.length]); };
+    $('#dlg-prev').onclick = () => step(-1);
+    $('#dlg-next').onclick = () => step(1);
+    $('#dlg-close').onclick = () => dlg.close();
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => $('#dlg-video').pause());
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+
+    // ---------- Laufende Vorschau oben: ein Spiel nach dem anderen ----------
+    const reel = $('#reel');
+    const order = [...all].sort(() => Math.random() - 0.5);
+    let r = 0, timer = null;
+    const SHOW = 5000;
+    function next() {
+      const g = order[r++ % order.length];
+      const v = el('video', { muted: true, loop: true, playsInline: true, src: media(g.id, 'mp4'), poster: media(g.id, 'webp') });
+      v.setAttribute('aria-hidden', 'true');
+      reel.prepend(v);
+      const go = () => {
+        v.classList.add('on');
+        for (const old of reel.querySelectorAll('video.on')) if (old !== v) { old.classList.remove('on'); setTimeout(() => old.remove(), 800); }
+        reel.dataset.id = g.id;
+        $('#reel-label').replaceChildren(el('span', { className: 'sp-dot' }), el('div', {}, el('span', { textContent: g.name }), el('small', { textContent: g.cat.name })));
+        $('#reel-label').style.setProperty('--h', g.cat.hue);
+        const bar = reel.querySelector('.sp-reel-bar i');
+        bar.classList.remove('run'); void bar.offsetWidth; bar.style.animationDuration = `${SHOW}ms`; bar.classList.add('run');
+        clearTimeout(timer);
+        timer = setTimeout(next, SHOW);
+      };
+      if (calm) { v.preload = 'metadata'; go(); clearTimeout(timer); return; }
+      v.play().then(go).catch(go);
+    }
+    next();
+    const openReel = () => { const g = all.find((x) => x.id === reel.dataset.id); if (g) openDialog(g); };
+    reel.onclick = openReel;
+    reel.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReel(); } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else if (!calm) timer = setTimeout(next, SHOW); });
+  </script>
+</body>
+</html>

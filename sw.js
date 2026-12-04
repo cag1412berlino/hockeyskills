@@ -9,6 +9,8 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  // Videos lädt der Browser stückweise (Range-Anfragen); Safari spielt sie nur so ab – nicht dazwischengehen.
+  if (request.destination === 'video' || request.headers.has('range') || /\.mp4$/.test(new URL(request.url).pathname)) return;
   e.respondWith(
     // 'no-cache' fragt jedes Mal beim Server nach, ob es eine neuere Fassung gibt.
     // Sonst liefert der Browser bis zu zehn Minuten lang alte Dateien aus seinem Zwischenspeicher.
