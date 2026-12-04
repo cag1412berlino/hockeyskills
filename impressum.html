@@ -25,6 +25,24 @@
   </style>
 </head>
 <body>
+  <!-- nav:start – erzeugt von tools/sitenav.js, nicht von Hand ändern -->
+  <nav class="w-nav site-nav" aria-label="Navigation">
+    <a class="w-nav-brand" href="./?home">TC Blau-Weiss Hockey Akademie</a>
+    <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>
+    <div class="w-nav-links" id="w-nav-links">
+      <a href="./?home">Startseite</a>
+      <a href="spiele.html">Alle Spiele</a>
+      <a href="./?open=try">Schnellstart</a>
+      <a href="./?open=start">Spielen</a>
+      <a href="./?open=setup">Einrichten</a>
+      <a href="./?open=players">Spieler</a>
+      <a href="./?open=settings">Einstellungen</a>
+      <a href="./?open=help">Hilfe</a>
+      <a href="./?home#w-spende">Spenden</a>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+  </nav>
+  <!-- nav:end -->
   <main class="legal">
     <h1>Impressum</h1>
     <p class="muted">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</p>
@@ -53,8 +71,8 @@
   </main>
   <script type="module">
     // gemeinsame Navigation wie auf der Startseite
-    import { mountSiteNav } from './src/sitenav.js';
-    mountSiteNav();
+    import { initSiteNav } from './src/sitenav.js';
+    initSiteNav();
   </script>
 </body>
 </html>

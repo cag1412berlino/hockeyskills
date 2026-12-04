@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="231">
+<html lang="de" data-version="232">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -511,6 +511,20 @@
 
   <!-- ===================== Begrüßungsseite ===================== -->
   <div id="welcome" hidden>
+    <script>
+      // Startseite gleich beim ersten Bild zeigen (nicht erst, wenn das Programm geladen ist) – sonst
+      // erscheint kurz die App und die Startseite springt darüber. Gleiche Regeln wie in src/welcome.js.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search), ss = sessionStorage;
+          var back = JSON.parse(ss.getItem('hockeyskills.back') || 'null');
+          var show = back ? !!back.welcome
+            : /^(try|start|setup|players|settings|help)$/.test(q.get('open') || '') ? false
+            : q.has('home') || ((ss.getItem('hockeyskills.home') === '1' || ss.getItem('skill-academy-begruesst') !== '1') && !/[?&#](app|sim)\b/.test(location.search + location.hash));
+          if (show) document.currentScript.parentNode.hidden = false;
+        } catch (e) { /* ohne Speicher entscheidet src/welcome.js */ }
+      })();
+    </script>
     <nav class="w-nav" aria-label="Navigation">
       <span class="w-nav-brand">TC Blau-Weiss Hockey Akademie</span>
       <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>

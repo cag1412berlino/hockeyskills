@@ -1,6 +1,7 @@
 // Gemeinsame Navigation für die Unterseiten (Alle Spiele, Statistik, Impressum, Datenschutz).
-// Sie sieht genau aus wie die Leiste auf der Startseite (index.html, #welcome .w-nav) und hat
-// dieselben Punkte in derselben Reihenfolge – tests/sitenav.test.js passt darauf auf.
+// Die Leiste steht fest im HTML jeder Seite (zwischen <!-- nav:start --> und <!-- nav:end -->),
+// damit beim Laden nichts springt. Erzeugt wird sie aus NAV mit:  node tools/sitenav.js
+// tests/sitenav.test.js prüft, dass sie auf allen Seiten gleich ist und zur Startseite passt.
 // Punkte, die in der App landen, führen auf ./?open=… (die Startseite öffnet dann den Bereich).
 import { lang, setLang } from './i18n.js';
 
@@ -17,39 +18,33 @@ export const NAV = [
   ['Spenden', './?home#w-spende'],
 ];
 
-/** Setzt die Leiste oben in die Seite. current = Beschriftung des Punkts, der hervorgehoben wird (oder null). */
-export function mountSiteNav(current = null) {
-  const nav = document.createElement('nav');
-  nav.className = 'w-nav site-nav';
-  nav.setAttribute('aria-label', 'Navigation');
-  const brand = Object.assign(document.createElement('a'), { className: 'w-nav-brand', href: './?home', textContent: 'TC Blau-Weiss Hockey Akademie' });
-  const burger = Object.assign(document.createElement('button'), { type: 'button', className: 'burger w-burger' });
-  burger.setAttribute('aria-expanded', 'false');
-  burger.setAttribute('aria-controls', 'w-nav-links');
-  burger.setAttribute('aria-label', 'Menü');
-  burger.append(...[0, 1, 2].map(() => document.createElement('span')));
-  const links = Object.assign(document.createElement('div'), { className: 'w-nav-links', id: 'w-nav-links' });
-  links.append(...NAV.map(([label, href]) => {
-    const a = Object.assign(document.createElement('a'), { href, textContent: label });
-    if (label === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
-    return a;
-  }));
-  const sw = Object.assign(document.createElement('div'), { className: 'lang-switch' });
-  sw.setAttribute('role', 'group');
-  sw.setAttribute('aria-label', 'Sprache');
-  for (const [l, title] of [['de', 'Deutsch'], ['en', 'English']]) {
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: l.toUpperCase(), title });
-    b.setAttribute('aria-pressed', String(l === lang));
-    b.onclick = () => { if (l !== lang) setLang(l); };
-    sw.append(b);
-  }
-  nav.append(brand, burger, links, sw);
-  document.body.prepend(nav);
+/** HTML der Leiste; current = Beschriftung des Punkts, der hervorgehoben wird (oder null). */
+export function navHtml(current = null) {
+  const links = NAV.map(([label, href]) => (label === current
+    ? `<a href="${href}" class="active" aria-current="page">${label}</a>`
+    : `<a href="${href}">${label}</a>`)).join('\n      ');
+  return `<nav class="w-nav site-nav" aria-label="Navigation">
+    <a class="w-nav-brand" href="./?home">TC Blau-Weiss Hockey Akademie</a>
+    <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>
+    <div class="w-nav-links" id="w-nav-links">
+      ${links}
+    </div>
+    <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+  </nav>`;
+}
 
-  // Menü-Knopf fürs Handy
+/** Macht die Leiste der Seite lebendig: Menü-Knopf fürs Handy und Sprachumschalter. */
+export function initSiteNav() {
+  const nav = document.querySelector('.site-nav');
+  if (!nav) return null;
+  const burger = nav.querySelector('.w-burger');
   const set = (on) => { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', String(on)); };
   burger.onclick = () => set(burger.getAttribute('aria-expanded') !== 'true');
-  links.addEventListener('click', () => set(false));
+  nav.querySelector('.w-nav-links').addEventListener('click', () => set(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  for (const b of nav.querySelectorAll('.lang-switch button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); };
+  }
   return nav;
 }

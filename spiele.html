@@ -134,11 +134,29 @@
   </style>
 </head>
 <body>
+  <!-- nav:start – erzeugt von tools/sitenav.js, nicht von Hand ändern -->
+  <nav class="w-nav site-nav" aria-label="Navigation">
+    <a class="w-nav-brand" href="./?home">TC Blau-Weiss Hockey Akademie</a>
+    <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>
+    <div class="w-nav-links" id="w-nav-links">
+      <a href="./?home">Startseite</a>
+      <a href="spiele.html" class="active" aria-current="page">Alle Spiele</a>
+      <a href="./?open=try">Schnellstart</a>
+      <a href="./?open=start">Spielen</a>
+      <a href="./?open=setup">Einrichten</a>
+      <a href="./?open=players">Spieler</a>
+      <a href="./?open=settings">Einstellungen</a>
+      <a href="./?open=help">Hilfe</a>
+      <a href="./?home#w-spende">Spenden</a>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+  </nav>
+  <!-- nav:end -->
 
   <header class="sp-hero">
     <div class="sp-wrap">
       <div>
-        <p class="sp-eyebrow" id="count">Alle Spiele</p>
+        <p class="sp-eyebrow" id="count">39 Spiele in 7 Bereichen</p>
         <h1>Such dir dein Spiel aus.</h1>
         <p class="sp-lead">Der Beamer wirft das Spielfeld auf den Boden, die Kamera erkennt den Ball – und los geht's. Hier siehst du jedes Spiel in Aktion und was man dabei lernt.</p>
         <div class="sp-actions">
@@ -201,7 +219,7 @@
 
   <script type="module">
     import { tr, lang } from './src/i18n.js';
-    import { mountSiteNav } from './src/sitenav.js';
+    import { initSiteNav } from './src/sitenav.js';
     import { API } from './src/cloud.js';
     import { allCategories } from './src/games/index.js';
     import { INFO, AREAS } from './src/gamesinfo.js';
@@ -212,7 +230,7 @@
     const media = (id, ext) => `assets/spiele/${id}.${ext}`;
 
     // gemeinsame Navigation (wie auf der Startseite); die Filterleiste klebt darunter
-    const nav = mountSiteNav('Alle Spiele');
+    const nav = initSiteNav();
     new ResizeObserver(() => document.documentElement.style.setProperty('--nav-h', `${nav.offsetHeight}px`)).observe(nav);
 
     // Alle Spiele mit Bereich und laufender Nummer
