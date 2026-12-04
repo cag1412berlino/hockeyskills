@@ -372,7 +372,7 @@ function trackStatus() {
   else if (statusLevel === 2 && q < down[1]) statusLevel = 1;
   if (statusLevel === 1 && q < down[0]) statusLevel = 0;
   if (statusLevel === 2) return tr(`Ball erkannt ✔ (in ${q} % der letzten Bilder)`);
-  if (statusLevel === 1) return tr(`Ball nur zeitweise erkannt (in ${q} % der letzten Bilder). Im Kamerabild direkt auf den Ball klicken – dann lernt die App seine Farbe neu.`);
+  if (statusLevel === 1) return tr(`Ball nur zeitweise erkannt (in ${q} % der letzten Bilder). Auf den Ball im Kamerabild klicken, um seine Farbe neu zu lernen.`);
   return tr('Kein Ball im Bild erkannt. Ball ins Bild legen und im Kamerabild direkt auf den Ball klicken – dann lernt die App seine Farbe.');
 }
 

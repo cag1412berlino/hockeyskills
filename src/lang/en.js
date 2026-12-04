@@ -910,7 +910,7 @@ export default {
   "Auswertung": "Processing",
   "Bild": "Frame",
   "Das Kamerabild wird vom Betriebssystem weichgezeichnet (Videoeffekt „Porträt“ bzw. Hintergrundunschärfe). Bitte ausschalten: am Mac oben in der Menüleiste auf das grüne Kamerasymbol klicken und „Porträt“ abwählen; unter Windows in den Kamera-Einstellungen die Hintergrundeffekte ausschalten.": "The camera image is blurred by the operating system (“Portrait” video effect or background blur). Please switch it off: on a Mac click the green camera icon in the menu bar and deselect “Portrait”; on Windows switch off the background effects in the camera settings.",
-  "Ball nur zeitweise erkannt (in {} % der letzten Bilder). Im Kamerabild direkt auf den Ball klicken – dann lernt die App seine Farbe neu.": "Ball only detected now and then (in {} % of recent frames). Click right on the ball in the camera image – the app then relearns its colour.",
+  "Ball nur zeitweise erkannt (in {} % der letzten Bilder). Auf den Ball im Kamerabild klicken, um seine Farbe neu zu lernen.": "Ball only detected now and then (in {} % of recent frames). Click the ball in the camera image to relearn its colour.",
   "Die Kamera liefert nur {} statt {} Bilder pro Sekunde.": "The camera delivers only {} instead of {} frames per second.",
   "Die Kamera liefert nur {} Bilder pro Sekunde.": "The camera delivers only {} frames per second.",
   "Das liegt fast nie am Rechner, sondern an der Belichtungs-Automatik der Kamera: Kommt ihr etwas zu dunkel vor (z. B. ein Gesicht vor hellem Fenster), belichtet sie jedes Bild länger.": "It is almost never the computer but the camera's auto exposure: if something looks too dark to it (e.g. a face in front of a bright window), it exposes every frame longer.",

@@ -158,6 +158,7 @@ h4.sub:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.4; }
 .caption { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; text-wrap: balance; }
 .status { margin: 12px 0 0; font-size: 14px; line-height: 1.4; color: var(--text-2); }
+#track-status { min-height: 2.8em; } /* Platz für zwei Zeilen, damit darunter nichts springt, wenn der Text kürzer oder länger wird */
 
 /* ---------- Bedienelemente ---------- */
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
