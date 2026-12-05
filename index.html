@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="237">
+<html lang="de" data-version="238">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -348,6 +348,24 @@
             <button id="restore-go2">Zurückholen</button>
           </div>
           <p class="note">Gesicherte Spieler zeigen ihren Code in der Liste. Auf dem Server liegen nur Punkte, Sterne, Abzeichen und Verlauf – nie der Name.</p>
+        </div>
+        <div class="card" id="friends-card">
+          <header class="card-head"><h3>Freunde</h3><span class="muted">Punkte, Rekorde und Ranglisten mit Freunden vergleichen.</span></header>
+          <h4 class="sub">Mit Freunden teilen</h4>
+          <p class="note">Wer deinen Link öffnet, sieht Rang, Punkte, Sterne, Abzeichen und Rekorde von <b id="share-who"></b> – nicht den Verlauf und nicht den Namen. Lege für jede Gruppe einen eigenen Link an, dann siehst du, wie viele Geräte ihn nutzen, und kannst jeden einzeln ausschalten.</p>
+          <div class="row">
+            <input type="text" id="share-label" maxlength="30" placeholder="Für wen? z. B. Mannschaft" aria-label="Für wen ist der Link?">
+            <button id="btn-share-new" class="primary">Link erstellen</button>
+          </div>
+          <div id="share-list" class="share-list"></div>
+          <h4 class="sub">Freunde, die mit dir teilen</h4>
+          <div id="friend-list" class="share-list"></div>
+          <div class="row" id="friend-add">
+            <input type="text" id="friend-link" placeholder="Link vom Freund einfügen" aria-label="Link vom Freund" autocomplete="off" spellcheck="false">
+            <input type="text" id="friend-name" maxlength="14" placeholder="Name des Freundes" aria-label="Name des Freundes">
+            <button id="btn-friend-add">Hinzufügen</button>
+          </div>
+          <p class="note">Den Namen trägst du selbst ein – er bleibt auf diesem Gerät. Mit deinem Code werden nur die Links gesichert: Nach einem Gerätewechsel sind deine Freunde wieder da, nur die Namen trägst du neu ein.</p>
         </div>
         <div class="card">
           <header class="card-head"><h3>Verlauf und Auswertung</h3><span class="muted" id="history-title"></span></header>

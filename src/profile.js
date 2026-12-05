@@ -68,6 +68,9 @@ export function completeProfile(saved) {
   if (!Number.isFinite(p.xp)) p.xp = 0;
   if (!Number.isFinite(p.birthYear)) p.birthYear = null;
   if (!Array.isArray(p.news)) p.news = [];
+  // Freunde: Links (gesichert) und Namen dazu (nur auf dem Gerät); eigene Links und „für wen“
+  p.friends = Array.isArray(p.friends) ? p.friends.filter((x) => typeof x === 'string') : [];
+  for (const key of ['friendNames', 'shareLabels']) if (!p[key] || typeof p[key] !== 'object' || Array.isArray(p[key])) p[key] = {};
   p.lefty = !!p.lefty;
   p.number = Number.isInteger(p.number) && p.number >= 1 && p.number <= 99 ? p.number : null;
   p.kit = p.kit === 'weiss' ? 'weiss' : 'blau';

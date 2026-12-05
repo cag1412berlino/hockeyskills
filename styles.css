@@ -341,6 +341,21 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .player .lefty { font-size: 14px; white-space: nowrap; color: var(--text-2); cursor: pointer; }
 .player button { margin-left: auto; }
 .add-player { margin-top: 16px; }
+/* Freunde: eigene Links zum Teilen und Freunde, die mit einem teilen */
+.share-list { display: grid; gap: 10px; margin: 12px 0; }
+.share-list:empty { display: none; }
+.share-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: var(--radius-inner); border: 1px solid var(--line); background: var(--inset); }
+.share-item .who { flex: 1 1 180px; min-width: 0; display: grid; gap: 2px; }
+.share-item .who b { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.share-item .who span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.share-item .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-item .acts button { padding: 6px 12px; font-size: 14px; }
+.share-item.gone { opacity: .75; }
+.share-item input[type=text] { flex: 1 1 160px; }
+.share-qr { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.share-qr svg { width: 168px; height: 168px; padding: 10px; border-radius: 12px; background: #fff; }
+.share-qr code { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+#friends-card.highlight { box-shadow: 0 0 0 3px var(--accent); transition: box-shadow .4s; }
 .add-player input[type=text] { flex: 0 1 220px; }
 .age { width: 84px; }
 .shirt-no { width: 72px; }

@@ -10,11 +10,15 @@
 //   POST /api/profile            neuen Spieler speichern { data } -> { id }
 //   GET  /api/profile/CODE       Spieldaten zurückholen
 //   POST /api/profile/CODE       Spieldaten aktualisieren { data }
-//   POST /api/profile/CODE/delete  Spieldaten löschen
+//   POST /api/profile/CODE/delete  Spieldaten löschen (auch alle Links zum Teilen)
+//   GET  /api/profile/CODE/shares  eigene Links zum Teilen, je mit Zahl der Geräte
+//   POST /api/profile/CODE/shares  neuen Link zum Teilen anlegen -> { id }
+//   POST /api/profile/CODE/shares/LINK/delete  Link ausschalten (Freunde sehen dann nichts mehr)
+//   GET  /api/share/LINK?d=GERÄT   was Freunde sehen: Punkte, Sterne, Abzeichen, Rekorde, Woche – kein Verlauf
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import Database from 'better-sqlite3';
-import { newId, normalizeId, cleanProfile, cleanEvent, Limiter } from './logic.js';
+import { newId, normalizeId, cleanProfile, cleanEvent, Limiter, newShareId, normalizeShareId, cleanDevice, shareView, MAX_SHARES } from './logic.js';
 
 const db = new Database(process.env.DB_FILE || new URL('./hockey.db', import.meta.url).pathname);
 db.pragma('journal_mode = WAL'); // Lesen und Schreiben gleichzeitig, übersteht Abstürze
@@ -28,7 +32,29 @@ const q = {
   getProfile: db.prepare('SELECT data, updated_at FROM profiles WHERE id = ?'),
   setProfile: db.prepare("UPDATE profiles SET data = ?, updated_at = datetime('now', 'localtime') WHERE id = ?"),
   delProfile: db.prepare('DELETE FROM profiles WHERE id = ?'),
+  newShare: db.prepare('INSERT OR IGNORE INTO shares (id, owner) VALUES (?, ?)'),
+  countShares: db.prepare('SELECT COUNT(*) AS n FROM shares WHERE owner = ?'),
+  listShares: db.prepare(`SELECT s.id, s.created_at AS created,
+      COUNT(d.device) AS devices,
+      COALESCE(SUM(d.last_at >= datetime('now', 'localtime', '-7 days')), 0) AS week
+    FROM shares s LEFT JOIN share_devices d ON d.share = s.id
+    WHERE s.owner = ? GROUP BY s.id ORDER BY s.created_at`),
+  getShare: db.prepare('SELECT p.data, p.updated_at FROM shares s JOIN profiles p ON p.id = s.owner WHERE s.id = ?'),
+  seen: db.prepare(`INSERT INTO share_devices (share, device) VALUES (?, ?)
+    ON CONFLICT (share, device) DO UPDATE SET last_at = datetime('now', 'localtime')`),
+  delShare: db.prepare('DELETE FROM shares WHERE id = ? AND owner = ?'),
+  delShareDevices: db.prepare('DELETE FROM share_devices WHERE share = ?'),
+  ownerShares: db.prepare('SELECT id FROM shares WHERE owner = ?'),
+  oldDevices: db.prepare("DELETE FROM share_devices WHERE last_at < datetime('now', 'localtime', '-90 days')"),
 };
+/** Link ausschalten: der Link und die Zählung seiner Geräte verschwinden. */
+const dropShare = db.transaction((id, owner) => {
+  if (q.delShare.run(id, owner).changes) q.delShareDevices.run(id);
+});
+// Geräte, die 90 Tage nicht mehr nachgeschaut haben, vergessen (beim Start und dann täglich)
+q.oldDevices.run();
+setInterval(() => q.oldDevices.run(), 86_400_000).unref();
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 const limit = new Limiter();
 let statsCache = { at: 0, body: null };
 
@@ -123,8 +149,43 @@ async function handle(req, res) {
   if (del && req.method === 'POST') {
     const id = normalizeId(del[1]);
     if (!id || !limit.allow(`del:${ip}`, 30)) return send(res, 404, { error: 'Code unbekannt' });
+    for (const { id: share } of q.ownerShares.all(id)) dropShare(share, id);
     q.delProfile.run(id);
     return send(res, 200, { ok: true });
+  }
+
+  // ---------- Teilen mit Freunden ----------
+  const sh = path.match(/^\/api\/profile\/([^/]+)\/shares(?:\/([^/]+)\/delete)?$/);
+  if (sh) {
+    const owner = normalizeId(sh[1]);
+    if (!limit.allow(`share:${ip}`, 300)) return send(res, 429, { error: 'zu viele Versuche – bitte später nochmal' });
+    if (!owner || !q.getProfile.get(owner)) return send(res, 404, { error: 'Code unbekannt' });
+    if (sh[2] && req.method === 'POST') {
+      const share = normalizeShareId(sh[2]);
+      if (share) dropShare(share, owner);
+      return send(res, 200, { ok: true });
+    }
+    if (!sh[2] && req.method === 'GET') {
+      return send(res, 200, { shares: q.listShares.all(owner).map((r) => ({ id: r.id, created: r.created, devices: Number(r.devices), week: Number(r.week) })) });
+    }
+    if (!sh[2] && req.method === 'POST') {
+      if (q.countShares.get(owner).n >= MAX_SHARES) return send(res, 400, { error: `Höchstens ${MAX_SHARES} Links je Spieler – bitte erst einen ausschalten.` });
+      for (let i = 0; i < 5; i++) {
+        const id = newShareId();
+        if (q.newShare.run(id, owner).changes) return send(res, 200, { id });
+      }
+      return send(res, 500, { error: 'kein freier Link' });
+    }
+  }
+  const fr = path.match(/^\/api\/share\/([^/]+)$/);
+  if (fr && req.method === 'GET') {
+    if (!limit.allow(`friend:${ip}`, 600)) return send(res, 429, { error: 'zu viele Abrufe – bitte später nochmal' });
+    const share = normalizeShareId(fr[1]);
+    const row = share && q.getShare.get(share);
+    if (!row) return send(res, 410, { error: 'wird nicht mehr geteilt' });
+    const device = cleanDevice(url.searchParams.get('d'));
+    if (device) q.seen.run(share, device);
+    return send(res, 200, { view: shareView(JSON.parse(row.data), today()), updated: row.updated_at });
   }
 
   const m = path.match(/^\/api\/profile\/([^/]+)$/);

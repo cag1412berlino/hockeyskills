@@ -79,6 +79,7 @@ export function initTabs() {
     }
     place(current !== null);
     current = id;
+    document.dispatchEvent(new CustomEvent('tabshow', { detail: id }));
     try { localStorage.setItem(KEY, id); } catch { /* ohne Speicher geht es auch */ }
   };
   for (const t of tabs) t.onclick = () => show(t.dataset.tab);

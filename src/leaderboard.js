@@ -6,7 +6,8 @@ import { coachFigure } from './coachfigure.js';
 const easeOut = (k) => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 import { pauseLight } from './colorguard.js';
 import { ButtonScene, initial } from './scenebase.js';
-import { rankOf, weekStats, ageOf, ageClass } from './profile.js';
+import { rankOf, weekStats, weekStart, ageOf, ageClass } from './profile.js';
+import { friendCache, refreshFriends } from './cloud.js';
 
 const BOARDS = [
   { id: 'week', label: 'Woche', icon: 'calendar', sub: 'Meiste Spiele in dieser Woche – jeden Montag geht es von vorn los' },
@@ -23,7 +24,29 @@ export class LeaderboardScene extends ButtonScene {
   hideNote = true; // unten steht eine eigene Infozeile
   plain = true;
 
+  /**
+   * Freunde, die ihren Link geteilt haben, als Zeilen wie Spieler: Name (selbst eingetragen, nur auf
+   * diesem Gerät), Punkte, Spiele, Sterne, Abzeichen, Rekorde und die laufende Woche – kein Verlauf.
+   */
+  loadFriends() {
+    const me = this.app.profile;
+    this.friends = (me.friends ?? []).flatMap((id) => {
+      const v = friendCache(id)?.view;
+      if (!v) return [];
+      return [{
+        id: `freund:${id}`, friend: true, name: me.friendNames?.[id] || 'Freund',
+        xp: v.xp, stats: { rounds: v.rounds, stars: v.stars }, badges: Object.fromEntries(v.badges.map((b) => [b, 1])),
+        highscores: v.highscores, week: v.week, birthYear: null, history: [],
+      }];
+    });
+  }
+
   layout() {
+    if (!this.friends) {
+      this.loadFriends();
+      // frischer Stand vom Server; die Liste zeigt bis dahin den zuletzt geholten
+      refreshFriends(this.app.profile).then((changed) => { if (changed) this.loadFriends(); }).catch(() => {});
+    }
     const { w } = this.field;
     const colors = this.app.palette();
     this.view ??= 'week';
@@ -51,7 +74,7 @@ export class LeaderboardScene extends ButtonScene {
 
   /** Die Spieler, die in der Liste stehen: alle oder nur die Altersklasse des aktuellen Spielers. */
   players() {
-    const all = this.app.config.profiles;
+    const all = [...this.app.config.profiles, ...(this.friends ?? [])];
     if (!this.own) return all;
     const mine = ageClass(ageOf(this.app.profile));
     return all.filter((p) => ageClass(ageOf(p)) === mine);
@@ -61,9 +84,10 @@ export class LeaderboardScene extends ButtonScene {
   rows() {
     const { app } = this;
     const today = app.today();
-    const tag = (p) => { const k = ageClass(ageOf(p)); return k ? `${k} · ` : ''; };
+    const tag = (p) => { if (p.friend) return 'Freund · '; const k = ageClass(ageOf(p)); return k ? `${k} · ` : ''; };
     const all = this.players().map((p) => {
-      const week = weekStats(p, today);
+      // Freunde: die Woche rechnet ihr Server aus (kein Verlauf), aber nur, wenn es dieselbe Woche ist
+      const week = p.friend ? (p.week?.from === weekStart(today) ? p.week : { rounds: 0, points: 0, stars: 0 }) : weekStats(p, today);
       if (this.view === 'week') {
         return { p, value: week.rounds, big: `${week.rounds}`, unit: week.rounds === 1 ? 'Spiel' : 'Spiele', small: `${tag(p)}${week.points.toLocaleString('de-DE')} Punkte · ${week.stars} Sterne in dieser Woche`, tie: week.points };
       }

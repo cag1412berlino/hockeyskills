@@ -29,3 +29,22 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS by_event ON events (event, at);
 CREATE INDEX IF NOT EXISTS by_game ON events (game, event);
+
+-- Teilen mit Freunden: Ein Spieler (owner = sein Code) kann mehrere Links nur zum Lesen anlegen.
+-- Wer einen Link öffnet, sieht Punkte, Rang, Sterne, Abzeichen und Rekorde – nie den Verlauf, nie den Namen.
+CREATE TABLE IF NOT EXISTS shares (
+  id TEXT NOT NULL PRIMARY KEY,
+  owner TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS shares_by_owner ON shares (owner);
+
+-- Wie viele Geräte einen Link nutzen: je Gerät eine Zufallsnummer, die das Gerät selbst erzeugt
+-- (kein Name, keine Adresse). Einträge, die 90 Tage nicht mehr nachgeschaut haben, werden gelöscht.
+CREATE TABLE IF NOT EXISTS share_devices (
+  share TEXT NOT NULL,
+  device TEXT NOT NULL,
+  first_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  last_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  PRIMARY KEY (share, device)
+);

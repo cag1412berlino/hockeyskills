@@ -9,7 +9,7 @@ import { allCategories } from './games/index.js';
 const SEEN = 'skill-academy-begruesst';
 const HERE = 'hockeyskills.home'; // Startseite ist gerade offen (nach dem Neuladen wieder zeigen)
 /** Richtet die Begrüßungsseite ein. Liefert open(), um sie später wieder zu zeigen. */
-export function initWelcome({ logo, stats = null, goto = null }) {
+export function initWelcome({ logo, stats = null, goto = null, friend = null }) {
   const root = document.querySelector('#welcome');
   const $ = (q) => root.querySelector(q);
   const close = () => {
@@ -77,9 +77,11 @@ export function initWelcome({ logo, stats = null, goto = null }) {
   // Links der Unterseiten (src/sitenav.js): ./?home = Startseite, ./?open=setup = Bereich der App
   const q = new URLSearchParams(location.search);
   const AREAS = ['try', 'start', 'setup', 'players', 'settings', 'help'];
-  const wanted = { home: q.has('home'), open: AREAS.includes(q.get('open')) ? q.get('open') : null };
-  if (wanted.home || q.has('open')) {
-    q.delete('home'); q.delete('open');
+  const wanted = { home: q.has('home'), open: AREAS.includes(q.get('open')) ? q.get('open') : null, friend: q.get('freund') };
+  // Link eines Freundes (?freund=…): gleich zu „Spieler“, dort fragt die App nach seinem Namen
+  if (wanted.friend) wanted.open = 'players';
+  if (wanted.home || q.has('open') || q.has('freund')) {
+    q.delete('home'); q.delete('open'); q.delete('freund');
     history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
   }
   let seen = false, back = null, here = false;
@@ -97,7 +99,7 @@ export function initWelcome({ logo, stats = null, goto = null }) {
   } else if (wanted.open) {
     // von einer Unterseite: gleich in den gewünschten Bereich der App (nach dem Start der App)
     close();
-    setTimeout(() => goto?.(wanted.open), 0);
+    setTimeout(() => { goto?.(wanted.open); if (wanted.friend) friend?.(wanted.friend); }, 0);
   } else if (wanted.home || ((here || !seen) && !/[?&#](app|sim)\b/.test(location.search + location.hash))) {
     open();
     if (location.hash.length > 1) requestAnimationFrame(() => root.querySelector(location.hash)?.scrollIntoView());

@@ -2,7 +2,8 @@
 // main.js übergibt, was gebraucht wird (Einstellungen, App, Rückmeldungen).
 import { newProfile, completeProfile, rankOf, analyze, ageOf } from '../profile.js';
 import { games, categories } from '../games/index.js';
-import { createCloud, deleteCloud, formatCode } from '../cloud.js';
+import { createCloud, deleteCloud, formatCode, listShares, createShare, deleteShare, shareUrl, parseShare, addFriend, removeFriend, fetchFriend, friendCache, refreshFriends } from '../cloud.js';
+import { qrSvg } from '../qr.js';
 import { tr } from '../i18n.js';
 
 const $ = (s) => document.querySelector(s);
@@ -387,11 +388,134 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
     saveConfig();
   };
 
+  // ---------- Freunde ----------
+  const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+  /** Eine Zeile: links wer/was, rechts Knöpfe. */
+  const item = (title, sub, ...acts) => el('div', { className: 'share-item' },
+    el('div', { className: 'who' }, typeof title === 'string' ? el('b', { textContent: title }) : title, el('span', { textContent: sub })),
+    el('div', { className: 'acts' }, ...acts));
+  const button = (text, onclick, cls = '') => Object.assign(el('button', { type: 'button', textContent: text, className: cls }), { onclick });
+
+  let shares = null; // zuletzt geholte eigene Links (null = noch nicht geladen)
+  let sharesFor = null;
+  async function loadShares() {
+    const p = app.profile;
+    sharesFor = p.id;
+    if (!p.cloud) { shares = []; renderShares(); return; }
+    try { shares = await listShares(p); } catch { shares = null; }
+    if (sharesFor === p.id) renderShares();
+  }
+
+  function renderShares() {
+    const p = app.profile;
+    $('#share-who').textContent = p.name;
+    if (shares == null) {
+      $('#share-list').replaceChildren(el('p', { className: 'muted', textContent: p.cloud ? 'Der Server ist gerade nicht erreichbar.' : '' }));
+      return;
+    }
+    $('#share-list').replaceChildren(...shares.map((sh, i) => {
+      const url = shareUrl(sh.id);
+      const label = p.shareLabels?.[sh.id] || `Link ${i + 1}`;
+      const sub = `${plural(sh.devices, 'Gerät hat', 'Geräte haben')} Zugang · ${plural(sh.week, 'hat', 'haben')} in den letzten 7 Tagen nachgeschaut`;
+      const qr = el('div', { className: 'share-qr', hidden: true });
+      const row = item(label, sub,
+        ...(navigator.share ? [button('Teilen', () => navigator.share({ title: 'Hockey Akademie', text: `${p.name} teilt Punkte und Rekorde mit dir:`, url }).catch(() => {}), 'primary')] : []),
+        button('Link kopieren', async (e) => {
+          try { await navigator.clipboard.writeText(url); e.target.textContent = 'Kopiert ✓'; } catch { qr.hidden = false; }
+        }),
+        button('QR-Code', () => {
+          if (!qr.childElementCount) { qr.innerHTML = qrSvg(url); qr.append(el('code', { textContent: url })); }
+          qr.hidden = !qr.hidden;
+        }),
+        button('Ausschalten', async () => {
+          if (!confirm(`„${label}“ ausschalten? Wer diesen Link hat, sieht danach nichts mehr. Das lässt sich nicht rückgängig machen – für neue Freunde einfach einen neuen Link erstellen.`)) return;
+          try { await deleteShare(p, sh.id); saveConfig(); await loadShares(); } catch { setMessage('Der Server ist gerade nicht erreichbar – bitte gleich nochmal.'); }
+        }, 'danger'));
+      row.append(qr);
+      return row;
+    }));
+  }
+
+  /** Freunde des aktiven Spielers mit dem zuletzt geholten Stand. */
+  function renderFriends() {
+    const p = app.profile;
+    $('#friend-list').replaceChildren(...(p.friends ?? []).map((id) => {
+      const c = friendCache(id);
+      const name = p.friendNames?.[id];
+      const remove = button('Entfernen', () => { removeFriend(p, id); saveConfig(); renderFriends(); });
+      if (c?.gone) {
+        const row = item(name || 'Freund', 'Teilt nicht mehr mit dir – der Link wurde ausgeschaltet.', remove);
+        row.classList.add('gone');
+        return row;
+      }
+      const v = c?.view;
+      const sub = v ? `${rankOf(v.xp).name} · ${num(v.xp)} Punkte · ${plural(v.stars, 'Stern', 'Sterne')} · ${plural(v.badges.length, 'Abzeichen', 'Abzeichen')}` : 'Wird geladen …';
+      if (name) return item(name, sub, remove);
+      // Nach dem Zurückholen mit dem Code: Links sind da, die Namen nicht (die lagen nur auf dem alten Gerät)
+      const input = Object.assign(el('input', { type: 'text', maxLength: 14, placeholder: 'Wer ist das? Name eintragen' }), {});
+      input.setAttribute('aria-label', 'Name des Freundes');
+      input.onchange = () => { const n = input.value.trim(); if (!n) return; p.friendNames = { ...p.friendNames, [id]: n }; saveConfig(); renderFriends(); };
+      return item(input, sub, remove);
+    }));
+  }
+
+  /** Einmal frisch vom Server holen (beim Öffnen des Reiters). */
+  async function loadFriends() {
+    renderFriends();
+    if (await refreshFriends(app.profile)) renderFriends();
+  }
+
+  $('#btn-share-new').onclick = async () => {
+    const p = app.profile;
+    const b = $('#btn-share-new');
+    b.disabled = true;
+    try {
+      await createShare(p, $('#share-label').value.trim());
+      $('#share-label').value = '';
+      saveConfig();
+      renderPlayers(); // falls der Spieler dabei erst seinen Code bekommen hat
+      await loadShares();
+    } catch (err) {
+      setMessage(err.status === 400 ? err.message : 'Der Server ist gerade nicht erreichbar – bitte gleich nochmal.');
+    }
+    b.disabled = false;
+  };
+
+  $('#btn-friend-add').onclick = async () => {
+    const id = parseShare($('#friend-link').value);
+    const name = $('#friend-name').value.trim();
+    if (!id) { setMessage('Das ist kein Link zum Teilen – bitte den ganzen Link einfügen, so wie du ihn bekommen hast.'); return $('#friend-link').focus(); }
+    if (!name) return $('#friend-name').focus();
+    try {
+      const got = await fetchFriend(id);
+      if (got.gone) { setMessage('Dieser Link wurde ausgeschaltet – dein Freund teilt ihn nicht mehr.'); return; }
+    } catch { setMessage('Der Server ist gerade nicht erreichbar – bitte gleich nochmal.'); return; }
+    addFriend(app.profile, id, name);
+    $('#friend-link').value = '';
+    $('#friend-name').value = '';
+    saveConfig();
+    renderFriends();
+    setMessage(`${name} ist jetzt in deinen Ranglisten.`);
+  };
+
   return {
     render() {
       renderPlayers();
       renderCustom();
       renderHistory();
+      if (sharesFor !== app.profile.id || shares == null) loadShares(); else renderShares();
+      renderFriends();
+    },
+    /** Reiter „Spieler“ geöffnet: Zählung und Stände der Freunde frisch holen. */
+    refreshOnline() { loadShares(); loadFriends(); },
+    /** Geöffneter Link ?freund=…: Feld vorausfüllen, nach dem Namen fragen. */
+    offerFriend(id) {
+      $('#friend-link').value = shareUrl(id);
+      const card = $('#friends-card');
+      card.scrollIntoView({ block: 'center' });
+      card.classList.add('highlight');
+      setTimeout(() => card.classList.remove('highlight'), 2400);
+      $('#friend-name').focus();
     },
   };
 }

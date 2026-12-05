@@ -1,7 +1,7 @@
 // Startpunkt: verbindet Einrichtungsseite, Kamera, Ballerkennung und Kalibrierung mit der App.
 import { english, lang, setLang, tr } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
 import { config, saveConfig, BRAND, afterSave } from './config.js';
-import { createCloud, restoreCloud, syncProfiles, ensureCodes, formatCode } from './cloud.js';
+import { createCloud, restoreCloud, syncProfiles, ensureCodes, formatCode, parseShare } from './cloud.js';
 import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
 import { Camera } from './camera.js';
@@ -1092,6 +1092,7 @@ const openWelcome = initWelcome({
   logo: new Promise((done) => { logoReady = done; }),
   // „Schnellstart“: gleich ohne Kamera spielen (Maus als Ball)
   goto: (tab) => (tab === 'try' ? $('#btn-mouse').click() : showTab(tab)),
+  friend: (link) => { const id = parseShare(link); if (id) playersPanel.offerFriend(id); },
   // Beispiel-Kennzahlen für die Begrüßungsseite: ein ausgedachter Spieler „Toni“ (keine echten Daten)
   stats: () => ({
     name: 'Toni',
@@ -1247,6 +1248,8 @@ $('#version').onclick = () => {
   box.hidden = !box.hidden;
   $('#version').setAttribute('aria-expanded', String(!box.hidden));
 };
+// Reiter „Spieler“: Zählung der eigenen Links und Stände der Freunde frisch vom Server
+document.addEventListener('tabshow', (e) => { if (e.detail === 'players') playersPanel.refreshOnline(); });
 showTab = initTabs();
 sound.muted = config.muted;
 voice.enabled = config.voice;

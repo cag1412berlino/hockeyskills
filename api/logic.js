@@ -20,7 +20,7 @@ export function normalizeId(s) {
 }
 
 /** Diese Angaben eines Spielers bleiben immer auf dem Gerät. */
-export const PRIVATE_FIELDS = ['name', 'birthYear', 'number', 'id', 'cloud'];
+export const PRIVATE_FIELDS = ['name', 'birthYear', 'number', 'id', 'cloud', 'friendNames', 'shareLabels'];
 
 /** Spielerdaten für den Server: ohne persönliche Angaben. Ungültig oder zu groß -> null. */
 export function cleanProfile(data, maxBytes = 400_000) {
@@ -29,6 +29,58 @@ export function cleanProfile(data, maxBytes = 400_000) {
   for (const k of PRIVATE_FIELDS) delete copy[k];
   const json = JSON.stringify(copy);
   return json.length <= maxBytes ? json : null;
+}
+
+// ---------- Teilen mit Freunden ----------
+
+/** Links zum Teilen: 10 Zeichen – zu lang zum Raten, getippt wird er nie (Link oder QR-Code). */
+export const SHARE_LENGTH = 10;
+export const MAX_SHARES = 10; // je Spieler
+
+export function newShareId(rand = randomInt) {
+  let id = '';
+  for (let i = 0; i < SHARE_LENGTH; i++) id += ID_CHARS[rand(ID_CHARS.length)];
+  return id;
+}
+
+export function normalizeShareId(s) {
+  const id = String(s ?? '').toUpperCase().replace(/[\s-]/g, '');
+  return id.length === SHARE_LENGTH && [...id].every((c) => ID_CHARS.includes(c)) ? id : null;
+}
+
+/** Zufallsnummer eines Geräts (vom Gerät selbst erzeugt): nur Kleinbuchstaben und Ziffern. */
+export const cleanDevice = (s) => (typeof s === 'string' && /^[a-z0-9]{12,32}$/.test(s) ? s : null);
+
+/** Montag der Woche zu einem Datum JJJJ-MM-TT (wie in der App). */
+export function weekStart(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  date.setUTCDate(d - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}
+
+const plainObject = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+const nonNeg = (v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
+
+/**
+ * Was Freunde über einen Link sehen: Punkte (Rang), Spiele, Sterne, Abzeichen, Rekorde je Übung
+ * und die Summe der laufenden Woche. Kein Verlauf, keine Tage, kein Name.
+ */
+export function shareView(data, today) {
+  const p = plainObject(data);
+  const stats = plainObject(p.stats);
+  const highscores = {};
+  for (const [k, v] of Object.entries(plainObject(p.highscores))) if (typeof k === 'string' && k.length <= 80 && Number.isFinite(v)) highscores[k] = nonNeg(v);
+  const from = weekStart(today);
+  const rows = (Array.isArray(p.history) ? p.history : []).filter((h) => h && typeof h.d === 'string' && h.d >= from && h.d <= today);
+  return {
+    xp: nonNeg(p.xp),
+    rounds: nonNeg(stats.rounds),
+    stars: nonNeg(stats.stars),
+    badges: Object.keys(plainObject(p.badges)).filter((k) => /^[\w-]{1,40}$/.test(k)),
+    highscores,
+    week: { from, rounds: rows.length, points: rows.reduce((a, h) => a + nonNeg(h.x ?? h.s), 0), stars: rows.reduce((a, h) => a + nonNeg(h.st), 0) },
+  };
 }
 
 /** Gezählte Ereignisse (wie bisher an Google Analytics, jetzt an den eigenen Server). */
