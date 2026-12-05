@@ -623,7 +623,7 @@ button.big:active { transform: scale(0.96); }
 @media (max-width: 760px) { .w-live-grid { grid-template-columns: 1fr; } .w-live-group ul { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .w-live-dot, .w-live-group b.bump { animation: none; } }
 /* Startseite: Datenschutz – Name und Alter bleiben am Rechner, auf dem Server nur ein Code */
-.w-privacy-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.w-privacy-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .w-privacy-list li { padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
 .w-privacy-list h3 { margin: 0 0 8px; font-size: 18px; color: #fff; }
 .w-privacy-list p { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
@@ -698,3 +698,4 @@ button.big:active { transform: scale(0.96); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .w-nav.open .w-nav-links { animation: none; } .burger span { transition: none; } }
 .player .code-save { font-size: 13px; padding: 4px 10px; }
+#help-teilen .tips { margin-top: 22px; }

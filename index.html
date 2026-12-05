@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="238">
+<html lang="de" data-version="239">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,6 +166,7 @@
           <ul class="tips">
             <li>Die App läuft <b>komplett im Browser</b>. <b>Namen und Kamerabilder</b> verlassen nie dieses Gerät.</li>
             <li><b>Wir speichern nur Punktestände.</b> Auf dem eigenen Server (nicht bei Google) liegen Punkte, Sterne, Abzeichen und Spielverlauf unter einem 6-stelligen Code – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Dazu zählt der Server anonym, welche Übungen wie oft gespielt werden: <a href="statistik.html">Statistik</a>.</li>
+            <li><b>Teilen mit Freunden</b> nur, wenn ihr es wollt: über Links nur zum Lesen, die ihr jederzeit ausschalten könnt. Freunde sehen Punkte, Sterne, Abzeichen und Rekorde – nie Namen oder Spielverlauf. <a href="datenschutz.html">Mehr dazu</a></li>
             <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme oder ein Foto startet (Fehlersuche), landet die Datei im eigenen Download-Ordner.</li>
             <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
           </ul>
@@ -347,7 +348,7 @@
             <input type="text" id="restore-name2" maxlength="14" placeholder="Vorname" aria-label="Vorname">
             <button id="restore-go2">Zurückholen</button>
           </div>
-          <p class="note">Gesicherte Spieler zeigen ihren Code in der Liste. Auf dem Server liegen nur Punkte, Sterne, Abzeichen und Verlauf – nie der Name.</p>
+          <p class="note">Gesicherte Spieler zeigen ihren Code in der Liste. Auf dem Server liegen nur Punkte, Sterne, Abzeichen, Verlauf und die Links zu Freunden – nie ein Name. Den Code nicht weitergeben – zum Teilen gibt es unten die Links.</p>
         </div>
         <div class="card" id="friends-card">
           <header class="card-head"><h3>Freunde</h3><span class="muted">Punkte, Rekorde und Ranglisten mit Freunden vergleichen.</span></header>
@@ -505,6 +506,22 @@
               <li>Kamera so, dass das Feld das Bild gut ausfüllt; einmal scharf stellen.</li>
               <li>Kamerabild in der App unscharf, in der Kamera-Software aber scharf? Am Mac den Videoeffekt „Porträt“ ausschalten (siehe oben).</li>
               <li>Ring hinkt hinterher? „Verzögerung messen“ und am Beamer den Spielmodus einschalten.</li>
+            </ul>
+          </div>
+          <div class="card wide" id="help-teilen">
+            <header class="card-head"><h3>Mit Freunden teilen</h3><span class="muted">Punkte und Rekorde vergleichen – ohne Namen auf dem Server</span></header>
+            <ol class="howsteps compact">
+              <li><b>Link erstellen</b><span>Unter „Spieler“ im Bereich „Freunde“ auf „Link erstellen“ tippen. Am besten einen eigenen Link je Gruppe, zum Beispiel „Mannschaft“ und „Oma und Opa“.</span></li>
+              <li><b>Weitergeben</b><span>„Teilen“ (Handy), „Link kopieren“ oder den QR-Code zeigen. Einen Code zum Abtippen gibt es dafür nicht.</span></li>
+              <li><b>Name eintragen</b><span>Wer den Link öffnet, landet bei „Spieler“ und trägt den Namen selbst ein. Der Name bleibt auf seinem Gerät.</span></li>
+              <li><b>Vergleichen</b><span>Der Freund steht danach in der Bestenliste (Woche, Spiele, Punkte, Rekorde) – mit dem Zusatz „Freund“. Bei jedem Öffnen holt die App den neuesten Stand.</span></li>
+            </ol>
+            <ul class="tips">
+              <li>Freunde sehen <b>Rang, Punkte, Spiele, Sterne, Abzeichen, Rekorde und die Summen der Woche</b> – nicht den Verlauf, nicht die Trainingstage, nicht den Namen und nicht den Spieler-Code.</li>
+              <li>Mit einem Link kann man <b>nur lesen</b>. Den eigenen Spieler-Code weiterhin nicht weitergeben: Mit ihm kann man Spielstände ändern und löschen.</li>
+              <li>Bei jedem Link steht, <b>wie viele Geräte</b> ihn nutzen und wie viele in den letzten 7 Tagen nachgeschaut haben.</li>
+              <li><b>Ausschalten</b> geht für jeden Link einzeln. Freunde sehen danach „Teilt nicht mehr mit dir“. Was sie vorher gesehen haben, lässt sich nicht zurückholen.</li>
+              <li>Mit dem eigenen Code werden auch die Verbindungen gesichert. Nach dem Zurückholen auf einem neuen Gerät sind die Freunde wieder da – nur ihre Namen trägt man neu ein.</li>
             </ul>
           </div>
         </div>
@@ -684,6 +701,28 @@
       </div>
     </section>
 
+    <section class="w-section w-friends" id="w-freunde">
+      <div class="w-inner">
+        <h2>Mit Freunden vergleichen</h2>
+        <p class="w-text">Wer hat diese Woche am meisten gespielt? Wer hält den Rekord im Slalom? Teilt eure Punkte mit Freunden aus der Mannschaft oder der Familie – über einen Link, der nur zum Anschauen ist.</p>
+        <ul class="w-privacy-list">
+          <li>
+            <h3>Ein Link je Gruppe</h3>
+            <p>Unter „Spieler“ einen Link erstellen, zum Beispiel für die Mannschaft und einen für Oma und Opa – per Handy teilen, kopieren oder als QR-Code zeigen.</p>
+          </li>
+          <li>
+            <h3>Gemeinsame Bestenliste</h3>
+            <p>Freunde tragen den Namen selbst ein und stehen dann in der Bestenliste: Woche, Spiele, Punkte und Rekorde je Übung – immer auf dem neuesten Stand.</p>
+          </li>
+          <li>
+            <h3>Ihr behaltet den Überblick</h3>
+            <p>Ihr seht, wie viele Geräte einen Link nutzen, und schaltet ihn mit einem Tipp wieder aus. Namen und Spielverlauf werden nie geteilt.</p>
+          </li>
+        </ul>
+        <div class="actions"><button class="ghost w-enter" data-open="players">Freunde einladen</button></div>
+      </div>
+    </section>
+
     <section class="w-section w-privacy" id="w-datenschutz">
       <div class="w-inner">
         <h2>Datenschutz: Wir speichern nur Punktestände</h2>
@@ -696,6 +735,10 @@
           <li>
             <h3>Alles läuft über einen Code</h3>
             <p>Jeder Spieler bekommt einen 6-stelligen Code. Nur unter diesem Code liegen die Punktestände. Der Code ist der Login: Damit holt man alles auf ein anderes Gerät zurück.</p>
+          </li>
+          <li>
+            <h3>Teilen nur per Link</h3>
+            <p>Wer möchte, teilt Punkte und Rekorde über einen Link nur zum Anschauen – ohne Namen und ohne Spielverlauf. Jeder Link lässt sich jederzeit ausschalten.</p>
           </li>
           <li>
             <h3>Gezählt wird anonym</h3>
