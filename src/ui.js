@@ -283,7 +283,10 @@ export class DwellButton {
     const white = this.color === '#fff' || !!this.under;
     // Blaue Aufnäher bleiben auch im weißen Modus blau mit weißem Symbol (ohne Umrechnung);
     // weiße Aufnäher werden dort dunkel mit hellem Symbol.
-    if (white) this.patch(ctx, true);
+    // Liegt der Ball darauf, bleibt der Fleck auch im weißen Modus wirklich weiß: Umgerechnet würde er
+    // schwarz – im Dunkeln sieht die Kamera den Ball nicht mehr. Ein blauer Rand hebt ihn vom weißen Boden ab.
+    if (this.under) pauseLight(() => this.patch(ctx, true, isLight()));
+    else if (white) this.patch(ctx, true);
     else pauseLight(() => this.patch(ctx, false));
     if (!this.label && !this.sub) return;
     // Lange Namen brechen in zwei Zeilen um, statt in den Nachbarn zu laufen
@@ -306,7 +309,7 @@ export class DwellButton {
     if (this.sub) text(ctx, this.sub, this.x, this.y + this.r + 80 + (Math.max(1, lines.length) - 1) * size * 1.08, 24, '#fff', 'center', 0, 500);
   }
 
-  patch(ctx, white) {
+  patch(ctx, white, edge = false) {
     const { x, y } = this;
     const r = this.r * (1 + 0.04 * this.progress);
     ctx.beginPath();
@@ -314,9 +317,9 @@ export class DwellButton {
     // Vereinsdesign: ein einziges Königsblau für alle blauen Aufnäher, die Symbole unterscheiden sie
     ctx.fillStyle = white ? '#ffffff' : theme.world === 'club' ? ROYAL : tone(this.color, 40, 85);
     ctx.fill();
-    if (!white) {
+    if (!white || edge) {
       ctx.lineWidth = Math.max(4, r * 0.06);
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = edge ? ROYAL : '#ffffff';
       ctx.stroke();
     }
     if (this.progress > 0) {
