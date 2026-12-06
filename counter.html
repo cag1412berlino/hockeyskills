@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counter – TC Blau-Weiss Hockey Akademie</title>
+  <!-- Interne Seite: nirgends verlinkt, nicht in der Sitemap, nicht für Suchmaschinen -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#050b22">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Statistik aller Spieler: Zahlen vom Server (api/server.js) */
+    html, body { height: auto; min-height: 100%; overflow: auto; background: #050b22; }
+    .st { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; color: var(--text-2); }
+    .st-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .st-head h1 { margin: 0; color: #fff; font-size: clamp(26px, 4vw, 40px); }
+    .st-head a { color: var(--text-2); }
+    .st-sub { margin: 4px 0 0; }
+    .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 18px 0 26px; padding: 0; list-style: none; }
+    .st-tiles li { padding: 16px 18px; border-radius: 16px; background: #0e1b45; border: 1px solid var(--line); }
+    .st-tiles b { display: block; font-size: 30px; color: #fff; font-variant-numeric: tabular-nums; }
+    .st-tiles span { font-size: 14px; }
+    .st-card { padding: 18px; border-radius: 18px; background: #0e1b45; border: 1px solid var(--line); margin-bottom: 18px; }
+    .st-card h2 { margin: 0 0 12px; font-size: 20px; color: #fff; }
+    .st-bars { display: flex; align-items: flex-end; gap: 3px; height: 160px; }
+    .st-bars div { flex: 1; min-width: 4px; background: #5b8cff; border-radius: 4px 4px 0 0; position: relative; }
+    .st-bars div:hover { background: #fff; }
+    .st-axis { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
+    table.st-games { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .st-games th, .st-games td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+    .st-games th:first-child, .st-games td:first-child { text-align: left; }
+    .st-games th { color: #fff; font-weight: 600; }
+    .st-wrap { overflow-x: auto; }
+    .st-msg { padding: 14px 18px; border-radius: 14px; background: #3a2a0a; color: #ffd27a; }
+    .st-group { margin: 6px 0 0; font-size: 18px; color: #fff; }
+    /* PIN-Abfrage vor den Zahlen */
+    .pin { max-width: 360px; margin: 8vh auto 0; padding: 26px 24px; border-radius: 20px; background: #0e1b45; border: 1px solid var(--line); text-align: center; }
+    .pin h1 { margin: 0 0 6px; color: #fff; font-size: 28px; }
+    .pin p { margin: 0 0 18px; }
+    .pin form { display: flex; gap: 10px; justify-content: center; }
+    .pin input { width: 150px; text-align: center; font-size: 24px; letter-spacing: .3em; }
+    .pin .err { color: #ff9b9b; margin: 12px 0 0; min-height: 1.4em; }
+    .pin.shake { animation: shake .35s; }
+    @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  </style>
+</head>
+<body>
+  <!-- nav:start – erzeugt von tools/sitenav.js, nicht von Hand ändern -->
+  <nav class="w-nav site-nav scrolled" aria-label="Navigation">
+    <a class="w-nav-brand" href="./?home"><img class="w-nav-logo" src="assets/logo.svg" alt="" width="34" height="34">TC Blau-Weiss Hockey Akademie</a>
+    <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="w-nav-links" aria-label="Menü"><span></span><span></span><span></span></button>
+    <div class="w-nav-links" id="w-nav-links">
+      <a href="./?home">Startseite</a>
+      <a href="spiele.html">Alle Spiele</a>
+      <a href="./?open=try">Schnellstart</a>
+      <a href="./?open=start">Spielen</a>
+      <a href="./?open=setup">Einrichten</a>
+      <a href="./?open=players">Spieler</a>
+      <a href="./?open=settings">Einstellungen</a>
+      <a href="./?open=help">Hilfe</a>
+      <a href="./?home#w-spende">Spenden</a>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
+  </nav>
+  <!-- nav:end -->
+  <section class="pin" id="pin">
+    <h1>Counter</h1>
+    <p>Bitte PIN eingeben.</p>
+    <form id="pin-form" autocomplete="off">
+      <input type="password" id="pin-input" inputmode="numeric" maxlength="8" aria-label="PIN" autofocus>
+      <button type="submit" class="primary">Öffnen</button>
+    </form>
+    <p class="err" id="pin-err" aria-live="polite"></p>
+  </section>
+  <main class="st" id="st" hidden>
+    <div class="st-head">
+      <div>
+        <h1>Counter</h1>
+        <p class="st-sub">Anonym gezählt auf dem Server – ohne Namen. Aktualisiert sich jede Minute.</p>
+      </div>
+    </div>
+    <p class="st-msg" id="msg" hidden></p>
+    <h2 class="st-group">Heute</h2>
+    <ul class="st-tiles" id="today"></ul>
+    <h2 class="st-group">Bisher insgesamt</h2>
+    <ul class="st-tiles" id="tiles"></ul>
+    <section class="st-card">
+      <h2>Runden der letzten 30 Tage</h2>
+      <div class="st-bars" id="bars"></div>
+      <div class="st-axis"><span id="from"></span><span>heute</span></div>
+    </section>
+    <section class="st-card">
+      <h2>Übungen</h2>
+      <div class="st-wrap"><table class="st-games">
+        <thead><tr><th>Übung</th><th>Runden</th><th>Ballkontakte</th><th>Minuten</th><th>Ø Punkte</th><th>Bestwert</th></tr></thead>
+        <tbody id="games"></tbody>
+      </table></div>
+    </section>
+    <p class="st-sub" id="at"></p>
+    <p class="st-sub"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+  </main>
+  <script type="module">
+    import { tr } from './src/i18n.js';
+    import { initSiteNav } from './src/sitenav.js';
+    initSiteNav(); // gemeinsame Navigation wie auf der Startseite
+    import { API } from './src/cloud.js';
+    import { allGames } from './src/games/index.js';
+
+    const $ = (s) => document.querySelector(s);
+    const fmt = (n) => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en' : 'de');
+    const names = Object.fromEntries(allGames.map((g) => [g.id, g.name]));
+    const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+    // PIN-Abfrage: ein Sichtschutz, damit die Zahlen nicht jeder sieht. Gespeichert ist nur der Hash der PIN;
+    // einmal richtig eingegeben, bleibt die Seite in diesem Tab offen.
+    const PIN_HASH = 'fdcd40c79df0e9073ac4901cad6bfe7d3ef7c487847728c5989b266fd12ab0f6';
+    const KEY = 'hockeyskills.counter';
+    const hash = async (pin) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`hockeyakademie-counter:${pin}`)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const unlock = () => {
+      $('#pin').hidden = true;
+      $('#st').hidden = false;
+      load();
+      setInterval(load, 60_000);
+    };
+    let open = false;
+    try { open = sessionStorage.getItem(KEY) === PIN_HASH; } catch { /* privat */ }
+    if (open) unlock();
+    $('#pin-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const h = await hash($('#pin-input').value.trim());
+      if (h === PIN_HASH) {
+        try { sessionStorage.setItem(KEY, h); } catch { /* egal */ }
+        unlock();
+      } else {
+        $('#pin-err').textContent = tr('Falsche PIN.');
+        $('#pin-input').value = '';
+        const box = $('#pin');
+        box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+        $('#pin-input').focus();
+      }
+    };
+
+    async function load() {
+      try {
+        const res = await fetch(`${API}/stats`);
+        if (!res.ok) throw new Error(res.status);
+        const s = await res.json();
+        $('#msg').hidden = true;
+        const t = s.totals, d = s.today ?? {};
+        const tile = ([n, label]) => el('li', {}, el('b', { textContent: fmt(n) }), el('span', { textContent: tr(label) }));
+        $('#today').replaceChildren(...[[d.rounds, 'Runden'], [d.touches, 'Ballkontakte'], [(d.seconds ?? 0) / 60, 'Minuten']].map(tile));
+        $('#tiles').replaceChildren(...[
+          [t.rounds, 'Runden gespielt'], [t.touches, 'Ballkontakte'], [t.seconds / 60, 'Minuten trainiert'],
+          [t.stars, 'Sterne geholt'], [t.badges, 'Abzeichen verdient'], [t.trainings, 'Trainings geschafft'],
+          [t.saved, 'Spieler gesichert'], [t.duels, 'Duelle'], [t.opens, 'App geöffnet'],
+        ].map(tile));
+        // letzte 30 Tage, auch Tage ohne Runden
+        const byDay = Object.fromEntries(s.days.map((x) => [x.day, x]));
+        const days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+        const max = Math.max(1, ...days.map((x) => byDay[x]?.rounds ?? 0));
+        $('#bars').replaceChildren(...days.map((x) => {
+          const n = byDay[x]?.rounds ?? 0;
+          return el('div', { title: `${x}: ${n} ${tr('Runden')}`, style: `height:${Math.max(2, (n / max) * 100)}%` });
+        }));
+        $('#from').textContent = days[0].split('-').reverse().join('.');
+        $('#games').replaceChildren(...s.games.map((g) => el('tr', {},
+          el('td', { textContent: tr(names[g.game] ?? g.game) }), el('td', { textContent: fmt(g.rounds) }), el('td', { textContent: fmt(g.touches) }),
+          el('td', { textContent: fmt(g.seconds / 60) }), el('td', { textContent: fmt(g.avg_score) }), el('td', { textContent: fmt(g.best) }))));
+        $('#at').textContent = `${tr('Stand')}: ${new Date(s.at).toLocaleString()}`;
+      } catch {
+        $('#msg').hidden = false;
+        $('#msg').textContent = tr('Der Server ist gerade nicht erreichbar – die Zahlen kommen, sobald er läuft.');
+      }
+    }
+  </script>
+</body>
+</html>

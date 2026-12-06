@@ -49,7 +49,6 @@ export function initWelcome({ logo, stats = null, goto = null, friend = null }) 
   if (nav && head && typeof IntersectionObserver === 'function') {
     new IntersectionObserver(([e]) => nav.classList.toggle('scrolled', !e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: '-80px 0px 0px 0px' }).observe(head);
   }
-  initLive(root);
 
   logo?.then?.((src) => { if (src) { $('.w-logo').src = src; $('.w-logo').hidden = false; } });
 
@@ -163,58 +162,3 @@ function initGames(root) {
   }, { threshold: 0.5 }).observe(video);
 }
 
-/**
- * Was gerade gespielt wird – heute und bisher insgesamt, vom Server (anonym, ohne Namen).
- * Die Zahlen zählen hoch, sobald man hinscrollt, und kommen jede Minute neu. Ist der Server nicht
- * erreichbar, bleibt der Abschnitt einfach versteckt.
- */
-function initLive(root) {
-  const box = root.querySelector('#w-live');
-  if (!box || typeof fetch !== 'function') return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fmt = (n) => Math.round(n).toLocaleString(english ? 'en' : 'de');
-  const shown = new Map(); // Element -> angezeigte Zahl
-  let seen = false, data = null;
-
-  const count = (el, to) => {
-    const from = shown.get(el) ?? 0;
-    shown.set(el, to);
-    if (from === to) return;
-    if (from) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-    if (calm) { el.textContent = fmt(to); return; }
-    const t0 = performance.now(), dur = from ? 800 : 1600;
-    const step = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
-      el.textContent = fmt(from + (to - from) * (1 - (1 - k) ** 3));
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  const paint = () => {
-    if (!data || !seen) return;
-    for (const el of box.querySelectorAll('[data-live]')) {
-      const [group, key] = el.dataset.live.split('.');
-      const g = data[group] ?? {};
-      count(el, key === 'minutes' ? (g.seconds ?? 0) / 60 : g[key] ?? 0);
-    }
-  };
-  const load = async () => {
-    if (data && (root.hidden || document.hidden)) return; // nur neu laden, wenn man die Seite sieht
-    try {
-      const res = await fetch(`${API}/stats`);
-      if (!res.ok) throw new Error(res.status);
-      data = await res.json();
-      if (!data?.totals) throw new Error('leer');
-      data.today ??= { rounds: 0, touches: 0, seconds: 0 };
-      box.hidden = false;
-      paint();
-    } catch {
-      if (!data) box.hidden = true;
-    }
-  };
-  if ('IntersectionObserver' in globalThis) {
-    new IntersectionObserver((list) => { if (list.some((e) => e.isIntersecting)) { seen = true; paint(); } }, { threshold: 0.3 }).observe(box);
-  } else seen = true;
-  load();
-  setInterval(load, 60_000);
-}
