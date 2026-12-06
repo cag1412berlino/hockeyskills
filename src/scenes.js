@@ -114,8 +114,9 @@ export class MenuScene extends ButtonScene {
       this.introAt = this.time;
       p.metCoach = true;
       this.app.save();
-      // Am liebsten als Video (Robin spricht selbst); geht das nicht, die gezeichnete Figur mit Stimme
-      if (typeof document !== 'undefined') {
+      // Am liebsten als Video (Robin spricht selbst); geht das nicht, die gezeichnete Figur mit Stimme.
+      // Ist Robin ausgeschaltet, kein Video – nur Stimme und Sprechblasen.
+      if (typeof document !== 'undefined' && !coachFigure.hidden) {
         this.video = new IntroVideo();
         this.video.start().then((ok) => {
           if (ok && english) this.app.voice.say(`${INTRO} ${INTRO_GO}`); // Video stumm, englische Aufnahme

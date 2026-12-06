@@ -25,7 +25,7 @@ const defaults = () => ({
   demos: true,          // neue Übungen kurz vormachen
   autoFullscreen: true, // beim Start des Spiels in den Vollbildmodus
   trail: false,         // Ballschweif (weiß) – aus, weil er die Ballerkennung stören kann
-  coachContrast: true,  // Robin in Graustufen: die Kamera verwechselt seine Hautfarbe sonst mit einem gelben Ball
+  coach: true,          // Robin am Feldrand zeigen (ausschalten, wenn die Kamera ihn für den Ball hält)
   inverted: false,      // heller Modus: weißer Hintergrund, dunkle Figuren (Test)
   board: 'full',        // Über Bande: wie breit die Bande am oberen Rand ist (full, two3, half, third)
   custom: null,         // eigenes Training: { ids: [...], seconds }
