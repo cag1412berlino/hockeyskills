@@ -75,3 +75,12 @@ test('Geste ohne Ende wird beim nächsten Auftritt zurückgesetzt', () => {
   t = 20; f.update(); // lange nicht gezeichnet: neuer Auftritt
   assert.equal(f.pose, 'neutral');
 });
+
+import { contrastPixels } from '../src/coachfigure.js';
+test('Kontrast-Version: Robin ganz ohne Farbe – Hautton wird grau, Durchsichtiges bleibt', () => {
+  const px = new Uint8ClampedArray([233, 190, 150, 255, 250, 220, 60, 255, 10, 20, 30, 0]); // Haut, gelblich, durchsichtig
+  contrastPixels(px);
+  assert.equal(px[0], px[1]); assert.equal(px[1], px[2]);
+  assert.equal(px[4], px[5]); assert.equal(px[5], px[6]);
+  assert.deepEqual([...px.slice(8)], [10, 20, 30, 0]);
+});

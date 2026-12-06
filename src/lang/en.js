@@ -1760,4 +1760,5 @@ export default {
   "App geöffnet": "app opened",
   "Anonym gezählt auf dem Server – ohne Namen. Aktualisiert sich jede Minute.": "Counted anonymously on the server – without names. Updates every minute.",
   "Daraus entstehen Gesamtzahlen (zum Beispiel, wie oft welche Übung gespielt wird) und die Sortierung „Am meisten gespielt“ auf der Seite „Alle Spiele“.": "This produces overall figures (for example how often each drill is played) and the “Most played” sorting on the “All games” page.",
+  "Robin in Schwarz-Weiß (Kontrast) – die Kamera verwechselt ihn dann nicht mit dem Ball": "Robin in black and white (contrast) – then the camera won’t mistake him for the ball",
 };

@@ -15,6 +15,7 @@ import { THEMES, THEME_IDS, randomTheme, setBallHue, setClubLogo } from './theme
 import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
+import { coachFigure } from './coachfigure.js';
 import { VERSION, CHANGELOG, versionTime } from './version.js';
 import { track } from './track.js';
 import { parseMatches } from './matches.js';
@@ -289,6 +290,7 @@ function refreshSetup() {
   $('#demos-on').checked = config.demos;
   $('#fullscreen-on').checked = config.autoFullscreen !== false;
   $('#trail-on').checked = !!config.trail;
+  $('#coach-contrast-on').checked = config.coachContrast !== false;
   $('#inverted-on').checked = !!config.inverted;
   $('#theme').value = config.theme;
   $('#skin').value = config.skin || 'classic';
@@ -843,6 +845,7 @@ function buildSetup() {
   toggle('#demos-on', 'demos');
   toggle('#fullscreen-on', 'autoFullscreen');
   toggle('#trail-on', 'trail');
+  toggle('#coach-contrast-on', 'coachContrast', (on) => { coachFigure.contrast = on; });
   // Unter weißem Licht sieht der Ball für die Kamera anders aus: Ballfarbe je Modus merken
   toggle('#inverted-on', 'inverted', (on) => {
     config[on ? 'ballDark' : 'ballLight'] = { ...config.ball };
@@ -1250,6 +1253,8 @@ $('#version').onclick = () => {
 };
 // Reiter „Spieler“: Zählung der eigenen Links und Stände der Freunde frisch vom Server
 document.addEventListener('tabshow', (e) => { if (e.detail === 'players') playersPanel.refreshOnline(); });
+// Robin als Kontrast-Version (Graustufen), damit die Kamera ihn nicht für den Ball hält
+coachFigure.contrast = config.coachContrast !== false;
 showTab = initTabs();
 sound.muted = config.muted;
 voice.enabled = config.voice;
