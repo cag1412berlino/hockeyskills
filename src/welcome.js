@@ -2,8 +2,6 @@
 // Förderverein mit einer Spende zu unterstützen. Die Spendenangaben stehen in data/spende.json;
 // aus dem PayPal-Link entsteht der QR-Code fürs Handy.
 import { qrSvg } from './qr.js';
-import { API } from './cloud.js';
-import { english } from './i18n.js';
 import { allCategories } from './games/index.js';
 
 const SEEN = 'skill-academy-begruesst';

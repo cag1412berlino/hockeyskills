@@ -1760,5 +1760,9 @@ export default {
   "App geöffnet": "app opened",
   "Anonym gezählt auf dem Server – ohne Namen. Aktualisiert sich jede Minute.": "Counted anonymously on the server – without names. Updates every minute.",
   "Daraus entstehen Gesamtzahlen (zum Beispiel, wie oft welche Übung gespielt wird) und die Sortierung „Am meisten gespielt“ auf der Seite „Alle Spiele“.": "This produces overall figures (for example how often each drill is played) and the “Most played” sorting on the “All games” page.",
-  "Robin am Feldrand zeigen – ausschalten, wenn die Kamera ihn für den Ball hält": "Show Robin at the edge of the field – switch off if the camera mistakes him for the ball",
+  "Farbig": "Colour",
+  "Schwarz-Weiß (Kontrast)": "Black and white (contrast)",
+  "Aus": "Off",
+  "Robin": "Robin",
+  "Hält die Kamera Robin für den Ball, ihn auf Schwarz-Weiß stellen oder ausschalten.": "If the camera mistakes Robin for the ball, set him to black and white or switch him off.",
 };

@@ -58,6 +58,20 @@ export function guardPixels(data, hueSafe = safeHue) {
   return n;
 }
 
+/**
+ * Kontrast-Version: Robin ganz ohne Farbe, in Graustufen mit kräftigerem Kontrast. Auf dem Beamer
+ * (vor allem auf grünem Kunstrasen) sehen Hautton und Haare für die Kamera sonst wie ein gelber Ball aus.
+ * Grau, Weiß und Schwarz haben keinen Farbton – die Ballerkennung kann sie nicht verwechseln.
+ */
+export function contrastPixels(data, gain = 1.25) {
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 8) continue;
+    const y = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+    const v = Math.max(0, Math.min(255, Math.round((y - 128) * gain + 128)));
+    data[i] = data[i + 1] = data[i + 2] = v;
+  }
+}
+
 /** Wie lange der Mund bei einem Satz in Bewegung bleibt (Sekunden). */
 // kurz: Der Mund bewegt sich höchstens gut zwei Sekunden, dann ist der Trainer wieder ruhig
 export const talkTime = (str) => Math.max(0.9, Math.min(2.2, 0.35 + String(str ?? '').length * 0.062));
@@ -76,6 +90,7 @@ export class CoachFigure {
     this.blinkUntil = 0;
     this.said = null;
     this.hidden = false;  // in den Einstellungen ausschaltbar: dann zeichnet die Figur nichts
+    this.contrast = false; // Kontrast-Version (Graustufen), in den Einstellungen wählbar
   }
 
   now() { return (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; }
@@ -99,7 +114,7 @@ export class CoachFigure {
 
   /** Bild mit Farbschutz; wird nur neu berechnet, wenn sich die Ballfarbe ändert. */
   sprite(name) {
-    const key = ballKey();
+    const key = `${ballKey()}:${this.contrast ? 'k' : 'f'}`;
     const hit = this.safe[name];
     if (hit && hit.key === key) return hit.canvas;
     const img = this.images[name];
@@ -110,7 +125,7 @@ export class CoachFigure {
     x.drawImage(img, 0, 0);
     try {
       const px = x.getImageData(0, 0, c.width, c.height);
-      if (guardPixels(px.data)) x.putImageData(px, 0, 0);
+      if (this.contrast) { contrastPixels(px.data); x.putImageData(px, 0, 0); } else if (guardPixels(px.data)) x.putImageData(px, 0, 0);
     } catch {
       // Bild nicht lesbar (z. B. als Datei geöffnet): dann ohne Farbschutz
     }

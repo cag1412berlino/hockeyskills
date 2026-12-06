@@ -290,7 +290,7 @@ function refreshSetup() {
   $('#demos-on').checked = config.demos;
   $('#fullscreen-on').checked = config.autoFullscreen !== false;
   $('#trail-on').checked = !!config.trail;
-  $('#coach-on').checked = config.coach !== false;
+  $('#coach').value = coachMode();
   $('#inverted-on').checked = !!config.inverted;
   $('#theme').value = config.theme;
   $('#skin').value = config.skin || 'classic';
@@ -845,7 +845,7 @@ function buildSetup() {
   toggle('#demos-on', 'demos');
   toggle('#fullscreen-on', 'autoFullscreen');
   toggle('#trail-on', 'trail');
-  toggle('#coach-on', 'coach', (on) => { coachFigure.hidden = !on; });
+  $('#coach').onchange = (e) => { config.coach = e.target.value; saveConfig(); applyCoach(); };
   // Unter weißem Licht sieht der Ball für die Kamera anders aus: Ballfarbe je Modus merken
   toggle('#inverted-on', 'inverted', (on) => {
     config[on ? 'ballDark' : 'ballLight'] = { ...config.ball };
@@ -1253,8 +1253,11 @@ $('#version').onclick = () => {
 };
 // Reiter „Spieler“: Zählung der eigenen Links und Stände der Freunde frisch vom Server
 document.addEventListener('tabshow', (e) => { if (e.detail === 'players') playersPanel.refreshOnline(); });
-// Robin ausgeschaltet? Dann zeichnet die Figur nichts (Sprechblasen und Ansagen bleiben)
-coachFigure.hidden = config.coach === false;
+// Robin: farbig, in Schwarz-Weiß (Kontrast) oder aus – falls die Kamera ihn für den Ball hält.
+// Aus: Die Figur zeichnet nichts, Sprechblasen und Ansagen bleiben.
+function coachMode() { return config.coach === false ? 'aus' : ['farbe', 'kontrast', 'aus'].includes(config.coach) ? config.coach : 'farbe'; }
+function applyCoach() { coachFigure.hidden = coachMode() === 'aus'; coachFigure.contrast = coachMode() === 'kontrast'; }
+applyCoach();
 showTab = initTabs();
 sound.muted = config.muted;
 voice.enabled = config.voice;
