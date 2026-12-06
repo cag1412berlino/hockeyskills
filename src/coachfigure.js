@@ -228,6 +228,8 @@ export class CoachFigure {
     ctx.translate(x, bottom + (1 - enter) * h * 0.9);
     ctx.scale(pop, pop * breathe);
     const left = -w / 2, top = -h;
+    // Wo Robin gerade steht (Feld-Einheiten): Hält die Kamera etwas dort für den Ball, ist es Robin.
+    this.rect = { x: x - w / 2, y: bottom - h, w, h, at: performance.now() / 1000 };
     ctx.drawImage(this.sprite(this.pose), 0, 0, iw, sh, left, top, w, h);
 
     if (this.pose === 'neutral') {

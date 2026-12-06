@@ -5,6 +5,7 @@
 import { theme, glow, noGlow, star, drawPings } from './ui.js';
 import { THEMES, Floor, safeHue, LIGHT_WORLD, hueGap, ballKey } from './themes.js';
 import { guardContext, setLight, pauseLight } from './colorguard.js';
+import { paintGray } from './selfcheck.js';
 
 /**
  * Ballgröße in Feld-Einheiten, großzügig für Treffer-Abfragen. Sie hängt davon ab, wie groß
@@ -480,6 +481,8 @@ export class Engine {
       }
       this.scene.draw(ctx);
       drawPings(ctx);
+      // Störstellen: Was die Kamera dort für den Ball hielt, ist gemalt – die Stelle wird grau
+      if (this.grayspots?.length) pauseLight(() => paintGray(ctx, this.grayspots));
       if (ball.visible) this.drawBall(ctx);
       ctx.restore();
       if (this.config.dim > 0) {

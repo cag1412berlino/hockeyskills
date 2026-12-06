@@ -363,6 +363,35 @@ export class BallTracker {
     return x1 - x0 > 0.05 && y1 - y0 > 0.05 ? { x: q(x0), y: q(y0), w: q(x1 - x0), h: q(y1 - y0) } : null;
   }
 
+  /** Suchmaske des Spielfelds in der Größe des Auswertebilds (oder null ohne Spielfeld). */
+  regionFor(w, h) {
+    if (!this.regionPoints) return null;
+    const key = `${w}x${h}:${this.view.x},${this.view.y},${this.view.w},${this.view.h}`;
+    if (!this.region || this.regionKey !== key) {
+      this.region = regionMask(this.regionPoints.map((p) => this.toFrame(p)), w, h);
+      this.regionKey = key;
+    }
+    return this.region;
+  }
+
+  /** Flecken im Auswertebild -> Punkte im ganzen Kamerabild (0..1) mit Fläche. */
+  toCamera(list, w, h) {
+    return list.map((c) => ({ ...this.fromFrame({ x: (c.x + 0.5) / w, y: (c.y + 0.5) / h }), area: c.area, round: c.round }));
+  }
+
+  /**
+   * Alle runden Flecken in dieser Farbe und in Ballgröße im Spielfeld, ohne Verfolgung (für den Selbst-Check).
+   * Liefert Punkte im Kamerabild (0..1); das Bild bleibt in this.frame (z. B. zum Lernen der Ballfarbe).
+   */
+  scan(source, color) {
+    const crop = this.regionPoints ? this.fieldCrop() : null;
+    const img = this.grab(source, crop);
+    if (!img) return [];
+    const { width: w, height: h } = img;
+    const list = candidates(img.data, w, h, color, this.mask, this.regionFor(w, h), this.expectedArea(w, h));
+    return this.toCamera(list.filter((c) => c.round), w, h);
+  }
+
   /** Liefert die Ballposition im Kamerabild, normiert auf 0..1, oder null. */
   process(source, color) {
     // Im Spiel: nur das Spielfeld, dafür in voller Kameraauflösung. In der Einrichtung: das ganze Bild.
@@ -370,15 +399,7 @@ export class BallTracker {
     const img = this.grab(source, crop);
     if (!img) return null;
     const { width: w, height: h } = img;
-    let region = null;
-    if (this.useRegion && this.regionPoints) {
-      const key = `${w}x${h}:${this.view.x},${this.view.y},${this.view.w},${this.view.h}`;
-      if (!this.region || this.regionKey !== key) {
-        this.region = regionMask(this.regionPoints.map((p) => this.toFrame(p)), w, h);
-        this.regionKey = key;
-      }
-      region = this.region;
-    }
+    const region = this.useRegion ? this.regionFor(w, h) : null;
     // Ballgröße nur im Spiel prüfen (in der Einrichtung kann alles Mögliche ins Bild gehalten werden)
     const expected = this.useRegion ? this.expectedArea(w, h) : 0;
     let list = candidates(img.data, w, h, color, this.mask, region, expected);
@@ -397,6 +418,11 @@ export class BallTracker {
     }
     const b = this.follow.step(list);
     this.last = b;
+    // alle runden Flecken in Ballfarbe (für die Suche nach Störstellen im Bild), b ist mit dabei
+    const round = list.filter((c) => c.round !== false);
+    this.found = this.toCamera(round, w, h);
+    const k = round.indexOf(b);
+    if (k >= 0) this.found[k].ball = true;
     const rivals = b ? list.filter((c) => c !== b && c.area >= b.area * 0.3).length : 0;
     // Wie schwierig ist die Erkennung gerade? Viele ballfarbene Flecken, Doppelgänger oder die
     // Rettungssuche sprechen dafür, dass etwas im Bild dem Ball ähnelt (geglättet, 0 bis 1).

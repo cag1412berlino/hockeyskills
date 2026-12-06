@@ -16,6 +16,7 @@ import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
 import { coachFigure } from './coachfigure.js';
+import { Distractors, decide, inRect } from './selfcheck.js';
 import { VERSION, CHANGELOG, versionTime } from './version.js';
 import { track } from './track.js';
 import { parseMatches } from './matches.js';
@@ -223,6 +224,7 @@ function trackFrame() {
   detection = tracker.process(source, searchColor());
   detectionAt = performance.now();
   engine.noteTrouble(tracker.trouble ?? 0);
+  watchSpots();
   fps.tracked++;
   recent.push(detection ? 1 : 0);
   if (recent.length > 90) recent.shift();
@@ -237,6 +239,48 @@ function trackFrame() {
   fps.work = fps.work * 0.9 + (performance.now() - started) * 0.1; // Rechenzeit je Kamerabild (geglättet)
   if (!setupEl.hidden) drawPreview(preview);
   if (!debugEl.hidden) drawPreview($('#debug-view'));
+}
+
+// ---------- Störstellen ----------
+
+// Liegt im Spiel ein ballfarbener Fleck still, prüft die App mit einem kurzen Blinzeltest, ob er nur
+// gemalt ist (siehe selfcheck.js). Gemalte Störstellen werden grau; trifft es Robin, wird er schwarz-weiß.
+const distractors = new Distractors();
+let spotScene = null;
+function watchSpots() {
+  const active = mode === 'camera' && !fakeBall && tracker.useRegion && config.calib && engine.scene && !engine.paused && !engine.override;
+  if (!active || engine.scene !== spotScene) {
+    distractors.reset();
+    spotScene = engine.scene;
+    engine.grayspots = null;
+    if (!active) return;
+  }
+  const t = performance.now() / 1000;
+  distractors.latency = Math.max(0.1, (config.latencyMeasured || config.latency || 150) / 1000);
+  distractors.radius = BALL_RADIUS * 2.4;
+  distractors.near = BALL_RADIUS * 1.6;
+  const { width: cw, height: ch } = engine.canvas;
+  const list = (tracker.found ?? []).map((c) => {
+    const p = applyHomography(config.calib.H, c.x, c.y);
+    return engine.toField(p.x * cw, p.y * ch);
+  });
+  const fresh = distractors.step(t, list);
+  engine.grayspots = distractors.gray();
+  const robin = coachFigure.rect;
+  if (robin && t - robin.at < 1 && fresh.some((s) => inRect(s, robin, 10))) robinTrouble();
+}
+
+/** Die Kamera hat Robin für den Ball gehalten: erst schwarz-weiß, beim nächsten Mal ausblenden. */
+function robinTrouble() {
+  const now = coachMode();
+  if (now === 'aus') return;
+  config.coach = now === 'farbe' ? 'kontrast' : 'aus';
+  saveConfig();
+  applyCoach();
+  $('#coach').value = config.coach;
+  engine.showToast(config.coach === 'kontrast'
+    ? 'Robin ist jetzt schwarz-weiß – die Kamera hat ihn für den Ball gehalten'
+    : 'Robin ist jetzt ausgeblendet – die Kamera hat ihn für den Ball gehalten', 5);
 }
 
 // ---------- Einrichtung ----------
@@ -497,7 +541,7 @@ function guideSteps(state) {
     note.classList.toggle('now', !locked);
   }
   // Knöpfe, die ein Kamerabild brauchen
-  const needCam = ['btn-test', 'btn-auto', 'btn-manual', 'btn-latency', 'btn-fake', 'btn-record', 'btn-snapshot', 'btn-focus-once'];
+  const needCam = ['btn-test', 'btn-auto', 'btn-manual', 'btn-latency', 'btn-selfcheck', 'btn-fake', 'btn-record', 'btn-snapshot', 'btn-focus-once'];
   for (const id of needCam) {
     const b = document.getElementById(id);
     if (!b) continue;
@@ -887,6 +931,7 @@ function buildSetup() {
   $('#camera-mode').value = config.cameraMode || 'sharp';
   $('#camera-mode').onchange = (e) => { config.cameraMode = e.target.value; saveConfig(); if (source === video) startCamera(config.cameraId); };
   $('#btn-latency').onclick = measureLatency;
+  $('#btn-selfcheck').onclick = selfCheck;
   $('#latency').oninput = (e) => { config.latency = Number(e.target.value); saveConfig(); refreshSetup(); };
   $('#dim').oninput = (e) => { config.dim = Number(e.target.value) / 100; saveConfig(); refreshSetup(); };
 
@@ -1045,6 +1090,137 @@ async function calibrate(kind) {
     calibrating = false;
   }
 }
+
+// ---------- Selbst-Check ----------
+
+/**
+ * Zeigt Testbilder und schaut mit der Kamera, wie sie bei euch ankommen: Wird der Ball (in der Feldmitte)
+ * auf dunklem und auf weißem Licht erkannt? Sieht die Kamera woanders „Bälle“? Hält sie Robin für den Ball?
+ * Daraus wählt die App den Modus und Robins Darstellung und lernt die Ballfarbe für beide Modi.
+ */
+async function selfCheck() {
+  if (calibrating) return;
+  if (!source || !config.calib) return setMessage('Für den Selbst-Check zuerst die Kamera starten und kalibrieren.');
+  setMessage();
+  calibrating = true;
+  setupEl.hidden = true;
+  updateRegion();
+  const f = engine.field;
+  const DARK = 'hsl(224 70% 6%)';
+  // Testbild malen: Hintergrund und Inhalt in Feld-Einheiten, genau wie im Spiel
+  const show = (bg, extra) => {
+    engine.override = (ctx) => {
+      ctx.save();
+      ctx.translate(f.x + f.pw / 2, f.y + f.ph / 2);
+      ctx.rotate(f.rot);
+      ctx.scale(f.scale, f.scale);
+      ctx.translate(-f.w / 2, -f.h / 2);
+      ctx.beginPath();
+      ctx.rect(0, 0, f.w, f.h);
+      ctx.clip();
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, f.w, f.h);
+      extra?.(ctx);
+      ctx.restore();
+    };
+  };
+  const toField = (p) => {
+    const q = applyHomography(config.calib.H, p.x, p.y);
+    return engine.toField(q.x * engine.canvas.width, q.y * engine.canvas.height);
+  };
+  const wide = (c) => ({ ...c, hTol: (c.hTol ?? 14) + 16, sMin: (c.sMin ?? 0.4) * 0.6, vMin: (c.vMin ?? 0.3) * 0.75 });
+  // warten, bis das neue Bild bei der Kamera angekommen ist (und Robin hereingekommen ist)
+  const settle = () => wait(Math.max(700, (config.latencyMeasured || config.latency || 150) + 450));
+  const measure = async (color) => {
+    const frames = [];
+    for (let i = 0; i < 5; i++) {
+      await wait(80);
+      sim?.render();
+      frames.push(tracker.scan(source, color).map((c) => ({ ...c, f: toField(c) })));
+    }
+    return frames;
+  };
+  const center = { x: f.w / 2, y: f.h / 2 };
+  const near = (c) => Math.hypot(c.f.x - center.x, c.f.y - center.y) < f.h * 0.22;
+  const custom = (l) => { if (!l) return null; const c = { ...l }; delete c.pale; return { preset: 'custom', ...c }; };
+  // Ballfarbe je Modus (die aktuelle gilt für den aktuellen Modus)
+  const darkColor = (config.inverted ? config.ballDark : config.ball) ?? config.ball;
+  const lightColor = (config.inverted ? config.ball : config.ballLight) ?? config.ball;
+  const look = async (bg, color) => {
+    show(bg);
+    await settle();
+    const frames = await measure(wide(color));
+    const ball = frames.filter((l) => l.some(near)).length >= 3;
+    const noise = frames.reduce((a, l) => a + l.filter((c) => !near(c)).length, 0) / frames.length;
+    // die Ballfarbe unter diesem Licht lernen (aus dem letzten Bild)
+    const hit = ball && frames.at(-1).find(near);
+    const at = hit && tracker.toFrame(hit);
+    return { ball, noise, learned: at ? custom(tracker.learnBall(at.x, at.y)) : null };
+  };
+  const coachBefore = { hidden: coachFigure.hidden, contrast: coachFigure.contrast };
+  try {
+    // 1. Ball in die Mitte legen lassen
+    for (let s = 5; s > 0; s--) {
+      show(DARK, (ctx) => {
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, BALL_RADIUS * 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `600 44px ${theme.family}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(tr('Selbst-Check: Ball in den Kreis legen'), center.x, center.y - BALL_RADIUS * 2.2 - 60);
+        ctx.font = `700 64px ${theme.family}`;
+        ctx.fillText(String(s), center.x, center.y + BALL_RADIUS * 2.2 + 90);
+      });
+      await wait(1000);
+    }
+    // 2. Dunkles und weißes Licht
+    const dark = await look(DARK, darkColor);
+    const light = await look('#ffffff', lightColor);
+    const ballDark = dark.learned ?? darkColor;
+    const ballLight = light.learned ?? lightColor;
+    const mode = decide({ dark, light }, { inverted: config.inverted });
+    // 3. Robin farbig und schwarz-weiß auf dem gewählten Hintergrund
+    const color = mode.inverted ? ballLight : ballDark;
+    const robinTest = async (contrast) => {
+      coachFigure.hidden = false;
+      coachFigure.contrast = contrast;
+      show(mode.inverted ? '#ffffff' : DARK, (ctx) => coachFigure.draw(ctx, 205, 1000, 700, { crop: 0.56 }));
+      await settle();
+      const frames = await measure(color);
+      const r = coachFigure.rect;
+      return frames.reduce((a, l) => a + l.filter((c) => inRect(c.f, r, 10) && !near(c)).length, 0) / frames.length;
+    };
+    const robin = { farbe: await robinTest(false), kontrast: await robinTest(true) };
+    const res = decide({ dark, light, robin }, { inverted: config.inverted, coach: coachMode() });
+    // übernehmen
+    config.ballDark = { ...ballDark };
+    config.ballLight = { ...ballLight };
+    config.inverted = res.inverted;
+    config.ball = { ...(res.inverted ? ballLight : ballDark) };
+    config.coach = res.coach;
+    saveConfig();
+    distractors.reset();
+    const learnedNote = dark.learned || light.learned ? ` Ballfarbe gelernt für: ${[dark.learned && 'dunklen', light.learned && 'weißen'].filter(Boolean).join(' und ')} Modus.` : '';
+    selfCheckNotes = [...res.notes.map(tr), tr(learnedNote.trim())].filter(Boolean);
+  } catch (err) {
+    selfCheckNotes = [tr('Der Selbst-Check hat nicht geklappt: ') + (err?.message ?? '')];
+  } finally {
+    Object.assign(coachFigure, coachBefore);
+    applyCoach();
+    engine.override = null;
+    calibrating = false;
+    showSetup(true);
+    $('#inverted-on').checked = !!config.inverted;
+    $('#coach').value = coachMode();
+    const box = $('#selfcheck-result');
+    box.replaceChildren(...selfCheckNotes.map((n) => Object.assign(document.createElement('li'), { textContent: n })));
+    box.hidden = !selfCheckNotes.length;
+  }
+}
+let selfCheckNotes = [];
 
 // ---------- Tastatur ----------
 
