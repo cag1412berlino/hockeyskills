@@ -42,8 +42,8 @@ systemctl daemon-reload
 systemctl enable hockey-api
 systemctl restart hockey-api
 
-cp "$APP/deploy/Caddyfile" /etc/caddy/Caddyfile
-systemctl reload caddy
+# Caddy: nur den eigenen Eintrag pflegen – auf dem Server liegen weitere Websites (siehe caddy-setup.sh)
+bash "$APP/deploy/caddy-setup.sh"
 
 # Automatisch aktualisieren: alle 10 Minuten bei GitHub nachsehen, bei Änderungen neu einrichten.
 # fetch + reset statt pull: klappt auch, wenn die Versionsgeschichte auf GitHub einmal umgeschrieben wurde.
