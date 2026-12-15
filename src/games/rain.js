@@ -23,10 +23,13 @@ function hazardHue() {
 }
 
 const LEVELS = {
-  //   Fallgeschwindigkeit, Sekunden zwischen zwei Wellen, Anteil Mauern mit Lücke, kleinste Lücke
-  1: { speed: 230, every: 1.9, walls: 0, gap: 0 },
-  2: { speed: 300, every: 1.45, walls: 0.3, gap: 300 },
-  3: { speed: 380, every: 1.1, walls: 0.45, gap: 230 },
+  // speed: Fallgeschwindigkeit · every: Sekunden zwischen zwei Wellen · walls: Anteil Mauern mit Lücke ·
+  // gap: kleinste Lücke · shower: Anteil Steinregen (drei Brocken auf einmal) · big: Anteil riesiger Brocken ·
+  // bigMax: so breit höchstens · ramp: wie stark es im Lauf schneller wird (1 = voll) · cap: höchstens so viel schneller
+  // Leicht ist für Kinder: langsam, viel Pause, immer nur ein Brocken, kaum schneller werdend.
+  1: { speed: 140, every: 3.2, walls: 0, gap: 0, shower: 0, big: 0.25, bigMax: 300, ramp: 0.35, cap: 1.35, start: 2.5 },
+  2: { speed: 185, every: 2.6, walls: 0.15, gap: 440, shower: 0, big: 0.3, bigMax: 380, ramp: 0.5, cap: 1.5, start: 2 },
+  3: { speed: 380, every: 1.1, walls: 0.45, gap: 230, shower: 0.35, big: 0.45, bigMax: 600, ramp: 1, cap: Infinity, start: 1.2 },
 };
 // hier unten muss der Ball bleiben – mit Abstand zum Feldrand, damit er nicht aus dem Bild der Kamera rollt
 export const ZONE = { top: 680, bottom: 900 };
@@ -38,7 +41,7 @@ class Rain {
     this.p = LEVELS[env.level];
     this.time = 0;
     this.items = [];
-    this.next = 1.2;
+    this.next = this.p.start;
     this.lastSide = 1;
     this.dodged = 0;
     this.hurt = 0;
@@ -52,7 +55,8 @@ class Rain {
     const { env, p } = this;
     const W = env.field.w;
     const mat = MATS[Math.floor(Math.random() * MATS.length)];
-    const harder = env.stage * 0.06;
+    // ohne Mauern auf der Stufe kommen auch später keine dazu
+    const harder = p.walls ? env.stage * 0.06 : 0;
     const roll = Math.random();
     // Ziel ist meist da, wo der Ball gerade ist – so muss man wirklich ausweichen
     const aim = ball.visible ? ball.x : W / 2;
@@ -68,10 +72,10 @@ class Rain {
       if (gx + gap / 2 < W - 20) this.items.push({ kind: 'block', hue: wallHue, mat, x: (gx + gap / 2 + W) / 2, y: -60, w: W - gx - gap / 2, h });
       this.items.push({ kind: 'gem', x: gx, y: -60, seq: this.dodged });
       env.sound.tick();
-    } else if (roll < 0.65) {
+    } else if (roll < 1 - p.shower) {
       // Ein Brocken: abwechselnd klein (kurzer Schritt) und riesig (langer Zieher)
-      const big = Math.random() < 0.45;
-      const w = big ? 260 + Math.random() * Math.min(340, W * 0.25) : 90 + Math.random() * 70;
+      const big = Math.random() < p.big;
+      const w = big ? 260 + Math.random() * Math.max(0, Math.min(p.bigMax - 260, W * 0.25)) : 90 + Math.random() * 70;
       const x = Math.max(w / 2, Math.min(W - w / 2, aim + (Math.random() - 0.5) * w * 0.6));
       this.items.push({ kind: 'block', hue: hazardHue(), mat: big && mat === 'fire' ? 'stone' : mat, x, y: -80, w, h: mat === 'stone' ? Math.min(w * 0.7, 150) : 60, big, seed: Math.random() * 99 });
     } else {
@@ -83,6 +87,11 @@ class Rain {
     }
     // Ab und zu ein Stern zum Einsammeln, der in der Zone landet
     if (Math.random() < 0.3) this.items.push({ kind: 'star', x: 100 + Math.random() * (W - 200), y: -200 });
+  }
+
+  /** Zeitfenster für eine Serie: länger als die Pause zwischen zwei Wellen, sonst reißt jede Serie ab. */
+  window(base) {
+    return Math.max(base, this.p.every * 1.7);
   }
 
   update(dt, ball) {
@@ -97,11 +106,13 @@ class Rain {
     this.guard.update(dt, ball.visible && (ball.y < ZONE.top - BALL_RADIUS || ball.y > ZONE.bottom + BALL_RADIUS * 1.5), env, fx, ball);
 
     this.next -= dt;
+    // Auf den leichten Stufen wird es im Lauf nur wenig schneller
+    const ramp = Math.min(p.cap, 1 + (env.ramp - 1) * p.ramp);
     if (this.next <= 0) {
       this.spawn(ball);
-      this.next = p.every / env.ramp;
+      this.next = p.every / ramp;
     }
-    const speed = p.speed * env.ramp;
+    const speed = p.speed * ramp;
     for (const it of this.items) {
       it.y += speed * dt * (it.kind === 'star' ? 0.75 : 1);
       if (it.gone || !ball.visible) continue;
@@ -124,20 +135,20 @@ class Rain {
           it.passed = true;
           const close = Math.abs(ball.x - it.x) - it.w / 2 < 70;
           this.dodged++;
-          const points = env.combo(it.big ? 12 : 8, 2.6);
+          const points = env.combo(it.big ? 12 : 8, this.window(2.6));
           fx.text(ball.x, ball.y - 80, close ? `Knapp! +${points}` : `+${points}`, rainbow(this.dodged), close ? 50 : 40);
           if (this.dodged % 10 === 0) { show.fireworks(field, 3); env.say('Super ausgewichen!'); }
         }
       } else if (hit) {
         it.gone = true;
         if (it.kind === 'star') {
-          const points = env.combo(20, 3);
+          const points = env.combo(20, this.window(3));
           env.sound.power();
           fx.text(it.x, it.y - 30, `Stern! +${points}`, prize(65), 54);
           show.coins(field, 20);
         } else {
           // Edelstein in der Lücke der Mauer
-          const points = env.combo(10, 3);
+          const points = env.combo(10, this.window(3));
           env.sound.pop(env.mult);
           fx.burst(it.x, it.y, prize(60), 16);
           fx.text(it.x, it.y - 30, `Durch die Lücke! +${points}`, prize(65), 46);
@@ -230,7 +241,7 @@ export default {
   lives: 3,
   endless: { lives: 3 }, // als einzelne Übung endlos mit drei Herzen
   scale: 0.2,
-  medals: [[270, 460, 640], [280, 570, 810], [350, 580, 850]],
+  medals: [[70, 120, 170], [110, 220, 320], [350, 580, 850]], // Leicht und Mittel: weniger Brocken, also weniger Punkte
   icon(ctx, r) {
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#fff';
