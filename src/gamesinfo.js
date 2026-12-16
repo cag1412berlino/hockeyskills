@@ -78,6 +78,10 @@ export const INFO = {
     text: 'Von oben fallen Steine. Unten in der Zone bleiben und ausweichen – mal nur ein Stück, mal ganz weit.',
     skill: 'Kurze und lange Zieher zur Seite',
   },
+  doppel: {
+    text: 'Zwei Kugeln liegen dicht nebeneinander: abwechselnd treffen, mit kurzen, schnellen Ziehern. Nach der letzten kurzen taucht weit weg eine große Kugel auf – ganz links, ganz rechts oder weit vorn. Dorthin ein langer Zieher, und dort wartet schon das nächste Paar.',
+    skill: 'Kurze Vorhand-Rückhand-Zieher, dann explosiv ein langer',
+  },
   stop: {
     text: 'Sterne sammeln – aber bei „Stopp!“ muss der Ball sofort still liegen. Wer weiterrollt, verliert ein Leben.',
     skill: 'Ball blitzschnell stoppen',

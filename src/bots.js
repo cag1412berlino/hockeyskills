@@ -94,6 +94,12 @@ export const goals = {
   pairkartoffel: turned((g, ball) => {
     return pairPass(g, ball);
   }),
+  doppel(g, ball) {
+    // kurz: die Kugel, die dran ist (am Anfang die nähere); lang: die große Kugel
+    if (g.state === 'long') return g.long;
+    const s = g.spots().filter((q) => !g.pair.next || q.side === g.pair.next);
+    return s.sort((a, b) => dist(a, ball) - dist(b, ball))[0];
+  },
   bricks(g) {
     // das Brett unter die Kugel schieben (leicht vorhalten, wohin sie fliegt)
     return { x: g.puck.x + g.puck.vx * 60, y: g.padY + 40 };
