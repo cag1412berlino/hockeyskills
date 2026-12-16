@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 253, time: '2026-12-16 22:45', text: 'Malen: Die Ecken werden nur noch bunt, wenn der Ball wirklich hineinfährt.', en: 'Painting: corners only fill when the ball really goes into them.' },
   { v: 252, time: '2026-12-16 22:42', text: 'Malen und Pass-Malen: 20 neue Bilder, jetzt 37.', en: 'Painting and pass painting: 20 new pictures, now 37.' },
   { v: 251, time: '2026-12-16 20:12', text: 'Pass-Malen: Das fertige Bild steht 2 Sekunden ganz da, dann kommt das nächste.', en: 'Pass painting: the finished picture shows in full for 2 seconds before the next one.' },
   { v: 250, time: '2026-12-16 20:05', text: 'Pass-Malen (zu zweit) zeigt jetzt auch die echten Bilder aus Malen.', en: 'Pass painting (pairs) now also shows the real pictures from Painting.' },
