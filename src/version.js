@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 251, time: '2026-12-16 20:12', text: 'Pass-Malen: Das fertige Bild steht 2 Sekunden ganz da, dann kommt das nächste.', en: 'Pass painting: the finished picture shows in full for 2 seconds before the next one.' },
   { v: 250, time: '2026-12-16 20:05', text: 'Pass-Malen (zu zweit) zeigt jetzt auch die echten Bilder aus Malen.', en: 'Pass painting (pairs) now also shows the real pictures from Painting.' },
   { v: 249, time: '2026-12-16 17:21', text: 'Malen: 17 echte Bilder (Einhörner, Drachen, Pinguine, Meerjungfrau und mehr).', en: 'Painting: 17 real pictures (unicorns, dragons, penguins, a mermaid and more).' },
   { v: 248, time: '2026-12-16 12:09', text: 'Neue Übung „Malen“ (Führen) für allein: Das ganze Feld ist in Kästchen geteilt, wo der Ball rollt, kommt ein Bild zum Vorschein. Fertige Bilder stehen 2 Sekunden da, dann kommt das nächste. Bereit für echte Bilder (assets/malbilder).', en: 'New exercise “Painting” (Dribbling) for one player: the whole field is divided into squares, and wherever the ball rolls a picture appears. Finished pictures stay for 2 seconds, then the next one comes. Ready for real pictures (assets/malbilder).' },

@@ -66,6 +66,7 @@ class PassPaint {
     this.fx = new Fx();
     this.watch = new PassWatch(env.field);
     this.pic = Math.floor(Math.random() * PICTURES.length);
+    this.reveal = 0;  // > 0: das fertige Bild steht noch kurz ganz da (Sekunden)
     this.file = null; // echtes Bild aus assets/malbilder (sonst die eigenen gezeichneten Bilder)
     this.grid();
     loadList().then(() => { if (!this.file && !this.painted.size) this.file = nextPicture(); });
@@ -88,6 +89,15 @@ class PassPaint {
     this.time += dt;
     fx.update(dt);
     const ev = this.watch.update(dt, ball);
+    if (this.reveal > 0) {
+      this.reveal -= dt;
+      if (this.reveal <= 0) {
+        this.pic = (this.pic + 1) % PICTURES.length;
+        this.file = nextPicture();
+        this.grid();
+      }
+      return;
+    }
     const seg = this.watch.seg;
     const from = this.watch.flight?.from ?? ev?.from;
     if (seg && from) {
@@ -116,9 +126,7 @@ class PassPaint {
         fx.text(env.field.w / 2, sides(env.field).mid, `Bild fertig! +${points}`, '#fff', 56);
         fx.flash(0.3);
         env.say('Bild fertig!');
-        this.pic = (this.pic + 1) % PICTURES.length;
-        this.file = nextPicture();
-        this.grid();
+        this.reveal = 2; // fertiges Bild 2 Sekunden ganz zeigen, dann das nächste
       }
     }
     if (ev?.type === 'stuck') { const at = above(env, ev.x, ev.y, 60); fx.text(at.x, at.y, 'Liegen geblieben – holen!', '#fff', 34); }
@@ -148,6 +156,11 @@ class PassPaint {
       if (img) drawCover(ctx, img, b); else PICTURES[this.pic](ctx, b, env.palette);
     });
     ctx.restore();
+    if (this.reveal > 0) { // das fertige Bild ohne Raster
+      if (!this.watch.flying) drawTurn(ctx, field, this.watch.side, T, 90);
+      this.fx.draw(ctx, field);
+      return;
+    }
     // Kästchen-Raster
     ctx.save();
     ctx.strokeStyle = 'rgba(255,255,255,0.18)';
