@@ -55,8 +55,9 @@ class Paint {
     for (const [dx, dy] of [[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach], [reach * 0.7, reach * 0.7], [-reach * 0.7, reach * 0.7], [reach * 0.7, -reach * 0.7], [-reach * 0.7, -reach * 0.7]]) {
       const c = Math.floor((x + dx - box.x) / this.cw), r = Math.floor((y + dy - box.y) / this.ch);
       if (c < 0 || r < 0 || c >= this.cols || r >= this.rows) continue;
-      // Ecken zählen nur, wenn der Ball wirklich drin ist (nicht schon, wenn er nur in die Nähe kommt)
-      if ((dx || dy) && (c === 0 || c === this.cols - 1) && (r === 0 || r === this.rows - 1)) continue;
+      // Kästchen am Rand (und in den Ecken) zählen nur, wenn der Ball wirklich drin ist –
+      // nicht schon, wenn er nur in die Nähe kommt
+      if ((dx || dy) && (c === 0 || c === this.cols - 1 || r === 0 || r === this.rows - 1)) continue;
       const key = r * this.cols + c;
       if (this.painted.has(key)) continue;
       this.painted.add(key);
@@ -168,7 +169,7 @@ export default {
   name: 'Malen',
   duration: 90,
   scale: 0.2,
-  medals: [[290, 670, 1090], [290, 660, 1070], [290, 680, 1050]],
+  medals: [[250, 610, 970], [250, 600, 940], [240, 600, 910]],
   icon(ctx, r) {
     // Kästchen, zur Hälfte ausgemalt, darin ein Ball
     ctx.fillStyle = '#fff';
