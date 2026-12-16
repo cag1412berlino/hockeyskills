@@ -4,6 +4,7 @@
 import { Fx } from './common.js';
 import { text } from '../ui.js';
 import { BALL_RADIUS } from '../engine.js';
+import { loadList, nextPicture, picture, drawCover } from '../malbilder.js';
 import { PassWatch, drawSides, drawTurn, ease, sides, pairIcon, sideways, above, upright } from './pair.js';
 
 const LEVELS = {
@@ -65,7 +66,9 @@ class PassPaint {
     this.fx = new Fx();
     this.watch = new PassWatch(env.field);
     this.pic = Math.floor(Math.random() * PICTURES.length);
+    this.file = null; // echtes Bild aus assets/malbilder (sonst die eigenen gezeichneten Bilder)
     this.grid();
+    loadList().then(() => { if (!this.file && !this.painted.size) this.file = nextPicture(); });
   }
 
   grid() {
@@ -114,6 +117,7 @@ class PassPaint {
         fx.flash(0.3);
         env.say('Bild fertig!');
         this.pic = (this.pic + 1) % PICTURES.length;
+        this.file = nextPicture();
         this.grid();
       }
     }
@@ -138,7 +142,11 @@ class PassPaint {
     ctx.fillRect(box.x, box.y, box.w, box.h);
     // das Bild aufrecht (im gedrehten Feld sind Breite und Höhe vertauscht)
     const bw = env.rotated ? box.h : box.w, bh = env.rotated ? box.w : box.h;
-    upright(ctx, env, box.x + box.w / 2, box.y + box.h / 2, () => PICTURES[this.pic](ctx, { x: -bw / 2, y: -bh / 2, w: bw, h: bh }, env.palette));
+    const img = picture(this.file);
+    upright(ctx, env, box.x + box.w / 2, box.y + box.h / 2, () => {
+      const b = { x: -bw / 2, y: -bh / 2, w: bw, h: bh };
+      if (img) drawCover(ctx, img, b); else PICTURES[this.pic](ctx, b, env.palette);
+    });
     ctx.restore();
     // Kästchen-Raster
     ctx.save();
