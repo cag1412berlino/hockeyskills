@@ -13,7 +13,7 @@ const LEVELS = {
 };
 
 /** Die Bilder, die nach und nach erscheinen. box = { x, y, w, h }, c = Spielfarben. */
-const PICTURES = [
+export const PICTURES = [
   // Regenbogen
   (ctx, b, c) => {
     ctx.fillStyle = '#ffcf4d'; ctx.fillRect(b.x, b.y, b.w, b.h); // Hintergrund, damit kein Kästchen leer aussieht

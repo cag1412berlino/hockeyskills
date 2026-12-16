@@ -94,6 +94,18 @@ export const goals = {
   pairkartoffel: turned((g, ball) => {
     return pairPass(g, ball);
   }),
+  malen(g, ball) {
+    // zum nächsten noch leeren Kästchen (während das fertige Bild steht: liegen lassen)
+    if (g.reveal > 0) return null;
+    let best = null, bd = Infinity;
+    for (let key = 0; key < g.cols * g.rows; key++) {
+      if (g.painted.has(key)) continue;
+      const p = { x: g.box.x + ((key % g.cols) + 0.5) * g.cw, y: g.box.y + (Math.floor(key / g.cols) + 0.5) * g.ch };
+      const d = dist(p, ball);
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  },
   doppel(g, ball) {
     // kurz: die Kugel, die dran ist (am Anfang die nähere); lang: die große Kugel
     if (g.state === 'long') return g.long;

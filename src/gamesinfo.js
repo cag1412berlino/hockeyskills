@@ -62,6 +62,10 @@ export const INFO = {
     text: 'Kreis, Dreieck, Stern, Herz: Die Form genau mit dem Ball nachfahren. Gewertet wird, wie genau es war.',
     skill: 'Saubere Linien und Feingefühl',
   },
+  malen: {
+    text: 'Das ganze Feld ist in Kästchen geteilt. Wo der Ball hinrollt, wird ausgemalt – nach und nach kommt ein Bild zum Vorschein: Einhörner, Drachen, Fantasie-Hockey. Ist alles bunt, steht das fertige Bild kurz da, dann kommt das nächste.',
+    skill: 'Ballführen über das ganze Feld, Lücken sehen und gezielt hinsteuern',
+  },
   pendulum: {
     text: 'Den Ball zwischen zwei Feldern hin und her ziehen. Im Takt gibt es dreifache Punkte, und die Felder wandern immer wieder.',
     skill: 'Vorhand-Rückhand-Wechsel im Rhythmus',

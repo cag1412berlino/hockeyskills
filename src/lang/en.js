@@ -1806,4 +1806,11 @@ export default {
   "noch {}": "{} more",
   "{} lange Zieher": "{} long pulls",
   "Blitz! +{}": "Lightning! +{}",
+  "Das ganze Feld ist in Kästchen geteilt. Wo der Ball hinrollt, wird ausgemalt – nach und nach kommt ein Bild zum Vorschein: Einhörner, Drachen, Fantasie-Hockey. Ist alles bunt, steht das fertige Bild kurz da, dann kommt das nächste.": "The whole field is divided into squares. Wherever the ball rolls gets coloured in – bit by bit a picture appears: unicorns, dragons, fantasy hockey. Once everything is coloured, the finished picture stays for a moment, then the next one comes.",
+  "Ballführen über das ganze Feld, Lücken sehen und gezielt hinsteuern": "Dribbling across the whole field, spotting gaps and steering into them",
+  "Malen": "Painting",
+  "Führ den Ball über das ganze Feld – überall, wo er rollt, kommt das Bild zum Vorschein!": "Dribble the ball across the whole field – wherever it rolls, the picture appears!",
+  "Schon {} Bilder!": "Already {} pictures!",
+  "1 Bild fertig": "1 picture done",
+  "{} Bilder fertig": "{} pictures done",
 };

@@ -13,6 +13,7 @@ import wire from './wire.js';
 import eight from './eight.js';
 import spotlight from './spotlight.js';
 import trace from './trace.js';
+import malen from './malen.js';
 import pendulum from './pendulum.js';
 import taps from './taps.js';
 import rhythm from './rhythm.js';
@@ -45,7 +46,7 @@ import { gameArt } from '../iconart.js';
 export const categories = [
   // hue = Farbton des Schwerpunkts (wird an die Ballfarbe angepasst)
   { id: 'treffen', name: 'Treffen', hue: 325, games: [targets, cloud, dodge, chase, bricks] },
-  { id: 'fuehren', name: 'Führen', hue: 140, games: [line, slalom, run, wire, eight, spotlight, trace] },
+  { id: 'fuehren', name: 'Führen', hue: 140, games: [line, slalom, run, wire, eight, spotlight, trace, malen] },
   { id: 'wechsel', name: 'Wechsel', hue: 272, games: [pendulum, taps, rhythm, rain, doppel] },
   { id: 'stoppen', name: 'Stoppen', hue: 178, games: [stop, spot, roll] },
   { id: 'tricks', name: 'Tricks', hue: 66, games: [tricks] },
