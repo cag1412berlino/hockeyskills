@@ -26,6 +26,7 @@ import { initPlayersPanel } from './setup/players.js';
 import { startHowTo } from './howto.js';
 import { Recorder, saveSnapshot, MAX_SECONDS } from './recorder.js';
 import { RecognitionTest, STILL_SECONDS, MOVE_SECONDS } from './trackingtest.js';
+import { offlineSupported, saveOffline, lastSaved, refreshOffline } from './offline.js';
 
 const $ = (s) => document.querySelector(s);
 const SIM = new URLSearchParams(location.search).has('sim');
@@ -1391,6 +1392,39 @@ $('#restore-go').onclick = async () => {
   }
 };
 askName();
+
+// „Für offline speichern“: alle Dateien einmal laden, damit die App ohne Internet ganz läuft
+{
+  const btn = $('#btn-offline'), status = $('#offline-status'), bar = $('#offline-progress');
+  const mb = (b) => (b / 1e6).toFixed(0);
+  const showLast = () => {
+    const at = lastSaved();
+    status.textContent = at ? tr(`Zuletzt gespeichert am ${new Date(at).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE')}`) : '';
+  };
+  if (!offlineSupported()) {
+    btn.disabled = true;
+    status.textContent = tr('Dieser Browser kann die App nicht offline speichern.');
+  } else { showLast(); refreshOffline(VERSION); }
+  btn.onclick = async () => {
+    if (!navigator.onLine) { status.textContent = tr('Dafür braucht es einmal Internet.'); return; }
+    btn.disabled = true;
+    bar.hidden = false;
+    bar.value = 0;
+    try {
+      const r = await saveOffline(({ done, total, bytes }) => {
+        bar.value = done / total;
+        status.textContent = tr(`Speichere … ${Math.round((100 * done) / total)} % (${mb(bytes)} MB)`);
+      }, VERSION);
+      status.textContent = r.failed
+        ? tr(`${r.failed} Dateien fehlen noch – bitte nochmal tippen.`)
+        : tr(`Fertig: alles gespeichert (${mb(r.bytes)} MB). Die App geht jetzt auch ohne Internet.`);
+    } catch {
+      status.textContent = tr('Das hat nicht geklappt – bitte später nochmal versuchen.');
+    }
+    btn.disabled = false;
+    bar.hidden = true;
+  };
+}
 
 // Robins Vorstellung zurücksetzen und gleich abspielen (zum Ansehen des Videos)
 $('#btn-intro').onclick = () => {

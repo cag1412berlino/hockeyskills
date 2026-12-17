@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="255">
+<html lang="de" data-version="256">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -423,6 +423,13 @@
             <!-- Figuren-Motive: durch die gezeichneten Spielfiguren ersetzt (einheitliches Design) -->
             <label class="field" hidden>Figuren <select id="figures"></select></label>
             <p class="note" id="skin-note" hidden>Dunkler Boden, kräftige Flächen in Blau und Weiß – am besten zu erkennen auf dem Beamer. Am besten mit einem gelben Ball; Orange und Pink gehen auch – ein blauer Ball hebt sich hier nicht ab.</p>
+          </div>
+
+          <div class="card" id="offline-card">
+            <header class="card-head"><h3>Ohne Internet</h3></header>
+            <p class="note">Einmal alles auf diesem Gerät speichern (etwa 55 MB), dann geht jede Übung auch ohne Internet – mit Stimme und Bildern. Am besten im WLAN machen. Bestenliste, Freunde und Teilen brauchen weiter Internet.</p>
+            <div class="row"><button id="btn-offline">Für offline speichern</button><span class="muted" id="offline-status"></span></div>
+            <progress id="offline-progress" max="1" value="0" hidden></progress>
           </div>
 
           <div class="card wide">
