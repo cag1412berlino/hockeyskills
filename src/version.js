@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 255, time: '2026-12-17 17:55', text: 'Ballkontakte: Jeder Richtungswechsel zählt jetzt, auch beim Dribbeln nach vorne und wenn der Ball vor dem Wechsel fast stehen bleibt.', en: 'Ball touches: every change of direction now counts, also when dribbling forward and when the ball almost stops before the change.' },
   { v: 254, time: '2026-12-16 22:49', text: 'Malen: Auch die Kästchen am Rand werden nur bunt, wenn der Ball wirklich hineinfährt.', en: 'Painting: edge squares also only fill when the ball really goes into them.' },
   { v: 253, time: '2026-12-16 22:45', text: 'Malen: Die Ecken werden nur noch bunt, wenn der Ball wirklich hineinfährt.', en: 'Painting: corners only fill when the ball really goes into them.' },
   { v: 252, time: '2026-12-16 22:42', text: 'Malen und Pass-Malen: 20 neue Bilder, jetzt 37.', en: 'Painting and pass painting: 20 new pictures, now 37.' },

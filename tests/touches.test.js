@@ -32,3 +32,20 @@ test('Ruhenden Ball anschieben zählt', () => {
   const push = (t) => ({ x: t < 1 ? 300 : 300 + 500 * (t - 1), y: 500 });
   assert.equal(run(push, 2, 30, 1), 1);
 });
+
+test('Dribbeln nach vorne: jeder schräge Wechsel ist ein Kontakt', () => {
+  // 3 Kontakte pro Sekunde, 30 cm breit, dabei 50 cm/s nach vorne – 6 Sekunden = 18 Kontakte
+  const U = 5; // Feldeinheiten pro cm
+  const dribble = (t) => { const k = Math.floor(t * 3); const f = t * 3 - k; const e = 1 - (1 - f) * (1 - f); return { x: 500 + ((k % 2 ? 1 - e : e) - 0.5) * 30 * U, y: 800 - 50 * U * t }; };
+  for (const fps of [30, 20]) {
+    const n = run(dribble, 6, fps, 3);
+    assert.ok(n >= 16 && n <= 19, `${fps} Bilder/s: ${n} statt 18`);
+  }
+});
+
+test('Richtungswechsel nach Abbremsen: der Ball bleibt fast stehen und geht zurück', () => {
+  // Hin und her, der Ball wird vor jedem Wechsel ganz langsam (2 Wechsel pro Sekunde, 6 s = 11)
+  const zig = (t) => { const k = Math.floor(t * 2); const f = t * 2 - k; const e = 1 - (1 - f) * (1 - f); return { x: 300 + 250 * (k % 2 ? 1 - e : e), y: 500 }; };
+  const n = run(zig, 6, 30, 3);
+  assert.ok(n >= 10 && n <= 12, `gezählt: ${n}`);
+});
