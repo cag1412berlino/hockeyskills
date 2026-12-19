@@ -108,8 +108,8 @@ export default {
   hint: 'Spiel von hinter der Linie an die Bande – genau ins leuchtende Tor!',
   name: 'Bandentor',
   duration: 60,
-  scale: 1.1,
-  medals: [[250, 530, 760], [150, 460, 700], [30, 70, 120]],
+  scale: 1.4,
+  medals: [[240, 720, 1010], [190, 680, 960], [40, 100, 150]],
   icon: board,
   create: (env) => new BankGoal(env),
 };

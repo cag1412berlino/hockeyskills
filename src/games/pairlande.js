@@ -96,8 +96,8 @@ export default {
   hint: 'Spielt den Ball genau in den leuchtenden Kreis beim Partner – und dort annehmen!',
   name: 'Landefeld',
   duration: 90,
-  scale: 1.8,
-  medals: [[160, 620, 2520], [130, 530, 2050], [110, 460, 1570]],
+  scale: 1.95,
+  medals: [[190, 640, 2600], [160, 520, 2370], [110, 530, 1710]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.arc(r * 0.2, -r * 0.3, r * 0.17, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.42); ctx.lineTo(r * 0.12, -r * 0.18); ctx.stroke();

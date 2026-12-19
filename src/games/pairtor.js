@@ -89,8 +89,8 @@ export default {
   hint: 'Spielt euch den Ball zu – jeder Pass muss durch das wandernde Tor in der Mitte!',
   name: 'Wandertor',
   duration: 90,
-  scale: 1.4,
-  medals: [[310, 1060, 1540], [160, 540, 880], [40, 180, 400]],
+  scale: 1.2,
+  medals: [[370, 950, 1360], [170, 570, 960], [70, 230, 450]],
   icon: pairIcon((ctx, r) => {
     ctx.fillRect(-r * 0.36, -r * 0.16, r * 0.09, r * 0.32);
     ctx.fillRect(r * 0.27, -r * 0.16, r * 0.09, r * 0.32);

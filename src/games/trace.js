@@ -149,7 +149,7 @@ export default {
   name: 'Zeichnen',
   duration: 60,
   scale: 1.9,
-  medals: [[90, 790, 1830], [40, 550, 1380], [20, 160, 990]],
+  medals: [[80, 790, 1810], [30, 540, 1420], [20, 150, 990]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

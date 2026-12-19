@@ -418,7 +418,7 @@ export default {
   duration: 60,
   lives: 3,
   scale: 0.55,
-  medals: [[30, 50, 100], [220, 560, 900], [310, 650, 1010]],
+  medals: [[30, 50, 100], [240, 570, 980], [330, 630, 1020]],
   icon(ctx, r) {
     // drei Klötze oben, Kugel, Brett unten
     ctx.strokeStyle = '#fff';

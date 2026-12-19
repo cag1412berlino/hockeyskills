@@ -195,7 +195,7 @@ export default {
   name: 'Ziele',
   duration: 60,
   scale: 0.25,
-  medals: [[220, 760, 1400], [150, 580, 1060], [30, 250, 550]],
+  medals: [[190, 730, 1320], [140, 600, 1040], [20, 220, 530]],
   icon: target,
   create: (env) => new Targets(env),
 };

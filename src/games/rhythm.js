@@ -101,7 +101,7 @@ export default {
   kpiGoal: [15, 22, 30],
   duration: 60,
   scale: 0.45,
-  medals: [[260, 950, 1330], [80, 540, 1280], [30, 340, 1170]],
+  medals: [[250, 960, 1340], [90, 530, 1290], [30, 340, 1170]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#fff';

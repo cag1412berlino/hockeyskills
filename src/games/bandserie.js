@@ -51,7 +51,7 @@ export default {
   name: 'Bandenserie',
   duration: 60,
   scale: 3,
-  medals: [[230, 650, 1310], [140, 510, 1290], [130, 410, 790]],
+  medals: [[220, 640, 1160], [190, 650, 1150], [120, 360, 940]],
   icon: bankIcon((ctx, r) => {
     for (const x of [-0.3, 0, 0.3]) { ctx.beginPath(); ctx.moveTo(r * x, r * 0.4); ctx.lineTo(r * x, -r * 0.4); ctx.stroke(); }
     ctx.font = `600 ${r * 0.35}px sans-serif`;

@@ -339,3 +339,41 @@ test('Wochenpunkte = Profilpunkte (mit Tagesbonus)', async () => {
   recordRound(p, round({ score: 150 }), categories, '2026-01-12');
   assert.equal(weekStats(p, '2026-01-12').points, p.xp);
 });
+
+test('Tagesansicht: Runden, Rekorde, erstes Mal und Vergleich mit den Tagen davor', async () => {
+  const { dayReport } = await import('../src/profile.js');
+  const games = [{ id: 'a', name: 'Alpha', duration: 60 }, { id: 'b', name: 'Beta', duration: 30 }];
+  const p = {
+    badges: { first: '2026-12-10' },
+    history: [
+      { d: '2026-12-08', g: 'a', l: 1, s: 100, st: 1 },
+      { d: '2026-12-08', g: 'a', l: 1, s: 200, st: 2 },
+      { d: '2026-12-09', g: 'a', l: 1, s: 150, st: 1 },
+      { d: '2026-12-10', g: 'a', l: 1, s: 250, st: 3, n: 12, b: 40, t: 60 },
+      { d: '2026-12-10', g: 'b', l: 2, s: 90, st: 1 },
+      { d: '2026-12-10', g: 'a', l: 2, s: 80, st: 0 },
+      { d: '2026-12-12', g: 'a', l: 1, s: 120, st: 1 },
+    ],
+  };
+  const r = dayReport(p, games, '2026-12-10');
+  assert.equal(r.rounds.length, 3);
+  assert.equal(r.rounds[0].record, true, '250 schlägt den alten Bestwert 200 auf Stufe 1');
+  assert.equal(r.rounds[0].prevBest, 200);
+  assert.equal(r.rounds[0].vsAvg, 67, 'gegen den Schnitt 150 der früheren Runden');
+  assert.equal(r.rounds[1].first, true, 'Beta zum ersten Mal');
+  assert.equal(r.rounds[1].record, false, 'die allererste Runde ist kein Rekord');
+  assert.equal(r.rounds[2].record, false, 'Stufe 2 zum ersten Mal: kein Rekord');
+  assert.equal(r.totals.records, 1);
+  assert.equal(r.totals.points, 420);
+  assert.equal(r.totals.minutes, 3); // 60 + 30 + 60 Sekunden
+  assert.deepEqual(r.perGame.map((g) => [g.name, g.rounds, g.best]), [['Alpha', 2, 250], ['Beta', 1, 90]]);
+  assert.equal(r.compare.days, 2);
+  assert.equal(r.compare.rounds, 2); // (2 + 1) / 2 gerundet
+  assert.equal(r.prev, '2026-12-09');
+  assert.equal(r.next, '2026-12-12');
+  // Tag ohne Runden: leer, aber Nachbartage stimmen
+  const empty = dayReport(p, games, '2026-12-11');
+  assert.equal(empty.rounds.length, 0);
+  assert.equal(empty.prev, '2026-12-10');
+  assert.equal(empty.next, '2026-12-12');
+});

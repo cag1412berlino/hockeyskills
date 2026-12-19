@@ -2,7 +2,7 @@
 import { english, lang, setLang, tr } from './i18n.js'; // zuerst: Sprache wählen (Englisch übersetzt beim Anzeigen)
 import { config, saveConfig, BRAND, afterSave } from './config.js';
 import { createCloud, restoreCloud, syncProfiles, ensureCodes, formatCode, parseShare } from './cloud.js';
-import { Engine, setFieldMeters, BALL_RADIUS } from './engine.js';
+import { Engine, setFieldMeters, BALL_RADIUS, BALL_REAL } from './engine.js';
 import { BallTracker, BALL_PRESETS, mergeColors } from './tracker.js';
 import { Camera } from './camera.js';
 import { SimCamera } from './simcam.js';
@@ -104,7 +104,8 @@ function updateRegion() {
   // mit gut 15 % Rand: Ein Ball knapp außerhalb des Felds wird weiter verfolgt
   tracker.setRegion(c.map((p) => applyHomography(back, mx + (p.x - mx) * 1.16, my + (p.y - my) * 1.16)));
   // Ballgröße im Kamerabild: ein Balldurchmesser in der Feldmitte, zurückgerechnet ins Kamerabild
-  const r = (BALL_RADIUS * engine.field.scale) / engine.canvas.width;
+  // (mit der echten Feldgröße – nicht mit dem auf kleinen Feldern verkleinerten BALL_RADIUS)
+  const r = (BALL_REAL * engine.field.scale) / engine.canvas.width;
   tracker.setBallSize([applyHomography(back, mx - r, my), applyHomography(back, mx + r, my)]);
 }
 
@@ -258,8 +259,8 @@ function watchSpots() {
   }
   const t = performance.now() / 1000;
   distractors.latency = Math.max(0.1, (config.latencyMeasured || config.latency || 150) / 1000);
-  distractors.radius = BALL_RADIUS * 2.4;
-  distractors.near = BALL_RADIUS * 1.6;
+  distractors.radius = BALL_REAL * 2.4;
+  distractors.near = BALL_REAL * 1.6;
   const { width: cw, height: ch } = engine.canvas;
   const list = (tracker.found ?? []).map((c) => {
     const p = applyHomography(config.calib.H, c.x, c.y);

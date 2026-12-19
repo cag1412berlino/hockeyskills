@@ -176,7 +176,7 @@ export default {
   kpiGoal: [30, 40, 50],
   duration: 60,
   scale: 0.35,
-  medals: [[160, 450, 750], [140, 500, 950], [100, 410, 820]],
+  medals: [[160, 450, 750], [140, 500, 950], [100, 410, 800]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

@@ -150,7 +150,7 @@ export default {
   duration: 60,
   lives: 3,
   scale: 0.25,
-  medals: [[220, 570, 920], [240, 580, 920], [230, 580, 890]],
+  medals: [[220, 560, 910], [230, 580, 910], [220, 570, 880]],
   icon: stopBall,
   create: (env) => new Stop(env),
 };

@@ -172,8 +172,8 @@ export default {
   hint: 'Vom Start aus Vorhand und Rückhand ziehen (V und R), dann an die Bande, annehmen und zurück zum Start!',
   name: 'Zieher & Bande',
   duration: 60,
-  scale: 2.8,
-  medals: [[190, 660, 1780], [130, 500, 1600], [130, 460, 1390]],
+  scale: 2.9,
+  medals: [[180, 720, 1780], [150, 520, 1340], [120, 490, 1270]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.45); ctx.lineTo(r * 0.1, r * 0.25); ctx.lineTo(-r * 0.25, r * 0.05); ctx.lineTo(0, -r * 0.42); ctx.stroke();
     ctx.beginPath(); ctx.arc(-r * 0.4, r * 0.45, r * 0.1, 0, Math.PI * 2); ctx.fill();

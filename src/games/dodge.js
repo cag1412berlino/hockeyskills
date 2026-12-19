@@ -180,7 +180,7 @@ export default {
   duration: 60,
   lives: 3,
   scale: 0.65,
-  medals: [[140, 660, 1520], [140, 580, 1240], [110, 500, 1240]],
+  medals: [[150, 610, 1520], [140, 580, 1430], [120, 490, 1110]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.05;

@@ -32,19 +32,31 @@ export function trailColors(look) {
 /** Stellt die tatsächliche Kantenlänge des Felds in Metern ein (Höhe der Projektion). */
 export function setFieldMeters(meters) {
   METERS = meters || 2;
-  BALL_RADIUS = Math.round(70 / Math.max(1, meters));
+  // Für die Größe von Ball, Zielen und Toren zählt das Feld mindestens wie ein 4-m-Feld (2,25 m hoch).
+  // Auf kleineren Feldern würden sie sonst im Verhältnis zum Feld viel zu groß (Rückmeldung vom 2-m-Feld):
+  // Dort sehen die Dinge jetzt genauso aus wie auf einem 4-m-Feld, nur alles etwas kleiner.
+  const m = Math.max(SIZING_METERS, METERS);
+  SHRINK = METERS / m;
+  BALL_REAL = Math.round(70 / Math.max(1, METERS));
+  BALL_RADIUS = Math.round(70 / m);
   theme.ballRadius = BALL_RADIUS;
   // Ziele, Tore und Zonen sind für ein Feld von 1,5 m Höhe gemacht. Auf größeren Feldern wären sie
   // in echt riesig – deshalb werden sie im Spiel kleiner, damit sie in Zentimetern etwa gleich bleiben.
-  SIZE = Math.max(0.5, Math.min(1, 1.5 / Math.max(1, meters)));
-  // Gänge und Tore richten sich nach dem Ball (in Zentimetern gleich wie auf dem 2-m-Feld)
-  FIT = Math.max(0.6, Math.min(1.2, 2 / Math.max(1, meters)));
+  SIZE = Math.max(0.5, Math.min(1, 1.5 / m));
+  // Gänge und Tore richten sich nach dem Ball
+  FIT = Math.max(0.6, Math.min(1.2, 2 / m));
 }
+/** Kleinste Feldhöhe (m), mit der Größen berechnet werden: ein 16:9-Feld von 4 m Breite. */
+export const SIZING_METERS = 2.25;
+/** Auf kleinen Feldern: Faktor (< 1), um den in Zentimetern angegebene Zielgrößen kleiner werden. */
+export let SHRINK = 1;
+/** Ballgröße mit der echten Feldgröße (für die Kamera: so groß erscheint der Ball wirklich, großzügig). */
+export let BALL_REAL = 35;
 /** Feldhöhe in Metern (aus der Einrichtung). */
 export let METERS = 2;
-/** Größenfaktor für Gänge und Tore, durch die der Ball passen muss (1 bei 2 m). */
+/** Größenfaktor für Gänge und Tore, durch die der Ball passen muss (0,89 bis 2,25 m Höhe, darüber kleiner). */
 export let FIT = 1;
-/** Größenfaktor für Ziele und Tore je nach Feldgröße (1 bei 1,5 m, 0,75 bei 2 m, 0,6 bei 2,5 m). */
+/** Größenfaktor für Ziele und Tore je nach Feldgröße (0,67 bis 2,25 m Höhe, darüber kleiner, z. B. 0,6 bei 2,5 m). */
 export let SIZE = 1;
 
 /** Zentimeter auf dem echten Boden in Feld-Einheiten (das Feld ist 1000 Einheiten und METERS Meter hoch). */

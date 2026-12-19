@@ -260,8 +260,8 @@ export default {
   hint: 'Führe den Ball an der Linie entlang!',
   name: 'Linie',
   duration: 60,
-  scale: 0.5,
-  medals: [[790, 2370, 4310], [30, 470, 1220], [20, 50, 250]],
+  scale: 0.45,
+  medals: [[720, 2110, 3840], [30, 480, 1140], [20, 50, 140]],
   icon: dribble,
   create: (env) => new Line(env),
 };

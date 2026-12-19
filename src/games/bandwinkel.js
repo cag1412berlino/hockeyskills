@@ -114,7 +114,7 @@ export default {
   name: 'Billard',
   duration: 60,
   scale: 3,
-  medals: [[110, 660, 1990], [70, 440, 1430], [70, 380, 1100]],
+  medals: [[130, 650, 1880], [90, 460, 1330], [50, 320, 1360]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.45, r * 0.4); ctx.lineTo(r * 0.05, -r * 0.42); ctx.lineTo(r * 0.45, r * 0.15); ctx.stroke();
     ctx.beginPath(); ctx.arc(r * 0.45, r * 0.22, r * 0.14, 0, Math.PI * 2); ctx.stroke();

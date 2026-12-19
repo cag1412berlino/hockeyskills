@@ -89,7 +89,7 @@ export default {
   name: 'Annehmen und Stoppen',
   duration: 60,
   scale: 3,
-  medals: [[50, 310, 1320], [30, 140, 550], [20, 50, 100]],
+  medals: [[60, 270, 1230], [30, 110, 600], [20, 50, 100]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.4); ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.25, r * 0.2); ctx.stroke();
     ctx.setLineDash([r * 0.08, r * 0.06]);

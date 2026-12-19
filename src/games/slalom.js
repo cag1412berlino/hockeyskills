@@ -416,7 +416,7 @@ export default {
   name: 'Slalom',
   duration: 60,
   scale: 0.25,
-  medals: [[680, 2180, 4120], [60, 410, 1010], [20, 190, 720]],
+  medals: [[660, 2180, 3980], [40, 410, 960], [20, 180, 670]],
   icon(ctx, r) {
     ctx.fillStyle = '#fff';
     for (const [x, y] of [[-0.35, -0.3], [0.35, 0], [-0.35, 0.3]]) {

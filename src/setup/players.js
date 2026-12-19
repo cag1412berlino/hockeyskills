@@ -1,6 +1,6 @@
 // Reiter „Spieler“ und das eigene Training: Spielerliste, Verlauf, Spielstände sichern und laden.
 // main.js übergibt, was gebraucht wird (Einstellungen, App, Rückmeldungen).
-import { newProfile, completeProfile, rankOf, analyze, ageOf } from '../profile.js';
+import { newProfile, completeProfile, rankOf, analyze, ageOf, dayReport } from '../profile.js';
 import { games, categories } from '../games/index.js';
 import { createCloud, deleteCloud, formatCode, listShares, createShare, deleteShare, shareUrl, parseShare, addFriend, removeFriend, fetchFriend, friendCache, refreshFriends } from '../cloud.js';
 import { qrSvg } from '../qr.js';
@@ -163,7 +163,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
    * Tagesdiagramm über die letzten zwölf Wochen: Balken (Runden) oder Linie mit Punkten (Schnitt).
    * Beide Diagramme haben dieselbe Zeitachse und stehen untereinander – so braucht keines zwei Skalen.
    */
-  function dayChart(list, { title, value, bars, unit }) {
+  function dayChart(list, { title, value, bars, unit, onPick }) {
     const NS = 'http://www.w3.org/2000/svg';
     const W = 640, H = 140, L = 46, R = 16, T = 14, B = 26;
     const played = list.filter((d) => d.rounds > 0);
@@ -202,6 +202,12 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       const show = () => { out.textContent = label; };
       mark.addEventListener('mouseenter', show);
       mark.addEventListener('focus', show);
+      if (onPick) {
+        mark.style.cursor = 'pointer';
+        mark.addEventListener('click', () => onPick(q.d.date));
+        mark.addEventListener('keydown', (e) => { if (e.key === 'Enter') onPick(q.d.date); });
+        if (q.d.date === openDay) mark.classList.add('sel');
+      }
     }
     return el('figure', { className: 'day-chart' }, el('figcaption', { textContent: title }), svg, out);
   }
@@ -230,11 +236,93 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       g.rounds.length > 12 ? el('p', { className: 'note', textContent: `Die Liste zeigt die letzten 12 von ${g.rounds.length} Runden; die Kurve zeigt alle.` }) : '');
   }
 
+  let openDay = null; // in der Auswertung ausgewählter Tag (JJJJ-MM-TT)
+  let dayFor = null;  // für welchen Spieler die Auswahl gilt
+
+  /** Tag auswählen (Kalender, Diagramm, Blättern) und hinscrollen. */
+  function pickDay(key) {
+    openDay = key;
+    renderHistory();
+    $('#day-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /** Veränderung gegenüber dem Schnitt der Tage davor als kleines Schild (▲ 12 % / ▼ 8 %). */
+  const delta = (now, before) => {
+    if (before == null || !before) return '';
+    const pct = Math.round(((now - before) / before) * 100);
+    if (Math.abs(pct) < 3) return el('small', { className: 'delta same', textContent: '= wie sonst' });
+    return el('small', { className: `delta ${pct > 0 ? 'up' : 'down'}`, textContent: `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)} %` });
+  };
+  const LEVEL = ['', 'Leicht', 'Mittel', 'Schwer'];
+  const duration = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')} min` : `${Math.round(s)} s`);
+
+  /** Die Tagesansicht: Was war an openDay los? */
+  function renderDay(p) {
+    const box = $('#day-detail');
+    if (!openDay) { box.hidden = true; return; }
+    const r = dayReport(p, games, openDay);
+    const t = r.totals, c = r.compare;
+    const nav = (key, txt, cls) => Object.assign(el('button', { type: 'button', className: `ghost day-nav ${cls}`, textContent: txt, disabled: !key }), { onclick: () => key && pickDay(key) });
+    const head = el('header', { className: 'day-head' },
+      nav(r.prev, '‹ Tag davor', 'prev'),
+      el('div', {}, el('h4', { textContent: niceDate(openDay) }),
+        el('span', { className: 'muted', textContent: t.rounds ? (c ? (c.days === 1 ? 'Vergleich mit dem Trainingstag davor' : `Vergleich: Schnitt der ${c.days} Trainingstage davor`) : 'Erster Trainingstag') : 'An diesem Tag wurde nicht gespielt.' })),
+      nav(r.next, 'Tag danach ›', 'next'));
+    if (!t.rounds) { box.replaceChildren(head); box.hidden = false; return; }
+    // Kennzahlen des Tages mit Vergleich
+    const tile = (label, value, now, before) => el('li', {}, el('span', { textContent: label }), el('b', { textContent: value }), c ? delta(now, before) : '');
+    const tiles = el('ul', { className: 'cam-stats tiles day-tiles' },
+      tile('Runden', num(t.rounds), t.rounds, c?.rounds),
+      tile('Minuten', num(t.minutes), t.minutes, c?.minutes),
+      tile('Punkte zusammen', num(t.points), t.points, c?.points),
+      tile('Ø Punkte je Runde', num(t.avg), t.avg, c?.avg),
+      tile('Sterne', num(t.stars), t.stars, c?.stars),
+      ...(t.hits ? [tile('Wechsel und Treffer', num(t.hits), t.hits, c?.hits)] : []),
+      ...(t.touches ? [tile('Ballkontakte', num(t.touches), t.touches, c?.touches)] : []),
+      el('li', {}, el('span', { textContent: 'Rekorde' }), el('b', { textContent: t.records ? num(t.records) : '–' })));
+    // Höhepunkte: Rekorde, erstes Mal, volle Sterne, Abzeichen
+    const hi = [];
+    for (const x of r.rounds.filter((x) => x.record)) hi.push(['rec', 'Rekord', `${x.name} (${LEVEL[x.level] ?? ''}): ${num(x.score)} Punkte, vorher ${num(x.prevBest)}`]);
+    for (const g of r.perGame.filter((g) => g.first)) hi.push(['new', 'Neu', `${g.name} zum ersten Mal gespielt`]);
+    for (const g of r.perGame.filter((g) => g.stars >= 3)) hi.push(['star', '★★★', `${g.name}: volle Sterne`]);
+    for (const b of r.badges) hi.push(['badge', 'Abzeichen', `${b.name} – ${b.desc}`]);
+    const highlights = hi.length
+      ? el('ul', { className: 'day-highlights' }, ...hi.map(([k, tag, txt]) => el('li', { className: k }, el('span', { className: 'tag', textContent: tag }), el('span', { textContent: txt }))))
+      : el('p', { className: 'muted', textContent: 'Kein Rekord an diesem Tag – aber jede Runde zählt.' });
+    // Je Übung
+    const gameTable = el('table', { className: 'mini-table' },
+      el('tr', {}, ...['Übung', 'Runden', 'Beste Runde', 'Ø', 'Sterne'].map((x) => el('th', { textContent: x }))),
+      ...r.perGame.map((g) => el('tr', {}, el('td', { textContent: g.name + (g.record ? ' 🏆' : '') }), el('td', { textContent: num(g.rounds) }),
+        el('td', { textContent: num(g.best) }), el('td', { textContent: num(g.avg) }), el('td', { textContent: '★'.repeat(g.stars) || '–' }))));
+    // Alle Runden der Reihe nach, mit Balken
+    const top = Math.max(1, ...r.rounds.map((x) => x.score));
+    const roundTable = el('table', { className: 'mini-table day-rounds' },
+      el('tr', {}, ...['#', 'Übung', 'Stufe', 'Punkte', 'Sterne', 'Wechsel/Treffer', 'Ballkontakte', 'Dauer', 'gegen sonst'].map((x) => el('th', { textContent: x }))),
+      ...r.rounds.map((x) => el('tr', { className: x.record ? 'record' : '' },
+        el('td', { textContent: String(x.i) }),
+        el('td', { textContent: x.name + (x.record ? ' 🏆' : x.first ? ' · neu' : '') }),
+        el('td', { textContent: LEVEL[x.level] ?? '' }),
+        el('td', { className: 'bar-cell' }, el('i', { style: `--w:${Math.round((x.score / top) * 100)}` }), el('span', { textContent: num(x.score) })),
+        el('td', { textContent: '★'.repeat(x.stars) || '–' }),
+        el('td', { textContent: x.hits ? num(x.hits) : '–' }),
+        el('td', { textContent: x.touches ? num(x.touches) : '–' }),
+        el('td', { textContent: duration(x.seconds) }),
+        el('td', {}, x.vsAvg == null ? '–' : delta(x.score, x.score / (1 + x.vsAvg / 100))))));
+    box.replaceChildren(head, tiles,
+      el('h5', { textContent: 'Höhepunkte' }), highlights,
+      el('h5', { textContent: 'Übungen an diesem Tag' }), el('div', { className: 'table-wrap' }, gameTable),
+      el('h5', { textContent: 'Alle Runden der Reihe nach' }), el('div', { className: 'table-wrap' }, roundTable),
+      el('p', { className: 'note', textContent: '„gegen sonst“: Punkte der Runde gegenüber dem Schnitt aller früheren Runden dieser Übung. Rekord = mehr Punkte als je zuvor auf dieser Stufe.' }));
+    box.hidden = false;
+  }
+
   /** Verlauf und Auswertung des aktiven Spielers: Kennzahlen, Trainingstage, je Übung der Verlauf. */
   function renderHistory() {
     const p = app.profile;
     const a = analyze(p, games);
     const t = a.totals;
+    // Ohne Auswahl (oder nach Spielerwechsel) zeigt die Tagesansicht den letzten Trainingstag
+    if (dayFor !== p.id) { dayFor = p.id; openDay = t.lastDay; }
     $('#history-title').textContent = `${p.name}: ${rankOf(p.xp).name}, ${num(p.xp)} Punkte`;
     $('#stat-tiles').replaceChildren(...[
       ['Trainingstage', num(t.days)],
@@ -280,8 +368,15 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         const label = future ? '' : rounds
           ? `${niceDate(key)}: ${rounds} ${rounds === 1 ? 'Runde' : 'Runden'}, ${d.minutes} Minuten, Ø ${num(d.avg)} Punkte je Runde, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
           : `${niceDate(key)}: nicht gespielt`;
-        const cell = el('i', { className: `c${level}${key === todayKey ? ' today' : ''}`, title: label, textContent: String(day) });
-        if (!future) cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
+        const cell = el('i', { className: `c${level}${key === todayKey ? ' today' : ''}${key === openDay ? ' sel' : ''}`, title: label, textContent: String(day) });
+        if (!future) {
+          cell.onmouseenter = () => { $('#calendar-info').textContent = label; };
+          cell.tabIndex = 0;
+          cell.setAttribute('role', 'button');
+          cell.setAttribute('aria-pressed', String(key === openDay));
+          cell.onclick = () => pickDay(key);
+          cell.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDay(key); } };
+        }
         cells.push(cell);
       }
       return Object.assign(el('div', { className: 'cal-month' },
@@ -292,11 +387,13 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
       { style: `--i:${mi}` });
     }));
 
+    renderDay(p);
+
     // Zwei Diagramme über dieselben zwölf Wochen: Runden je Tag und Ø Punkte je Runde an dem Tag
     const dayList = a.weeks.flat().filter((d) => !d.future);
     $('#day-charts').replaceChildren(...(t.rounds ? [
-      dayChart(dayList, { title: 'Runden je Tag', value: (d) => d.rounds, bars: true, unit: (v) => `${v} ${v === 1 ? 'Runde' : 'Runden'}` }),
-      dayChart(dayList, { title: 'Ø Punkte je Runde, je Tag', value: (d) => d.avg, bars: false, unit: (v) => `Ø ${num(v)} Punkte` }),
+      dayChart(dayList, { title: 'Runden je Tag', value: (d) => d.rounds, bars: true, unit: (v) => `${v} ${v === 1 ? 'Runde' : 'Runden'}`, onPick: pickDay }),
+      dayChart(dayList, { title: 'Ø Punkte je Runde, je Tag', value: (d) => d.avg, bars: false, unit: (v) => `Ø ${num(v)} Punkte`, onPick: pickDay }),
     ] : []));
 
     // Übungen: eine Zeile je Übung, aufklappbar

@@ -117,7 +117,7 @@ export default {
   name: 'Ansage-Tore',
   duration: 90,
   scale: 0.55,
-  medals: [[190, 520, 740], [210, 550, 780], [170, 540, 780]],
+  medals: [[200, 500, 740], [210, 560, 780], [160, 560, 790]],
   icon: pairIcon((ctx, r) => {
     star(ctx, -r * 0.3, 0, r * 0.17, '#fff');
     ctx.beginPath(); ctx.arc(r * 0.3, 0, r * 0.13, 0, Math.PI * 2); ctx.fill();

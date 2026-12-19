@@ -435,3 +435,68 @@ export function analyze(p, games, today = dateString()) {
     },
   };
 }
+
+/**
+ * Was an einem Tag los war (für die Tagesansicht der Auswertung): alle Runden der Reihe nach mit Rekorden
+ * und erstem Mal, je Übung eine Zusammenfassung, Abzeichen des Tages und der Vergleich mit dem Schnitt
+ * der (bis zu) fünf Trainingstage davor. day als Text JJJJ-MM-TT. Ohne Runden an dem Tag: rounds leer.
+ */
+export function dayReport(p, games, day) {
+  const history = p.history ?? [];
+  const byId = Object.fromEntries(games.map((g) => [g.id, g]));
+  const secondsOf = (h) => h.t || byId[h.g]?.duration || 60;
+  // Bestwerte vor jeder Runde (je Übung und Stufe), damit Rekorde erkannt werden
+  const best = {}, seenGame = {}, sums = {};
+  const rounds = [];
+  for (const h of history) {
+    const key = `${h.g}:${h.l}`;
+    const prevBest = best[key] ?? null;
+    const prevAvg = sums[h.g] ? Math.round(sums[h.g].s / sums[h.g].n) : null;
+    if (h.d === day) {
+      rounds.push({
+        i: rounds.length + 1, game: byId[h.g] ?? null, id: h.g, name: byId[h.g]?.name ?? h.g, level: h.l,
+        score: h.s || 0, stars: h.st || 0, hits: h.n || 0, touches: h.b || 0, seconds: secondsOf(h),
+        prevBest, record: prevBest != null && (h.s || 0) > prevBest, first: !seenGame[h.g],
+        // gegenüber dem Schnitt aller früheren Runden dieser Übung, in Prozent
+        vsAvg: prevAvg ? Math.round((((h.s || 0) - prevAvg) / prevAvg) * 100) : null,
+      });
+    }
+    best[key] = Math.max(prevBest ?? 0, h.s || 0);
+    seenGame[h.g] = true;
+    (sums[h.g] ??= { s: 0, n: 0 }).s += h.s || 0;
+    sums[h.g].n++;
+  }
+  const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
+  const totalsOf = (list) => ({
+    rounds: list.length,
+    minutes: Math.round(sum(list, (r) => r.seconds) / 60),
+    points: sum(list, (r) => r.score),
+    avg: list.length ? Math.round(sum(list, (r) => r.score) / list.length) : 0,
+    stars: sum(list, (r) => r.stars),
+    hits: sum(list, (r) => r.hits),
+    touches: sum(list, (r) => r.touches),
+  });
+  const totals = { ...totalsOf(rounds), records: rounds.filter((r) => r.record).length };
+  // je Übung an diesem Tag
+  const perGame = [];
+  for (const r of rounds) {
+    let g = perGame.find((x) => x.id === r.id);
+    if (!g) perGame.push(g = { id: r.id, name: r.name, rounds: 0, best: 0, sum: 0, stars: 0, record: false, first: r.first });
+    g.rounds++; g.best = Math.max(g.best, r.score); g.sum += r.score; g.stars = Math.max(g.stars, r.stars); g.record ||= r.record;
+  }
+  for (const g of perGame) { g.avg = Math.round(g.sum / g.rounds); delete g.sum; }
+  // Vergleich: Schnitt je Trainingstag über die (bis zu) fünf Trainingstage davor
+  const dates = [...new Set(history.map((h) => h.d))].sort();
+  const before = dates.filter((d) => d < day).slice(-5);
+  let compare = null;
+  if (before.length) {
+    const per = before.map((d) => totalsOf(history.filter((h) => h.d === d).map((h) => ({ score: h.s || 0, stars: h.st || 0, hits: h.n || 0, touches: h.b || 0, seconds: secondsOf(h) }))));
+    const mean = (k) => Math.round(sum(per, (t) => t[k]) / per.length);
+    compare = { days: before.length, rounds: mean('rounds'), minutes: mean('minutes'), points: mean('points'), avg: mean('avg'), stars: mean('stars'), hits: mean('hits'), touches: mean('touches') };
+  }
+  const badges = BADGES.filter((b) => p.badges?.[b.id] === day);
+  const i = dates.indexOf(day);
+  const prev = i > 0 ? dates[i - 1] : i < 0 ? dates.filter((d) => d < day).pop() ?? null : null;
+  const next = i >= 0 ? dates[i + 1] ?? null : dates.find((d) => d > day) ?? null;
+  return { day, rounds, perGame, totals, compare, badges, prev, next };
+}

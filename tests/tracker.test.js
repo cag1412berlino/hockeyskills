@@ -66,8 +66,16 @@ test('Vorhalt: schiebt die Position in Bewegungsrichtung, aber begrenzt', async 
   const engine = await import('../src/engine.js');
   setFieldMeters(3);
   assert.equal(engine.BALL_RADIUS, 23);
+  assert.equal(engine.SHRINK, 1);
+  // kleine Felder (unter 2,25 m Höhe, also unter 4 m Breite) zählen für die Größen wie ein 4-m-Feld …
   setFieldMeters(2);
-  assert.equal(engine.BALL_RADIUS, 35);
+  assert.equal(engine.BALL_RADIUS, 31);
+  setFieldMeters(1.125); // 2 m breit
+  assert.equal(engine.BALL_RADIUS, 31);
+  assert.equal(engine.SHRINK, 0.5);
+  assert.ok(Math.abs(engine.SIZE - 2 / 3) < 1e-9);
+  // … die Kamera rechnet aber mit der echten Ballgröße
+  assert.equal(engine.BALL_REAL, 62);
 });
 
 test('Erkennungstest: gute Erkennung wird gut bewertet, Aussetzer und Störungen fallen auf', async () => {

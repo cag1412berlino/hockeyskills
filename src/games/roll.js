@@ -171,7 +171,7 @@ export default {
   name: 'Zielrollen',
   duration: 60,
   scale: 3,
-  medals: [[110, 810, 4250], [70, 430, 2860], [30, 190, 1270]],
+  medals: [[110, 870, 4050], [50, 320, 2250], [20, 180, 1210]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#fff';

@@ -168,8 +168,8 @@ export default {
   hint: 'Führ den Ball über das ganze Feld – überall, wo er rollt, kommt das Bild zum Vorschein!',
   name: 'Malen',
   duration: 90,
-  scale: 0.2,
-  medals: [[250, 610, 970], [250, 600, 940], [240, 600, 910]],
+  scale: 0.25,
+  medals: [[270, 620, 970], [260, 600, 910], [260, 600, 880]],
   icon(ctx, r) {
     // Kästchen, zur Hälfte ausgemalt, darin ein Ball
     ctx.fillStyle = '#fff';

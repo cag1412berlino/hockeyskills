@@ -3,7 +3,7 @@
 // taucht eine große Kugel weit weg auf: ganz links, ganz rechts oder (auf „Schwer“) weit vorn.
 // Dorthin ein langer Zieher – und dort wartet schon das nächste Paar. Die Seite der langen ist zufällig.
 // Geübt wird der Wechsel aus dem kurzen Rhythmus heraus in einen explosiven langen Zug.
-import { BALL_RADIUS, cm } from '../engine.js';
+import { BALL_RADIUS, SHRINK, cm } from '../engine.js';
 import { glow, noGlow, text, tone } from '../ui.js';
 import { Fx } from './common.js';
 
@@ -33,7 +33,7 @@ class Doppel {
   /** Neues Paar um diesen Punkt (dort, wo der Ball gerade ist). */
   makePair(at) {
     const { field } = this.env;
-    const sep = cm(this.p.sep), r = cm(this.p.r);
+    const sep = cm(this.p.sep), r = cm(this.p.r) * SHRINK;
     const [lo, hi] = this.p.shorts;
     const x = Math.max(MARGIN + sep / 2 + r, Math.min(field.w - MARGIN - sep / 2 - r, at.x));
     const y = Math.max(TOP + r, Math.min(BOTTOM - r, at.y));
@@ -51,7 +51,7 @@ class Doppel {
   /** Die lange Kugel: zufällig ganz links, ganz rechts oder weit vorn – mit genug Weg dorthin. */
   makeLong(from, not = null) {
     const { field } = this.env;
-    const far = cm(this.p.far), r = cm(this.p.r) * 1.7;
+    const far = cm(this.p.far), r = cm(this.p.r) * SHRINK * 1.7;
     const yJit = (y) => Math.max(TOP + r, Math.min(BOTTOM - r, y + (Math.random() - 0.5) * cm(40)));
     const options = [
       { dir: 'left', x: MARGIN + r + Math.random() * cm(25), y: yJit(from.y) },
@@ -206,7 +206,7 @@ export default {
   name: 'Doppelziel',
   duration: 60,
   scale: 0.2,
-  medals: [[230, 740, 1570], [180, 640, 1400], [190, 630, 1360]],
+  medals: [[190, 660, 1410], [150, 580, 1300], [140, 570, 1280]],
   icon(ctx, r) {
     // zwei kleine Kugeln nebeneinander, Pfeil zu einer großen weit weg
     ctx.fillStyle = '#fff';

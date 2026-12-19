@@ -170,8 +170,8 @@ export default {
   hint: 'Führe den Ball durch den Gang, ohne die Wand zu berühren!',
   name: 'Draht',
   duration: 60,
-  scale: 0.55,
-  medals: [[30, 800, 1450], [20, 530, 1320], [20, 180, 1270]],
+  scale: 0.8,
+  medals: [[20, 1090, 2090], [20, 500, 1920], [20, 90, 1810]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

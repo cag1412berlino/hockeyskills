@@ -105,7 +105,7 @@ export default {
   name: 'Mitte abräumen',
   duration: 90,
   scale: 0.4,
-  medals: [[290, 610, 850], [240, 590, 830], [170, 430, 640]],
+  medals: [[270, 580, 810], [250, 540, 780], [150, 380, 630]],
   icon: pairIcon((ctx, r) => {
     for (const [x, y] of [[-0.25, -0.05], [0.22, 0.08]]) { ctx.beginPath(); ctx.ellipse(r * x, r * y, r * 0.15, r * 0.18, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.beginPath(); ctx.moveTo(-r * 0.45, r * 0.45); ctx.lineTo(r * 0.4, -r * 0.45); ctx.stroke();

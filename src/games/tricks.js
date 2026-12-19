@@ -402,8 +402,8 @@ export default module.default = {
   name: 'Tricks',
   ownDemo: true, // der Geisterball zeigt jeden Trick selbst vor – kein zusätzliches Vormachen
   duration: 75,
-  scale: 0.95,
-  medals: [[150, 830, 1620], [50, 590, 1450], [20, 90, 480]],
+  scale: 0.85,
+  medals: [[150, 730, 1510], [50, 560, 1280], [20, 70, 410]],
   icon: trick,
   create: (env) => new Tricks(env),
 };

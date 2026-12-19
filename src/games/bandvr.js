@@ -119,7 +119,7 @@ export default {
   name: 'Rückhand – Vorhand',
   duration: 60,
   scale: 3,
-  medals: [[230, 640, 970], [120, 420, 780], [40, 210, 660]],
+  medals: [[240, 660, 1220], [120, 430, 760], [30, 160, 550]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.35); ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.4, r * 0.35); ctx.stroke();
     ctx.beginPath(); ctx.arc(-r * 0.4, r * 0.42, r * 0.12, 0, Math.PI * 2); ctx.stroke();
