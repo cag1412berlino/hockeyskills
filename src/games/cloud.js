@@ -1,16 +1,18 @@
 // Spiel "Wolke": Ein Ziel treffen – aber dazwischen wabert eine Gewitterwolke.
-// Die Wolke verändert ständig ihre Form und wird größer und kleiner. Der Ball muss außen herum.
-// Auf "Mittel" pendelt sie, auf "Schwer" stellt sie sich in den Weg. In späten Stufen
+// Die Wolke ist groß, zieht ständig umher, verändert ihre Form und wird kräftig größer und kleiner.
+// Der Ball muss außen herum. Auf "Mittel" pendelt sie zusätzlich, auf "Schwer" stellt sie sich in den Weg. In späten Stufen
 // wandert das Ziel und eine zweite kleine Wolke kreist um die große.
 import { BALL_RADIUS, SIZE } from '../engine.js';
 import { glow, noGlow, creature, eyes } from '../ui.js';
 import { Fx, StopZones } from './common.js';
 import { drawSprite } from '../sprites.js';
 
+// r: Grundgröße der Wolke, wander: wie weit sie ständig umherzieht, sway: Pendeln quer zum Weg,
+// chase: wie schnell sie sich in den Weg schiebt (Feld-Einheiten pro Sekunde)
 const LEVELS = {
-  1: { r: 125, target: 95, sway: 0, chase: 0, stop: 380 },
-  2: { r: 115, target: 78, sway: 130, chase: 0, stop: 300 },
-  3: { r: 118, target: 52, sway: 0, chase: 175, stop: 200 },
+  1: { r: 200, target: 95, wander: 170, sway: 0, chase: 0, stop: 380 },
+  2: { r: 200, target: 78, wander: 200, sway: 240, chase: 0, stop: 300 },
+  3: { r: 210, target: 52, wander: 150, sway: 0, chase: 340, stop: 200 },
 };
 
 /** Eine Wolke als weiche, sich verformende Blase. */
@@ -20,21 +22,23 @@ class Blob {
     this.x = 0;
     this.y = 0;
     this.seed = Math.random() * 100;
-    this.breathe = 0.2; // wie stark sie größer und kleiner wird
+    this.breathe = 0.35; // wie stark sie größer und kleiner wird
     this.angry = 0;
   }
 
   /** Abstand des Randes von der Mitte in Richtung a zum Zeitpunkt t. */
   radius(a, t) {
     const s = this.seed;
-    const size = 1 + this.breathe * Math.sin(t * 0.9 + s);
-    const wobble = 0.16 * Math.sin(3 * a + t * 1.3 + s) + 0.11 * Math.sin(5 * a - t * 1.7 + s * 2) + 0.07 * Math.sin(2 * a + t * 0.8);
+    // atmet kräftig: schnell größer und kleiner, dazu wabert der Rand
+    const size = 1 + this.breathe * Math.sin(t * 1.9 + s);
+    const wobble = 0.18 * Math.sin(3 * a + t * 2.6 + s) + 0.12 * Math.sin(5 * a - t * 3.1 + s * 2) + 0.08 * Math.sin(2 * a + t * 1.6);
     return this.base * size * (1 + wobble);
   }
 
   touches(ball, t) {
     const a = Math.atan2(ball.y - this.y, ball.x - this.x);
-    return Math.hypot(ball.x - this.x, ball.y - this.y) < this.radius(a, t) * 0.92 + BALL_RADIUS * 0.4;
+    // etwas kleiner als die gezeichnete Wolke: knapp vorbei zählt noch als vorbei
+    return Math.hypot(ball.x - this.x, ball.y - this.y) < this.radius(a, t) * 0.75 + BALL_RADIUS * 0.3;
   }
 
   draw(ctx, t, look) {
@@ -127,7 +131,7 @@ class Cloud {
     this.hurt = Math.max(0, this.hurt - dt);
     this.look = ball.visible ? { x: ball.x, y: ball.y } : null;
     c.angry = mini.angry = this.hurt > 0.8 ? 1 : 0;
-    c.breathe = 0.18 + 0.06 * env.stage; // atmet mit jeder Stufe stärker
+    c.breathe = Math.min(0.5, 0.3 + 0.06 * env.stage); // atmet mit jeder Stufe stärker
     fx.update(dt);
 
     if (this.stops.update(dt, ball).length) {
@@ -148,27 +152,36 @@ class Cloud {
       if (t.y < t.r + 180 || t.y > field.h - t.r - 30) t.vy *= -1;
     }
 
-    if (p.sway) {
-      const s = Math.sin(this.time * 1.6 * env.ramp) * p.sway;
-      c.x = c.bx + c.nx * s;
-      c.y = c.by + c.ny * s;
+    // Die Wolke zieht ständig umher (auf jeder Stufe) und pendelt quer zum Weg.
+    const tt = this.time * env.ramp;
+    const s = p.sway ? Math.sin(tt * 2.4) * p.sway : 0;
+    const wx = (Math.sin(tt * 1.7 + c.seed) + 0.5 * Math.sin(tt * 3.1 + 2)) * p.wander;
+    const wy = (Math.cos(tt * 1.3 + c.seed) + 0.5 * Math.sin(tt * 2.7 + 1)) * p.wander * 0.7;
+    if (!p.chase) {
+      c.x = c.bx + c.nx * s + wx;
+      c.y = c.by + c.ny * s + wy;
     }
     if (p.chase && ball.visible) {
       // Die Wolke schiebt sich immer wieder zwischen Ball und Ziel.
-      const gx = ball.x + (t.x - ball.x) * 0.55, gy = ball.y + (t.y - ball.y) * 0.55;
+      const gx = ball.x + (t.x - ball.x) * 0.55 + wx * 0.6, gy = ball.y + (t.y - ball.y) * 0.55 + wy * 0.6;
       const d = Math.hypot(gx - c.x, gy - c.y);
       const step = Math.min(d, p.chase * env.ramp * dt);
       if (d > 1) { c.x += ((gx - c.x) / d) * step; c.y += ((gy - c.y) / d) * step; }
     }
     // Die Wolke darf das Ziel nie ganz verdecken.
     const dc = Math.hypot(c.x - t.x, c.y - t.y);
-    const min = this.R * 1.3 + t.r + 30;
+    const min = this.R * (1 + c.breathe) * 1.05 + t.r + 30;
     if (dc < min && dc > 0) { c.x = t.x + ((c.x - t.x) / dc) * min; c.y = t.y + ((c.y - t.y) / dc) * min; }
 
-    // Ab Stufe 2 kreist eine kleine Wolke um die große.
     this.hasMini = env.stage >= 2;
-    mini.x = c.x + Math.cos(this.time * 1.1) * this.R * 2.3;
-    mini.y = c.y + Math.sin(this.time * 1.1) * this.R * 2.3;
+    // Wolke im Feld halten
+    c.x = Math.max(this.R * 0.5, Math.min(field.w - this.R * 0.5, c.x));
+    c.y = Math.max(this.R * 0.5, Math.min(field.h - this.R * 0.5, c.y));
+
+    // Ab Stufe 2 kreist eine kleine Wolke um die große.
+    mini.breathe = c.breathe;
+    mini.x = c.x + Math.cos(this.time * 2) * this.R * 2.1;
+    mini.y = c.y + Math.sin(this.time * 2) * this.R * 2.1;
 
     if (!ball.visible) return;
 
@@ -212,8 +225,8 @@ export default {
   hint: 'Triff die Kugel, aber weiche der Wolke aus!',
   name: 'Wolke',
   duration: 60,
-  scale: 0.9,
-  medals: [[270, 1120, 2000], [60, 530, 1440], [20, 260, 1020]],
+  scale: 1.15,
+  medals: [[70, 570, 1560], [90, 520, 1320], [20, 310, 1140]],
   icon(ctx, r) {
     const s = r * 0.56;
     ctx.beginPath();
