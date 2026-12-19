@@ -482,6 +482,7 @@ function countFps() {
 
 /** Zeichnet das Kamerabild mit türkis markierter Ballfarbe in die Einrichtung oder die Einblendung. */
 let setupWasReady = null; // null = noch nie geprüft
+let ballSeen = false; // Ball in dieser Sitzung schon einmal erkannt (für den grünen Haken im Schnellstart)
 
 /**
  * Seitenverhältnis des Spielfelds (lange durch kurze Seite): Quadrat 1; sonst so, wie das Beamerbild
@@ -588,6 +589,15 @@ function renderChecklist() {
     card.classList.toggle('done', id === 'step-field' || text === 'erledigt' || text === 'erkannt');
   }
   guideSteps(state);
+  // Schnellstart: Ist alles eingerichtet, oben ein grüner Haken und „Jetzt spielen“. Der Ball muss dafür
+  // einmal erkannt worden sein (danach darf er auch kurz aus dem Bild – sonst würde der Kasten flackern).
+  ballSeen = state.camera && (ballSeen || state.ball);
+  const ready = state.camera && state.calib && ballSeen;
+  $('#quick-done').hidden = !ready;
+  $('#quick-card').classList.toggle('ready', ready);
+  const quickBtn = $('#btn-quick');
+  quickBtn.textContent = tr(ready ? 'Nochmal automatisch einrichten' : 'Alles automatisch einrichten');
+  quickBtn.className = ready ? '' : 'primary big';
   // Startseite: wer spielt, und was noch fehlt
   $('#start-player').textContent = app.profile?.name ?? 'los';
   const missing = [!state.camera && 'Kamera starten', !state.ball && state.camera && 'Ball anklicken', !state.calib && 'kalibrieren'].filter(Boolean);
@@ -958,13 +968,15 @@ function buildSetup() {
   };
   $('#btn-record').onclick = toggleRecording;
   $('#btn-snapshot').onclick = () => { if (!source || !saveSnapshot(source)) setMessage('Für das Foto zuerst die Kamera starten.'); };
-  $('#btn-play').onclick = () => {
+  const playNow = () => {
     if (!source) return setMessage('Bitte zuerst die Kamera starten.');
     if (!config.calib) return setMessage('Bitte zuerst kalibrieren.');
     mode = 'camera';
     setFakeBall(false);
     startPlaying();
   };
+  $('#btn-play').onclick = playNow;
+  $('#btn-quick-play').onclick = playNow;
 }
 
 function setRotation(deg) {
@@ -1120,7 +1132,8 @@ async function quickSetup() {
   if (!ok) return say('Kalibrieren hat nicht ganz geklappt – siehe Hinweis oben. Danach nochmal drücken oder „Ecken von Hand“ (Schritt 4).');
   say('Selbst-Check: Ball in die Mitte legen …');
   await selfCheck();
-  say(config.calib ? 'Fertig ✔ Ergebnis siehe unten.' : '');
+  say(config.calib ? 'Ergebnis vom Selbst-Check:' : '');
+  if (!$('#quick-done').hidden) $('#btn-quick-play').focus();
 }
 
 // ---------- Selbst-Check ----------
@@ -1238,6 +1251,7 @@ async function selfCheck() {
     config.ball = { ...(res.inverted ? ballLight : ballDark) };
     config.coach = res.coach;
     saveConfig();
+    if (dark.ball || light.ball) ballSeen = true; // der Selbst-Check hat den Ball gesehen
     distractors.reset();
     const learnedNote = dark.learned || light.learned ? ` Ballfarbe gelernt für: ${[dark.learned && 'dunklen', light.learned && 'weißen'].filter(Boolean).join(' und ')} Modus.` : '';
     selfCheckNotes = [...res.notes.map(tr), tr(learnedNote.trim())].filter(Boolean);

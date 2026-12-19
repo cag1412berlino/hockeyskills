@@ -1857,4 +1857,8 @@ export default {
   "Boden: Er hat einen ähnlichen Farbton wie der Ball. Ein gelber Ball wird hier besser erkannt.": "Floor: it has a similar hue to the ball. A yellow ball is detected better here.",
   "Boden: Er hat einen ähnlichen Farbton wie der Ball. Ein neonpinker Ball wird hier besser erkannt.": "Floor: it has a similar hue to the ball. A neon pink ball is detected better here.",
   "Boden: Er hat einen ähnlichen Farbton wie der Ball. Ein neonoranger Ball wird hier besser erkannt.": "Floor: it has a similar hue to the ball. A neon orange ball is detected better here.",
+  "Alles eingerichtet!": "All set up!",
+  "Kamera, Ball und Spielfeld passen. Ball ins Feld – los geht’s.": "Camera, ball and field are ready. Ball on the field – let's go.",
+  "Nochmal automatisch einrichten": "Set up automatically again",
+  "Ergebnis vom Selbst-Check:": "Self-check result:",
 };
