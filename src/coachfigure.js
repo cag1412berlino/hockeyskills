@@ -45,12 +45,18 @@ function hslToRgb(h, s, l) {
  */
 export const isSkin = (h, s, l) => h >= 5 && h <= 45 && s <= 0.9 && l >= 0.3 && l <= 0.92 && !(s > 0.75 && l < 0.55);
 
-export function guardPixels(data, hueSafe = safeHue) {
+/**
+ * Strengere Hautregel für gemalte Bilder (Malen): Nur echte, rötliche Hauttöne bleiben. Sand, Holz,
+ * Fell und Mauern in Beige sehen projiziert für die Kamera sonst wie ein gelber Ball aus.
+ */
+export const isPictureSkin = (h, s, l) => h >= 8 && h <= 28 && s <= 0.75 && l >= 0.45 && l <= 0.9;
+
+export function guardPixels(data, hueSafe = safeHue, skin = isSkin) {
   let n = 0;
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3] < 8) continue;
     const [h, s, l] = rgbToHsl(data[i], data[i + 1], data[i + 2]);
-    if (s <= SAFE_S || l <= 0.08 || l >= 0.95 || hueSafe(h) === h || isSkin(h, s, l)) continue;
+    if (s <= SAFE_S || l <= 0.08 || l >= 0.95 || hueSafe(h) === h || skin(h, s, l)) continue;
     const [r, g, b] = hslToRgb(h, SAFE_S, l);
     data[i] = r; data[i + 1] = g; data[i + 2] = b;
     n++;

@@ -2,7 +2,7 @@
 // Jedes Bild wird vor dem Zeigen geschützt: Farben in der Nähe der Ballfarbe bekommen einen anderen
 // Farbton (wie bei Robin), damit die Kamera nichts im Bild für den Ball hält.
 // Gibt es (noch) keine Bilder oder lädt keins, zeichnet das Spiel seine einfachen eigenen Bilder.
-import { guardPixels } from './coachfigure.js';
+import { guardPixels, isPictureSkin } from './coachfigure.js';
 import { ballKey } from './themes.js';
 
 const DIR = './assets/malbilder/';
@@ -65,7 +65,7 @@ export function picture(file) {
     x.drawImage(e.img, 0, 0, c.width, c.height);
     try {
       const px = x.getImageData(0, 0, c.width, c.height);
-      if (guardPixels(px.data)) x.putImageData(px, 0, 0);
+      if (guardPixels(px.data, undefined, isPictureSkin)) x.putImageData(px, 0, 0);
     } catch { /* Bild von fremder Adresse: ungeschützt zeigen */ }
     e.guarded.clear();
     e.guarded.set(key, c);

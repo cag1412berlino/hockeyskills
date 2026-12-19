@@ -11,8 +11,10 @@
  * step() bekommt in jedem Kamerabild alle runden Flecken in Ballfarbe; gray() sagt, wo grau zu malen ist.
  */
 export class Distractors {
-  constructor({ still = 1.2, probe = 0.5, keep = 120, near = 40, radius = 60, max = 6 } = {}) {
-    Object.assign(this, { still, probe, keep, near, radius, max });
+  // lost: so lange darf ein Fleck zwischendurch fehlen (Störstellen flackern oft – die Kamera sieht sie
+  // nur in jedem zweiten Bild); max: so viele graue Stellen gleichzeitig (bunte Bilder haben mehrere)
+  constructor({ still = 1.2, probe = 0.5, keep = 120, near = 40, radius = 60, max = 12, lost = 0.8 } = {}) {
+    Object.assign(this, { still, probe, keep, near, radius, max, lost });
     this.latency = 0.15; // bis ein gemaltes Bild bei der Kamera ankommt (wird von außen gesetzt)
     this.spots = [];
   }
@@ -35,7 +37,7 @@ export class Distractors {
     }
     for (const s of this.spots) {
       if (s.state === 'watch') {
-        if (t - s.seen > 0.4) s.state = 'gone'; // weitergerollt oder weg
+        if (t - s.seen > this.lost) s.state = 'gone'; // weitergerollt oder weg
         else if (t - s.since >= this.still) Object.assign(s, { state: 'probe', since: t, frames: 0, hits: 0 });
       } else if (s.state === 'probe') {
         // erst zählen, wenn das graue Bild bei der Kamera angekommen ist
@@ -47,7 +49,7 @@ export class Distractors {
           } else s.state = 'real'; // ein echter Ball: der Fleck blieb, obwohl die Stelle grau war
         }
       } else if (s.state === 'real') {
-        if (t - s.seen > 0.4) s.state = 'gone';
+        if (t - s.seen > this.lost) s.state = 'gone';
       } else if (s.state === 'gray' && t > s.until) s.state = 'gone';
     }
     this.spots = this.spots.filter((s) => s.state !== 'gone');

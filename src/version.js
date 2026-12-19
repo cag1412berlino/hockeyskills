@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 257, time: '2026-12-19 09:05', text: 'Malen: Die echten Bilder werden für die Kamera stärker entschärft (Beige, Holz, Fell sahen sonst wie der Ball aus). Störstellen, die flackern, werden länger gemerkt und bis zu 12 gleichzeitig ausgegraut.', en: 'Painting: real pictures are toned down more for the camera (beige, wood and fur looked like the ball). Flickering false spots are remembered longer and up to 12 are greyed out at once.' },
   { v: 256, time: '2026-12-17 18:47', text: 'Neu in den Einstellungen: „Für offline speichern“ – danach geht die App ganz ohne Internet, mit Stimme und Bildern.', en: 'New in settings: “Save for offline” – afterwards the app works entirely without internet, with voice and pictures.' },
   { v: 255, time: '2026-12-17 17:55', text: 'Ballkontakte: Jeder Richtungswechsel zählt jetzt, auch beim Dribbeln nach vorne und wenn der Ball vor dem Wechsel fast stehen bleibt.', en: 'Ball touches: every change of direction now counts, also when dribbling forward and when the ball almost stops before the change.' },
   { v: 254, time: '2026-12-16 22:49', text: 'Malen: Auch die Kästchen am Rand werden nur bunt, wenn der Ball wirklich hineinfährt.', en: 'Painting: edge squares also only fill when the ball really goes into them.' },
