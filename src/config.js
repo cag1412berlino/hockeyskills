@@ -26,7 +26,7 @@ const defaults = () => ({
   autoFullscreen: true, // beim Start des Spiels in den Vollbildmodus
   trail: false,         // Ballschweif (weiß) – aus, weil er die Ballerkennung stören kann
   coach: 'farbe',       // Robin am Feldrand: 'farbe', 'kontrast' (schwarz-weiß) oder 'aus' – falls die Kamera ihn für den Ball hält
-  inverted: false,      // heller Modus: weißer Hintergrund, dunkle Figuren (Test)
+  inverted: true,       // weißer Modus (Standard): heller Boden, dunkle Figuren; false = dunkler Modus
   board: 'full',        // Über Bande: wie breit die Bande am oberen Rand ist (full, two3, half, third)
   custom: null,         // eigenes Training: { ids: [...], seconds }
   pairKid: 'aus',       // Zu zweit: Seite, auf der ein Kind steht (größere Ziele, mehr Zeit): 'aus', 'links', 'rechts'
@@ -59,6 +59,19 @@ if (!config.wideDefault) {
 if (!config.clubDefault) {
   config.skin = 'club';
   config.clubDefault = true;
+}
+// Vorerst gibt es nur das Vereinsdesign (die bunten Themenwelten sind in index.html auskommentiert).
+config.skin = 'club';
+
+// Einmalig: Der weiße Modus ist jetzt der Standard. Die Ballfarbe wird je Modus gemerkt – wie beim
+// Umschalten in der Einrichtung: die bisherige gilt für den dunklen Modus, eine schon gelernte für den weißen.
+if (!config.whiteDefault) {
+  if (!config.inverted) {
+    config.ballDark = { ...config.ball };
+    if (config.ballLight) config.ball = { ...config.ballLight };
+    config.inverted = true;
+  }
+  config.whiteDefault = true;
 }
 
 // Gespeicherte Profile auf den aktuellen Stand bringen.

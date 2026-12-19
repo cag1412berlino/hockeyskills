@@ -1880,4 +1880,10 @@ export default {
   "gegen sonst": "vs. usual",
   "= wie sonst": "= as usual",
   "„gegen sonst“: Punkte der Runde gegenüber dem Schnitt aller früheren Runden dieser Übung. Rekord = mehr Punkte als je zuvor auf dieser Stufe.": "“vs. usual”: the round's points compared with the average of all earlier rounds of this exercise. Record = more points than ever before on this level.",
+  "Weißer Modus – heller Boden, dunkle Schrift (Standard)": "White mode – bright floor, dark text (default)",
+  "stellt der Schnellstart selbst ein – hier von Hand ändern": "set by the quick start – change it by hand here",
+  "Ecken von Hand anklicken": "Click the corners by hand",
+  "Verzögerung messen braucht die Kamera (Schritt 1).": "Measuring the delay needs the camera (step 1).",
+  "Kalibrieren hat nicht ganz geklappt – siehe Hinweis oben. Raum etwas abdunkeln, nicht durchs Bild laufen und nochmal drücken. Notfalls Taste E: Ecken von Hand anklicken.": "Calibration did not fully work – see the note at the top. Darken the room a little, don't walk through the picture and press again. If needed, key E: click the corners by hand.",
+  "Nur wenn man selbst eine Aufnahme startet (Taste V), landet die Datei im eigenen Download-Ordner.": "Only if you start a recording yourself (key V) does the file end up in your own download folder.",
 };

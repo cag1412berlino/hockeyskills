@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="261">
+<html lang="de" data-version="262">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -167,7 +167,7 @@
             <li>Die App läuft <b>komplett im Browser</b>. <b>Namen und Kamerabilder</b> verlassen nie dieses Gerät.</li>
             <li><b>Wir speichern nur Punktestände.</b> Auf dem eigenen Server (nicht bei Google) liegen Punkte, Sterne, Abzeichen und Spielverlauf unter einem 6-stelligen Code – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Dazu zählt der Server anonym, welche Übungen wie oft gespielt werden.</li>
             <li><b>Teilen mit Freunden</b> nur, wenn ihr es wollt: über Links nur zum Lesen, die ihr jederzeit ausschalten könnt. Freunde sehen Punkte, Sterne, Abzeichen und Rekorde – nie Namen oder Spielverlauf. <a href="datenschutz.html">Mehr dazu</a></li>
-            <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme oder ein Foto startet (Fehlersuche), landet die Datei im eigenen Download-Ordner.</li>
+            <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme startet (Taste V), landet die Datei im eigenen Download-Ordner.</li>
             <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
           </ul>
         </div>
@@ -305,6 +305,25 @@
               </details>
             </article>
 
+            <article class="card" id="look-card">
+              <header class="card-head"><h3>Aussehen</h3><span class="muted">stellt der Schnellstart selbst ein – hier von Hand ändern</span></header>
+              <div class="toggles single">
+                <label class="check"><input type="checkbox" id="inverted-on"> Weißer Modus – heller Boden, dunkle Schrift (Standard)</label>
+                <label class="check"><input type="checkbox" id="trail-on"> Ballschweif (weiß)</label>
+              </div>
+              <label class="field">Robin <select id="coach"><option value="farbe">Farbig</option><option value="kontrast">Schwarz-Weiß (Kontrast)</option><option value="aus">Aus</option></select></label>
+              <p class="note">Hält die Kamera Robin für den Ball, ihn auf Schwarz-Weiß stellen oder ausschalten.</p>
+              <!-- Vorerst aus: Design-Wahl (bunte, wechselnde Themenwelten) und Figuren-Motive. Es gilt immer das
+                   Blau-Weiss-Vereinsdesign (config.js). Zum Wiedereinschalten diesen Block wieder einkommentieren –
+                   der Code dazu in main.js ist noch da.
+              <label class="field">Design <select id="skin"><option value="club">Blau-Weiss – Vereinsdesign</option><option value="classic">Bunt – wechselnde Themenwelten</option></select></label>
+              <label class="field" id="theme-field">Themenwelt <select id="theme"></select></label>
+              <label class="field" hidden>Figuren <select id="figures"></select></label>
+              <p class="note" id="skin-note" hidden>Dunkler Boden, kräftige Flächen in Blau und Weiß – am besten zu erkennen auf dem Beamer. Am besten mit einem gelben Ball; Orange und Pink gehen auch – ein blauer Ball hebt sich hier nicht ab.</p>
+              -->
+            </article>
+
+            <!-- Vorerst aus: Schritt 4 „Kalibrieren“ mit „Ecken von Hand“ (der Schnellstart oben kalibriert, von Hand geht es weiter mit Taste E).
             <article class="card step" id="step-calib">
               <header><span class="num">4</span><h3>Kalibrieren</h3><span class="state"></span></header>
               <p class="lead">Fenster auf den Beamer, Vollbild, oben „Nur kalibrieren“ – oder hier die Ecken selbst anklicken, falls das automatische Kalibrieren nicht klappt.</p>
@@ -312,10 +331,11 @@
                 <button id="btn-manual" class="ghost">Ecken von Hand</button>
               </div>
             </article>
+            -->
 
             <details class="card fold">
               <summary class="card-head"><h3>Verzögerung und Helligkeit</h3><span class="muted">wird beim Kalibrieren eingestellt</span></summary>
-              <p class="lock-note" id="needs-camera" hidden>Verzögerung messen, Test-Ball, Aufnahme und Foto brauchen die Kamera (Schritt 1).</p>
+              <p class="lock-note" id="needs-camera" hidden>Verzögerung messen braucht die Kamera (Schritt 1).</p>
               <h4 class="sub">Verzögerung</h4>
               <label class="field">Vorhalt <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
               <p class="note">Gleicht aus, dass Kamera und Beamer etwas hinterherhinken. Wird beim Kalibrieren gemessen.</p>
@@ -337,6 +357,7 @@
               <p class="note">Hilft, wenn der Ball im hellen Licht schlecht erkannt wird.</p>
             </details>
 
+            <!-- Vorerst aus: Fehlersuche (Test-Ball, Aufnahme, Foto) – nur für die Weiterentwicklung. Die Tasten B und V gehen weiter.
             <details class="card fold">
               <summary class="card-head"><h3>Fehlersuche</h3><span class="muted">Test-Ball, Aufnahme, Foto</span></summary>
               <div class="row">
@@ -346,6 +367,7 @@
               </div>
               <p class="note">Aufnahme: 30 s Film und Messwerte in den Download-Ordner (im Spiel: Taste V).</p>
             </details>
+            -->
           </div>
 
           <aside class="card preview-card">
@@ -437,20 +459,6 @@
             <div class="row"><button id="btn-intro">Robins Vorstellung nochmal zeigen</button><span class="muted">für den aktuellen Spieler</span></div>
           </div>
 
-          <div class="card">
-            <header class="card-head"><h3>Aussehen</h3></header>
-            <div class="toggles single">
-              <label class="check"><input type="checkbox" id="inverted-on"> Weißer Modus – heller Boden, dunkle Schrift</label>
-              <label class="check"><input type="checkbox" id="trail-on"> Ballschweif (weiß)</label>
-            </div>
-            <label class="field">Robin <select id="coach"><option value="farbe">Farbig</option><option value="kontrast">Schwarz-Weiß (Kontrast)</option><option value="aus">Aus</option></select></label>
-            <p class="note">Hält die Kamera Robin für den Ball, ihn auf Schwarz-Weiß stellen oder ausschalten.</p>
-            <label class="field">Design <select id="skin"><option value="club">Blau-Weiss – Vereinsdesign</option><option value="classic">Bunt – wechselnde Themenwelten</option></select></label>
-            <label class="field" id="theme-field">Themenwelt <select id="theme"></select></label>
-            <!-- Figuren-Motive: durch die gezeichneten Spielfiguren ersetzt (einheitliches Design) -->
-            <label class="field" hidden>Figuren <select id="figures"></select></label>
-            <p class="note" id="skin-note" hidden>Dunkler Boden, kräftige Flächen in Blau und Weiß – am besten zu erkennen auf dem Beamer. Am besten mit einem gelben Ball; Orange und Pink gehen auch – ein blauer Ball hebt sich hier nicht ab.</p>
-          </div>
 
           <div class="card" id="offline-card">
             <header class="card-head"><h3>Ohne Internet</h3></header>
@@ -487,6 +495,7 @@
             <dl class="keys">
               <dt>F</dt><dd>Vollbild</dd>
               <dt>C</dt><dd>neu kalibrieren</dd>
+              <dt>E</dt><dd>Ecken von Hand anklicken</dd>
               <dt>Esc</dt><dd>zurück / Einrichtung</dd>
               <dt>Leertaste</dt><dd>Pause</dd>
               <dt>M</dt><dd>Ton an/aus</dd>

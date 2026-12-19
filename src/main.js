@@ -174,7 +174,7 @@ async function setFakeBall(on) {
 async function toggleRecording() {
   if (recorder.active) {
     await recorder.stop();
-    $('#btn-record').textContent = 'Aufnahme starten';
+    if ($('#btn-record')) $('#btn-record').textContent = 'Aufnahme starten';
     engine.showToast('Aufnahme gespeichert (Download-Ordner)', 3);
     return;
   }
@@ -187,7 +187,7 @@ async function toggleRecording() {
     camera: { w: source.videoWidth || source.width, h: source.videoHeight || source.height },
     fakeBall, simulated: !!sim, columns: { cam: ['x', 'y', 'area', 'rivals'], ball: ['x', 'y'] },
   });
-  $('#btn-record').textContent = 'Aufnahme beenden';
+  if ($('#btn-record')) $('#btn-record').textContent = 'Aufnahme beenden';
   engine.showToast(`Aufnahme läuft (höchstens ${MAX_SECONDS} s, Taste V beendet)`, 3);
 }
 
@@ -338,11 +338,14 @@ function refreshSetup() {
   $('#trail-on').checked = !!config.trail;
   $('#coach').value = coachMode();
   $('#inverted-on').checked = !!config.inverted;
-  $('#theme').value = config.theme;
-  $('#skin').value = config.skin || 'classic';
-  $('#theme-field').hidden = config.skin === 'club';
-  $('#skin-note').hidden = config.skin !== 'club';
-  $('#figures').value = config.figures || 'classic';
+  // Design-Wahl ist vorerst ausgeblendet (index.html) – nur setzen, wenn die Felder da sind
+  if ($('#skin')) {
+    $('#theme').value = config.theme;
+    $('#skin').value = config.skin || 'classic';
+    $('#theme-field').hidden = config.skin === 'club';
+    $('#skin-note').hidden = config.skin !== 'club';
+    $('#figures').value = config.figures || 'classic';
+  }
   playersPanel.render();
   const c = config.calib;
   $('#calib-status').textContent = !c
@@ -910,6 +913,13 @@ function buildSetup() {
     refreshSetup();
     setMessage(other ? '' : `${on ? 'Weißer' : 'Dunkler'} Modus: Bitte einmal im Kamerabild auf den Ball klicken, damit die App seine Farbe unter diesem Licht lernt.`);
   });
+  // Design: bunte Themenwelten oder Blau-Weiss-Vereinsdesign – vorerst ausgeblendet (index.html)
+  if ($('#skin')) setupDesign();
+  setupMore();
+}
+
+/** Wahl von Design, Themenwelt und Figuren (vorerst ausgeblendet, siehe index.html). */
+function setupDesign() {
   $('#theme').replaceChildren(new Option('Automatisch (wechselt)', 'auto'), ...THEME_IDS.map((id) => new Option(THEMES[id].name, id)));
   $('#theme').onchange = (e) => {
     config.theme = e.target.value;
@@ -931,6 +941,10 @@ function buildSetup() {
     engine.theme = worldNow();
     refreshSetup();
   };
+}
+
+/** Restliche Knöpfe der Einrichtung (Feinabstimmung, Kalibrieren, Spielen). */
+function setupMore() {
 
   // Feinabstimmung für den Aufbau
   for (const r of document.querySelectorAll('input[name=board]')) r.onchange = () => { config.board = r.value; saveConfig(); };
@@ -959,16 +973,17 @@ function buildSetup() {
     $('#btn-fullscreen').textContent = on ? 'Vollbild beenden' : 'Vollbild';
   });
   $('#btn-auto').onclick = () => calibrate('auto');
-  $('#btn-manual').onclick = () => calibrate('manual');
+  // „Ecken von Hand“, Test-Ball, Aufnahme und Foto: Knöpfe vorerst ausgeblendet (Tasten E, B, V gehen weiter)
+  if ($('#btn-manual')) $('#btn-manual').onclick = () => calibrate('manual');
   $('#btn-mouse').onclick = () => { mode = 'mouse'; setFakeBall(false); startPlaying(); };
-  $('#btn-fake').onclick = () => {
+  if ($('#btn-fake')) $('#btn-fake').onclick = () => {
     if (!source || !config.calib) { setMessage('Für den Test-Ball zuerst die Kamera starten und kalibrieren.'); return; }
     mode = 'camera';
     startPlaying();
     setFakeBall(true);
   };
-  $('#btn-record').onclick = toggleRecording;
-  $('#btn-snapshot').onclick = () => { if (!source || !saveSnapshot(source)) setMessage('Für das Foto zuerst die Kamera starten.'); };
+  if ($('#btn-record')) $('#btn-record').onclick = toggleRecording;
+  if ($('#btn-snapshot')) $('#btn-snapshot').onclick = () => { if (!source || !saveSnapshot(source)) setMessage('Für das Foto zuerst die Kamera starten.'); };
   const playNow = () => {
     if (!source) return setMessage('Bitte zuerst die Kamera starten.');
     if (!config.calib) return setMessage('Bitte zuerst kalibrieren.');
@@ -1130,7 +1145,7 @@ async function quickSetup() {
   }
   say('Kalibriere …');
   const ok = await calibrate('auto');
-  if (!ok) return say('Kalibrieren hat nicht ganz geklappt – siehe Hinweis oben. Danach nochmal drücken oder „Ecken von Hand“ (Schritt 4).');
+  if (!ok) return say('Kalibrieren hat nicht ganz geklappt – siehe Hinweis oben. Raum etwas abdunkeln, nicht durchs Bild laufen und nochmal drücken. Notfalls Taste E: Ecken von Hand anklicken.');
   say('Selbst-Check: Ball in die Mitte legen …');
   await selfCheck();
   say(config.calib ? 'Ergebnis vom Selbst-Check:' : '');
@@ -1291,6 +1306,7 @@ window.addEventListener('keydown', (e) => {
   }
   else if (key === ' ' && setupEl.hidden) { e.preventDefault(); engine.scene?.togglePause?.(); }
   else if (key === 'c' && !calibrating && source) calibrate('auto');
+  else if (key === 'e' && !calibrating && source) calibrate('manual');
   else if (key === 'escape') {
     if (cancelCalibration) cancelCalibration();
     else if (calibrating || !setupEl.hidden) return;
