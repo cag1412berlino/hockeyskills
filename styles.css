@@ -232,6 +232,18 @@ details.more summary::-webkit-details-marker { display: none; }
 details.more summary::before { content: ''; flex: none; width: 16px; height: 16px; background: currentColor; mask: var(--ico-chevron) center / 16px no-repeat; -webkit-mask: var(--ico-chevron) center / 16px no-repeat; transform: rotate(-90deg); transition: transform 0.2s var(--ease); }
 details.more[open] summary::before { transform: none; }
 details.more[open] { padding-bottom: 12px; }
+/* Einrichtung: Schnellstart oben, Feinabstimmung und Fehlersuche zum Aufklappen */
+.card.quick { border-color: var(--accent-2); }
+.quick-steps { margin: 0 0 16px; padding-left: 22px; line-height: 1.6; }
+.quick-steps li { margin-bottom: 2px; }
+.status-line { font-weight: 600; margin: 8px 0; }
+.card.quick .tips { margin-bottom: 16px; }
+.steps-title { margin: 28px 4px 12px; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+details.fold > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; margin-left: auto; align-self: center; width: 18px; height: 18px; background: currentColor; mask: var(--ico-chevron) center / 18px no-repeat; -webkit-mask: var(--ico-chevron) center / 18px no-repeat; transform: rotate(-90deg); transition: transform 0.2s var(--ease); }
+details.fold[open] > summary { margin-bottom: 16px; }
+details.fold[open] > summary::after { transform: none; }
 details.more + details.more { margin-top: 0; }
 .tips { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; line-height: 1.6; }
 .tips li { max-width: 78ch; }

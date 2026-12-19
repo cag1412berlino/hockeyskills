@@ -75,3 +75,31 @@ test('Selbst-Check: Modus und Robin werden aus den Messungen gewählt', () => {
   // es gibt immer eine Erklärung
   assert.ok(decide({ dark: good, light: good, robin: { farbe: 0, kontrast: 0 } }).notes.length >= 2);
 });
+
+test('Selbst-Check: Boden messen und daraus einen Vorschlag machen', async () => {
+  const { floorStats, floorAdvice } = await import('../src/selfcheck.js');
+  // gleichmäßig hellgrauer Boden
+  const w = 30, h = 30, data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) data.set([200, 200, 200, 255], i * 4);
+  const grey = floorStats(data, w, h);
+  assert.ok(Math.abs(grey.v - 200 / 255) < 0.01 && grey.s < 0.01);
+  // gelblicher Boden: Farbton um 50°
+  for (let i = 0; i < w * h; i++) data.set([220, 200, 120, 255], i * 4);
+  const beige = floorStats(data, w, h);
+  assert.ok(beige.h > 40 && beige.h < 60 && beige.s > 0.4);
+  // Vorlieben
+  assert.equal(floorAdvice({ dark: { v: 0.1, s: 0, h: 0 }, light: { v: 0.8, s: 0, h: 0 } }).prefer, null);
+  assert.equal(floorAdvice({ dark: { v: 0.5, s: 0, h: 0 }, light: { v: 0.9, s: 0, h: 0 } }).prefer, 'light');
+  assert.equal(floorAdvice({ dark: { v: 0.6, s: 0, h: 0 }, light: { v: 0.65, s: 0, h: 0 } }).prefer, 'light');
+  assert.equal(floorAdvice({ dark: { v: 0.05, s: 0, h: 0 }, light: { v: 0.3, s: 0, h: 0 } }).prefer, 'dark');
+  // gelber Boden und gelber Ball: anderer Ball wird vorgeschlagen (nicht gelb)
+  const tip = floorAdvice({ dark: { v: 0.1, s: 0, h: 0 }, light: beige }, 55).notes.join(' ');
+  assert.match(tip, /pinker|oranger/);
+  assert.doesNotMatch(tip, /gelber Ball/);
+  // Boden-Vorliebe entscheidet, wenn beide Modi gut sind
+  const good = { ball: true, noise: 0 };
+  assert.equal(decide({ dark: good, light: good, floor: { prefer: 'light', notes: [] } }, { inverted: false }).inverted, true);
+  assert.equal(decide({ dark: good, light: good, floor: { prefer: 'dark', notes: [] } }, { inverted: true }).inverted, false);
+  // aber nicht, wenn nur ein Modus den Ball findet
+  assert.equal(decide({ dark: good, light: { ball: false, noise: 0 }, floor: { prefer: 'light', notes: [] } }).inverted, false);
+});

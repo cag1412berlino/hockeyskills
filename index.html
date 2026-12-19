@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="257">
+<html lang="de" data-version="258">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -156,7 +156,7 @@
             <header class="card-head"><h3>So geht’s</h3></header>
             <ol class="howsteps">
               <li><b>Aufbauen</b><span>Beamer wirft das Feld auf den Boden, die Kamera schaut darauf.</span></li>
-              <li><b>Einrichten</b><span>Kamera, Ball und Feld – einmalig, rund zwei Minuten.</span></li>
+              <li><b>Einrichten</b><span>Ball in die Mitte, ein Knopf – die App richtet sich selbst ein.</span></li>
               <li><b>Spielen</b><span>Ball eine Sekunde auf einen Knopf legen. Keine Maus nötig.</span></li>
             </ol>
           </div>
@@ -177,6 +177,26 @@
       <section class="tab-panel" data-panel="setup" hidden>
         <div class="setup-grid">
           <div class="steps">
+            <article class="card quick" id="quick-card">
+              <header class="card-head"><h3>Schnellstart</h3><span class="muted">ein Knopf für alles</span></header>
+              <ol class="quick-steps">
+                <li>Webcam anschließen und dieses Fenster auf das Beamerbild ziehen.</li>
+                <li><b>Ball in die Mitte des Lichtbilds legen</b> – damit wird gleich getestet.</li>
+                <li>Knopf drücken, dann nicht durchs Bild laufen.</li>
+              </ol>
+              <div class="row"><button id="btn-quick" class="primary big">Alles automatisch einrichten</button></div>
+              <p class="note">Die App startet die Kamera, kalibriert, misst die Verzögerung, schaut sich Boden und Licht an, wählt das bessere Farbschema (dunkel oder weiß) und lernt die Ballfarbe.</p>
+              <p id="quick-status" class="status-line" role="status"></p>
+              <ul id="selfcheck-result" class="tips" hidden></ul>
+              <div class="row">
+                <button id="btn-fullscreen">Vollbild</button>
+                <button id="btn-auto">Nur kalibrieren</button>
+                <button id="btn-selfcheck">Nur Selbst-Check</button>
+              </div>
+              <p id="calib-status" class="muted"></p>
+            </article>
+
+            <h4 class="steps-title">Oder Schritt für Schritt</h4>
             <article class="card step" id="step-camera">
               <header><span class="num">1</span><h3>Kamera</h3><span class="state"></span></header>
               <p class="lead">Kamera starten – sie sollte das ganze Feld von oben sehen.</p>
@@ -207,8 +227,46 @@
               </details>
             </article>
 
+            <article class="card step" id="step-field">
+              <header><span class="num">2</span><h3>Spielfeld</h3><span class="state"></span></header>
+              <p class="field-label">Format</p>
+              <div class="board-pick" role="radiogroup" aria-label="Format des Spielfelds">
+                <label><input type="radio" name="shape" value="full"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="7" y="7" width="76" height="42" rx="3" class="bp-board"/></svg><span>ganze Breite</span></label>
+                <label><input type="radio" name="shape" value="square"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="24" y="7" width="42" height="42" rx="3" class="bp-board"/></svg><span>Quadrat</span></label>
+              </div>
+              <p class="field-label">Wo steht das Kind? <span class="muted">Die Schrift zeigt zu ihm</span></p>
+              <div class="board-pick four" role="radiogroup" aria-label="Drehung des Spielfelds">
+                <label><input type="radio" name="rotation" value="0"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(0 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>unten</span></label>
+                <label><input type="radio" name="rotation" value="90"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(90 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>links</span></label>
+                <label><input type="radio" name="rotation" value="180"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(180 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>oben</span></label>
+                <label><input type="radio" name="rotation" value="270"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(270 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>rechts</span></label>
+              </div>
+              <p class="field-label">Größe</p>
+              <div class="field-size">
+                <svg id="field-figure" viewBox="0 0 240 150" aria-hidden="true">
+                  <rect id="ff-rect" x="20" y="16" width="200" height="104" rx="6" class="ff-field"/>
+                  <path id="ff-arrow" d="M20 136h200M28 130l-8 6 8 6M212 130l8 6-8 6" class="ff-arrow"/>
+                  <text id="ff-long" x="120" y="132" class="ff-label">3 m</text>
+                  <text id="ff-short" x="120" y="72" class="ff-small">kurze Seite ≈ 1,9 m</text>
+                </svg>
+                <div>
+                  <label class="field">Feldbreite <select id="field-long"></select></label>
+                  <p class="note">Die <b>lange Seite</b> des Lichtbilds auf dem Boden – mit dem Maßband messen. Damit stimmen Ballgröße und km/h.</p>
+                </div>
+              </div>
+              <details class="more">
+                <summary>Bande für „Über Bande“</summary>
+              <p class="field-label">Wie breit ist die Bande am oberen Rand?</p>
+              <div class="board-pick" role="radiogroup" aria-label="Breite der Bande">
+                <label><input type="radio" name="board" value="full"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="3" y="3" width="84" height="9" rx="3" class="bp-board"/></svg><span>ganz</span></label>
+                <label><input type="radio" name="board" value="two3"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="17" y="3" width="56" height="9" rx="3" class="bp-board"/></svg><span>zwei Drittel</span></label>
+                <label><input type="radio" name="board" value="half"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="24" y="3" width="42" height="9" rx="3" class="bp-board"/></svg><span>halb</span></label>
+              </div>
+              </details>
+            </article>
+
             <article class="card step" id="step-ball">
-              <header><span class="num">2</span><h3>Ball</h3><span class="state"></span></header>
+              <header><span class="num">3</span><h3>Ball</h3><span class="state"></span></header>
               <p class="lead">Ball ins Feld legen und <b>rechts im Kamerabild draufklicken</b> – die App lernt die Farbe, der Ball leuchtet türkis. <b>Gelb</b> wird am besten erkannt.</p>
               <p class="note" id="ball-learned"></p>
               <label class="field">Farbspielraum <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
@@ -239,57 +297,17 @@
               </details>
             </article>
 
-            <article class="card step" id="step-field">
-              <header><span class="num">3</span><h3>Spielfeld</h3><span class="state"></span></header>
-              <p class="field-label">Format</p>
-              <div class="board-pick" role="radiogroup" aria-label="Format des Spielfelds">
-                <label><input type="radio" name="shape" value="full"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="7" y="7" width="76" height="42" rx="3" class="bp-board"/></svg><span>ganze Breite</span></label>
-                <label><input type="radio" name="shape" value="square"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="24" y="7" width="42" height="42" rx="3" class="bp-board"/></svg><span>Quadrat</span></label>
-              </div>
-              <p class="field-label">Wo steht das Kind? <span class="muted">Die Schrift zeigt zu ihm</span></p>
-              <div class="board-pick four" role="radiogroup" aria-label="Drehung des Spielfelds">
-                <label><input type="radio" name="rotation" value="0"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(0 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>unten</span></label>
-                <label><input type="radio" name="rotation" value="90"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(90 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>links</span></label>
-                <label><input type="radio" name="rotation" value="180"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(180 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>oben</span></label>
-                <label><input type="radio" name="rotation" value="270"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(270 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>rechts</span></label>
-              </div>
-            </article>
-
             <article class="card step" id="step-calib">
               <header><span class="num">4</span><h3>Kalibrieren</h3><span class="state"></span></header>
-              <p class="lead">Fenster auf den Beamer, Vollbild, „Automatisch“ – nicht durchs Bild laufen. Danach blitzt das Feld kurz: Die Verzögerung wird gleich mitgemessen.</p>
+              <p class="lead">Fenster auf den Beamer, Vollbild, oben „Nur kalibrieren“ – oder hier die Ecken selbst anklicken, falls das automatische Kalibrieren nicht klappt.</p>
               <div class="row">
-                <button id="btn-fullscreen">Vollbild</button>
-                <button id="btn-auto" class="primary">Automatisch kalibrieren</button>
                 <button id="btn-manual" class="ghost">Ecken von Hand</button>
               </div>
-              <p id="calib-status" class="muted"></p>
-              <div class="row"><button id="btn-selfcheck">Selbst-Check</button><span class="muted">Ball in die Feldmitte legen: Die App zeigt Testbilder und wählt selbst Modus, Robin und Ballfarbe.</span></div>
-              <ul id="selfcheck-result" class="tips" hidden></ul>
             </article>
 
-            <article class="card">
-              <header class="card-head"><h3>Feinabstimmung</h3></header>
-              <p class="lock-note" id="needs-camera" hidden>Messen, Test-Ball, Aufnahme und Foto brauchen die Kamera (Schritt 1).</p>
-              <h4 class="sub">Spielfeld</h4>
-              <div class="field-size">
-                <svg id="field-figure" viewBox="0 0 240 150" aria-hidden="true">
-                  <rect id="ff-rect" x="20" y="16" width="200" height="104" rx="6" class="ff-field"/>
-                  <path id="ff-arrow" d="M20 136h200M28 130l-8 6 8 6M212 130l8 6-8 6" class="ff-arrow"/>
-                  <text id="ff-long" x="120" y="132" class="ff-label">3 m</text>
-                  <text id="ff-short" x="120" y="72" class="ff-small">kurze Seite ≈ 1,9 m</text>
-                </svg>
-                <div>
-                  <label class="field">Feldbreite <select id="field-long"></select></label>
-                  <p class="note">Die <b>lange Seite</b> des Lichtbilds auf dem Boden – mit dem Maßband messen. Damit stimmen Ballgröße und km/h.</p>
-                </div>
-              </div>
-              <p class="field-label">Bande <span class="muted">für „Über Bande“: wie breit am oberen Rand?</span></p>
-              <div class="board-pick" role="radiogroup" aria-label="Breite der Bande">
-                <label><input type="radio" name="board" value="full"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="3" y="3" width="84" height="9" rx="3" class="bp-board"/></svg><span>ganz</span></label>
-                <label><input type="radio" name="board" value="two3"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="17" y="3" width="56" height="9" rx="3" class="bp-board"/></svg><span>zwei Drittel</span></label>
-                <label><input type="radio" name="board" value="half"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><rect x="24" y="3" width="42" height="9" rx="3" class="bp-board"/></svg><span>halb</span></label>
-              </div>
+            <details class="card fold">
+              <summary class="card-head"><h3>Verzögerung und Helligkeit</h3><span class="muted">wird beim Kalibrieren eingestellt</span></summary>
+              <p class="lock-note" id="needs-camera" hidden>Verzögerung messen, Test-Ball, Aufnahme und Foto brauchen die Kamera (Schritt 1).</p>
               <h4 class="sub">Verzögerung</h4>
               <label class="field">Vorhalt <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
               <p class="note">Gleicht aus, dass Kamera und Beamer etwas hinterherhinken. Wird beim Kalibrieren gemessen.</p>
@@ -309,17 +327,17 @@
               <h4 class="sub">Helligkeit</h4>
               <label class="field">Abdunkeln <input type="range" id="dim" min="0" max="60" step="5"> <span id="dim-value"></span></label>
               <p class="note">Hilft, wenn der Ball im hellen Licht schlecht erkannt wird.</p>
-            </article>
+            </details>
 
-            <article class="card">
-              <header class="card-head"><h3>Fehlersuche</h3></header>
+            <details class="card fold">
+              <summary class="card-head"><h3>Fehlersuche</h3><span class="muted">Test-Ball, Aufnahme, Foto</span></summary>
               <div class="row">
                 <button id="btn-fake">Test-Ball (Maus malt den Ball)</button>
                 <button id="btn-record">Aufnahme starten</button>
                 <button id="btn-snapshot">Kamerabild als Foto</button>
               </div>
               <p class="note">Aufnahme: 30 s Film und Messwerte in den Download-Ordner (im Spiel: Taste V).</p>
-            </article>
+            </details>
           </div>
 
           <aside class="card preview-card">
@@ -450,7 +468,7 @@
             <header class="card-head"><h3>Kurzanleitung</h3></header>
             <ol class="howsteps compact">
               <li><b>Aufbau</b><span>Beamer und Kamera oben oder seitlich erhöht, Feld 2–3 m, Raum eher dunkel.</span></li>
-              <li><b>Einrichten</b><span>Kamera starten, auf den Ball klicken, Feldformat wählen, automatisch kalibrieren.</span></li>
+              <li><b>Einrichten</b><span>Ball in die Feldmitte legen, unter „Einrichten“ ganz oben „Alles automatisch einrichten“ drücken.</span></li>
               <li><b>Bedienen</b><span>Ball eine Sekunde auf einen Knopf legen. Fehlt der Ball, pausiert das Spiel.</span></li>
               <li><b>Wertung</b><span>Punkte, Rekorde und Abzeichen gibt es nur mit echtem Ball, nicht mit Maus oder Test-Ball.</span></li>
             </ol>
@@ -668,7 +686,7 @@
           <li data-step="3"><img src="assets/anleitung/schritt-3.webp" alt="Schritt 3: Webcam ausrichten. Kamera nach unten kippen, bis die ganze Spielfläche im Bild ist. Sie steht leicht hinter der Fläche, etwa zwei Meter hoch." width="1376" height="768" loading="lazy"></li>
           <li data-step="4"><img src="assets/anleitung/schritt-4.webp" alt="Schritt 4: Beamer einstecken. Beamer oben aufs Stativ setzen, an den Strom anschließen und per HDMI-Kabel mit dem Laptop verbinden." width="1376" height="768" loading="lazy"></li>
           <li data-step="5"><img src="assets/anleitung/schritt-5.webp" alt="Schritt 5: Beamer scharfstellen. Beamer nach unten kippen, das Bild genau auf die Spielfläche legen und scharf stellen. Das Stativ ist etwa zwei Meter hoch." width="1376" height="768" loading="lazy"></li>
-          <li data-step="6"><img src="assets/anleitung/schritt-6.webp" alt="Schritt 6: Kalibrieren. In der App unter „Einrichten“ auf „Automatisch kalibrieren“ klicken und warten, bis oben „Kalibriert“ grün wird." width="1376" height="768" loading="lazy"></li>
+          <li data-step="6"><img src="assets/anleitung/schritt-6.webp" alt="Schritt 6: Kalibrieren. In der App unter „Einrichten“ auf „Alles automatisch einrichten“ klicken und warten, bis oben „Kalibriert“ grün wird." width="1376" height="768" loading="lazy"></li>
           <li data-step="7"><img src="assets/anleitung/schritt-7.webp" alt="Schritt 7: Ball hinlegen. Den Hockeyball in die Mitte der Spielfläche legen." width="1376" height="768" loading="lazy"></li>
           <li data-step="8"><img src="assets/anleitung/schritt-8.webp" alt="Schritt 8: Ball anklicken. Im Kamerabild der App einmal auf den Ball klicken, bis der grüne Kreis erscheint." width="1376" height="768" loading="lazy"></li>
           <li data-step="9"><img src="assets/anleitung/schritt-9.webp" alt="Schritt 9: Losspielen! Alles bereit – Übung wählen und loslegen. Ein Kind führt den Ball mit dem Schläger über die projizierten Felder." width="1376" height="768" loading="lazy"></li>

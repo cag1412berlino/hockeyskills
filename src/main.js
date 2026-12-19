@@ -16,7 +16,7 @@ import { theme } from './draw.js';
 import { MOTIFS, randomMotif } from './characters.js';
 import { initWelcome } from './welcome.js';
 import { coachFigure } from './coachfigure.js';
-import { Distractors, decide, inRect } from './selfcheck.js';
+import { Distractors, decide, inRect, floorStats, floorAdvice } from './selfcheck.js';
 import { VERSION, CHANGELOG, versionTime } from './version.js';
 import { track } from './track.js';
 import { parseMatches } from './matches.js';
@@ -536,7 +536,7 @@ function guideSteps(state) {
     let note = card.querySelector('.lock-note');
     if (!note) { note = Object.assign(document.createElement('p'), { className: 'lock-note' }); card.querySelector('header').after(note); }
     note.textContent = locked ? camWhy[id] : id === next && id === 'step-ball' ? 'Jetzt dran: rechts im Kamerabild auf den Ball klicken.'
-      : id === next && id === 'step-calib' ? 'Jetzt dran: Vollbild auf dem Beamer, dann „Automatisch kalibrieren“.'
+      : id === next && id === 'step-calib' ? 'Jetzt dran: Vollbild auf dem Beamer, dann oben „Alles automatisch einrichten“ oder „Nur kalibrieren“.'
       : id === next && id === 'step-camera' ? 'Jetzt dran: Webcam anschließen, „Kamera starten“, im Browser „Zulassen“.' : '';
     note.hidden = !note.textContent;
     note.classList.toggle('now', !locked);
@@ -933,6 +933,7 @@ function buildSetup() {
   $('#camera-mode').onchange = (e) => { config.cameraMode = e.target.value; saveConfig(); if (source === video) startCamera(config.cameraId); };
   $('#btn-latency').onclick = measureLatency;
   $('#btn-selfcheck').onclick = selfCheck;
+  $('#btn-quick').onclick = quickSetup;
   $('#latency').oninput = (e) => { config.latency = Number(e.target.value); saveConfig(); refreshSetup(); };
   $('#dim').oninput = (e) => { config.dim = Number(e.target.value) / 100; saveConfig(); refreshSetup(); };
 
@@ -1080,6 +1081,7 @@ async function calibrate(kind) {
         ? `Kalibrierung fertig ✔ Verzögerung ${ms} ms gemessen, Vorhalt eingestellt`
         : 'Kalibrierung fertig ✔ Die Kamera sieht das ganze Feld', ms != null ? 6 : undefined);
     }
+    return !result.missing?.length;
   } catch (err) {
     engine.override = null;
     showSetup(true);
@@ -1090,6 +1092,35 @@ async function calibrate(kind) {
     cancelCalibration = null;
     calibrating = false;
   }
+  return false;
+}
+
+// ---------- Schnellstart: alles automatisch ----------
+
+/**
+ * Ein Knopf für alles: Kamera starten (falls aus), Vollbild, automatisch kalibrieren (mit Verzögerung),
+ * danach der Selbst-Check mit dem Ball in der Feldmitte – er prüft Boden und Licht, wählt das passende
+ * Farbschema (dunkel oder weiß) und Robins Darstellung und lernt die Ballfarbe.
+ */
+async function quickSetup() {
+  if (calibrating) return;
+  const status = $('#quick-status');
+  const say = (t) => { status.textContent = tr(t); };
+  sound.resume();
+  // Vollbild gleich beim Klick anfragen (geht nur direkt nach einem Klick)
+  if (!document.fullscreenElement) toggleFullscreen();
+  if (!source) {
+    say('Kamera startet …');
+    await startCamera($('#camera-select').value || config.cameraId);
+    if (!source) return say('Die Kamera ließ sich nicht starten – im Browser „Zulassen“ wählen und nochmal drücken.');
+    await wait(1500); // Belichtung einpendeln lassen
+  }
+  say('Kalibriere …');
+  const ok = await calibrate('auto');
+  if (!ok) return say('Kalibrieren hat nicht ganz geklappt – siehe Hinweis oben. Danach nochmal drücken oder „Ecken von Hand“ (Schritt 4).');
+  say('Selbst-Check: Ball in die Mitte legen …');
+  await selfCheck();
+  say(config.calib ? 'Fertig ✔ Ergebnis siehe unten.' : '');
 }
 
 // ---------- Selbst-Check ----------
@@ -1156,7 +1187,10 @@ async function selfCheck() {
     // die Ballfarbe unter diesem Licht lernen (aus dem letzten Bild)
     const hit = ball && frames.at(-1).find(near);
     const at = hit && tracker.toFrame(hit);
-    return { ball, noise, learned: at ? custom(tracker.learnBall(at.x, at.y)) : null };
+    // wie der Boden unter diesem Licht aussieht (Helligkeit, Farbstich)
+    const img = tracker.frame;
+    const floor = img && floorStats(img.data, img.width, img.height, tracker.regionFor(img.width, img.height));
+    return { ball, noise, floor, learned: at ? custom(tracker.learnBall(at.x, at.y)) : null };
   };
   const coachBefore = { hidden: coachFigure.hidden, contrast: coachFigure.contrast };
   try {
@@ -1182,7 +1216,8 @@ async function selfCheck() {
     const light = await look('#ffffff', lightColor);
     const ballDark = dark.learned ?? darkColor;
     const ballLight = light.learned ?? lightColor;
-    const mode = decide({ dark, light }, { inverted: config.inverted });
+    const floor = floorAdvice({ dark: dark.floor, light: light.floor }, (config.ball?.h ?? BALL_PRESETS[config.ball?.preset]?.h ?? 55));
+    const mode = decide({ dark, light, floor }, { inverted: config.inverted });
     // 3. Robin farbig und schwarz-weiß auf dem gewählten Hintergrund
     const color = mode.inverted ? ballLight : ballDark;
     const robinTest = async (contrast) => {
@@ -1195,7 +1230,7 @@ async function selfCheck() {
       return frames.reduce((a, l) => a + l.filter((c) => inRect(c.f, r, 10) && !near(c)).length, 0) / frames.length;
     };
     const robin = { farbe: await robinTest(false), kontrast: await robinTest(true) };
-    const res = decide({ dark, light, robin }, { inverted: config.inverted, coach: coachMode() });
+    const res = decide({ dark, light, robin, floor }, { inverted: config.inverted, coach: coachMode() });
     // übernehmen
     config.ballDark = { ...ballDark };
     config.ballLight = { ...ballLight };

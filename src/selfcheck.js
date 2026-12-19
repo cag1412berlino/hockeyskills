@@ -2,6 +2,7 @@
 // Kamera manches anders aus als auf dem Bildschirm – Robins Hautton etwa wie ein gelber Ball.
 //
 // 1. Selbst-Check beim Einrichten (decide): Testbilder zeigen, messen, daraus Modus und Robin wählen.
+//    Dabei wird auch der Boden angeschaut (floorStats, floorAdvice): hell, dunkel, Farbstich?
 // 2. Störstellen im Spiel (Distractors): Liegt ein ballfarbener Fleck still, malt die App die Stelle kurz
 //    grau („Blinzeltest“). Verschwindet der Fleck, war er gemalt und kein Ball – die Stelle bleibt dann
 //    eine Weile grau. Bleibt er, ist es ein echter Ball und alles bleibt, wie es ist.
@@ -94,12 +95,18 @@ export function inRect(p, r, pad = 0) {
  * current: { inverted, coach } – die bisherige Einstellung (bleibt, wenn beides gleich gut ist).
  * Liefert { inverted, coach, notes: [Sätze für die Anzeige] }.
  */
-export function decide({ dark, light, robin }, current = {}) {
+export function decide({ dark, light, robin, floor }, current = {}) {
   const ok = (m) => m.ball && m.noise < 0.5;
   const notes = [];
   let inverted = !!current.inverted;
   if (ok(dark) && ok(light)) {
-    notes.push(`Der Ball wird im dunklen und im weißen Modus gut erkannt – es bleibt beim ${inverted ? 'weißen' : 'dunklen'} Modus.`);
+    // beide gut: Der Boden entscheidet (falls er eine klare Vorliebe hat), sonst bleibt es
+    if (floor?.prefer) {
+      inverted = floor.prefer === 'light';
+      notes.push(`Der Ball wird in beiden Modi gut erkannt – ${inverted ? 'weißer' : 'dunkler'} Modus gewählt, weil er bei eurem Boden und Licht besser aussieht.`);
+    } else {
+      notes.push(`Der Ball wird im dunklen und im weißen Modus gut erkannt – es bleibt beim ${inverted ? 'weißen' : 'dunklen'} Modus.`);
+    }
   } else if (ok(dark) !== ok(light)) {
     inverted = ok(light);
     const bad = inverted ? dark : light;
@@ -111,6 +118,7 @@ export function decide({ dark, light, robin }, current = {}) {
     // weniger Störungen entscheiden; sonst bleibt es, wie es ist
     const differs = Math.abs(dark.noise - light.noise) >= 0.5;
     if (differs) inverted = light.noise < dark.noise;
+    else if (floor?.prefer) inverted = floor.prefer === 'light';
     const pick = differs
       ? `${inverted ? 'Weißer' : 'Dunkler'} Modus gewählt, weil dort weniger stört.`
       : `Es bleibt beim ${inverted ? 'weißen' : 'dunklen'} Modus.`;
@@ -123,5 +131,66 @@ export function decide({ dark, light, robin }, current = {}) {
   else if (robin.farbe < 0.5) notes.push('Robin bleibt farbig – die Kamera verwechselt ihn nicht mit dem Ball.');
   else if (robin.kontrast < 0.5) { coach = 'kontrast'; notes.push('Robin wird schwarz-weiß gezeigt – farbig hält die Kamera ihn für den Ball.'); }
   else { coach = 'aus'; notes.push('Robin wird ausgeblendet – selbst in Schwarz-Weiß hält die Kamera ihn für den Ball.'); }
+  if (floor?.notes) notes.push(...floor.notes);
   return { inverted, coach, notes };
+}
+
+/**
+ * Wie sieht der Boden für die Kamera aus? Mittelwerte über das Spielfeld (Pixel RGBA, region: Maske oder null).
+ * Liefert { v: Helligkeit (Median), s: Sättigung (Median), h: Farbton (Mittel, nach Sättigung gewichtet) }.
+ */
+export function floorStats(data, w, h, region = null) {
+  const vs = [], ss = [];
+  let sx = 0, sy = 0;
+  for (let y = 1; y < h; y += 3) {
+    for (let x = 1; x < w; x += 3) {
+      const i = y * w + x;
+      if (region && !region[i]) continue;
+      const r = data[i * 4] / 255, g = data[i * 4 + 1] / 255, b = data[i * 4 + 2] / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      const s = max ? d / max : 0;
+      vs.push(max); ss.push(s);
+      if (d) {
+        const hue = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        sx += Math.cos(hue * Math.PI / 3) * s;
+        sy += Math.sin(hue * Math.PI / 3) * s;
+      }
+    }
+  }
+  if (!vs.length) return null;
+  const median = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+  return { v: median(vs), s: median(ss), h: Math.round((Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360) };
+}
+
+const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+
+/**
+ * Vorschlag aus dem Boden: dark/light = floorStats unter dunklem und unter weißem Testbild, ballHue = Ballfarbe.
+ * Liefert { prefer: 'dark' | 'light' | null, notes: [Sätze] }.
+ */
+export function floorAdvice({ dark, light }, ballHue = 55) {
+  if (!dark || !light) return { prefer: null, notes: [] };
+  const notes = [];
+  let prefer = null;
+  if (light.v - dark.v < 0.15) {
+    prefer = 'light';
+    notes.push('Boden: Der Beamer kommt kaum gegen das Raumlicht an. Raum abdunkeln (Licht aus, Vorhänge zu) – bis dahin passt der weiße Modus besser.');
+  } else if (dark.v > 0.35) {
+    prefer = 'light';
+    notes.push('Boden: Der Raum ist recht hell, das Dunkle wirkt grau. Der weiße Modus sieht hier klarer aus – oder den Raum abdunkeln.');
+  } else if (light.v < 0.4) {
+    prefer = 'dark';
+    notes.push('Boden: Er ist eher dunkel, Weiß wirkt darauf grau. Der dunkle Modus passt besser.');
+  } else {
+    notes.push('Boden: hell genug und gut für den Beamer.');
+  }
+  // Farbstich des Bodens ähnlich wie der Ball? Dann einen anderen Ball vorschlagen.
+  if (light.s > 0.2 && hueGap(light.h, ballHue) < 35) {
+    const balls = [[55, 'Boden: Er hat einen ähnlichen Farbton wie der Ball. Ein gelber Ball wird hier besser erkannt.'],
+      [330, 'Boden: Er hat einen ähnlichen Farbton wie der Ball. Ein neonpinker Ball wird hier besser erkannt.'],
+      [25, 'Boden: Er hat einen ähnlichen Farbton wie der Ball. Ein neonoranger Ball wird hier besser erkannt.']];
+    const best = balls.reduce((a, b) => (hueGap(b[0], light.h) > hueGap(a[0], light.h) ? b : a));
+    notes.push(best[1]);
+  }
+  return { prefer, notes };
 }
