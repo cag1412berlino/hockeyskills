@@ -159,8 +159,8 @@ export default {
   hint: 'Führe den Ball in einer Acht um die Hütchen!',
   name: 'Achter',
   duration: 60,
-  scale: 0.25,
-  medals: [[120, 650, 1420], [60, 480, 1400], [20, 260, 920]],
+  scale: [0.15, 0.25, 0.6],
+  medals: [[60, 390, 870], [70, 480, 1200], [50, 710, 1780]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

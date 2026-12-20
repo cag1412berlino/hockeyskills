@@ -149,8 +149,8 @@ export default {
   name: 'Stopp',
   duration: 60,
   lives: 3,
-  scale: 0.25,
-  medals: [[220, 560, 910], [230, 580, 910], [220, 570, 880]],
+  scale: [0.2, 0.25, 0.3],
+  medals: [[170, 440, 730], [230, 570, 910], [270, 700, 1050]],
   icon: stopBall,
   create: (env) => new Stop(env),
 };

@@ -86,8 +86,8 @@ export default {
   hint: 'Pass an die Bande, loslaufen und den Ball im leuchtenden Feld annehmen!',
   name: 'Doppelpass',
   duration: 60,
-  scale: 1.95,
-  medals: [[190, 810, 2060], [110, 550, 1320], [60, 270, 930]],
+  scale: [1, 1.85, 4],
+  medals: [[90, 400, 1000], [120, 540, 1230], [130, 740, 1850]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.4); ctx.lineTo(-r * 0.05, -r * 0.42); ctx.lineTo(r * 0.35, r * 0.3); ctx.stroke();
     ctx.setLineDash([r * 0.06, r * 0.06]);

@@ -88,8 +88,8 @@ export default {
   hint: 'Leg den Ball genau in die Mitte und lass ihn ruhig liegen!',
   name: 'Punktlandung',
   duration: 60,
-  scale: 2,
-  medals: [[100, 940, 6980], [40, 530, 6600], [30, 360, 6130]],
+  scale: [1.1, 2, 3.75],
+  medals: [[60, 540, 1350], [50, 610, 1520], [60, 630, 1580]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

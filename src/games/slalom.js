@@ -33,8 +33,8 @@ const MODES = {
 
 const LEVELS = {
   1: { width: 250, gates: 4, posts: false, move: 0, par: 2.6, fuse: 5.5 },
-  2: { width: 190, gates: 5, posts: true, move: 0, par: 2.1, fuse: 4.2 },
-  3: { width: 132, gates: 6, posts: true, move: 115, par: 1.7, fuse: 3.2 },
+  2: { width: 215, gates: 5, posts: true, move: 0, par: 2.3, fuse: 4.6 },
+  3: { width: 168, gates: 6, posts: true, move: 80, par: 1.9, fuse: 3.8 },
 };
 const POST = 20;
 const TOP = 260, BOTTOM = 890; // hier liegen die Tore (oben ist die Anzeige)
@@ -415,8 +415,8 @@ export default {
   hint: 'Führe den Ball durch die Tore – jede Runde anders: im Zickzack, quer, im Kreis, mit Countdown oder freier Fahrt!',
   name: 'Slalom',
   duration: 60,
-  scale: 0.25,
-  medals: [[660, 2180, 3980], [40, 410, 960], [20, 180, 670]],
+  scale: [0.05, 0.2, 0.35],
+  medals: [[130, 430, 800], [40, 320, 800], [40, 470, 1180]],
   icon(ctx, r) {
     ctx.fillStyle = '#fff';
     for (const [x, y] of [[-0.35, -0.3], [0.35, 0], [-0.35, 0.3]]) {

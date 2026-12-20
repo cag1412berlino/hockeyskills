@@ -116,8 +116,8 @@ export default {
   hint: 'Robin sagt an, durch welches Tor der nächste Pass muss – Stern, Herz, Kreis oder Dreieck!',
   name: 'Ansage-Tore',
   duration: 90,
-  scale: 0.55,
-  medals: [[200, 500, 740], [210, 560, 780], [160, 560, 790]],
+  scale: [0.45, 0.55, 0.65],
+  medals: [[170, 420, 600], [220, 550, 790], [190, 650, 920]],
   icon: pairIcon((ctx, r) => {
     star(ctx, -r * 0.3, 0, r * 0.17, '#fff');
     ctx.beginPath(); ctx.arc(r * 0.3, 0, r * 0.13, 0, Math.PI * 2); ctx.fill();

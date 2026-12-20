@@ -417,8 +417,8 @@ export default {
   kpiGoal: [15, 35, 45],
   duration: 60,
   lives: 3,
-  scale: 0.55,
-  medals: [[30, 50, 100], [240, 570, 980], [330, 630, 1020]],
+  scale: [4, 0.55, 0.6],
+  medals: [[260, 420, 590], [240, 540, 960], [340, 710, 1070]],
   icon(ctx, r) {
     // drei Klötze oben, Kugel, Brett unten
     ctx.strokeStyle = '#fff';

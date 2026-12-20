@@ -80,8 +80,8 @@ export default {
   hint: 'Mal so hart wie möglich, mal mit Gefühl – die App misst jedes Tempo!',
   name: 'Passhärte',
   duration: 60,
-  scale: 3,
-  medals: [[230, 400, 600], [200, 470, 660], [230, 410, 580]],
+  scale: [2.8, 3.7, 4],
+  medals: [[300, 480, 670], [280, 610, 850], [280, 550, 790]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(0, r * 0.45); ctx.lineTo(0, -r * 0.4); ctx.stroke();
     for (const y of [0.05, 0.22]) { ctx.beginPath(); ctx.moveTo(-r * 0.35, r * y); ctx.lineTo(-r * 0.12, r * y); ctx.stroke(); }

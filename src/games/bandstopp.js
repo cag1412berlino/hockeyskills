@@ -7,8 +7,8 @@ import { BankWatch, drawBoard, drawPassLine, drawZone, mirror, PASS_Y, bankIcon 
 
 const LEVELS = {
   1: { r: 140, time: 4, hold: 0.6 },
-  2: { r: 110, time: 3.3, hold: 0.8 },
-  3: { r: 85, time: 2.7, hold: 1 },
+  2: { r: 125, time: 3.8, hold: 0.7 },
+  3: { r: 105, time: 3.3, hold: 0.8 },
 };
 
 class BankStop {
@@ -88,8 +88,8 @@ export default {
   hint: 'An die Bande spielen – und den Ball im Kreis ruhig stoppen!',
   name: 'Annehmen und Stoppen',
   duration: 60,
-  scale: 3,
-  medals: [[60, 270, 1230], [30, 110, 600], [20, 50, 100]],
+  scale: 4,
+  medals: [[70, 380, 950], [70, 290, 720], [50, 160, 400]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.4); ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.25, r * 0.2); ctx.stroke();
     ctx.setLineDash([r * 0.08, r * 0.06]);

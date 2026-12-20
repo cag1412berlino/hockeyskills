@@ -10,7 +10,7 @@ import { board } from '../iconart.js';
 const LEVELS = {
   1: { goal: 0.36, move: 0, keeper: false },
   2: { goal: 0.25, move: 70, keeper: false },
-  3: { goal: 0.2, move: 110, keeper: true },
+  3: { goal: 0.24, move: 90, keeper: true },
 };
 
 class BankGoal {
@@ -108,8 +108,8 @@ export default {
   hint: 'Spiel von hinter der Linie an die Bande – genau ins leuchtende Tor!',
   name: 'Bandentor',
   duration: 60,
-  scale: 1.4,
-  medals: [[240, 720, 1010], [190, 680, 960], [40, 100, 150]],
+  scale: [0.95, 1.45, 4],
+  medals: [[200, 470, 680], [170, 560, 910], [200, 400, 600]],
   icon: board,
   create: (env) => new BankGoal(env),
 };

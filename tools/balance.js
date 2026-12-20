@@ -81,12 +81,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const only = [...args].find((a) => a.startsWith('--only='))?.slice(7).split(',');
   for (const game of games.filter((g) => !only || only.includes(g.id))) {
     if (args.has('--write')) {
-      // Erst den Ausgleichsfaktor bestimmen: Ein mittlerer Spieler soll auf "Mittel" bei rund 1000 Punkten landen.
-      const raw = mean(Array.from({ length: RUNS }, () => playRound(game, 2, SKILLS.medium, false, 1)));
-      game.scale = Math.min(3, Math.max(0.15, Math.round((1000 / Math.max(1, raw)) * 20) / 20));
+      // Erst die Ausgleichsfaktoren je Stufe bestimmen: Ein mittlerer Spieler soll auf Leicht
+      // rund 800, auf Mittel rund 1000 und auf Schwer rund 1200 Punkte holen. So bringt jede
+      // Stufe ähnlich viele Punkte, und die schwerere Stufe lohnt sich trotzdem etwas mehr.
+      const scales = [800, 1000, 1200].map((target, l) => {
+        const raw = mean(Array.from({ length: RUNS }, () => playRound(game, l + 1, SKILLS.medium, false, 1)));
+        return Math.min(4, Math.max(0.05, Math.round((target / Math.max(1, raw)) * 20) / 20));
+      });
+      game.scale = scales.every((x) => x === scales[0]) ? scales[0] : scales;
+      const text = Array.isArray(game.scale) ? `[${game.scale.join(', ')}]` : String(game.scale);
       const file = new URL(`../src/games/${game.id}.js`, import.meta.url);
       const src = readFileSync(file, 'utf8');
-      writeFileSync(file, /\n {2}scale: /.test(src) ? src.replace(/\n {2}scale: [\d.]+,/, `\n  scale: ${game.scale},`) : src.replace(/\n {2}medals: /, `\n  scale: ${game.scale},\n  medals: `));
+      const re = /\n {2}scale: (\[[\d., ]+\]|[\d.]+),/;
+      writeFileSync(file, re.test(src) ? src.replace(re, `\n  scale: ${text},`) : src.replace(/\n {2}medals: /, `\n  scale: ${text},\n  medals: `));
     }
     const m = {};
     for (const [name, skill] of Object.entries(SKILLS)) {
@@ -100,7 +107,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const proposal = [0, 1, 2].map((l) => {
       const one = Math.max(20, round10(m.beginner[l] * 0.35));
       const two = Math.max(round10(m.medium[l] * 0.55), round10(one * 1.6), 50);
-      const three = Math.max(round10(m.strong[l] * 0.68), round10(two * 1.4), 100);
+      // Simulierte Profis sind manchmal übermenschlich genau – drei Sterne höchstens beim 2,5-Fachen von zwei.
+      const three = Math.min(Math.max(round10(m.strong[l] * 0.68), round10(two * 1.4), 100), round10(two * 2.5));
       return [one, two, three];
     });
     console.log(`${''.padEnd(16)} | Sterne -> ${JSON.stringify(proposal)}`);

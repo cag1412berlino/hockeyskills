@@ -202,8 +202,8 @@ export default {
   name: 'Fangen',
   duration: 60,
   lives: 3,
-  scale: 0.55,
-  medals: [[180, 640, 1650], [170, 600, 1500], [190, 700, 1570]],
+  scale: [0.35, 0.5, 0.5],
+  medals: [[110, 430, 960], [150, 550, 1300], [160, 620, 1400]],
   icon(ctx, r) {
     // Ball vorneweg, zwei Fänger hinterher
     ctx.fillStyle = '#fff';

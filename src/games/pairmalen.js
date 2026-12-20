@@ -194,8 +194,8 @@ export default {
   hint: 'Jeder Pass malt die Kästchen aus, durch die er rollt – malt zusammen das ganze Bild frei!',
   name: 'Pass-Malen',
   duration: 90,
-  scale: 0.45,
-  medals: [[250, 500, 700], [260, 540, 760], [250, 550, 770]],
+  scale: [0.4, 0.45, 0.5],
+  medals: [[250, 490, 690], [260, 530, 760], [300, 640, 910]],
   icon: pairIcon((ctx, r) => {
     for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ctx.fillRect(r * (-0.42 + i * 0.28), r * (-0.3 + j * 0.3), r * 0.26, r * 0.28);
     ctx.lineWidth = r * 0.03;

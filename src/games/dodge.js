@@ -179,8 +179,8 @@ export default {
   name: 'Ausweichen',
   duration: 60,
   lives: 3,
-  scale: 0.65,
-  medals: [[150, 610, 1520], [140, 580, 1430], [120, 490, 1110]],
+  scale: [0.45, 0.6, 0.85],
+  medals: [[110, 420, 1050], [130, 490, 1220], [160, 670, 1480]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.05;

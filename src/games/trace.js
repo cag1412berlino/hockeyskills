@@ -148,8 +148,8 @@ export default {
   hint: 'Fahre die Form mit dem Ball genau nach!',
   name: 'Zeichnen',
   duration: 60,
-  scale: 1.9,
-  medals: [[80, 790, 1810], [30, 540, 1420], [20, 150, 990]],
+  scale: [1.1, 1.9, 4],
+  medals: [[50, 470, 1060], [40, 580, 1410], [20, 380, 950]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

@@ -102,8 +102,8 @@ export default {
   hint: 'Zu zweit: abwechselnd an die Bande – der andere nimmt in seiner Hälfte an!',
   name: 'Banden-Pingpong',
   duration: 90,
-  scale: 2,
-  medals: [[170, 530, 1590], [140, 540, 1570], [140, 660, 1630]],
+  scale: [1.95, 1.85, 2.15],
+  medals: [[120, 470, 1180], [110, 520, 1300], [190, 700, 1710]],
   icon: bankIcon((ctx, r) => {
     ctx.setLineDash([r * 0.06, r * 0.06]);
     ctx.beginPath(); ctx.moveTo(0, -r * 0.2); ctx.lineTo(0, r * 0.55); ctx.stroke();

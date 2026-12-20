@@ -170,8 +170,8 @@ export default {
   hint: 'Schieb den Ball an und lass ihn ins Ziel rollen!',
   name: 'Zielrollen',
   duration: 60,
-  scale: 3,
-  medals: [[110, 870, 4050], [50, 320, 2250], [20, 180, 1210]],
+  scale: [2.4, 4, 4],
+  medals: [[80, 560, 1400], [70, 450, 1120], [50, 270, 680]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#fff';

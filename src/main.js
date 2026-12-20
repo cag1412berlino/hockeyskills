@@ -8,6 +8,7 @@ import { Camera } from './camera.js';
 import { SimCamera } from './simcam.js';
 import { Sound, Voice, Music } from './sound.js';
 import { applyHomography, invertHomography } from './homography.js';
+import { STICKS, fieldMetersFromStick } from './setup/stick.js';
 import { autoCalibrate, manualCalibrate, toGray, calibOk } from './calibration.js';
 import { createApp } from './app.js';
 import { MenuScene } from './scenes.js';
@@ -507,6 +508,9 @@ function renderFieldSize() {
   const select = $('#field-long');
   const opts = [];
   for (let m = 1.5; m <= 8.01; m += 0.5) opts.push(m);
+  // gemessene Größe (z. B. mit dem Schläger) bleibt genau so stehen
+  const exact = Math.round(long * 100) / 100;
+  if (!opts.some((m) => Math.abs(m - exact) < 0.03)) opts.push(exact), opts.sort((a, b) => a - b);
   const pick = opts.reduce((a, b) => (Math.abs(b - long) < Math.abs(a - long) ? b : a));
   select.replaceChildren(...opts.map((m) => new Option(meters(m), String(m), false, m === pick)));
   // Grafik: Rechteck im Seitenverhältnis des Felds, Pfeil unter der langen Seite
@@ -669,6 +673,16 @@ function drawPreview(target) {
     ctx.closePath();
     ctx.stroke();
   }
+  if (stickPick) {
+    // Schläger-Messung: angeklickte Enden und die Linie dazwischen
+    ctx.strokeStyle = ctx.fillStyle = '#ff4fd8';
+    ctx.lineWidth = line * 1.5;
+    const pts = stickPick.map((q) => tracker.toFrame(q));
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p.x * tw, p.y * th) : ctx.moveTo(p.x * tw, p.y * th)));
+    ctx.stroke();
+    for (const p of pts) { ctx.beginPath(); ctx.arc(p.x * tw, p.y * th, line * 4, 0, Math.PI * 2); ctx.fill(); }
+  }
   if (detection) {
     const d = tracker.toFrame(detection);
     ctx.strokeStyle = '#fff';
@@ -803,6 +817,7 @@ function buildSetup() {
 
   preview.onclick = (e) => {
     const r = preview.getBoundingClientRect();
+    if (stickPick) return stickClick(tracker.fromFrame({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }));
     const learned = tracker.learnBall((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     if (!learned) return;
     const { pale, ...color } = learned;
@@ -943,6 +958,44 @@ function setupDesign() {
   };
 }
 
+// Schläger-Messung: null = aus, sonst die schon angeklickten Enden (Kamerakoordinaten)
+let stickPick = null;
+
+function startStick() {
+  const note = $('#stick-note');
+  if (!source || !config.calib) {
+    note.textContent = 'Dafür zuerst die Kamera starten und das Feld kalibrieren (Schnellstart oben).';
+    return;
+  }
+  stickPick = [];
+  note.textContent = 'Schläger flach ins Feld legen. Jetzt im Kamerabild unten auf das eine Ende tippen (Griff) …';
+  preview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function stickClick(cam) {
+  const note = $('#stick-note');
+  stickPick.push(cam);
+  if (stickPick.length < 2) {
+    note.textContent = '… und jetzt auf das andere Ende (Kelle).';
+    return;
+  }
+  const toField = (p) => {
+    const q = applyHomography(config.calib.H, p.x, p.y);
+    return engine.toField(q.x * engine.canvas.width, q.y * engine.canvas.height);
+  };
+  const kind = STICKS[config.stick || 'adult'] ?? STICKS.adult;
+  const m = fieldMetersFromStick(toField(stickPick[0]), toField(stickPick[1]), kind.m);
+  setTimeout(() => { stickPick = null; }, 2500); // Linie kurz stehen lassen
+  if (!m) {
+    note.textContent = 'Das hat nicht geklappt – die beiden Punkte liegen zu nah beieinander oder außerhalb des Felds. Bitte nochmal messen.';
+    return;
+  }
+  config.fieldMeters = m;
+  saveConfig();
+  refreshSetup();
+  note.textContent = `Gemessen ✔ Feldbreite ≈ ${meters(m * fieldAspect())} (kurze Seite ≈ ${meters(m)}). Ball und Ziele haben jetzt die passende Größe.`;
+}
+
 /** Restliche Knöpfe der Einrichtung (Feinabstimmung, Kalibrieren, Spielen). */
 function setupMore() {
 
@@ -957,6 +1010,9 @@ function setupMore() {
   $('#camera-mode').value = config.cameraMode || 'sharp';
   $('#camera-mode').onchange = (e) => { config.cameraMode = e.target.value; saveConfig(); if (source === video) startCamera(config.cameraId); };
   $('#btn-latency').onclick = measureLatency;
+  $('#stick-kind').replaceChildren(...Object.entries(STICKS).map(([id, s]) => new Option(s.label, id, false, id === (config.stick || 'adult'))));
+  $('#stick-kind').onchange = (e) => { config.stick = e.target.value; saveConfig(); };
+  $('#btn-stick').onclick = startStick;
   $('#btn-selfcheck').onclick = selfCheck;
   $('#btn-quick').onclick = quickSetup;
   $('#latency').oninput = (e) => { config.latency = Number(e.target.value); saveConfig(); refreshSetup(); };

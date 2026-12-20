@@ -118,8 +118,8 @@ export default {
   hint: 'Mit Rückhand an die Bande, mit Vorhand annehmen – dann andersherum!',
   name: 'Rückhand – Vorhand',
   duration: 60,
-  scale: 3,
-  medals: [[240, 660, 1220], [120, 430, 760], [30, 160, 550]],
+  scale: [2, 4, 4],
+  medals: [[130, 480, 730], [140, 560, 1140], [50, 260, 650]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.35); ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.4, r * 0.35); ctx.stroke();
     ctx.beginPath(); ctx.arc(-r * 0.4, r * 0.42, r * 0.12, 0, Math.PI * 2); ctx.stroke();

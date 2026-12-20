@@ -109,8 +109,8 @@ export default {
   hint: 'Spielt euch den Ball zu – an den Wächtern in der Mitte vorbei, ohne einen zu berühren!',
   name: 'Wächter',
   duration: 90,
-  scale: 2.3,
-  medals: [[170, 610, 1890], [190, 560, 1410], [160, 430, 890]],
+  scale: [1.75, 2.25, 3.25],
+  medals: [[130, 500, 1250], [180, 470, 1180], [220, 700, 1330]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.arc(-r * 0.2, 0, r * 0.17, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(r * 0.25, r * 0.5); ctx.lineTo(r * 0.22, -r * 0.5); ctx.stroke();

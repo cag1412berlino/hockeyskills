@@ -185,8 +185,8 @@ export default {
   hint: 'Rückhand an die Bande, Vorhand annehmen, großer Vorhand-Zieher zurück – dann andersherum!',
   name: 'Bande-Dreieck',
   duration: 60,
-  scale: 3,
-  medals: [[210, 700, 1370], [120, 500, 1040], [30, 150, 820]],
+  scale: [2, 3.65, 4],
+  medals: [[160, 460, 1150], [100, 490, 1220], [30, 280, 700]],
   icon: bankIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.42, r * 0.38); ctx.lineTo(0, -r * 0.42); ctx.lineTo(r * 0.42, r * 0.38); ctx.closePath(); ctx.stroke();
     ctx.beginPath(); ctx.arc(-r * 0.42, r * 0.38, r * 0.12, 0, Math.PI * 2); ctx.fill();

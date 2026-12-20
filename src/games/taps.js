@@ -175,8 +175,8 @@ export default {
   kpi: 'Wechsel',
   kpiGoal: [30, 40, 50],
   duration: 60,
-  scale: 0.35,
-  medals: [[160, 450, 750], [140, 500, 950], [100, 410, 800]],
+  scale: [0.35, 0.35, 0.55],
+  medals: [[160, 450, 750], [150, 510, 930], [150, 650, 1330]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

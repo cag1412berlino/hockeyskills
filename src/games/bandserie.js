@@ -50,8 +50,8 @@ export default {
   hint: 'So viele Pässe an die Bande wie möglich – immer von hinter der Linie!',
   name: 'Bandenserie',
   duration: 60,
-  scale: 3,
-  medals: [[220, 640, 1160], [190, 650, 1150], [120, 360, 940]],
+  scale: [2.3, 3.5, 4],
+  medals: [[180, 450, 930], [250, 590, 1250], [180, 440, 1100]],
   icon: bankIcon((ctx, r) => {
     for (const x of [-0.3, 0, 0.3]) { ctx.beginPath(); ctx.moveTo(r * x, r * 0.4); ctx.lineTo(r * x, -r * 0.4); ctx.stroke(); }
     ctx.font = `600 ${r * 0.35}px sans-serif`;

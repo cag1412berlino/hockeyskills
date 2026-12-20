@@ -100,8 +100,8 @@ export default {
   kpi: 'Treffer',
   kpiGoal: [15, 22, 30],
   duration: 60,
-  scale: 0.45,
-  medals: [[250, 960, 1340], [90, 530, 1290], [30, 340, 1170]],
+  scale: [0.2, 0.45, 0.8],
+  medals: [[90, 430, 600], [90, 540, 1290], [130, 730, 1820]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#fff';

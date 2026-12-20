@@ -110,8 +110,8 @@ export default {
   name: 'Heiße Kartoffel',
   duration: 90,
   lives: 3,
-  scale: 1.7,
-  medals: [[230, 730, 2100], [210, 580, 1220], [190, 450, 930]],
+  scale: [1.05, 1.5, 2.4],
+  medals: [[140, 460, 1150], [170, 580, 1130], [250, 620, 1330]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.26, r * 0.19, 0.2, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(r * 0.2, -r * 0.1); ctx.quadraticCurveTo(r * 0.35, -r * 0.35, r * 0.25, -r * 0.45); ctx.stroke();

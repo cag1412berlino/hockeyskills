@@ -95,8 +95,8 @@ export default {
   hint: 'Die App ruft eine Nummer – genau dieses Feld an der Bande treffen!',
   name: 'Bandenfelder',
   duration: 60,
-  scale: 2.5,
-  medals: [[310, 570, 800], [190, 530, 740], [170, 330, 530]],
+  scale: [2.15, 2.25, 4],
+  medals: [[230, 460, 640], [170, 360, 520], [310, 510, 830]],
   icon: bankIcon((ctx, r) => {
     ctx.font = `600 ${r * 0.32}px sans-serif`;
     ctx.textAlign = 'center';

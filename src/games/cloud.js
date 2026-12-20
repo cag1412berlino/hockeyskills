@@ -225,8 +225,8 @@ export default {
   hint: 'Triff die Kugel, aber weiche der Wolke aus!',
   name: 'Wolke',
   duration: 60,
-  scale: 1.05,
-  medals: [[70, 530, 1360], [80, 540, 1380], [20, 340, 1100]],
+  scale: [0.95, 1.1, 2.2],
+  medals: [[50, 460, 1150], [90, 600, 1450], [70, 800, 2000]],
   icon(ctx, r) {
     const s = r * 0.56;
     ctx.beginPath();

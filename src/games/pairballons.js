@@ -104,8 +104,8 @@ export default {
   hint: 'Spielt euch den Ball zu und trefft dabei die Ballons in der Mitte – räumt alles ab!',
   name: 'Mitte abräumen',
   duration: 90,
-  scale: 0.4,
-  medals: [[270, 580, 810], [250, 540, 780], [150, 380, 630]],
+  scale: [0.3, 0.4, 0.7],
+  medals: [[210, 440, 620], [230, 580, 810], [270, 660, 1050]],
   icon: pairIcon((ctx, r) => {
     for (const [x, y] of [[-0.25, -0.05], [0.22, 0.08]]) { ctx.beginPath(); ctx.ellipse(r * x, r * y, r * 0.15, r * 0.18, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.beginPath(); ctx.moveTo(-r * 0.45, r * 0.45); ctx.lineTo(r * 0.4, -r * 0.45); ctx.stroke();

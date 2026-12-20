@@ -9,8 +9,8 @@ import { dribble } from '../iconart.js';
 
 const LEVELS = {
   1: { tol: 95, points: 4, obstacles: 0, period: 3.5 },
-  2: { tol: 72, points: 5, obstacles: 2, period: 3.2 },
-  3: { tol: 54, points: 6, obstacles: 3, period: 2.4 },
+  2: { tol: 86, points: 5, obstacles: 2, period: 3.4 },
+  3: { tol: 70, points: 6, obstacles: 2, period: 2.9 },
 };
 const HOLD = 1; // Sekunden, die der Ball am Stopp-Punkt ruhig liegen muss (für die Extrapunkte)
 
@@ -260,8 +260,8 @@ export default {
   hint: 'Führe den Ball an der Linie entlang!',
   name: 'Linie',
   duration: 60,
-  scale: 0.45,
-  medals: [[720, 2110, 3840], [30, 480, 1140], [20, 50, 140]],
+  scale: [0.1, 0.35, 0.55],
+  medals: [[110, 400, 800], [20, 410, 900], [30, 500, 1120]],
   icon: dribble,
   create: (env) => new Line(env),
 };

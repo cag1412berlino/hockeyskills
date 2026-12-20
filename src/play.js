@@ -57,7 +57,9 @@ export class PlayScene {
     this.speed = SPEEDS[app.config.speed].factor;
     this.stage = 0;          // steigt im Lauf der Runde von 0 auf STAGES - 1
     // Ausgleichsfaktor: bringt alle Übungen auf ein vergleichbares Punkteniveau (ermittelt mit tools/balance.js)
-    this.scale = opts.scale ?? game.scale ?? 1;
+    // Ausgleichsfaktor für die Punkte: eine Zahl für alle Stufen oder [Leicht, Mittel, Schwer]
+    const scale = opts.scale ?? game.scale ?? 1;
+    this.scale = Array.isArray(scale) ? scale[level - 1] ?? scale[0] : scale;
     this.assist = 1;         // passt das Tempo an: unter 1 nach Fehlern, über 1 bei langen Serien
     this.streak = 0;         // schnelle Treffer in Folge
     this.streakLeft = 0;     // Sekunden, bis die Serie verfällt

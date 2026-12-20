@@ -1,12 +1,20 @@
 // Spiel "Draht" (heißer Draht): Den Ball durch einen schmalen, gewundenen Gang zum Stern führen,
 // ohne die Wand zu berühren. Wer anstößt, muss zum letzten Kontrollpunkt zurück.
 // Kein Tempo-Spiel: Es zählt, wie weit man sauber kommt. Mit jeder Stufe wird der Gang enger.
+// Kinderfreundlich: Kurzes Streifen der Wand wird verziehen (grace), auf „Leicht“ geht es nach dem
+// Anstoßen einfach weiter (nur ein kleiner Abzug), erst ab „Mittel“ zurück zum letzten Kontrollpunkt.
 import { BALL_RADIUS, FIT } from '../engine.js';
 import { glow, noGlow, collectible, text, tone } from '../ui.js';
 import { Fx, OffTrack, pickSpan } from './common.js';
 import { spline } from './line.js';
 
-const LEVELS = { 1: { width: 205 }, 2: { width: 172 }, 3: { width: 142 } };
+// width: Breite des Gangs, slack: wie weit der Ball über den Rand ragen darf (in Ballradien),
+// grace: so lange (s) darf er an der Wand sein, bevor es zählt, reset: zurück zum Kontrollpunkt?
+const LEVELS = {
+  1: { width: 290, slack: 0.3, grace: 0.35, reset: false, penalty: 2, checkpoints: 4 },
+  2: { width: 225, slack: 0.1, grace: 0.2, reset: true, penalty: 4, checkpoints: 3 },
+  3: { width: 180, slack: -0.2, grace: 0.1, reset: true, penalty: 5, checkpoints: 3 },
+};
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -42,7 +50,9 @@ class Wire {
     this.width = Math.max(p.width * FIT * (1 - 0.06 * env.stage), BALL_RADIUS * 3); // Ball passt immer durch
     this.guard ??= new OffTrack();
     const last = this.path.length - 1;
-    this.checkpoints = [1 / 3, 2 / 3].map((f) => ({ at: Math.round(last * f), done: false }));
+    const n = p.checkpoints;
+    this.checkpoints = Array.from({ length: n - 1 }, (_, i) => (i + 1) / n).map((f) => ({ at: Math.round(last * f), done: false }));
+    this.outside = 0;
     this.from = 0;                       // hier geht es nach einem Fehler weiter
     this.idx = 0;
     this.running = !!start;              // beim allerersten Gang muss der Ball erst zum Start
@@ -73,25 +83,32 @@ class Wire {
       const d = dist(ball, path[k]);
       if (d < min) { min = d; best = k; }
     }
-    if (min > this.width / 2 - BALL_RADIUS * 0.35) {
-      // Wand berührt
-      env.addScore(-5);
+    const p = this.p;
+    // An der Wand? Ganz kurzes Streifen zählt noch nicht (Kinder, Kamerazittern).
+    this.outside = min > this.width / 2 + BALL_RADIUS * p.slack ? this.outside + dt : 0;
+    if (this.outside > p.grace && this.zap <= 0) {
+      env.addScore(-p.penalty);
       env.miss();
       env.sound.bad();
-      env.shake(16);
-      this.zap = 0.5;
+      env.shake(p.reset ? 16 : 8);
+      this.zap = p.reset ? 0.5 : 1;
       this.guard.hit();
-      fx.text(ball.x, ball.y, 'Angestoßen! -5');
-      this.running = false;
-      return;
+      this.outside = 0;
+      if (p.reset) {
+        fx.text(ball.x, ball.y, `Angestoßen! -${p.penalty}`);
+        this.running = false;
+        return;
+      }
+      // Leicht: kurz rot aufleuchten, dann weiter – zurück in den Gang und weiter geht's
+      fx.text(ball.x, ball.y, `Wand! -${p.penalty}`);
     }
-    this.idx = best;
+    if (min < this.width / 2 + BALL_RADIUS) this.idx = best;
 
     for (const cp of this.checkpoints) {
       if (!cp.done && this.idx >= cp.at) {
         cp.done = true;
         this.from = cp.at;
-        const points = env.combo(10, 12, { par: [3.6, 3, 2.5][env.level - 1] }); // Richtzeit je Abschnitt
+        const points = env.combo(10, 12, { par: [3, 3, 2.5][env.level - 1] }); // Richtzeit je Abschnitt
         env.sound.pop(env.mult);
         fx.text(path[cp.at].x, path[cp.at].y, `+${points}`, env.palette[1]);
         fx.ring(path[cp.at].x, path[cp.at].y, env.palette[1], this.width);
@@ -170,8 +187,8 @@ export default {
   hint: 'Führe den Ball durch den Gang, ohne die Wand zu berühren!',
   name: 'Draht',
   duration: 60,
-  scale: 0.8,
-  medals: [[20, 1090, 2090], [20, 500, 1920], [20, 90, 1810]],
+  scale: [0.2, 0.35, 0.6],
+  medals: [[140, 430, 740], [80, 500, 870], [20, 630, 1330]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

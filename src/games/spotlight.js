@@ -112,8 +112,8 @@ export default {
   hint: 'Bleib mit dem Ball im Licht!',
   name: 'Lichtkegel',
   duration: 60,
-  scale: 0.45,
-  medals: [[250, 670, 940], [50, 560, 830], [20, 220, 600]],
+  scale: [0.3, 0.45, 1.2],
+  medals: [[170, 450, 630], [40, 560, 830], [20, 650, 1620]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

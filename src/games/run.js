@@ -503,8 +503,8 @@ export default {
   name: 'Rennen',
   duration: 60,
   endless: { lives: 3 }, // als einzelne Übung endlos mit drei Herzen
-  scale: 0.75,
-  medals: [[270, 810, 1880], [70, 540, 1300], [20, 230, 770]],
+  scale: [0.35, 0.75, 1.65],
+  medals: [[90, 420, 790], [50, 480, 1200], [190, 800, 2000]],
   icon(ctx, r) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = r * 0.055;

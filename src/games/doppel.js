@@ -205,8 +205,8 @@ export default {
   hint: 'Kurz, kurz, kurz – zwischen den zwei Kugeln hin und her. Dann lang zur großen Kugel!',
   name: 'Doppelziel',
   duration: 60,
-  scale: 0.2,
-  medals: [[190, 660, 1410], [150, 580, 1300], [140, 570, 1280]],
+  scale: [0.15, 0.2, 0.25],
+  medals: [[150, 490, 1060], [140, 580, 1310], [180, 710, 1610]],
   icon(ctx, r) {
     // zwei kleine Kugeln nebeneinander, Pfeil zu einer großen weit weg
     ctx.fillStyle = '#fff';

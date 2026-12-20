@@ -171,8 +171,8 @@ export default {
   kpi: 'Wechsel',
   kpiGoal: [25, 35, 45],
   duration: 60,
-  scale: 0.9,
-  medals: [[230, 950, 1860], [140, 590, 1450], [60, 360, 880]],
+  scale: [0.45, 0.9, 1.8],
+  medals: [[110, 430, 850], [140, 580, 1430], [120, 670, 1660]],
   icon: switchSides,
   create: (env) => new Pendulum(env),
 };

@@ -98,8 +98,8 @@ export default {
   hint: 'Wie viele Pässe schafft ihr am Stück? Annehmen und schnell zurückspielen!',
   name: 'Ballwechsel',
   duration: 90,
-  scale: 1.2,
-  medals: [[180, 470, 1940], [160, 500, 1980], [150, 540, 2000]],
+  scale: [1.1, 1.1, 1.45],
+  medals: [[130, 430, 1080], [150, 390, 980], [160, 620, 1550]],
   icon: pairIcon((ctx, r) => {
     ctx.beginPath(); ctx.moveTo(-r * 0.15, r * 0.45); ctx.lineTo(-r * 0.15, -r * 0.45); ctx.lineTo(-r * 0.27, -r * 0.3); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(r * 0.15, -r * 0.45); ctx.lineTo(r * 0.15, r * 0.45); ctx.lineTo(r * 0.27, r * 0.3); ctx.stroke();

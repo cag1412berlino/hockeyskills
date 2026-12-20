@@ -1,6 +1,8 @@
 // Spiel "Tricks": der Trick-Trainer. Ein Geisterball zeigt eine Umspielbewegung um einen
-// Verteidiger, danach macht das Kind sie nach: vom Startpunkt aus dem gezeigten Weg folgen,
-// den Verteidiger nicht berühren und rechtzeitig ankommen. Die Tricks kommen in gemischter
+// Hindernis (eine gezeichnete Mauer), danach macht das Kind sie nach: vom Startpunkt aus dem gezeigten
+// Weg folgen, durch die großen Zwischenziele, an der Mauer vorbei und rechtzeitig ankommen. Es geht um
+// große, klare Bewegungen (Vorhand, Rückhand, Zieher) – an die Mauer stoßen kostet ein paar Punkte,
+// setzt aber nicht zurück. Die Tricks kommen in gemischter
 // Reihenfolge und in beide Richtungen. Wer es nicht schafft, bekommt denselben Trick noch einmal gezeigt.
 //
 // Zwei Arten zu spielen: die Runde auf Zeit (Tricks je nach Stufe) und das Dauertraining zu einem
@@ -9,9 +11,8 @@
 // Die Tricks sind als einfache Wege beschrieben und lassen sich hier leicht anpassen oder ergänzen:
 // Punkte [seitlich, vor/zurück] relativ zum Verteidiger; der Spieler kommt von unten (positives y).
 import { BALL_RADIUS } from '../engine.js';
-import { glow, noGlow, villain, orb, text, tone } from '../ui.js';
+import { glow, noGlow, orb, text, tone } from '../ui.js';
 import { Fx, resample, nearestOnPath, OffTrack } from './common.js';
-import { drawSprite } from '../sprites.js';
 import { trick } from '../iconart.js';
 
 const arc = (r, from, to, n = 14) =>
@@ -28,6 +29,8 @@ const arc = (r, from, to, n = 14) =>
 // Wie im Hockey üblich (Rechtshänder): Beim Vorhandzieher wird der Ball mit der Vorhand nach links
 // gezogen, beim Rückhandzieher mit der Rückhand nach rechts.
 const PULL = [[0, 320], [0, 125], [190, 125], [190, -230]];
+// Die Grundformen werden groß gezogen: seitlich (BIG_X) und nach vorn (BIG_Y)
+const BIG_X = 1.8, BIG_Y = 1.25;
 
 /** Zieher mit zufälliger Weite (wie weit quer gezogen wird) und Höhe (wie nah am Verteidiger). */
 function pull() {
@@ -81,12 +84,14 @@ export const TOPICS = [
  */
 export function shape(move, k = 1) {
   const made = move.gen ? move.gen() : { pts: move.pts, label: '' };
-  const sx = move.gen ? 1 : 0.85 + Math.random() * 0.45; // seitlich 85 % bis 130 %
-  const sy = move.gen ? 1 : 0.92 + Math.random() * 0.2;  // vor/zurück 92 % bis 112 %
+  // Große Bewegungen: seitlich deutlich weiter, nach vorn etwas weiter als die Grundform
+  const sx = BIG_X * (move.gen ? 1 : 0.85 + Math.random() * 0.45); // seitlich 85 % bis 130 %
+  const sy = BIG_Y * (move.gen ? 1 : 0.92 + Math.random() * 0.2);  // vor/zurück 92 % bis 112 %
   // Kein Stück des Wegs näher als 100 am Verteidiger (wichtig für die verkleinerten Ketten):
   // erst fein unterteilen, dann zu nahe Punkte nach außen schieben
   const scaled = made.pts.map(([x, y]) => [x * sx * k, y * sy * k]);
   const pts = [];
+  const marks = []; // Wendepunkte des Ablaufs: dort stehen die großen Zwischenziele
   scaled.forEach(([x, y], i) => {
     if (i > 0) {
       const [px, py] = scaled[i - 1];
@@ -94,12 +99,19 @@ export function shape(move, k = 1) {
       for (let j = 1; j < n; j++) pts.push([px + ((x - px) * j) / n, py + ((y - py) * j) / n]);
     }
     pts.push([x, y]);
+    if (i > 0 && i < scaled.length - 1) marks.push(pts.length - 1);
   });
+  clearWall(pts, k);
+  return { pts, label: made.label, marks };
+}
+
+/** Kein Punkt des Wegs in oder dicht an der Mauer (Größe k): zu nahe Punkte nach vorn/hinten schieben. */
+export function clearWall(pts, k = 1) {
+  const mx = WALL.w * k + 45, my = Math.max(WALL.h * k + 60, 84);
   for (const q of pts) {
-    const d = Math.hypot(q[0], q[1]);
-    if (d > 0 && d < 100) { q[0] = (q[0] / d) * 100; q[1] = (q[1] / d) * 100; }
+    if (Math.abs(q[0]) < mx && Math.abs(q[1]) < my) q[1] = Math.sign(q[1] || 1) * my;
   }
-  return { pts, label: made.label };
+  return pts;
 }
 
 /** Richtung, in der ein Weg am Verteidiger vorbeigeht: 1 = rechts, -1 = links. */
@@ -131,12 +143,13 @@ export function variants(level, topic = null, lefty = false) {
 
 const LEVELS = {
   //   erlaubte Abweichung, Zeit im Verhältnis zum Geisterball
-  1: { tol: 95, time: 3.2 },
-  2: { tol: 78, time: 2.5 },
-  3: { tol: 50, time: 1.6 },
+  1: { tol: 140, time: 4 },
+  2: { tol: 115, time: 3 },
+  3: { tol: 85, time: 2.2 },
 };
-const GHOST_SPEED = 300; // Feld-Einheiten pro Sekunde
-const REACH = 62;        // so weit reicht der Verteidiger
+const GHOST_SPEED = 420; // Feld-Einheiten pro Sekunde
+const WALL = { w: 165, h: 34 }; // halbe Breite und halbe Höhe der Mauer
+const GOAL_R = 70;              // Radius der großen Zwischenziele
 
 class Tricks {
   constructor(env) {
@@ -147,13 +160,14 @@ class Tricks {
     this.done = {};      // geschafft je Trick (Dauertraining)
     this.fx = new Fx();
     this.guard = new OffTrack({ grace: 0.25, every: 0.4, start: 2, step: 2 });
-    this.home = { x: env.field.w / 2, y: 530 };
+    this.home = { x: env.field.w / 2, y: 535 };
+    this.bump = 0; // Sperre nach einem Stoß an die Mauer (s)
     this.defenders = [{ ...this.home }];
     this.pool = variants(env.level, env.topic ?? null, env.lefty);
     // Trick-Ketten: im Thema „Trick-Ketten“ immer, auf „Schwer“ jeder dritte Trick
     this.chains = env.topic === 'kette' ? 1 : env.level === 3 && !env.topic ? 1 / 3 : 0;
-    // Auf „Mittel“ und „Schwer“ macht der Verteidiger einen Schritt auf den Ball zu
-    this.lunge = { 1: 0, 2: 18, 3: 28 }[env.level];
+    // Auf „Mittel“ und „Schwer“ rückt die Mauer ein Stück zur Seite des Balls
+    this.lunge = { 1: 0, 2: 30, 3: 50 }[env.level];
     this.deck = [];
     this.current = null;
     this.load();
@@ -177,31 +191,54 @@ class Tricks {
       // Zwei Verteidiger schräg hintereinander; der zweite steht auf der Seite, zu der der erste Trick hinausführt
       const [a, b] = this.chainOf;
       const cx = this.home.x;
-      const d1 = { x: cx - a.side * 130, y: 700 }, d2 = { x: cx + a.side * 130, y: 330 };
+      const pa0 = shape(a.move, 0.6), pb0 = shape(b.move, 0.6);
+      // passt die Kette nicht in die Breite (z. B. quadratisches Feld), wird sie samt Mauern kleiner
+      const wide = Math.max(...pa0.pts.map(([px]) => Math.abs(px)), ...pb0.pts.map(([px]) => Math.abs(px))) + 230;
+      const f = Math.min(1, (this.env.field.w / 2 - 70) / wide);
+      const K = 0.6 * f;
+      const fit = (m) => ({ ...m, pts: clearWall(m.pts.map(([px, py]) => [px * f, py * f]), K) });
+      const pa = fit(pa0), pb = fit(pb0);
+      const d1 = { x: cx - a.side * 230 * f, y: 720, k: K }, d2 = { x: cx + a.side * 230 * f, y: 380, k: K };
       this.defenders = [d1, d2];
-      const pa = shape(a.move, 0.75), pb = shape(b.move, 0.75);
       const pts = [
         ...pa.pts.map(([px, py]) => ({ x: d1.x + px * a.mirror, y: d1.y + py })),
         ...pb.pts.map(([px, py]) => ({ x: d2.x + px * b.mirror, y: d2.y + py })),
       ];
-      this.path = resample(pts);
+      this.setPath(pts, [...pa.marks, ...pb.marks.map((m) => m + pa.pts.length)]);
       const name = (v, made) => (made.label ? `${made.label} ${v.move.name}` : v.move.name);
       this.name = `${name(a, pa)} + ${name(b, pb)}`;
       this.announce = `Trick-Kette! ${name(a, pa)}. Dann: ${name(b, pb)}.`;
     } else {
       const { move, mirror, side } = this.current;
-      this.defenders = [{ ...this.home }];
       const { x, y } = this.home;
-      const made = shape(move);
+      const raw = shape(move);
+      // zu breit fürs Feld (z. B. quadratisch)? Dann den ganzen Trick samt Mauer verkleinern
+      const f = Math.min(1, (this.env.field.w / 2 - 70) / Math.max(...raw.pts.map(([px]) => Math.abs(px))));
+      const made = { ...raw, pts: clearWall(raw.pts.map(([px, py]) => [px * f, py * f]), f) };
+      this.defenders = [{ ...this.home, k: f }];
       const full = made.label ? `${made.label} ${move.name}` : move.name;
       this.name = `${full}${side > 0 ? ' →' : ' ←'}`;
-      this.path = resample(made.pts.map(([px, py]) => ({ x: x + px * mirror, y: y + py })));
+      this.setPath(made.pts.map(([px, py]) => ({ x: x + px * mirror, y: y + py })), made.marks);
       this.announce = move.only ? full : `${full} nach ${side > 0 ? 'rechts' : 'links'}`;
     }
     this.ghostTime = (this.path.length * 10) / GHOST_SPEED;
     this.state = 'show'; // 'show' = vormachen, 'ready' = Ball zum Start, 'do' = nachmachen
     this.t = 0;
     this.idx = 0;
+  }
+
+  /** Weg setzen und die Wendepunkte (Indizes in pts) als große Zwischenziele auf den neuen Weg übertragen. */
+  setPath(pts, marks) {
+    this.path = resample(pts);
+    const goals = [];
+    for (const m of marks) {
+      const q = pts[m];
+      let best = 0, bd = Infinity;
+      this.path.forEach((p, i) => { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < bd) { bd = d; best = i; } });
+      // nicht zwei Ziele dicht beieinander
+      if (!goals.length || Math.hypot(this.path[goals.at(-1)].x - this.path[best].x, this.path[goals.at(-1)].y - this.path[best].y) > GOAL_R * 1.6) goals.push(best);
+    }
+    this.goals = goals.sort((a, b) => a - b).map((at) => ({ at, done: false }));
   }
 
   limit() {
@@ -218,6 +255,7 @@ class Tricks {
     this.state = 'show';
     this.t = 0;
     this.idx = 0;
+    for (const g of this.goals) g.done = false;
     this.resetDefenders();
   }
 
@@ -225,22 +263,29 @@ class Tricks {
     for (const d of this.defenders) { d.dx = 0; d.dy = 0; }
   }
 
-  /** Auf Mittel und Schwer greift der Verteidiger an: ein Schritt auf den Ball zu, wenn er nah ist. */
+  /** Auf Mittel und Schwer rückt die Mauer ein Stück zur Seite, auf der der Ball ist (nur seitlich). */
   moveDefenders(dt, ball) {
     for (const d of this.defenders) {
       d.dx ??= 0; d.dy ??= 0;
-      let gx = 0, gy = 0;
+      let gx = 0;
+      const gy = 0;
       const dist = Math.hypot(ball.x - d.x, ball.y - d.y);
-      if (this.state === 'do' && this.lunge && ball.visible && dist < 240) {
-        // je länger man trödelt, desto entschlossener greift er an
+      if (this.state === 'do' && this.lunge && ball.visible && dist < 420) {
+        // je länger man trödelt, desto weiter rückt sie
         const k = Math.min(1, 0.5 + this.t / Math.max(1, this.ghostTime * 1.5));
-        gx = ((ball.x - d.x) / dist) * this.lunge * k;
-        gy = ((ball.y - d.y) / dist) * this.lunge * k;
+        gx = Math.sign(ball.x - d.x) * this.lunge * k;
       }
       const step = Math.min(1, dt * 5);
       d.dx += (gx - d.dx) * step;
       d.dy += (gy - d.dy) * step;
     }
+  }
+
+  /** Berührt der Ball die Mauer d? (Rechteck mit Ballradius als Rand) */
+  atWall(d, ball) {
+    const k = d.k ?? 1;
+    return Math.abs(ball.x - d.x - (d.dx || 0)) < WALL.w * k + BALL_RADIUS * 0.6
+      && Math.abs(ball.y - d.y - (d.dy || 0)) < WALL.h * k + BALL_RADIUS * 0.6;
   }
 
   update(dt, ball) {
@@ -273,10 +318,21 @@ class Tricks {
       return;
     }
 
-    // Nachmachen
+    // Nachmachen. An die Mauer stoßen: kleiner Abzug, roter Blitz – aber kein Neustart.
+    // Solange der Ball an der Mauer klebt, geht es nicht weiter.
+    this.bump = Math.max(0, this.bump - dt);
     for (const d of this.defenders) {
-      if (Math.hypot(ball.x - d.x - d.dx, ball.y - d.y - d.dy) < REACH + BALL_RADIUS * 0.5) {
-        return this.fail('Der Verteidiger hat ihn!', ball);
+      if (this.atWall(d, ball)) {
+        if (this.bump <= 0) {
+          env.addScore(-2);
+          env.miss();
+          env.sound.bad();
+          env.shake(6);
+          fx.text(ball.x, Math.max(400, ball.y - 40), 'Mauer! −2', '#ff8f8f', 40);
+          this.bump = 1;
+          d.hit = 0.6;
+        }
+        return;
       }
     }
     if (this.t > this.limit()) return this.fail('Zu langsam!', ball);
@@ -285,11 +341,22 @@ class Tricks {
     this.guard.update(dt, d > p.tol, env, fx, ball);
     if (d > p.tol) {
       this.offFor += dt;
-      if (this.offFor > 1.6) this.fail('Zu weit vom Weg!', ball);
+      if (this.offFor > 2.5) this.fail('Zu weit vom Weg!', ball);
       return;
     }
     this.offFor = 0;
     this.idx = Math.max(this.idx, k);
+    // Zwischenziele: Ball durchs Ziel (oder daran vorbei, wenn der Weg schon weiter ist)
+    for (const g of this.goals) {
+      if (g.done) continue;
+      const q = path[g.at];
+      if (Math.hypot(ball.x - q.x, ball.y - q.y) < GOAL_R + BALL_RADIUS * 0.5 || this.idx > g.at + 8) {
+        g.done = true;
+        env.addScore(3);
+        env.sound.pop(1);
+        fx.ring(q.x, q.y, env.palette[1], GOAL_R * 1.5);
+      }
+    }
     this.devSum += d;
     this.devN++;
 
@@ -342,23 +409,63 @@ class Tricks {
     // Zielpunkt
     const end = path[path.length - 1];
     ctx.beginPath();
-    ctx.arc(end.x, end.y, 30, 0, Math.PI * 2);
-    ctx.lineWidth = 3.5;
+    ctx.arc(end.x, end.y, GOAL_R, 0, Math.PI * 2);
+    ctx.lineWidth = 5;
     ctx.strokeStyle = tone(c1, 70);
     ctx.stroke();
+    text(ctx, 'Ziel', end.x, end.y + 12, 34, tone(c1, 80), 'center', 0);
 
-    // Verteidiger mit Reichweite (folgt seinem Angriffsschritt)
-    for (const d of this.defenders) {
-      const x = d.x + (d.dx || 0), y = d.y + (d.dy || 0);
+    // Große Zwischenziele an den Wendepunkten: leuchten auf, wenn sie geschafft sind
+    this.goals.forEach((g, i) => {
+      const q = path[g.at];
+      const next = state === 'do' && !g.done && this.goals.slice(0, i).every((x) => x.done);
       ctx.beginPath();
-      ctx.arc(x, y, REACH + 8, 0, Math.PI * 2);
-      ctx.setLineDash([6, 10]);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = Math.hypot(d.dx || 0, d.dy || 0) > 8 ? '#ffffff' : 'rgba(255,255,255,0.4)';
+      ctx.arc(q.x, q.y, GOAL_R * (next ? 1 + 0.06 * Math.sin(this.time * 6) : 1), 0, Math.PI * 2);
+      ctx.globalAlpha = g.done ? 0.35 : 0.08;
+      ctx.fillStyle = g.done ? tone(c1, 55) : '#ffffff';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = next ? 6 : 4;
+      ctx.strokeStyle = g.done ? tone(c1, 70) : next ? '#fff' : 'rgba(255,255,255,0.55)';
+      if (next) glow(ctx, '#fff', 16);
       ctx.stroke();
-      ctx.setLineDash([]);
-      const rr = REACH * (this.chainOf ? 0.7 : 0.8);
-      if (!drawSprite(ctx, 'defender', x, y, rr * 3.4)) villain(ctx, 'brute', x, y, rr, this.time, this.look);
+      noGlow(ctx);
+      text(ctx, String(i + 1), q.x, q.y + 14, 40, g.done ? tone(c1, 85) : 'rgba(255,255,255,0.8)', 'center', 0);
+    });
+
+    // Mauer: hier kommt man nicht vorbei (rückt auf Mittel und Schwer zur Seite des Balls)
+    for (const d of this.defenders) {
+      const k = d.k ?? 1;
+      const w = WALL.w * k, h = WALL.h * k;
+      const x = d.x + (d.dx || 0) - w, y = d.y + (d.dy || 0) - h;
+      d.hit = Math.max(0, (d.hit || 0) - 1 / 60);
+      const red = d.hit > 0;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w * 2, h * 2, 6);
+      ctx.fillStyle = red ? '#d64545' : '#9c5a3c';
+      glow(ctx, red ? '#ff6b6b' : 'rgba(0,0,0,0.4)', red ? 30 : 10);
+      ctx.fill();
+      noGlow(ctx);
+      ctx.clip();
+      // Ziegel in zwei Reihen
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y + h); ctx.lineTo(x + w * 2, y + h);
+      const brick = 56 * k;
+      for (let row = 0; row < 2; row++) {
+        for (let bx = x + (row ? brick / 2 : 0); bx < x + w * 2; bx += brick) {
+          ctx.moveTo(bx, y + row * h); ctx.lineTo(bx, y + (row + 1) * h);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w * 2, h * 2, 6);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
     }
 
     if (state === 'show') {
@@ -381,15 +488,15 @@ class Tricks {
       const left = Math.max(0, 1 - this.t / this.limit());
       ctx.lineWidth = 6;
       ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-      ctx.beginPath(); ctx.moveTo(env.field.w / 2 - 160, 262); ctx.lineTo(env.field.w / 2 + 160, 262); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(env.field.w / 2 - 160, 212); ctx.lineTo(env.field.w / 2 + 160, 212); ctx.stroke();
       ctx.strokeStyle = left < 0.3 ? '#fff' : c1;
-      ctx.beginPath(); ctx.moveTo(env.field.w / 2 - 160, 262); ctx.lineTo(env.field.w / 2 - 160 + 320 * left, 262); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(env.field.w / 2 - 160, 212); ctx.lineTo(env.field.w / 2 - 160 + 320 * left, 212); ctx.stroke();
     }
 
-    text(ctx, this.name, env.field.w / 2, 205, this.chainOf ? 38 : 52, tone(c1, 80), 'center', 8);
-    if (this.n > 0) text(ctx, `${this.n} geschafft`, env.field.w / 2, 150, 24, 'rgba(255,255,255,0.7)', 'center', 0, 500);
+    text(ctx, this.name, env.field.w / 2, 160, this.chainOf ? 38 : 52, tone(c1, 80), 'center', 8);
+    if (this.n > 0) text(ctx, `${this.n} geschafft`, env.field.w / 2, 108, 24, 'rgba(255,255,255,0.7)', 'center', 0, 500);
     const sub = state === 'show' ? 'Schau zu …' : state === 'ready' ? 'Ball zum Startpunkt' : '';
-    if (sub) text(ctx, sub, env.field.w / 2, 262, 32, '#fff', 'center', 0);
+    if (sub) text(ctx, sub, env.field.w / 2, 212, 32, '#fff', 'center', 0);
     this.fx.draw(ctx, env.field);
     this.guard.draw(ctx, env.field);
   }
@@ -402,8 +509,8 @@ export default module.default = {
   name: 'Tricks',
   ownDemo: true, // der Geisterball zeigt jeden Trick selbst vor – kein zusätzliches Vormachen
   duration: 75,
-  scale: 0.85,
-  medals: [[150, 730, 1510], [50, 560, 1280], [20, 70, 410]],
+  scale: [0.75, 1.4, 2.1],
+  medals: [[110, 440, 830], [110, 580, 1140], [80, 710, 1120]],
   icon: trick,
   create: (env) => new Tricks(env),
 };

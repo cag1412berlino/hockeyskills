@@ -194,8 +194,8 @@ export default {
   hint: 'Triff die Kugeln – je schneller, desto besser!',
   name: 'Ziele',
   duration: 60,
-  scale: 0.25,
-  medals: [[190, 730, 1320], [140, 600, 1040], [20, 220, 530]],
+  scale: [0.15, 0.25, 0.5],
+  medals: [[110, 400, 820], [120, 530, 950], [100, 520, 1190]],
   icon: target,
   create: (env) => new Targets(env),
 };
