@@ -758,11 +758,10 @@ button.big:active { transform: scale(0.96); }
   .day-head > div { order: -1; flex-basis: 100%; }
 }
 
-/* ---------- Einrichten hell ----------
+/* ---------- Helle Seite ----------
    Beim Einrichten steht man vor Beamer und Kamera und liest bei Tageslicht – auf Weiß lässt sich
-   alles viel besser erkennen und einstellen. Nur der Bereich „Einrichten“ ist hell, der Rest bleibt dunkel. */
-#setup:has(> .shell [data-panel="setup"]:not([hidden])),
-#setup:has([data-panel="setup"]:not([hidden])) {
+   alles viel besser erkennen und einstellen. Seit v266 ist die ganze Seite hell. */
+#setup {
   background: #f4f7fc;
   --line: rgba(10, 30, 80, 0.14);
   --inset: rgba(10, 30, 80, 0.04);
@@ -777,57 +776,145 @@ button.big:active { transform: scale(0.96); }
   caret-color: var(--accent);
   color-scheme: light;
 }
-#setup:has([data-panel="setup"]:not([hidden]))::before { opacity: 0.05; }
-#setup:has([data-panel="setup"]:not([hidden])) .w-nav { background: rgba(255, 255, 255, 0.92); }
-#setup:has([data-panel="setup"]:not([hidden])) .tabs button[aria-selected="true"],
-#setup:has([data-panel="setup"]:not([hidden])) .w-nav-links .active,
-#setup:has([data-panel="setup"]:not([hidden])) .w-nav-links button[aria-selected="true"],
-#setup:has([data-panel="setup"]:not([hidden])) .lang-switch button[aria-pressed="true"] { background: var(--royal); color: #fff; }
-[data-panel="setup"] {
+#setup::before { opacity: 0.05; }
+#setup .w-nav { background: rgba(255, 255, 255, 0.92); }
+#setup .tabs button[aria-selected="true"],
+#setup .w-nav-links .active,
+#setup .w-nav-links button[aria-selected="true"],
+#setup .lang-switch button[aria-pressed="true"] { background: var(--royal); color: #fff; }
+#setup {
   --card: #ffffff;
   --accent-2: #1848c8;
   --focus: #1848c8;
-  --ok: #138a4c;
+  --ok: #3f7a5a;
   --warn: #a86200;
   --bad: #c62828;
   color: var(--text);
 }
-[data-panel="setup"] .card { box-shadow: 0 2px 10px rgba(10, 30, 80, 0.06); }
+#setup .card { box-shadow: 0 2px 10px rgba(10, 30, 80, 0.06); }
 /* feste Weißtöne der dunklen Seite im hellen Einrichten umdrehen */
-[data-panel="setup"] h2, [data-panel="setup"] h3, [data-panel="setup"] .cam-stats li b,
-[data-panel="setup"] .howsteps b { color: var(--text); }
-[data-panel="setup"] :is(select, button, input[type=text], input[type=number]) { color: var(--text); }
-[data-panel="setup"] :is(button, select, input):hover { border-color: rgba(24, 72, 200, 0.55); }
-[data-panel="setup"] button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
-[data-panel="setup"] button.primary:hover { background: #1238a0; border-color: #1238a0; }
-[data-panel="setup"] button.primary:disabled:hover { background: var(--royal); border-color: var(--royal); }
-[data-panel="setup"] button.ghost:hover { background-color: rgba(10, 30, 80, 0.05); }
-[data-panel="setup"] :is(button.link, a.link, details.more summary):hover { color: #0a2a8a; }
-[data-panel="setup"] button.active { border-color: var(--royal); box-shadow: 0 0 0 1px var(--royal); }
-[data-panel="setup"] .swatch { border-color: rgba(10, 30, 80, 0.3); }
-[data-panel="setup"] input[type=checkbox], [data-panel="setup"] input[type=radio] { border-color: rgba(10, 30, 80, 0.35); }
-[data-panel="setup"] .step .num { color: #fff; border-color: #fff; box-shadow: 0 0 0 1px var(--royal); }
-[data-panel="setup"] .step.done .num::after { background: #fff; }
-[data-panel="setup"] .step.current { border-color: var(--royal); box-shadow: 0 0 0 2px rgba(24, 72, 200, 0.35), 0 12px 30px rgba(24, 72, 200, 0.12); }
-[data-panel="setup"] .ff-field, [data-panel="setup"] .bp-field { fill: rgba(24, 72, 200, 0.08); stroke: var(--royal); }
-[data-panel="setup"] .ff-arrow { stroke: var(--text); }
-[data-panel="setup"] .ff-label { fill: var(--text); }
-[data-panel="setup"] .ff-small { fill: var(--muted); }
-[data-panel="setup"] .bp-board { fill: var(--royal); }
-[data-panel="setup"] .bp-letter { fill: var(--royal); }
-[data-panel="setup"] .bp-arrow { stroke: var(--royal); }
-[data-panel="setup"] .board-pick label:has(input:checked) { border-color: var(--royal); background: rgba(24, 72, 200, 0.07); color: var(--text); }
-[data-panel="setup"] .board-pick label:has(input:focus-visible) { outline-color: var(--royal); }
-[data-panel="setup"] .lock-note { background: #fff4e0; border-color: #f0c070; color: #7a4a00; }
-[data-panel="setup"] .lock-note.now { background: #e8efff; border-color: #a8c0f0; color: #173a8a; }
-[data-panel="setup"] #test-box { background: #f4f7fc; }
-[data-panel="setup"] #test-bar { background: rgba(10, 30, 80, 0.1); }
-[data-panel="setup"] #test-bar i { background: var(--royal); }
-[data-panel="setup"] .cam-stats li.bad { border-color: rgba(198, 40, 40, 0.5); }
-#setup:has([data-panel="setup"]:not([hidden])) :is(h1, .w-nav-brand) { color: var(--text); }
-#setup:has([data-panel="setup"]:not([hidden])) .chips li::before { background: rgba(10, 30, 80, 0.25); }
-#setup:has([data-panel="setup"]:not([hidden])) .chips li.done { color: #0e6b3a; border-color: rgba(19, 138, 76, 0.4); background: rgba(19, 138, 76, 0.08); }
-#setup:has([data-panel="setup"]:not([hidden])) .chips li.done::before { background: #138a4c; }
-#setup:has([data-panel="setup"]:not([hidden])) :is(.w-nav-links a, .w-nav-links button, .tab-home, .lang-switch button):hover { color: var(--royal); background: rgba(24, 72, 200, 0.07); }
-#setup:has([data-panel="setup"]:not([hidden])) :is(button, select) { color: var(--text); }
-#setup:has([data-panel="setup"]:not([hidden])) button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+#setup h2, #setup h3, #setup .cam-stats li b,
+#setup .howsteps b { color: var(--text); }
+#setup :is(select, button, input[type=text], input[type=number]) { color: var(--text); }
+#setup :is(button, select, input):hover { border-color: rgba(24, 72, 200, 0.55); }
+#setup button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+#setup button.primary:hover { background: #1238a0; border-color: #1238a0; }
+#setup button.primary:disabled:hover { background: var(--royal); border-color: var(--royal); }
+#setup button.ghost:hover { background-color: rgba(10, 30, 80, 0.05); }
+#setup :is(button.link, a.link, details.more summary):hover { color: #0a2a8a; }
+#setup button.active { border-color: var(--royal); box-shadow: 0 0 0 1px var(--royal); }
+#setup .swatch { border-color: rgba(10, 30, 80, 0.3); }
+#setup input[type=checkbox], #setup input[type=radio] { border-color: rgba(10, 30, 80, 0.35); }
+#setup .step .num { color: #fff; border-color: #fff; box-shadow: 0 0 0 1px var(--royal); }
+#setup .step.done .num::after { background: #fff; }
+#setup .step.current { border-color: var(--royal); box-shadow: 0 0 0 2px rgba(24, 72, 200, 0.35), 0 12px 30px rgba(24, 72, 200, 0.12); }
+#setup .ff-field, #setup .bp-field { fill: rgba(24, 72, 200, 0.08); stroke: var(--royal); }
+#setup .ff-arrow { stroke: var(--text); }
+#setup .ff-label { fill: var(--text); }
+#setup .ff-small { fill: var(--muted); }
+#setup .bp-board { fill: var(--royal); }
+#setup .bp-letter { fill: var(--royal); }
+#setup .bp-arrow { stroke: var(--royal); }
+#setup .board-pick label:has(input:checked) { border-color: var(--royal); background: rgba(24, 72, 200, 0.07); color: var(--text); }
+#setup .board-pick label:has(input:focus-visible) { outline-color: var(--royal); }
+#setup .lock-note { background: #fff4e0; border-color: #f0c070; color: #7a4a00; }
+#setup .lock-note.now { background: #e8efff; border-color: #a8c0f0; color: #173a8a; }
+#setup #test-box { background: #f4f7fc; }
+#setup #test-bar { background: rgba(10, 30, 80, 0.1); }
+#setup #test-bar i { background: var(--royal); }
+#setup .cam-stats li.bad { border-color: rgba(198, 40, 40, 0.5); }
+#setup :is(h1, .w-nav-brand) { color: var(--text); }
+#setup .chips li::before { background: rgba(10, 30, 80, 0.25); }
+#setup .chips li.done { color: #3f6b55; border-color: rgba(63, 122, 90, 0.25); background: rgba(63, 122, 90, 0.05); }
+#setup .chips li.done::before { background: #6f9e84; }
+#setup :is(.w-nav-links a, .w-nav-links button, .tab-home, .lang-switch button):hover { color: var(--royal); background: rgba(24, 72, 200, 0.07); }
+#setup :is(button, select) { color: var(--text); }
+#setup button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+/* Grün ruhig halten: gedämpftes Salbeigrün, Haken als zarter Kreis statt grüner Vollfläche */
+#setup .step.done .num { background: #eaf2ed; border-color: #b8d2c2; box-shadow: none; }
+#setup .step.done .num::after { background: #3f7a5a; }
+#setup .quick-done { background: #f3f8f5; border: 1px solid #c9ddd0; }
+#setup .quick-check { background: #e2eee6; }
+#setup .quick-check svg { stroke: #3f7a5a; }
+#setup .chips li.done::before { animation: none; }
+/* Die blaue Begrüßungskarte bleibt blau mit weißer Schrift */
+#setup .hero {
+  --text: #fff; --text-2: #eef3ff; --muted: #dbe5fb; --line: rgba(255, 255, 255, 0.3);
+  --accent-2: #fff; --control-border: rgba(255, 255, 255, 0.6); color: #fff;
+}
+#setup .hero :is(h1, h2, h3, .hero-title) { color: #fff; }
+#setup .hero button.primary { background: #fff; border-color: #fff; color: var(--ink); }
+#setup .hero button.primary:hover { background: #dce8ff; border-color: #dce8ff; }
+#setup .hero :is(button.ghost, button.link, a.link) { color: #fff; }
+#setup .hero input[type=text] { color: var(--ink); }
+#setup .keys dt { color: var(--text); background: var(--inset); }
+
+/* ---------- Website hell ----------
+   Der Bildkopf (Foto vom Platz) und der blaue Spenden-Block bleiben mit weißer Schrift, alles andere hell. */
+#welcome {
+  background: #f4f7fc; color: var(--text); color-scheme: light; scrollbar-color: rgba(10, 30, 80, 0.3) transparent;
+  --line: rgba(10, 30, 80, 0.14); --inset: rgba(10, 30, 80, 0.04);
+  --text: #0a1a4a; --text-2: #24365f; --muted: #56658a;
+  --card: #ffffff; --card-border: rgba(10, 30, 80, 0.12);
+  --control: #ffffff; --control-border: rgba(10, 30, 80, 0.28); --control-hover: #e6edfb;
+  --accent-2: #1848c8; --ok: #3f7a5a;
+}
+#welcome .w-nav { background: rgba(255, 255, 255, 0.92); }
+#welcome .w-nav-brand { color: var(--text); }
+#welcome .w-nav-links .active, #welcome .w-nav-links button[aria-selected="true"],
+#welcome .lang-switch button[aria-pressed="true"] { background: var(--royal); color: #fff; }
+#welcome :is(.w-nav-links a, .w-nav-links button, .lang-switch button):hover { color: var(--royal); background: rgba(24, 72, 200, 0.07); }
+#welcome .burger span { background: var(--text); }
+#welcome :is(.w-section h2, .w-games h3, .w-together p b, .w-needs h3, .w-needs b, .w-live h2,
+  .w-live-group b, .w-privacy-list h3, .w-section .howsteps b) { color: var(--text); }
+#welcome .w-live-more:hover { color: var(--royal); }
+#welcome :is(.w-live-group, .w-privacy-list li) { background: #fff; }
+#welcome .w-live-dot { background: #6f9e84; }
+#welcome .w-patch { border-color: #fff; box-shadow: 0 0 0 1px var(--card-border); }
+#welcome .w-needs li:hover .w-patch { background: #e6edfb; }
+#welcome .card, #welcome .w-together, #welcome .w-games-facts li:nth-child(n+2) { box-shadow: 0 2px 10px rgba(10, 30, 80, 0.06); }
+#welcome .sp-teaser { background: var(--royal); color: #fff; }
+#welcome .sp-teaser:hover { background: #1238a0; }
+#welcome .mobile-note { background: #fff4e0; border-color: #f0c070; color: #7a4a00; }
+/* Bildkopf und Spenden-Block: weiße Schrift wie bisher */
+#welcome :is(.w-hero, .w-donate) { --text: #fff; --text-2: #eef3ff; --muted: #dbe5fb; --line: rgba(255, 255, 255, 0.3); color: #fff; }
+#welcome .w-donate h2 { color: #fff; }
+@keyframes w-live-bump { 0% { color: #1848c8; transform: scale(1.12); } 100% { color: var(--text); transform: none; } }
+#welcome .w-games-facts li:nth-child(n+2) b { color: var(--text); }
+#welcome :is(select, button, input[type=text]) { color: var(--text); }
+#welcome button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+#welcome button.ghost:hover { background-color: rgba(10, 30, 80, 0.05); }
+#welcome .w-hero button.primary, #welcome .w-donate button.primary { background: #fff; border-color: #fff; color: var(--ink); }
+#welcome .w-hero button.w-try { color: #fff; }
+#setup .hero input::placeholder { color: #56658a; }
+
+/* ---------- Unterseiten hell (Alle Spiele, Impressum, Datenschutz) ---------- */
+html:has(body.light), body.light { background: #f4f7fc; }
+body.light {
+  color-scheme: light;
+  --line: rgba(10, 30, 80, 0.14); --inset: rgba(10, 30, 80, 0.04);
+  --text: #0a1a4a; --text-2: #24365f; --muted: #56658a;
+  --card: #ffffff; --card-border: rgba(10, 30, 80, 0.12);
+  --control: #ffffff; --control-border: rgba(10, 30, 80, 0.28); --control-hover: #e6edfb;
+  --accent-2: #1848c8; --ok: #3f7a5a;
+  color: var(--text-2);
+}
+body.light .w-nav { background: rgba(255, 255, 255, 0.92); }
+body.light .w-nav-brand, body.light h1 { color: var(--text); }
+body.light .w-nav-links .active, body.light .lang-switch button[aria-pressed="true"] { background: var(--royal); color: #fff; }
+body.light :is(.w-nav-links a, .w-nav-links button, .lang-switch button):hover { color: var(--royal); background: rgba(24, 72, 200, 0.07); }
+body.light .burger span { background: var(--text); }
+body.light :is(button, select, input) { color: var(--text); }
+body.light .legal :is(h2, h3, a) { color: var(--text); }
+body.light .legal address { background: #0a1a4a; border-color: #0a1a4a; }
+body.light .sp-hero h1, body.light .sp-area-head h2, body.light .sp-card h3, body.light .sp-hint, body.light .sp-dlg h2 { color: var(--text); }
+body.light .sp-btn.primary { background: var(--royal); color: #fff; border-color: var(--royal); }
+body.light .sp-btn.primary:hover { background: #1238a0; }
+body.light .sp-tools { background: rgba(244, 247, 252, 0.94); }
+body.light .sp-chip:hover { color: var(--royal); background: rgba(24, 72, 200, 0.07); }
+body.light .sp-chip[aria-pressed="true"], body.light .sp-view button[aria-pressed="true"] { background: var(--royal); color: #fff; border-color: var(--royal); }
+body.light dialog.sp-dlg { background: #fff; }
+body.light .sp-close { background: var(--royal); color: #fff; }
+body.light .sp-card { box-shadow: 0 2px 10px rgba(10, 30, 80, 0.06); }
+body.light .sp-btn { color: var(--text); }
+body.light .sp-btn.primary { color: #fff; }
