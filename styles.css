@@ -757,3 +757,77 @@ button.big:active { transform: scale(0.96); }
   .day-head { flex-wrap: wrap; }
   .day-head > div { order: -1; flex-basis: 100%; }
 }
+
+/* ---------- Einrichten hell ----------
+   Beim Einrichten steht man vor Beamer und Kamera und liest bei Tageslicht – auf Weiß lässt sich
+   alles viel besser erkennen und einstellen. Nur der Bereich „Einrichten“ ist hell, der Rest bleibt dunkel. */
+#setup:has(> .shell [data-panel="setup"]:not([hidden])),
+#setup:has([data-panel="setup"]:not([hidden])) {
+  background: #f4f7fc;
+  --line: rgba(10, 30, 80, 0.14);
+  --inset: rgba(10, 30, 80, 0.04);
+  --text: #0a1a4a;
+  --text-2: #24365f;
+  --muted: #56658a;
+  --control: #ffffff;
+  --control-border: rgba(10, 30, 80, 0.28);
+  --control-hover: #e6edfb;
+  --card-border: rgba(10, 30, 80, 0.12);
+  scrollbar-color: rgba(10, 30, 80, 0.3) transparent;
+  caret-color: var(--accent);
+  color-scheme: light;
+}
+#setup:has([data-panel="setup"]:not([hidden]))::before { opacity: 0.05; }
+#setup:has([data-panel="setup"]:not([hidden])) .w-nav { background: rgba(255, 255, 255, 0.92); }
+#setup:has([data-panel="setup"]:not([hidden])) .tabs button[aria-selected="true"],
+#setup:has([data-panel="setup"]:not([hidden])) .w-nav-links .active,
+#setup:has([data-panel="setup"]:not([hidden])) .w-nav-links button[aria-selected="true"],
+#setup:has([data-panel="setup"]:not([hidden])) .lang-switch button[aria-pressed="true"] { background: var(--royal); color: #fff; }
+[data-panel="setup"] {
+  --card: #ffffff;
+  --accent-2: #1848c8;
+  --focus: #1848c8;
+  --ok: #138a4c;
+  --warn: #a86200;
+  --bad: #c62828;
+  color: var(--text);
+}
+[data-panel="setup"] .card { box-shadow: 0 2px 10px rgba(10, 30, 80, 0.06); }
+/* feste Weißtöne der dunklen Seite im hellen Einrichten umdrehen */
+[data-panel="setup"] h2, [data-panel="setup"] h3, [data-panel="setup"] .cam-stats li b,
+[data-panel="setup"] .howsteps b { color: var(--text); }
+[data-panel="setup"] :is(select, button, input[type=text], input[type=number]) { color: var(--text); }
+[data-panel="setup"] :is(button, select, input):hover { border-color: rgba(24, 72, 200, 0.55); }
+[data-panel="setup"] button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+[data-panel="setup"] button.primary:hover { background: #1238a0; border-color: #1238a0; }
+[data-panel="setup"] button.primary:disabled:hover { background: var(--royal); border-color: var(--royal); }
+[data-panel="setup"] button.ghost:hover { background-color: rgba(10, 30, 80, 0.05); }
+[data-panel="setup"] :is(button.link, a.link, details.more summary):hover { color: #0a2a8a; }
+[data-panel="setup"] button.active { border-color: var(--royal); box-shadow: 0 0 0 1px var(--royal); }
+[data-panel="setup"] .swatch { border-color: rgba(10, 30, 80, 0.3); }
+[data-panel="setup"] input[type=checkbox], [data-panel="setup"] input[type=radio] { border-color: rgba(10, 30, 80, 0.35); }
+[data-panel="setup"] .step .num { color: #fff; border-color: #fff; box-shadow: 0 0 0 1px var(--royal); }
+[data-panel="setup"] .step.done .num::after { background: #fff; }
+[data-panel="setup"] .step.current { border-color: var(--royal); box-shadow: 0 0 0 2px rgba(24, 72, 200, 0.35), 0 12px 30px rgba(24, 72, 200, 0.12); }
+[data-panel="setup"] .ff-field, [data-panel="setup"] .bp-field { fill: rgba(24, 72, 200, 0.08); stroke: var(--royal); }
+[data-panel="setup"] .ff-arrow { stroke: var(--text); }
+[data-panel="setup"] .ff-label { fill: var(--text); }
+[data-panel="setup"] .ff-small { fill: var(--muted); }
+[data-panel="setup"] .bp-board { fill: var(--royal); }
+[data-panel="setup"] .bp-letter { fill: var(--royal); }
+[data-panel="setup"] .bp-arrow { stroke: var(--royal); }
+[data-panel="setup"] .board-pick label:has(input:checked) { border-color: var(--royal); background: rgba(24, 72, 200, 0.07); color: var(--text); }
+[data-panel="setup"] .board-pick label:has(input:focus-visible) { outline-color: var(--royal); }
+[data-panel="setup"] .lock-note { background: #fff4e0; border-color: #f0c070; color: #7a4a00; }
+[data-panel="setup"] .lock-note.now { background: #e8efff; border-color: #a8c0f0; color: #173a8a; }
+[data-panel="setup"] #test-box { background: #f4f7fc; }
+[data-panel="setup"] #test-bar { background: rgba(10, 30, 80, 0.1); }
+[data-panel="setup"] #test-bar i { background: var(--royal); }
+[data-panel="setup"] .cam-stats li.bad { border-color: rgba(198, 40, 40, 0.5); }
+#setup:has([data-panel="setup"]:not([hidden])) :is(h1, .w-nav-brand) { color: var(--text); }
+#setup:has([data-panel="setup"]:not([hidden])) .chips li::before { background: rgba(10, 30, 80, 0.25); }
+#setup:has([data-panel="setup"]:not([hidden])) .chips li.done { color: #0e6b3a; border-color: rgba(19, 138, 76, 0.4); background: rgba(19, 138, 76, 0.08); }
+#setup:has([data-panel="setup"]:not([hidden])) .chips li.done::before { background: #138a4c; }
+#setup:has([data-panel="setup"]:not([hidden])) :is(.w-nav-links a, .w-nav-links button, .tab-home, .lang-switch button):hover { color: var(--royal); background: rgba(24, 72, 200, 0.07); }
+#setup:has([data-panel="setup"]:not([hidden])) :is(button, select) { color: var(--text); }
+#setup:has([data-panel="setup"]:not([hidden])) button.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
