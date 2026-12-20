@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="267">
+<html lang="de" data-version="268">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,20 +91,16 @@
   <div id="debug" hidden><canvas id="debug-view" width="480" height="270"></canvas><p id="debug-info"></p></div>
 
   <div id="setup">
-    <!-- dieselbe Leiste wie auf der Startseite und den Unterseiten (Punkte wie in src/sitenav.js); Logo immer sichtbar ("scrolled"), da hier oben kein großes Logo steht -->
+    <!-- In der App nur die fünf App-Bereiche; das Logo führt zurück zur Startseite (Website-Punkte wie „Alle Spiele“ oder „Spenden“ gibt es dort) -->
     <nav class="w-nav app-nav scrolled" aria-label="Navigation">
-      <span class="w-nav-brand"><img class="w-nav-logo" src="assets/logo.svg" alt="" width="34" height="34"><span id="brand">TC Blau-Weiss Hockey Akademie</span></span>
+      <button type="button" class="w-nav-brand" id="btn-home" title="Zur Startseite"><img class="w-nav-logo" src="assets/logo.svg" alt="" width="34" height="34"><span id="brand">TC Blau-Weiss Hockey Akademie</span></button>
       <button type="button" class="burger w-burger" aria-expanded="false" aria-controls="app-tabs" aria-label="Menü"><span></span><span></span><span></span></button>
       <div class="w-nav-links" id="app-tabs" aria-label="Bereiche">
-        <button type="button" id="btn-home">Startseite</button>
-        <a href="spiele.html">Alle Spiele</a>
-        <button type="button" id="btn-try">Schnellstart</button>
         <button type="button" role="tab" data-tab="start">Spielen</button>
         <button type="button" role="tab" data-tab="setup">Einrichten</button>
         <button type="button" role="tab" data-tab="players">Spieler</button>
         <button type="button" role="tab" data-tab="settings">Einstellungen</button>
         <button type="button" role="tab" data-tab="help">Hilfe</button>
-        <button type="button" id="btn-donate">Spenden</button>
       </div>
       <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" data-lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" title="English">EN</button></div>
     </nav>
@@ -119,6 +115,7 @@
 
       <!-- ===================== Start ===================== -->
       <section class="tab-panel" data-panel="start">
+        <h2 class="sr-only">Spielen</h2>
         <div class="start-grid">
           <div class="card hero">
             <form id="name-ask" class="name-ask" hidden>
@@ -129,7 +126,7 @@
                 <button type="submit" class="primary">Los geht’s</button>
                 <button type="button" class="link" id="name-skip">Später</button>
               </div>
-              <p class="cloud-note">Wir speichern nichts außer den Punkteständen – Punkte, Sterne und Abzeichen, unter einem Code. Name, Alter und Rückennummer bleiben auf diesem Gerät.</p>
+              <p class="cloud-note">Wir speichern nichts außer den Punkteständen – Punkte, Sterne und Abzeichen, unter einem Code. Name, Alter und Rückennummer bleiben auf diesem Gerät. <a class="link" href="datenschutz.html">Mehr zum Datenschutz</a></p>
               <p class="cloud-msg" id="name-msg" role="status"></p>
               <button type="button" class="link" id="restore-open">Ich habe schon einen Code</button>
               <div class="restore" id="restore" hidden>
@@ -161,20 +158,11 @@
             </ol>
           </div>
         </div>
-        <div class="card privacy">
-          <header class="card-head"><h3>Datenschutz</h3></header>
-          <ul class="tips">
-            <li>Die App läuft <b>komplett im Browser</b>. <b>Namen und Kamerabilder</b> verlassen nie dieses Gerät.</li>
-            <li><b>Wir speichern nur Punktestände.</b> Auf dem eigenen Server (nicht bei Google) liegen Punkte, Sterne, Abzeichen und Spielverlauf unter einem 6-stelligen Code – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Dazu zählt der Server anonym, welche Übungen wie oft gespielt werden.</li>
-            <li><b>Teilen mit Freunden</b> nur, wenn ihr es wollt: über Links nur zum Lesen, die ihr jederzeit ausschalten könnt. Freunde sehen Punkte, Sterne, Abzeichen und Rekorde – nie Namen oder Spielverlauf. <a href="datenschutz.html">Mehr dazu</a></li>
-            <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme startet (Taste V), landet die Datei im eigenen Download-Ordner.</li>
-            <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
-          </ul>
-        </div>
       </section>
 
       <!-- ===================== Einrichten ===================== -->
       <section class="tab-panel" data-panel="setup" hidden>
+        <h2 class="sr-only">Einrichten</h2>
         <div class="setup-grid">
           <div class="steps">
             <article class="card quick" id="quick-card">
@@ -222,7 +210,7 @@
               </div>
               <details class="more">
                 <summary>Belichtung und Schärfe</summary>
-                <label class="check"><input type="checkbox" id="lock-auto"> Belichtung und Weißabgleich festhalten</label>
+                <label class="check"><input type="checkbox" id="lock-auto"> Helligkeit und Farben der Kamera festhalten</label>
                 <p class="note">Erst einschalten, wenn Licht und Beamer so sind wie beim Spielen.</p>
                 <div id="focus-box">
                   <div class="row">
@@ -249,6 +237,7 @@
                 <label><input type="radio" name="rotation" value="180"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(180 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>oben</span></label>
                 <label><input type="radio" name="rotation" value="270"><svg viewBox="0 0 90 56" aria-hidden="true"><rect x="3" y="3" width="84" height="50" rx="4" class="bp-field"/><g transform="rotate(270 45 28)"><text x="45" y="35" class="bp-letter">A</text><path d="M45 41v7M41 45l4 4 4-4" class="bp-arrow"/></g></svg><span>rechts</span></label>
               </div>
+              <p class="note" id="rotation-note">„Links“ und „rechts“ gehen nur beim Format „Quadrat“.</p>
               <p class="field-label">Größe</p>
               <div class="field-size">
                 <svg id="field-figure" viewBox="0 0 240 150" aria-hidden="true">
@@ -262,14 +251,14 @@
                   <p class="note">Die <b>lange Seite</b> des Lichtbilds auf dem Boden – mit dem Maßband messen. Damit stimmen Ballgröße und km/h.</p>
                 </div>
               </div>
-              <div class="stick-measure">
-                <p class="field-label">Kein Maßband? Mit dem Hockeyschläger messen</p>
+              <details class="more stick-measure">
+                <summary>Kein Maßband? Mit dem Hockeyschläger messen</summary>
                 <div class="row">
                   <label class="field">Schläger <select id="stick-kind"></select></label>
                   <button id="btn-stick">Mit dem Schläger messen</button>
                 </div>
                 <p class="note" id="stick-note">Schläger flach ins Feld legen, auf „Mit dem Schläger messen“ tippen und im Kamerabild unten erst den Griff, dann die Kelle anklicken. Geht nach dem Kalibrieren.</p>
-              </div>
+              </details>
               <details class="more">
                 <summary>Bande für „Über Bande“</summary>
               <p class="field-label">Wie breit ist die Bande am oberen Rand?</p>
@@ -285,7 +274,7 @@
               <header><span class="num">3</span><h3>Ball</h3><span class="state"></span></header>
               <p class="lead">Ball ins Feld legen und <b>rechts im Kamerabild draufklicken</b> – die App lernt die Farbe, der Ball leuchtet türkis. <b>Gelb</b> wird am besten erkannt.</p>
               <p class="note" id="ball-learned"></p>
-              <label class="field">Farbspielraum <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
+              <label class="field">Ballfarbe <input type="range" id="tolerance" min="6" max="40" step="1"> <span id="tolerance-value"></span></label>
               <p class="note"><b>Kleiner</b>: weniger Verwechslungen. <b>Größer</b>: findet den Ball auch im Schatten. Meist passt es nach dem Klick.</p>
               <div class="row">
                 <button id="btn-test">Erkennung testen</button>
@@ -308,7 +297,7 @@
                   <li>Ball und Schläger in <b>verschiedenen Farben</b>.</li>
                   <li><b>Gelb</b> ist am sichersten, Neonpink und Neonorange gehen auch.</li>
                   <li>Zum Ausprobieren reicht ein Neon-Post-it.</li>
-                  <li>Ball flackert → Farbspielraum größer. Anderes leuchtet türkis → kleiner.</li>
+                  <li>Ball flackert → Regler Richtung „großzügig“. Anderes leuchtet türkis → Richtung „genau“.</li>
                 </ul>
               </details>
             </article>
@@ -345,7 +334,7 @@
               <summary class="card-head"><h3>Verzögerung und Helligkeit</h3><span class="muted">wird beim Kalibrieren eingestellt</span></summary>
               <p class="lock-note" id="needs-camera" hidden>Verzögerung messen braucht die Kamera (Schritt 1).</p>
               <h4 class="sub">Verzögerung</h4>
-              <label class="field">Vorhalt <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
+              <label class="field">Ausgleich <input type="range" id="latency" min="0" max="350" step="10"> <span id="latency-value"></span></label>
               <p class="note">Gleicht aus, dass Kamera und Beamer etwas hinterherhinken. Wird beim Kalibrieren gemessen.</p>
               <div class="row"><button id="btn-latency">Verzögerung messen</button><span class="muted" id="latency-measured">nachmessen</span></div>
               <details class="more">
@@ -384,13 +373,14 @@
             <p id="track-status" class="status">Kamera ist aus.</p>
             <ul id="cam-stats" class="cam-stats" hidden></ul>
             <p id="cam-hint" class="note warn" hidden></p>
-            <p class="caption">Türkis = erkannte Ballfarbe · Gelber Rahmen = Spielfeld · Klick = Ballfarbe lernen</p>
+            <p class="caption" id="preview-legend">Türkis = erkannte Ballfarbe · Gelber Rahmen = Spielfeld · Klick = Ballfarbe lernen</p>
           </aside>
         </div>
       </section>
 
       <!-- ===================== Spieler ===================== -->
       <section class="tab-panel" data-panel="players" hidden>
+        <h2 class="sr-only">Spieler</h2>
         <div class="card">
           <header class="card-head"><h3>Spieler</h3><span class="muted">Jeder hat eigene Rekorde, Rang und Abzeichen.</span></header>
           <div id="players"></div>
@@ -432,7 +422,7 @@
           <h4 class="sub">Trainingstage</h4>
           <div class="cal-wrap">
             <div id="calendar" class="calendar" role="img"></div>
-            <p class="muted cal-legend">weniger <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i> mehr Runden am Tag · letzte drei Monate · weißer Rand = heute</p>
+            <p class="muted cal-legend">weniger <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i> mehr Runden am Tag · letzte drei Monate · rosa Rand = heute</p>
             <p class="status" id="calendar-info">Auf einen Tag klicken: Darunter steht genau, was an dem Tag los war.</p>
           </div>
           <section id="day-detail" class="day-detail" aria-live="polite" hidden></section>
@@ -449,11 +439,13 @@
             <button id="btn-reset-scores" class="danger">Bestwerte dieses Spielers löschen</button>
             <input type="file" id="import-file" accept="application/json,.json" hidden>
           </div>
+          <p class="note"><b>Sichern</b> speichert alle Spieler als Datei, zum Beispiel für einen anderen Rechner ohne Internet. Der <b>Spieler-Code</b> (oben bei „Spieler“) holt Punkte und Abzeichen über das Internet zurück – dafür braucht man keine Datei.</p>
         </div>
       </section>
 
       <!-- ===================== Einstellungen ===================== -->
       <section class="tab-panel" data-panel="settings" hidden>
+        <h2 class="sr-only">Einstellungen</h2>
         <div class="settings-grid">
           <div class="card">
             <header class="card-head"><h3>Ton und Ablauf</h3></header>
@@ -478,6 +470,7 @@
           <div class="card wide">
             <header class="card-head"><h3>Eigenes Training</h3><span class="muted">Ankreuzen, was im Training „Eigenes“ drankommt.</span></header>
             <div id="custom-games"></div>
+            <p class="note">Ist nichts angekreuzt, gibt es das Training „Eigenes“ nicht. „Über Bande“ und „Zu zweit“ fehlen hier mit Absicht: Dafür braucht es eine Bande oder einen zweiten Spieler.</p>
             <label class="field">Dauer je Übung
               <select id="custom-seconds"><option value="30">30 Sekunden</option><option value="40">40 Sekunden</option><option value="60">60 Sekunden</option></select>
             </label>
@@ -488,6 +481,7 @@
 
       <!-- ===================== Hilfe ===================== -->
       <section class="tab-panel" data-panel="help" hidden>
+        <h2 class="sr-only">Hilfe</h2>
         <div class="settings-grid">
           <div class="card">
             <header class="card-head"><h3>Kurzanleitung</h3></header>
@@ -518,10 +512,10 @@
             <ol class="howsteps compact">
               <li><b>Hell genug?</b><span>Helligkeit ganz hoch, Eco- bzw. Energiesparmodus aus. Kleine Beamer sind oft nicht sehr hell: Raum abdunkeln, kein Sonnen- oder Deckenlicht direkt aufs Feld. Wirken die Farben auf dem Boden blass, das Bild etwas kleiner machen (Beamer näher an den Boden) – kleineres Bild = helleres Bild.</span></li>
               <li><b>Bildmodus durchprobieren</b><span>Im Menü des Beamers die Bild- bzw. Farbmodi durchschalten (z. B. Standard, Lebhaft/Dynamisch, Kino, Sport, Benutzer) und schauen, was auf eurem Boden am besten aussieht: kräftige Farben, Weiß wirklich weiß. Prüfen mit den Werten unter dem Kamerabild (Einrichten): „Ball erkannt“ sollte hoch sein. Danach einmal im Kamerabild auf den Ball klicken.</span></li>
-              <li><b>Boden und Umgebung</b><span>Ideal ist ein heller, matter Boden (heller Hallenboden, graue oder weiße Matte, notfalls ein Laken). Dunkle oder glänzende Böden schlucken Licht oder spiegeln. Bei dunklem Boden den „Weißen Modus“ (Einstellungen) ausprobieren. Ball und Boden sollten sich deutlich unterscheiden.</span></li>
+              <li><b>Boden und Umgebung</b><span>Ideal ist ein heller, matter Boden (heller Hallenboden, graue oder weiße Matte, notfalls ein Laken). Dunkle oder glänzende Böden schlucken Licht oder spiegeln. Der weiße Modus (Einrichten → Aussehen) ist Standard; auf sehr hellem Boden kann der dunkle Modus besser sein. Ball und Boden sollten sich deutlich unterscheiden.</span></li>
               <li><b>Trapezkorrektur</b><span>Automatische Trapezkorrektur am besten ausschalten oder einmal einstellen und dann nicht mehr ändern. Ändert sich das Bild, neu kalibrieren (Taste C).</span></li>
               <li><b>Kabel statt Funk</b><span>Laptop per HDMI-Kabel anschließen, nicht per WLAN oder Bildschirm-Spiegeln über die Beamer-App – das verzögert. Wenn vorhanden: Spielmodus an, Bildverbesserungen (Rauschfilter, Bewegungsglättung/MEMC) aus.</span></li>
-              <li><b>Scharf stellen</b><span>Am Fokusrad des Beamers das Bild auf dem Boden scharf stellen. Die Feldhöhe (kurze Seite des Lichtbilds) messen und unter Einrichten → Feinabstimmung eintragen.</span></li>
+              <li><b>Scharf stellen</b><span>Am Fokusrad des Beamers das Bild auf dem Boden scharf stellen. Die Feldhöhe (kurze Seite des Lichtbilds) messen und unter Einrichten → Spielfeld → Größe eintragen – oder dort mit dem Hockeyschläger messen.</span></li>
             </ol>
           </div>
           <div class="card wide">
@@ -556,7 +550,7 @@
             <ul class="tips">
               <li>Am besten einen <b>gelben Ball</b> nehmen: Er hebt sich vom blauen Vereinsdesign am deutlichsten ab.</li>
               <li>Im Kamerabild direkt auf den Ball klicken – das lernt seine Farbe.</li>
-              <li><b>Selbst-Check</b> (Einrichten, Schritt 4): Ball in die Feldmitte legen. Die App zeigt Testbilder und wählt selbst dunklen oder weißen Modus, Robins Darstellung und die Ballfarbe.</li>
+              <li><b>Selbst-Check</b> (Einrichten → Schnellstart → „Nur Selbst-Check“): Ball in die Feldmitte legen. Die App zeigt Testbilder und wählt selbst dunklen oder weißen Modus, Robins Darstellung und die Ballfarbe.</li>
               <li>Im Spiel prüft die App von selbst: Sieht die Kamera einen „Ball“, der nur gemalt ist, wird die Stelle grau – trifft es Robin, wird er schwarz-weiß.</li>
               <li>„Erkennung testen“ sagt, was nicht passt, und gibt Tipps.</li>
               <li>Ball und Schläger in verschiedenen Farben; nichts anderes in Ballfarbe im Feld.</li>
@@ -581,6 +575,16 @@
               <li>Mit dem eigenen Code werden auch die Verbindungen gesichert. Nach dem Zurückholen auf einem neuen Gerät sind die Freunde wieder da – nur ihre Namen trägt man neu ein.</li>
             </ul>
           </div>
+        </div>
+        <div class="card privacy">
+          <header class="card-head"><h3>Datenschutz</h3></header>
+          <ul class="tips">
+            <li>Die App läuft <b>komplett im Browser</b>. <b>Namen und Kamerabilder</b> verlassen nie dieses Gerät.</li>
+            <li><b>Wir speichern nur Punktestände.</b> Auf dem eigenen Server (nicht bei Google) liegen Punkte, Sterne, Abzeichen und Spielverlauf unter einem 6-stelligen Code – <b>ohne Namen, Alter oder Rückennummer</b>. Der Code ist der Login zum Zurückholen. Dazu zählt der Server anonym, welche Übungen wie oft gespielt werden.</li>
+            <li><b>Teilen mit Freunden</b> nur, wenn ihr es wollt: über Links nur zum Lesen, die ihr jederzeit ausschalten könnt. Freunde sehen Punkte, Sterne, Abzeichen und Rekorde – nie Namen oder Spielverlauf. <a href="datenschutz.html">Mehr dazu</a></li>
+            <li>Das <b>Kamerabild</b> wird nur hier auf dem Rechner ausgewertet, um den Ball zu finden, und <b>nicht gespeichert</b>. Nur wenn man selbst eine Aufnahme startet (Taste V), landet die Datei im eigenen Download-Ordner.</li>
+            <li><b>Namen und Spielstände</b> liegen nur in diesem Browser auf diesem Gerät, damit Rekorde und Abzeichen erhalten bleiben. Löschen: unter „Spieler“ oder über die Browserdaten.</li>
+          </ul>
         </div>
       </section>
 
@@ -622,7 +626,7 @@
       <div class="w-nav-links" id="w-nav-links">
         <a href="#" class="active" aria-current="page">Startseite</a>
         <a href="spiele.html">Alle Spiele</a>
-        <button class="w-enter" data-open="try">Schnellstart</button>
+        <button class="w-enter" data-open="try">Ausprobieren</button>
         <button class="w-enter" data-open="start">Spielen</button>
         <button class="w-enter" data-open="setup">Einrichten</button>
         <button class="w-enter" data-open="players">Spieler</button>
@@ -643,7 +647,7 @@
         <p class="w-lead">Hockey-Training als Videospiel auf dem Boden. Kinder steuern die Spiele mit Schläger und Ball.</p>
         <div class="actions">
           <button class="primary big w-enter">Zur App</button>
-          <button class="big w-enter w-try" data-open="try">Schnellstart – gleich ausprobieren</button>
+          <button class="big w-enter w-try" data-open="try">Ohne Kamera ausprobieren</button>
           <a class="w-link" href="#w-spende">Den Förderverein unterstützen</a>
         </div>
         <p class="w-try-note">Ohne Kamera und Beamer: einfach mit der Maus als Ball spielen.</p>
@@ -664,7 +668,7 @@
           </div>
         </div>
         <div class="w-games-head">
-          <h3>Alle Spiele auf einen Blick</h3>
+          <h3>Eine Auswahl der Spiele</h3>
           <a class="w-live-more" href="spiele.html">Mit Video und Erklärung →</a>
         </div>
         <ul class="w-games-grid" id="w-games-grid"></ul>

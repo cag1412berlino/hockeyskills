@@ -14,7 +14,8 @@ test('Navigation: Startseite und Unterseiten haben dieselben Punkte', () => {
   assert.deepEqual(labels, NAV.map(([label]) => label));
   // die Leiste in der App selbst (Spielen, Einrichten, Spieler …)
   const app = read('index.html').match(/<div class="w-nav-links" id="app-tabs"[^>]*>([\s\S]*?)<\/div>/)[1];
-  assert.deepEqual([...app.matchAll(/>([^<>]+)<\/(?:a|button)>/g)].map((m) => m[1].trim()), NAV.map(([label]) => label));
+  // in der App nur die fünf App-Bereiche (Website-Punkte gibt es auf der Startseite)
+  assert.deepEqual([...app.matchAll(/>([^<>]+)<\/(?:a|button)>/g)].map((m) => m[1].trim()), ['Spielen', 'Einrichten', 'Spieler', 'Einstellungen', 'Hilfe']);
   for (const [page, current] of Object.entries(PAGES)) {
     assert.ok(read(page).includes(block(current)), `${page}: Leiste veraltet – node tools/sitenav.js`);
     assert.match(read(page), /initSiteNav\(\)/, `${page}: initSiteNav() fehlt`);

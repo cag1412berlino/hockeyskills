@@ -9,7 +9,7 @@ import { lang, setLang } from './i18n.js';
 export const NAV = [
   ['Startseite', './?home'],
   ['Alle Spiele', 'spiele.html'],
-  ['Schnellstart', './?open=try'],
+  ['Ausprobieren', './?open=try'],
   ['Spielen', './?open=start'],
   ['Einrichten', './?open=setup'],
   ['Spieler', './?open=players'],

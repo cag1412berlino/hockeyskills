@@ -75,7 +75,7 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         cloud.append(save);
       } else {
         // sollte automatisch kommen; hängt es, kann man es hier gleich nochmal versuchen
-        const get = Object.assign(document.createElement('button'), { textContent: 'Code holen' });
+        const get = Object.assign(document.createElement('button'), { textContent: 'Code anzeigen' });
         get.onclick = async () => {
           get.disabled = true;
           try { await createCloud(p); saveConfig(); renderPlayers(); } catch {
@@ -85,7 +85,19 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         };
         cloud.append(get);
       }
-      row.append(pick, name, number, kit, age, lefty, rank, cloud, del);
+      // Aufgeräumt in drei Teilen: wer (Auswahl, Name, Rang) · Angaben mit sichtbarer Beschriftung · Code und Löschen
+      const labeled = (text, control) => {
+        const l = Object.assign(document.createElement('label'), { className: 'mini' });
+        l.append(Object.assign(document.createElement('span'), { textContent: text }), control);
+        return l;
+      };
+      const who = Object.assign(document.createElement('div'), { className: 'p-who' });
+      who.append(pick, name, rank);
+      const facts = Object.assign(document.createElement('div'), { className: 'p-facts' });
+      facts.append(labeled('Nr.', number), labeled('Trikot', kit), labeled('Alter', age), lefty);
+      const acts = Object.assign(document.createElement('div'), { className: 'p-acts' });
+      acts.append(cloud, del);
+      row.append(who, facts, acts);
       return row;
     }));
   }
@@ -94,16 +106,29 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
   function renderCustom() {
     const chosen = new Set(config.custom?.ids ?? []);
     $('#custom-seconds').value = String(config.custom?.seconds ?? 40);
+    const store = () => {
+      // Reihenfolge wie im Menü
+      config.custom = { ids: games.filter((g) => chosen.has(g.id)).map((g) => g.id), seconds: Number($('#custom-seconds').value) };
+      saveConfig();
+    };
+    // je Gruppe: Überschrift mit „alle“ / „keine“
+    const head = (cat) => {
+      const h = Object.assign(document.createElement('div'), { className: 'cg-head' });
+      const all = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'alle' });
+      const none = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'keine' });
+      all.onclick = () => { for (const g of cat.games) chosen.add(g.id); store(); renderCustom(); };
+      none.onclick = () => { for (const g of cat.games) chosen.delete(g.id); store(); renderCustom(); };
+      h.append(Object.assign(document.createElement('b'), { textContent: cat.name }), all, none);
+      return h;
+    };
     $('#custom-games').replaceChildren(...categories.flatMap((cat) => [
-      Object.assign(document.createElement('b'), { textContent: cat.name }),
+      head(cat),
       ...cat.games.map((game) => {
         const label = document.createElement('label');
         const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: chosen.has(game.id) });
         box.onchange = () => {
           if (box.checked) chosen.add(game.id); else chosen.delete(game.id);
-          // Reihenfolge wie im Menü
-          config.custom = { ids: games.filter((g) => chosen.has(g.id)).map((g) => g.id), seconds: Number($('#custom-seconds').value) };
-          saveConfig();
+          store();
         };
         label.append(box, ` ${game.name}`);
         return label;

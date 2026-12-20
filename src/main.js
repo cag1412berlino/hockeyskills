@@ -319,7 +319,7 @@ function refreshSetup() {
   renderChecklist();
   $('#tolerance').value = config.ball.hTol;
   const tol = config.ball.hTol;
-  $('#tolerance-value').textContent = `${tol <= 10 ? 'sehr genau' : tol <= 18 ? 'normal' : tol <= 26 ? 'großzügig' : 'sehr großzügig'} (±${tol}°)`;
+  $('#tolerance-value').textContent = `${tol <= 10 ? 'sehr genau' : tol <= 18 ? 'normal' : tol <= 26 ? 'großzügig' : 'sehr großzügig'}`;
   // Welche Ballfarbe gerade gesucht wird
   const learned = config.ball.preset === 'custom';
   $('#ball-learned').innerHTML = `<span class="swatch" style="background:hsl(${Math.round(config.ball.h)} 90% 55%)"></span>${learned ? 'Gelernte Ballfarbe' : `Voreinstellung „${BALL_PRESETS[config.ball.preset]?.name ?? config.ball.preset}“ – besser einmal auf den Ball klicken`}`;
@@ -329,6 +329,7 @@ function refreshSetup() {
     const side = Number(r.value) % 180 !== 0;
     r.disabled = wide && side;
     r.closest('label').title = r.disabled ? 'Nur beim Format „Quadrat“' : '';
+    $('#rotation-note').hidden = !wide;
     r.checked = Number(r.value) === (wide ? Math.floor((config.rotation || 0) / 180) * 180 : Number(config.rotation || 0));
   }
   $('#sound-on').checked = !config.muted;
@@ -578,7 +579,12 @@ function renderChecklist() {
     const li = list.children[i];
     li.textContent = label;
     li.className = done ? 'done' : '';
+    li.setAttribute('aria-label', `${label}: ${done ? 'erledigt' : 'noch offen'}`);
   });
+  // Kamera läuft: Knopf heißt „neu starten“ (sonst wirkt „erledigt“ neben „Kamera starten“ widersprüchlich)
+  $('#btn-camera').textContent = state.camera ? 'Kamera neu starten' : 'Kamera starten';
+  // Legende unter dem Kamerabild: nur, was dort auch zu sehen ist
+  $('#preview-legend').textContent = ['Türkis = erkannte Ballfarbe', tracker.regionPoints && 'Gelber Rahmen = Spielfeld', 'Klick = Ballfarbe lernen'].filter(Boolean).join(' · ');
   // Der Moment, in dem der letzte Punkt grün wird: kurz feiern (nicht beim Laden, wenn schon alles steht)
   const allDone = chips.every(([, done]) => done);
   if (allDone && setupWasReady === false) confetti(list);
@@ -1404,8 +1410,8 @@ const openWelcome = initWelcome({
 $('#btn-about').onclick = openWelcome;
 $('#btn-home').onclick = openWelcome;
 // Leiste der App: dieselben Punkte wie auf der Startseite
-$('#btn-try').onclick = () => $('#btn-mouse').click();
-$('#btn-donate').onclick = () => { openWelcome(); requestAnimationFrame(() => $('#w-spende')?.scrollIntoView()); };
+const tryBtn = $('#btn-try'); if (tryBtn) tryBtn.onclick = () => $('#btn-mouse').click();
+const donateBtn = $('#btn-donate'); if (donateBtn) donateBtn.onclick = () => { openWelcome(); requestAnimationFrame(() => $('#w-spende')?.scrollIntoView()); };
 
 // Bild der Vereinsanlage: Hintergrund für Menü und Übungsauswahl. Fehlt die Datei, bleibt es beim Tuch.
 engine.backdrop = Object.assign(new Image(), { src: 'assets/platz.webp' });

@@ -55,6 +55,8 @@
     .sp-chip:hover { color: #fff; background: rgba(255,255,255,0.09); }
     .sp-chip[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
     .sp-chip b { font-weight: 600; font-variant-numeric: tabular-nums; opacity: .7; }
+    /* Breiter Bildschirm: alle Bereiche sichtbar, notfalls in zwei Zeilen (nichts verschwindet rechts) */
+    @media (min-width: 561px) { .sp-tools .sp-wrap { flex-wrap: wrap; } .sp-chips { flex-wrap: wrap; overflow: visible; flex: 1 1 100%; } }
     .sp-dot { width: 10px; height: 10px; border-radius: 50%; background: hsl(var(--h) 85% 58%); flex: none; }
     .sp-sort { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
     .sp-sort select { height: 40px; }
@@ -147,7 +149,7 @@
     <div class="w-nav-links" id="w-nav-links">
       <a href="./?home">Startseite</a>
       <a href="spiele.html" class="active" aria-current="page">Alle Spiele</a>
-      <a href="./?open=try">Schnellstart</a>
+      <a href="./?open=try">Ausprobieren</a>
       <a href="./?open=start">Spielen</a>
       <a href="./?open=setup">Einrichten</a>
       <a href="./?open=players">Spieler</a>

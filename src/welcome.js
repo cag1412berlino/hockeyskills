@@ -124,7 +124,10 @@ function initGames(root) {
   );
   root.querySelector('#w-together-list').replaceChildren(...together.map(({ g }) => el('li', { textContent: g.name })), el('li', { textContent: 'Duell' }));
 
-  grid.replaceChildren(...games.map(({ g, c }, i) => {
+  // Startseite: nur eine Auswahl – aus jedem Bereich das erste Spiel, aufgefüllt auf 12 (zwei volle Reihen). Alle gibt es auf spiele.html.
+  const shown = allCategories.map((c) => ({ g: c.games[0], c })).filter(({ g }) => g);
+  for (const item of games) { if (shown.length >= 12) break; if (!shown.some((s) => s.g === item.g)) shown.push(item); }
+  grid.replaceChildren(...shown.map(({ g, c }, i) => {
     const a = el('a', { href: `spiele.html#${g.id}` },
       el('img', { src: `assets/spiele/${g.id}.webp`, alt: '', loading: 'lazy', decoding: 'async', width: 960, height: 540 }),
       el('span', { textContent: g.name }));
