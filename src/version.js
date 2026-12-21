@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 274, time: '2026-12-21 14:32', text: 'Sechs neue Malbilder: vier im Kreide-Stil (Schneehof, Mond, Sternbild, Schulhof) und zwei Comics (Rollschuhe, Dino im Tor).', en: 'Six new colouring pictures: four in chalk style (snowy yard, moon, constellation, schoolyard) and two comics (roller skates, dino in goal).' },
   { v: 273, time: '2026-12-21 14:25', text: 'Drei neue Comic-Malbilder: Piratenfloß, Sprungschuss und nasse Halle.', en: 'Three new comic colouring pictures: pirate raft, jump shot and a wet hall.' },
   { v: 272, time: '2026-12-21 14:22', text: 'Zwei neue Comic-Malbilder: Superheld und Ninjas auf den Dächern.', en: 'Two new comic colouring pictures: a superhero and ninjas on the rooftops.' },
   { v: 271, time: '2026-12-21 14:21', text: '80 neue Malbilder in neuen Stilen: Wimmelbild, Aquarell, Papierschnitt, Retro-Poster, Knete, Buntglas und Comic.', en: '80 new colouring pictures in new styles: busy scenes, watercolour, paper cut, retro poster, clay, stained glass and comic.' },
