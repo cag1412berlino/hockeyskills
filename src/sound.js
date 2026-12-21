@@ -53,6 +53,18 @@ export class Sound {
     this.tone(262, 1.2, { type: 'sawtooth', vol: 0.1, delay: 0.95 });
     [2093, 2637, 3136, 2637, 3520].forEach((f, i) => this.tone(f, 0.12, { type: 'sine', vol: 0.07, delay: 1.2 + i * 0.09 }));
   }
+  /** Schatzkiste: landet mit dumpfem Plumps. */
+  thud() { this.tone(130, 0.22, { type: 'sine', vol: 0.45, slideTo: 45 }); this.tone(70, 0.18, { type: 'triangle', vol: 0.3 }); }
+  /** Schatzkiste: etwas klopft von innen (i = wievieltes Mal, wird höher und lauter). */
+  knock(i = 0) { this.tone(260 + i * 90, 0.07, { type: 'square', vol: 0.12 + i * 0.03 }); this.tone(180 + i * 60, 0.09, { type: 'triangle', vol: 0.2, delay: 0.05 }); }
+  /** Fundstück erscheint: Glitzern, je seltener, desto prächtiger (rarity 1…4). */
+  treasure(rarity = 1) {
+    const base = [0, 523, 587, 659, 784][rarity] ?? 523;
+    const steps = [0, 4, 7, 12, 16, 19, 24].slice(0, 3 + rarity);
+    steps.forEach((n, i) => this.tone(base * 2 ** (n / 12), 0.22, { type: 'triangle', vol: 0.2, delay: i * 0.07 }));
+    if (rarity >= 3) [0, 4, 7, 12].forEach((n) => this.tone(base * 2 ** (n / 12), 1.2, { type: 'triangle', vol: 0.12, delay: steps.length * 0.07 }));
+    if (rarity === 4) [2093, 2637, 3136, 3520, 4186].forEach((f, i) => this.tone(f, 0.14, { type: 'sine', vol: 0.08, delay: 0.6 + i * 0.08 }));
+  }
   /** Knall beim Einschlag eines Abzeichens: tiefer Wumms und Rauschen. */
   boom() {
     const ac = this.ctx;

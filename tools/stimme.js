@@ -124,14 +124,23 @@ async function collect() {
   for (const r of RANKS) add(`Du bist jetzt ${r.name ?? r}!`);
   for (const b of BADGES) { addPiece(b.name); add(b.desc); } // feste Zahlen werden als Wörter gesprochen (spoken)
   // Tagesaufgaben, Schatzkiste und Ziele (wie in goals.js spokenGoal)
-  const { missionsFor, ITEMS } = await import('../src/quests.js');
+  const { missionsFor } = await import('../src/quests.js');
   const { categories, allCategories } = await import('../src/games/index.js');
   for (let d = 0; d < 500; d++) {
     const day = new Date(Date.UTC(2026, 0, 1) + d * 86400000).toISOString().slice(0, 10);
     for (const cats of [categories, allCategories]) for (const m of missionsFor(day, cats)) addPiece(m.text);
   }
-  ['Aufgabe geschafft', 'Deine Tagesaufgabe', 'Nur noch eine Aufgabe bis zur Schatzkiste', 'Schatzkiste geöffnet!', 'Neu'].forEach(addPiece);
-  for (const it of ITEMS) addPiece(it.name);
+  ['Station geschafft', 'Joker!', 'Nächste Station', 'Schatzkiste geöffnet!', 'Neu'].forEach(addPiece);
+  // Schatzkisten und Fundstücke (wie in unlockshow.js entrySay und goals.js)
+  const { CHESTS } = await import('../src/quests.js');
+  const { TREASURES } = await import('../src/schaetze.js');
+  const { entrySay } = await import('../src/unlockshow.js');
+  for (const c of CHESTS) addPiece(`Nur noch eine Station bis zur ${c.name}`);
+  for (const it of TREASURES) for (const first of [true, false]) add(entrySay({ kind: 'chest', item: it, first }));
+  add(entrySay({ kind: 'chest', item: null, first: true }));
+  for (const r of ['Gewöhnlich', 'Selten', 'Episch', 'Legendär']) for (const it of TREASURES) add(`${it.name}. ${r}.`);
+  add('Den hast du noch nicht. Vielleicht in der nächsten Kiste!');
+  for (const it of TREASURES) add(`${it.name}.`);
   for (const o of ['erste', 'zweite', 'dritte']) add(`Der ${o} Stern ist ganz nah – probier es nochmal!`);
   for (const r of RANKS) add(`Bald bist du ${r.name}!`);
 

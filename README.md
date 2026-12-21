@@ -102,11 +102,11 @@ Für alle Spiele gilt:
 
 ## Was zum Wiederkommen motiviert
 
-- **Nächstes Ziel:** Nach jeder Runde sagt der Trainer, was am nächsten liegt: der nächste Stern („Noch 40 Punkte bis zum dritten Stern“), eine offene Tagesaufgabe, der nächste Platz in der Wochenliste, ein fast erreichtes Abzeichen oder der nächste Rang.
+- **Nächstes Ziel:** Nach jeder Runde sagt der Trainer, was am nächsten liegt: der nächste Stern („Noch 40 Punkte bis zum dritten Stern“), die nächste Station auf dem Schatzpfad, der nächste Platz in der Wochenliste, ein fast erreichtes Abzeichen oder der nächste Rang.
 - **Jagd auf den eigenen Rekord:** Während der Runde steht oben, ob man gerade vor oder hinter dem Tempo seines Rekords liegt. Wird er geknackt, erscheint sofort „Neuer Rekord!“.
-- **Drei Tagesaufgaben:** Jeden Tag drei kleine Aufgaben, für alle Spieler dieselben (zum Beispiel „Hole 5 Sterne“ oder „Spiele eine Übung aus Stoppen“). Unten rechts im Menü zeigen drei Punkte den Stand.
-- **Schatzkiste:** Sind alle drei Aufgaben erledigt, geht die Kiste auf: 500 Bonuspunkte und ein neues Sammelstück. Danach ist für heute Schluss mit Aufgaben, morgen gibt es neue.
-- **Sammlung:** Zehn Sammelstücke – fünf bunte Ballschweife und fünf Mützen für den Trainer. Im Profil führt der Knopf mit der Kiste zur Sammlung; dort lässt sich an- und ablegen, was man schon hat.
+- **Schatzpfad:** Jeden Tag ein Pfad mit zehn Stationen, für alle Spieler derselbe. Jede Station ist eine kleine Aufgabe (eine bestimmte Übung, ein Schwerpunkt, Sterne, Punkte, eine Serie, eine neue Übung, Ballkontakte …). Jede Runde schafft höchstens eine Station, so sind es um die zehn Runden am Tag. Klappt eine knifflige Station zweimal nicht, hilft beim dritten Versuch der Joker. Unten rechts im Menü zeigen zehn Punkte und vier Kistchen den Stand.
+- **Schatzkisten:** Nach Station 2, 4, 7 und 10 geht eine Kiste auf: blau (100 Punkte), silber (200), gold (300) und die Diamant-Kiste (600, zwei Fundstücke, mindestens eins episch). Je besser die Kiste, desto größer die Chance auf seltene Stücke. Nach der Runde springt die Kiste groß auf: Sie fällt herein, wackelt, Licht bricht durch den Spalt, der Deckel fliegt auf und das Fundstück steigt mit seiner Seltenheit heraus.
+- **Schatzkammer:** 250 Sammelstücke in 13 Serien (Hockey, Tiere, Weltraum, Ozean, Ritter, Dinos, Zauberwelt, Fahrzeuge, Naschkram, Wetter, Musik, Schätze und die alten Ballschweife und Mützen als „Ausrüstung“), jeweils gewöhnlich, selten, episch oder legendär. Doppelte gibt es nicht. Der Knopf mit der Kiste im Menü führt zur Schatzkammer mit dem Pfad, der aktuellen Station und den neuesten Funden; von dort geht es in die Alben. Ausrüstung lässt sich im Album an- und ablegen. Die Bilder zeichnet `node tools/sammlung.js` nach `assets/sammlung/`.
 - **Krone der Woche:** Wer die Wochenliste anführt, trägt im Menü und in der Spielerwahl eine Krone am Namen. Beim ersten Start einer neuen Woche ruft der Trainer den Sieger der Vorwoche aus.
 - **Rekord geknackt:** Holt jemand den Rekord eines anderen Spielers, erfährt der es beim nächsten Start vom Trainer („Lotta hat deinen Rekord bei Slalom geknackt – hol ihn dir zurück!“).
 - **Duell mit Revanche und Altersausgleich:** Nach dem Duell startet „Revanche“ dieselben Übungen noch einmal, der Verlierer fängt an. Ist bei beiden das Alter eingetragen, bekommt der Jüngere 5 % mehr Punkte je Jahr Unterschied (höchstens 50 %).
@@ -381,7 +381,7 @@ Unter Hilfe → „Beamer einstellen“ steht eine Schritt-für-Schritt-Anleitun
 
 ## Über Bande
 
-Für diese Kategorie liegt eine Bande (Brett, umgedrehte Turnbank, Kantholz) quer am **oberen Rand** des Lichtbilds, am besten mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht. Wie breit die Bande ist (ganze Breite, zwei Drittel, halbe Breite, ein Drittel – jeweils mittig), stellt man unter Einrichten → Feinabstimmung → „Bande“ ein. Den Anschlag erkennt die App daran, dass der Ball nach oben läuft, dicht an den oberen Rand kommt und zurückläuft; dabei misst sie, wo er angeschlagen hat, von wo der Pass kam und wie hart er war. Die meisten Spiele verlangen, dass der Pass von hinter der gestrichelten Passlinie kommt. Weil man eine Bande braucht, kommen diese Spiele nicht in Training, Duell, Karriere, „Heute“ und den Tagesaufgaben vor – nur über das Menü.
+Für diese Kategorie liegt eine Bande (Brett, umgedrehte Turnbank, Kantholz) quer am **oberen Rand** des Lichtbilds, am besten mit einem schmalen Streifen Licht davor, damit die Kamera den Ball bis zum Anschlag sieht. Wie breit die Bande ist (ganze Breite, zwei Drittel, halbe Breite, ein Drittel – jeweils mittig), stellt man unter Einrichten → Feinabstimmung → „Bande“ ein. Den Anschlag erkennt die App daran, dass der Ball nach oben läuft, dicht an den oberen Rand kommt und zurückläuft; dabei misst sie, wo er angeschlagen hat, von wo der Pass kam und wie hart er war. Die meisten Spiele verlangen, dass der Pass von hinter der gestrichelten Passlinie kommt. Weil man eine Bande braucht, kommen diese Spiele nicht in Training, Duell, Karriere, „Heute“ und dem Schatzpfad vor – nur über das Menü.
 
 ## Eigener Server bei Hetzner
 
@@ -487,7 +487,7 @@ Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus: reines HTML, CSS 
 | `src/themes.js` | Die vier Themenwelten, die Farbregel zur Ballfarbe und der reagierende Boden |
 | `src/career.js`, `src/trickmenu.js` | Karriere-Karte; Auswahl im Tricktrainer |
 | `src/coach.js`, `src/coachfigure.js` | Zurufe des Trainers, seine Erinnerungen im Menü und die Geste dazu; die gemalte Trainer-Figur (Posen, Mund, Blinzeln, Farbschutz für Bilder) |
-| `src/quests.js`, `src/goals.js`, `src/collection.js` | Tagesaufgaben, Schatzkiste und Sammelstücke; nächste Ziele und Krone der Woche; Bildschirm „Sammlung“ |
+| `src/quests.js`, `src/schaetze.js`, `src/treasureart.js`, `src/goals.js`, `src/collection.js` | Schatzpfad und Kisten, die 250 Sammelstücke, ihre Bilder und die gezeichnete Kiste; nächste Ziele und Krone der Woche; Schatzkammer, Alben und Serien |
 | `src/profile.js` | Spielerprofile, Rang, Abzeichen, Verlauf, Übung des Tages |
 | `src/bots.js` | Simulierte Spieler fürs Vormachen und Austarieren |
 | `src/tracker.js`, `src/calibration.js`, `src/homography.js`, `src/camera.js`, `src/simcam.js` | Ballerkennung, Kalibrierung und Kamera (echt und simuliert) |

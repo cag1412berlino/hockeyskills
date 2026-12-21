@@ -152,40 +152,100 @@ test('Rang: mit einer Million Punkten wird man Clubpräsident', () => {
   assert.ok(p.badges.president);
 });
 
-test('Tagesaufgaben: drei am Tag, für alle gleich, morgen andere; Kiste bringt Punkte und Sammelstück', async () => {
-  const { missionsFor, todaysMissions, ITEMS, CHEST_XP } = await import('../src/quests.js');
-
+test('Schatzpfad: zehn Stationen am Tag, für alle gleich, morgen andere', async () => {
+  const { missionsFor, STATIONS } = await import('../src/quests.js');
   const a = missionsFor('2026-11-27', categories), b = missionsFor('2026-11-27', categories);
-  assert.equal(a.length, 3);
-  assert.deepEqual(a, b, 'gleicher Tag, gleiche Aufgaben');
-  assert.equal(new Set(a.map((m) => m.type)).size, 3, 'drei verschiedene Arten');
+  assert.equal(a.length, STATIONS);
+  assert.equal(STATIONS, 10);
+  assert.deepEqual(a, b, 'gleicher Tag, gleicher Pfad');
+  assert.ok(new Set(a.map((m) => m.type)).size >= 5, 'viel Abwechslung');
+  assert.equal(new Set(a.map((m) => m.text)).size, a.length, 'keine Station doppelt');
   const days = new Set();
   for (let d = 1; d <= 28; d++) days.add(missionsFor(`2026-02-${String(d).padStart(2, '0')}`, categories).map((m) => m.text).join('|'));
-  assert.ok(days.size > 20, 'die Tage unterscheiden sich');
+  assert.ok(days.size > 25, 'die Tage unterscheiden sich');
+});
 
+/** Eine Runde, die die aktuelle Station sicher schafft. */
+async function roundFor(p, day) {
+  const { todaysMissions, currentStation } = await import('../src/quests.js');
+  const q = todaysMissions(p, categories, day);
+  const m = q.list[currentStation(q)];
+  const all = categories.flatMap((c) => c.games);
+  let g = all.find((x) => !q.played.includes(x.id)) ?? all[0];
+  if (m?.type === 'game') g = all.find((x) => x.id === m.game);
+  if (m?.type === 'cat') g = categories.find((c) => c.id === m.cat).games[0];
+  return round({ gameId: g.id, level: 2, score: 900, stars: 3, maxMult: 4, touches: 60 });
+}
+
+test('Schatzpfad: eine Station je Runde, vier Kisten mit fünf Fundstücken, keine doppelt', async () => {
+  const { CHEST_XP, STATIONS, todaysMissions, currentStation } = await import('../src/quests.js');
+  const { TREASURE_BY_ID } = await import('../src/schaetze.js');
   const p = newProfile('Test');
-  let chest = null, done = 0, xp = 0;
-  for (const g of games) {
+  const day = '2026-11-27';
+  let rounds = 0, chests = [], xp = 0, last = -1;
+  while (!todaysMissions(p, categories, day).chest && rounds < 40) {
     const before = p.xp;
-    const r = recordRound(p, round({ gameId: g.id, level: 2, score: 900, stars: 3, maxMult: 4 }), categories, '2026-11-27');
-    done += r.missions.length;
-    xp += p.xp - before;
-    chest ??= r.chest;
+    const r = recordRound(p, await roundFor(p, day), categories, day);
+    xp += p.xp - before - 900;
+    rounds++;
+    const now = currentStation(todaysMissions(p, categories, day));
+    assert.ok(now - last <= 1 + (last < 0 ? 1 : 0), 'höchstens eine Station pro Runde');
+    last = now;
+    if (r.chest) chests.push(r.chest);
   }
-  assert.equal(done, 3);
-  assert.equal(chest.xp, CHEST_XP);
-  assert.equal(chest.item.id, ITEMS[0].id);
-  assert.equal(p.gear.trail, ITEMS[0].id, 'das neue Sammelstück ist gleich angelegt');
-  assert.equal(xp, games.length * 900 + CHEST_XP, 'Rundenpunkte plus Kiste');
+  assert.ok(rounds >= STATIONS && rounds <= 16, `${rounds} Runden`);
+  assert.deepEqual(chests.map((c) => c.tier), [1, 2, 3, 4]);
+  assert.equal(xp, CHEST_XP, 'Rundenpunkte plus Kisten');
+  const found = chests.flatMap((c) => c.items);
+  assert.equal(found.length, 5);
+  assert.equal(new Set(found.map((t) => t.id)).size, 5, 'nichts doppelt');
+  assert.ok(chests[3].items.some((t) => t.rarity >= 3), 'Diamant-Kiste: mindestens ein episches Stück');
+  assert.ok(found.every((t) => TREASURE_BY_ID[t.id] && p.items[t.id] === day));
   assert.ok(p.badges.chest1);
-  assert.equal(todaysMissions(p, categories, '2026-11-27').chest, true);
-  // Am nächsten Tag gibt es neue Aufgaben und die nächste Kiste
+  assert.equal(p.stats.chests, 4);
+  // Nach dem Pfad: weitere Runden bringen heute nichts mehr
+  assert.equal(recordRound(p, round(), categories, day).chest, null);
+  // Am nächsten Tag gibt es einen neuen Pfad
   const next = todaysMissions(p, categories, '2026-11-28');
   assert.equal(next.chest, false);
-  assert.ok(next.list.every((m) => m.n === 0));
-  for (const g of games) recordRound(p, round({ gameId: g.id, level: 2, score: 900, stars: 3, maxMult: 4 }), categories, '2026-11-28');
-  assert.equal(Object.keys(p.items).length, 2);
-  assert.equal(p.gear.hat, ITEMS[1].id);
+  assert.equal(currentStation(next), 0);
+});
+
+test('Schatzpfad: Joker nach zwei vergeblichen Versuchen an einer kniffligen Station', async () => {
+  const { todaysMissions, currentStation } = await import('../src/quests.js');
+  const p = newProfile('Test');
+  const day = '2026-11-27';
+  const q = todaysMissions(p, categories, day);
+  // bis zur ersten kniffligen Station vorspielen
+  const hardAt = q.list.findIndex((m) => m.hard);
+  assert.ok(hardAt >= 0);
+  while (currentStation(q) < hardAt) recordRound(p, await roundFor(p, day), categories, day);
+  const flop = round({ gameId: 'targets', score: 0, stars: 0, maxMult: 1, level: 1 });
+  assert.equal(recordRound(p, flop, categories, day).missions.length, 0);
+  assert.equal(recordRound(p, flop, categories, day).missions.length, 0);
+  const third = recordRound(p, flop, categories, day);
+  assert.equal(third.joker, true);
+  assert.equal(third.missions.length, 1);
+  assert.equal(currentStation(q), hardAt + 1);
+});
+
+test('Schatzkisten: Seltenheit nach Kiste, Ausrüstung wird angelegt, alles gesammelt gibt Punkte', async () => {
+  const { drawTreasures, CHESTS, seeded } = await import('../src/quests.js');
+  const { TREASURES } = await import('../src/schaetze.js');
+  assert.ok(TREASURES.length >= 200 && TREASURES.length <= 300, `${TREASURES.length} Sammelstücke`);
+  assert.equal(new Set(TREASURES.map((t) => t.id)).size, TREASURES.length);
+  // viele blaue Kisten: meist gewöhnlich, nie legendär
+  const p = newProfile('Test');
+  const rnd = seeded('test');
+  const blue = Array.from({ length: 200 }, () => drawTreasures(p, CHESTS[0], rnd)[0].rarity);
+  assert.ok(blue.filter((r) => r === 1).length > 100);
+  assert.equal(blue.filter((r) => r === 4).length, 0);
+  const gold = Array.from({ length: 200 }, () => drawTreasures(p, CHESTS[2], rnd)[0].rarity);
+  assert.ok(gold.filter((r) => r >= 3).length > blue.filter((r) => r >= 3).length);
+  // wer alles hat, bekommt nichts mehr – dafür doppelte Punkte
+  const full = newProfile('Voll');
+  for (const t of TREASURES) full.items[t.id] = '2026-01-01';
+  assert.deepEqual(drawTreasures(full, CHESTS[3]), []);
 });
 
 test('Nächste Ziele: Stern, Aufgabe, Wochenplatz, Abzeichen, Rang', async () => {
@@ -197,7 +257,7 @@ test('Nächste Ziele: Stern, Aufgabe, Wochenplatz, Abzeichen, Rang', async () =>
   recordRound(a, round({ score: 100, stars: 1 }), categories, '2026-11-27');
   const goals = nextGoals(a, [a, b], { score: 460, stars: 1, thresholds: [200, 500, 900] }, categories, '2026-11-27');
   assert.equal(goals[0], 'Noch 40 Punkte bis zum zweiten Stern');
-  assert.ok(goals.some((g) => g.startsWith('Aufgabe: ') || g.startsWith('Nur noch eine Aufgabe')), goals.join(' / '));
+  assert.ok(goals.some((g) => g.startsWith('Station ') || g.startsWith('Nur noch eine Station')), goals.join(' / '));
   assert.ok(goals.includes('Noch 3 Spiele bis Platz 1 der Woche'), goals.join(' / '));
   assert.ok(goals.includes('Abzeichen „Fleißig“: 7 von 10'), goals.join(' / '));
   assert.ok(goals.at(-1).endsWith('bis „Dribbler“'));

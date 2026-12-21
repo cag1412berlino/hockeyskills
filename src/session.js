@@ -193,9 +193,13 @@ export class SessionResultScene extends ButtonScene {
     this.total = session.results.reduce((sum, r) => sum + r.score, 0);
     this.stars = session.results.reduce((sum, r) => sum + r.stars, 0);
     this.lines = rewardLines({ xp: session.results.reduce((sum, r) => sum + (r.rewards?.xp ?? 0), 0), badges, rankUp: session.results.some((r) => r.rewards?.rankUp) }, app.profile);
+    const opened = session.results.filter((r) => r.rewards?.chest).length;
+    if (opened) this.lines.splice(1, 0, opened === 1 ? 'Eine Schatzkiste geöffnet!' : `${opened} Schatzkisten geöffnet!`);
     this.party = new Confetti(app.engine.field.w, [...app.worldPalette(), '#fff']);
     // alle neuen Abzeichen aus dem Training (aus den Übungen und fürs Training selbst) explodieren groß
-    this.unlock = new UnlockShow(app, [...session.results.flatMap((r) => r.rewards?.badges ?? []), ...(badges ?? [])]);
+    // Schatzkisten, die während des Trainings aufgingen, werden jetzt groß geöffnet
+    const chests = session.results.map((r) => r.rewards?.chest).filter(Boolean);
+    this.unlock = new UnlockShow(app, [...session.results.flatMap((r) => r.rewards?.badges ?? []), ...(badges ?? [])], 0.6, chests);
     app.voice.say(`Training geschafft! ${record ? cheer('record') : cheer('training')}${mottoDue(app, session.results.length) ? ` ${cheer('motto')}` : ''}`);
   }
   layout() {
