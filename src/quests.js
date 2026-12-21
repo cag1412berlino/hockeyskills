@@ -1,10 +1,10 @@
 /**
  * Die Schatzsuche des Tages: ein Weg ohne Anfang und Ende, auf dem eine Schatzkiste nach der anderen
- * wartet. Bis zur nächsten Kiste gibt es immer drei Aufgaben gleichzeitig (etwas sammeln, etwas
- * Bestimmtes spielen, etwas können) – eine Runde kann an allen dreien weiterbringen. Sind alle drei
+ * wartet. Bis zur nächsten Kiste gibt es immer drei Aufgaben gleichzeitig: immer 2.000 bis 3.000 Punkte
+ * sammeln, dazu etwas Bestimmtes spielen und etwas können – eine Runde kann an allen dreien weiterbringen. Sind alle drei
  * erledigt, geht die Kiste auf und die nächsten drei Aufgaben führen zur nächsten Kiste.
  * Die ersten vier Kisten des Tages werden immer besser (blau, silbern, golden, Diamant) und brauchen
- * zusammen um die zehn Übungen; danach geht die Suche mit weiteren Kisten weiter.
+ * mit den Punkteaufgaben zusammen einige Übungen mehr; danach geht die Suche mit weiteren Kisten weiter.
  * Je besser die Kiste, desto größer die Chance auf seltene Stücke (siehe schaetze.js). Doppelte gibt es
  * nicht; ist alles gesammelt, gibt es Punkte.
  * Klappt eine knifflige Aufgabe auch nach ein paar Runden nicht, hilft der Joker.
@@ -15,18 +15,21 @@ import { TREASURES } from './schaetze.js';
 /** Die alten Sammelstücke zum Anlegen (Ballschweif, Kopfbedeckung) – für die Sammlung im Profil. */
 export const ITEMS = TREASURES.filter((t) => t.kind);
 
-/** Die vier Kisten des Tages: wie sie heißt, Punkte, Fundstücke, Chancen je Seltenheit, ungefähre Runden. */
+/**
+ * Die vier Kisten des Tages: wie sie heißt, Punkte, Fundstücke, Chancen je Seltenheit, ungefähre Runden
+ * und wie viele Punkte man für die Kiste erspielen muss (die Punkteaufgabe gibt es bei jeder Kiste).
+ */
 export const CHESTS = [
-  { tier: 1, name: 'Blaue Kiste', dat: 'Blauen Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0], size: 2 },
-  { tier: 2, name: 'Silberkiste', dat: 'Silberkiste', xp: 200, items: 1, odds: [0, 45, 40, 13, 2], size: 2 },
-  { tier: 3, name: 'Goldkiste', dat: 'Goldkiste', xp: 300, items: 1, odds: [0, 20, 45, 28, 7], size: 3 },
-  { tier: 4, name: 'Diamant-Kiste', dat: 'Diamant-Kiste', xp: 600, items: 2, odds: [0, 0, 45, 40, 15], size: 3 },
+  { tier: 1, name: 'Blaue Kiste', dat: 'Blauen Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0], size: 2, points: 2000 },
+  { tier: 2, name: 'Silberkiste', dat: 'Silberkiste', xp: 200, items: 1, odds: [0, 45, 40, 13, 2], size: 2, points: 2500 },
+  { tier: 3, name: 'Goldkiste', dat: 'Goldkiste', xp: 300, items: 1, odds: [0, 20, 45, 28, 7], size: 3, points: 3000 },
+  { tier: 4, name: 'Diamant-Kiste', dat: 'Diamant-Kiste', xp: 600, items: 2, odds: [0, 0, 45, 40, 15], size: 3, points: 3000 },
 ];
 
 /** Nach der Diamant-Kiste geht es weiter: abwechselnd blaue und silberne Kisten. */
 const EXTRA = [
-  { tier: 1, name: 'Blaue Kiste', dat: 'Blauen Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0], size: 3 },
-  { tier: 2, name: 'Silberkiste', dat: 'Silberkiste', xp: 150, items: 1, odds: [0, 55, 35, 9, 1], size: 3 },
+  { tier: 1, name: 'Blaue Kiste', dat: 'Blauen Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0], size: 3, points: 2500 },
+  { tier: 2, name: 'Silberkiste', dat: 'Silberkiste', xp: 150, items: 1, odds: [0, 55, 35, 9, 1], size: 3, points: 3000 },
 ];
 
 /** Die Kiste am Ende von Etappe leg (0 = erste Kiste des Tages). */
@@ -49,19 +52,12 @@ export function seeded(text) {
 const num = (n) => n.toLocaleString('de-DE');
 
 /**
- * Die Aufgaben-Arten in drei Gruppen. Jede baut aus einer Zufallszahl und der Etappengröße k
+ * Die Aufgaben-Arten in zwei Gruppen (dazu kommt immer die Punkteaufgabe). Jede baut aus einer Zufallszahl und der Etappengröße k
  * (so viele Runden sind gedacht) eine Aufgabe { type, target, text, ...}.
  * hard = kann an der Leistung scheitern, dann hilft nach ein paar Runden der Joker.
  */
 const GROUPS = [
-  // 1. etwas sammeln – das gibt das Tempo vor (k Runden)
-  {
-    rounds: (r, k) => ({ type: 'rounds', target: k, text: `Spiele ${k} Übungen` }),
-    points: (r, k) => { const n = k * [400, 500, 600][Math.floor(r * 3)]; return { type: 'points', target: n, text: `Sammle ${num(n)} Punkte` }; },
-    stars: (r, k) => { const n = k + Math.floor(r * 2); return { type: 'stars', target: n, hard: true, text: `Sammle ${n} Sterne` }; },
-    touches: (r, k) => { const n = k * [20, 25, 30][Math.floor(r * 3)]; return { type: 'touches', target: n, text: `Schaffe ${n} Ballkontakte` }; },
-  },
-  // 2. etwas Bestimmtes spielen
+  // 1. etwas Bestimmtes spielen oder sammeln
   {
     cat: (r, k, cats) => { const c = cats[Math.floor(r * cats.length)]; return { type: 'cat', cat: c.id, target: 1, text: `Spiele eine Übung aus „${c.name}“` }; },
     game: (r, k, cats) => {
@@ -71,9 +67,11 @@ const GROUPS = [
     },
     fresh: () => ({ type: 'fresh', target: 1, text: 'Spiele eine Übung, die du heute noch nicht hattest' }),
     level: () => ({ type: 'level', target: 1, text: 'Spiele eine Übung auf „Mittel“ oder „Schwer“' }),
+    touches: (r, k) => { const n = k * [20, 25, 30][Math.floor(r * 3)]; return { type: 'touches', target: n, text: `Schaffe ${n} Ballkontakte` }; },
   },
-  // 3. etwas können
+  // 2. etwas können
   {
+    stars: (r, k) => { const n = k + Math.floor(r * 2); return { type: 'stars', target: n, hard: true, text: `Sammle ${n} Sterne` }; },
     star: () => ({ type: 'star', target: 1, hard: true, text: 'Hole in einer Übung mindestens einen Stern' }),
     two: () => ({ type: 'two', target: 1, hard: true, text: 'Hole in einer Übung zwei Sterne' }),
     mult: () => ({ type: 'mult', target: 1, hard: true, text: 'Schaffe eine Serie x3' }),
@@ -84,12 +82,15 @@ const GROUPS = [
 /** Die drei Aufgaben bis zur Kiste von Etappe leg (für alle Spieler gleich). */
 export function missionsFor(day, categories, leg = 0) {
   const rnd = seeded(`schatzsuche-${day}-${leg}`);
-  const k = chestAt(leg).size;
-  return GROUPS.map((group) => {
+  const { size: k, points } = chestAt(leg);
+  // die Punkteaufgabe ist immer dabei – so wird für jede Kiste richtig trainiert
+  const list = [{ type: 'points', target: points, text: `Sammle ${num(points)} Punkte`, n: 0 }];
+  for (const group of GROUPS) {
     const types = Object.keys(group);
     const type = types[Math.floor(rnd() * types.length)];
-    return { ...group[type](rnd(), k, categories), n: 0 };
-  });
+    list.push({ ...group[type](rnd(), k, categories), n: 0 });
+  }
+  return list;
 }
 
 /** Die Schatzsuche des Spielers für heute (legt sie an, wenn ein neuer Tag begonnen hat). */

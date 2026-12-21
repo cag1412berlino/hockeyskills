@@ -176,20 +176,22 @@ async function roundFor(p, day) {
   return round({ gameId: g.id, level: 2, score: 500, stars: 2, maxMult: 3, touches: 40 });
 }
 
-test('Schatzsuche: vier Kisten in um die zehn Runden, fünf Fundstücke, keine doppelt, danach geht es weiter', async () => {
+test('Schatzsuche: jede Kiste braucht 2.000 bis 3.000 Punkte, vier Kisten, fünf Fundstücke, keine doppelt, danach geht es weiter', async () => {
   const { CHEST_XP, todaysMissions } = await import('../src/quests.js');
   const { TREASURE_BY_ID } = await import('../src/schaetze.js');
   const p = newProfile('Test');
   const day = '2026-11-27';
   let rounds = 0, chests = [], xp = 0;
   while (!todaysMissions(p, categories, day).chest && rounds < 40) {
+    const points = todaysMissions(p, categories, day).list.find((m) => m.type === 'points');
+    assert.ok(points && points.target >= 2000 && points.target <= 3000, 'Punkteaufgabe immer dabei');
     const before = p.xp;
     const r = recordRound(p, await roundFor(p, day), categories, day);
     xp += p.xp - before - 500;
     rounds++;
     if (r.chest) chests.push(r.chest);
   }
-  assert.ok(rounds >= 8 && rounds <= 13, `${rounds} Runden`);
+  assert.ok(rounds >= 18 && rounds <= 24, `${rounds} Runden`); // 10.500 Punkte bei 500 je Runde
   assert.deepEqual(chests.map((c) => c.tier), [1, 2, 3, 4]);
   assert.equal(xp, CHEST_XP, 'Rundenpunkte plus Kisten');
   const found = chests.flatMap((c) => c.items);
