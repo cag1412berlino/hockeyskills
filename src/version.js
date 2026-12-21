@@ -2,6 +2,7 @@
 // und einer kleinen Liste der letzten Änderungen. So lässt sich prüfen, ob der Browser wirklich die
 // neueste Fassung geladen hat. Bei jeder neuen Version oben einen Eintrag ergänzen (Zeit: Berlin).
 export const CHANGELOG = [
+  { v: 272, time: '2026-12-21 14:22', text: 'Zwei neue Comic-Malbilder: Superheld und Ninjas auf den Dächern.', en: 'Two new comic colouring pictures: a superhero and ninjas on the rooftops.' },
   { v: 271, time: '2026-12-21 14:21', text: '80 neue Malbilder in neuen Stilen: Wimmelbild, Aquarell, Papierschnitt, Retro-Poster, Knete, Buntglas und Comic.', en: '80 new colouring pictures in new styles: busy scenes, watercolour, paper cut, retro poster, clay, stained glass and comic.' },
   { v: 270, time: '2026-12-21 09:03', text: '45 weitere Hockey-Malbilder ohne Grün und Gelb (Weltraum, Ritterburg, Zauberer, Meerestiere, Tierhalle u. a.) – jetzt 78 Bilder zum Freimalen.', en: '45 more hockey painting pictures without green or yellow (space, castle, wizard, sea creatures, animal gym and more) – now 78 pictures to uncover.' },
   { v: 269, time: '2026-12-21 09:01', text: '18 neue Hockey-Malbilder ohne Grün und Gelb (Dachterrasse, Polarlicht, Zirkus, Piratenschiff, Mannschaftsbus, Siegerpodest, Oma im Tor u. a.) – jetzt 33 Bilder zum Freimalen.', en: '18 new hockey painting pictures without green or yellow (rooftop, northern lights, circus, pirate ship, team bus, podium, grandma in goal and more) – now 33 pictures to uncover.' },
