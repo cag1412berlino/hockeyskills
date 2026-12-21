@@ -152,48 +152,44 @@ test('Rang: mit einer Million Punkten wird man Clubpräsident', () => {
   assert.ok(p.badges.president);
 });
 
-test('Schatzpfad: zehn Stationen am Tag, für alle gleich, morgen andere', async () => {
-  const { missionsFor, STATIONS } = await import('../src/quests.js');
+test('Schatzsuche: drei Aufgaben je Kiste, für alle gleich, morgen andere', async () => {
+  const { missionsFor } = await import('../src/quests.js');
   const a = missionsFor('2026-11-27', categories), b = missionsFor('2026-11-27', categories);
-  assert.equal(a.length, STATIONS);
-  assert.equal(STATIONS, 10);
-  assert.deepEqual(a, b, 'gleicher Tag, gleicher Pfad');
-  assert.ok(new Set(a.map((m) => m.type)).size >= 5, 'viel Abwechslung');
-  assert.equal(new Set(a.map((m) => m.text)).size, a.length, 'keine Station doppelt');
+  assert.equal(a.length, 3);
+  assert.deepEqual(a, b, 'gleicher Tag, gleiche Aufgaben');
+  assert.notDeepEqual(missionsFor('2026-11-27', categories, 1), a, 'die nächste Kiste hat andere Aufgaben');
   const days = new Set();
   for (let d = 1; d <= 28; d++) days.add(missionsFor(`2026-02-${String(d).padStart(2, '0')}`, categories).map((m) => m.text).join('|'));
-  assert.ok(days.size > 25, 'die Tage unterscheiden sich');
+  assert.ok(days.size > 20, 'die Tage unterscheiden sich');
 });
 
-/** Eine Runde, die die aktuelle Station sicher schafft. */
+/** Eine Runde, die möglichst alle offenen Aufgaben voranbringt. */
 async function roundFor(p, day) {
-  const { todaysMissions, currentStation } = await import('../src/quests.js');
+  const { todaysMissions, openTasks } = await import('../src/quests.js');
   const q = todaysMissions(p, categories, day);
-  const m = q.list[currentStation(q)];
+  const open = openTasks(q);
   const all = categories.flatMap((c) => c.games);
   let g = all.find((x) => !q.played.includes(x.id)) ?? all[0];
+  const m = open.find((t) => t.type === 'game' || t.type === 'cat');
   if (m?.type === 'game') g = all.find((x) => x.id === m.game);
-  if (m?.type === 'cat') g = categories.find((c) => c.id === m.cat).games[0];
-  return round({ gameId: g.id, level: 2, score: 900, stars: 3, maxMult: 4, touches: 60 });
+  if (m?.type === 'cat') g = categories.find((c) => c.id === m.cat).games.find((x) => !q.played.includes(x.id)) ?? categories.find((c) => c.id === m.cat).games[0];
+  return round({ gameId: g.id, level: 2, score: 500, stars: 2, maxMult: 3, touches: 40 });
 }
 
-test('Schatzpfad: eine Station je Runde, vier Kisten mit fünf Fundstücken, keine doppelt', async () => {
-  const { CHEST_XP, STATIONS, todaysMissions, currentStation } = await import('../src/quests.js');
+test('Schatzsuche: vier Kisten in um die zehn Runden, fünf Fundstücke, keine doppelt, danach geht es weiter', async () => {
+  const { CHEST_XP, todaysMissions } = await import('../src/quests.js');
   const { TREASURE_BY_ID } = await import('../src/schaetze.js');
   const p = newProfile('Test');
   const day = '2026-11-27';
-  let rounds = 0, chests = [], xp = 0, last = -1;
+  let rounds = 0, chests = [], xp = 0;
   while (!todaysMissions(p, categories, day).chest && rounds < 40) {
     const before = p.xp;
     const r = recordRound(p, await roundFor(p, day), categories, day);
-    xp += p.xp - before - 900;
+    xp += p.xp - before - 500;
     rounds++;
-    const now = currentStation(todaysMissions(p, categories, day));
-    assert.ok(now - last <= 1 + (last < 0 ? 1 : 0), 'höchstens eine Station pro Runde');
-    last = now;
     if (r.chest) chests.push(r.chest);
   }
-  assert.ok(rounds >= STATIONS && rounds <= 16, `${rounds} Runden`);
+  assert.ok(rounds >= 8 && rounds <= 13, `${rounds} Runden`);
   assert.deepEqual(chests.map((c) => c.tier), [1, 2, 3, 4]);
   assert.equal(xp, CHEST_XP, 'Rundenpunkte plus Kisten');
   const found = chests.flatMap((c) => c.items);
@@ -203,30 +199,35 @@ test('Schatzpfad: eine Station je Runde, vier Kisten mit fünf Fundstücken, kei
   assert.ok(found.every((t) => TREASURE_BY_ID[t.id] && p.items[t.id] === day));
   assert.ok(p.badges.chest1);
   assert.equal(p.stats.chests, 4);
-  // Nach dem Pfad: weitere Runden bringen heute nichts mehr
-  assert.equal(recordRound(p, round(), categories, day).chest, null);
-  // Am nächsten Tag gibt es einen neuen Pfad
+  // Nach der Diamant-Kiste geht die Suche weiter: neue Aufgaben, die nächste Kiste
+  const q = todaysMissions(p, categories, day);
+  assert.equal(q.leg, 4);
+  assert.equal(q.list.length, 3);
+  let more = null;
+  for (let i = 0; i < 8 && !more; i++) more = recordRound(p, await roundFor(p, day), categories, day).chest;
+  assert.ok(more, 'auch nach der Diamant-Kiste gibt es Kisten');
+  // Am nächsten Tag beginnt eine neue Suche
   const next = todaysMissions(p, categories, '2026-11-28');
   assert.equal(next.chest, false);
-  assert.equal(currentStation(next), 0);
+  assert.equal(next.leg, 0);
 });
 
-test('Schatzpfad: Joker nach zwei vergeblichen Versuchen an einer kniffligen Station', async () => {
-  const { todaysMissions, currentStation } = await import('../src/quests.js');
+test('Schatzsuche: eine Runde bringt mehrere Aufgaben voran, Joker bei kniffligen Aufgaben', async () => {
+  const { todaysMissions, openTasks, chestAt } = await import('../src/quests.js');
   const p = newProfile('Test');
   const day = '2026-11-27';
   const q = todaysMissions(p, categories, day);
-  // bis zur ersten kniffligen Station vorspielen
-  const hardAt = q.list.findIndex((m) => m.hard);
-  assert.ok(hardAt >= 0);
-  while (currentStation(q) < hardAt) recordRound(p, await roundFor(p, day), categories, day);
-  const flop = round({ gameId: 'targets', score: 0, stars: 0, maxMult: 1, level: 1 });
-  assert.equal(recordRound(p, flop, categories, day).missions.length, 0);
-  assert.equal(recordRound(p, flop, categories, day).missions.length, 0);
-  const third = recordRound(p, flop, categories, day);
-  assert.equal(third.joker, true);
-  assert.equal(third.missions.length, 1);
-  assert.equal(currentStation(q), hardAt + 1);
+  const first = recordRound(p, await roundFor(p, day), categories, day);
+  assert.ok(first.missions.length >= 1);
+  // eine Etappe mit kniffliger Aufgabe suchen und dort nur Nieten spielen
+  while (!q.list.some((m) => m.hard && m.n < m.target)) recordRound(p, await roundFor(p, day), categories, day);
+  const k = chestAt(q.leg).size;
+  const flop = round({ gameId: 'targets', score: 0, stars: 0, maxMult: 1, level: 1, touches: 0 });
+  let joker = false;
+  for (let i = 0; i < k + 2 && !joker; i++) joker = recordRound(p, flop, categories, day).joker;
+  assert.equal(joker, true, 'nach zwei Runden mehr als gedacht hilft der Joker');
+  assert.ok(q.list.every((m) => !m.hard || m.n >= m.target) || q.tries === 0);
+  assert.ok(openTasks(q).length <= 3);
 });
 
 test('Schatzkisten: Seltenheit nach Kiste, Ausrüstung wird angelegt, alles gesammelt gibt Punkte', async () => {
@@ -257,7 +258,7 @@ test('Nächste Ziele: Stern, Aufgabe, Wochenplatz, Abzeichen, Rang', async () =>
   recordRound(a, round({ score: 100, stars: 1 }), categories, '2026-11-27');
   const goals = nextGoals(a, [a, b], { score: 460, stars: 1, thresholds: [200, 500, 900] }, categories, '2026-11-27');
   assert.equal(goals[0], 'Noch 40 Punkte bis zum zweiten Stern');
-  assert.ok(goals.some((g) => g.startsWith('Station ') || g.startsWith('Nur noch eine Station')), goals.join(' / '));
+  assert.ok(goals.some((g) => g.startsWith('Noch 3 Aufgaben bis zur') || g.startsWith('Nur noch eine Aufgabe')), goals.join(' / '));
   assert.ok(goals.includes('Noch 3 Spiele bis Platz 1 der Woche'), goals.join(' / '));
   assert.ok(goals.includes('Abzeichen „Fleißig“: 7 von 10'), goals.join(' / '));
   assert.ok(goals.at(-1).endsWith('bis „Dribbler“'));

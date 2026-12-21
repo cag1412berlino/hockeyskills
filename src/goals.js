@@ -4,7 +4,7 @@
  * ein fast erreichtes Abzeichen, der nächste Rang. Ein Ziel in Reichweite ist der beste Grund für „nochmal“.
  */
 import { BADGES, RANKS, badgeProgress, rankOf, weekStats } from './profile.js';
-import { currentStation, nextChest } from './quests.js';
+import { openTasks, nextChest } from './quests.js';
 
 /**
  * Das wichtigste nächste Ziel als Satz zum Vorsprechen: ohne wechselnde Zahlen und Namen, damit es
@@ -12,11 +12,11 @@ import { currentStation, nextChest } from './quests.js';
  */
 export function spokenGoal(p, profiles, r, day) {
   if (r && r.stars < 3 && r.thresholds?.[r.stars] > r.score) return `Der ${['erste', 'zweite', 'dritte'][r.stars]} Stern ist ganz nah – probier es nochmal!`;
-  const quest = p.missions?.day === day && p.missions.v === 2 ? p.missions : null;
-  if (quest && !quest.chest) {
-    const i = currentStation(quest), box = nextChest(quest), m = quest.list[i];
-    if (box && box.at - i === 1) return `Nur noch eine Station bis zur ${box.name}: ${m.text}.`;
-    if (m) return `Nächste Station: ${m.text}.`;
+  const quest = p.missions?.day === day && p.missions.v === 3 ? p.missions : null;
+  if (quest) {
+    const open = openTasks(quest), box = nextChest(quest);
+    if (open.length === 1) return `Nur noch eine Aufgabe bis zur ${box.dat}: ${open[0].text}.`;
+    if (open.length) return `Nächste Aufgabe: ${open[0].text}.`;
   }
   const rank = rankOf(p.xp);
   const next = RANKS[rank.index + 1];
@@ -38,12 +38,12 @@ export function nextGoals(p, profiles, r, categories, day) {
     goals.push(`Noch ${num(need)} ${need === 1 ? 'Punkt' : 'Punkte'} bis zum ${['ersten', 'zweiten', 'dritten'][r.stars]} Stern`);
   }
   // 2. Tagesaufgaben
-  const quest = p.missions?.day === day && p.missions.v === 2 ? p.missions : null;
-  if (quest && !quest.chest) {
-    const i = currentStation(quest), box = nextChest(quest), m = quest.list[i];
+  const quest = p.missions?.day === day && p.missions.v === 3 ? p.missions : null;
+  if (quest) {
+    const open = openTasks(quest), box = nextChest(quest), m = open[0];
     const progress = m && m.target > 1 ? ` (${num(m.n)} von ${num(m.target)})` : '';
-    if (m && box && box.at - i === 1) goals.push(`Nur noch eine Station bis zur ${box.name}: ${m.text}${progress}`);
-    else if (m) goals.push(`Station ${i + 1}: ${m.text}${progress}`);
+    if (m && open.length === 1) goals.push(`Nur noch eine Aufgabe bis zur ${box.dat}: ${m.text}${progress}`);
+    else if (m) goals.push(`Noch ${open.length} Aufgaben bis zur ${box.dat}, zum Beispiel: ${m.text}${progress}`);
   }
   // 3. Wochenliste: Wer liegt knapp vor mir?
   const mine = weekStats(p, day).rounds;

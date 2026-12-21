@@ -1,30 +1,38 @@
 /**
- * Der Schatzpfad des Tages: zehn Stationen, eine nach der anderen. Jede Station ist eine kleine Aufgabe
- * (eine bestimmte Übung, ein Schwerpunkt, Sterne, Punkte, eine Serie …). Jede Runde schafft höchstens
- * eine Station – so sind es um die zehn Runden am Tag, mit viel Abwechslung.
- * Auf dem Weg stehen vier Schatzkisten (nach Station 2, 4, 7 und 10): blau, silbern, golden und zum
- * Schluss die Diamant-Kiste mit zwei Fundstücken. Je besser die Kiste, desto größer die Chance auf
- * seltene Stücke (siehe schaetze.js). Doppelte gibt es nicht; ist alles gesammelt, gibt es Punkte.
- * Wer an einer kniffligen Station zweimal scheitert, bekommt sie beim dritten Versuch geschenkt (Joker),
- * damit niemand am Pfad hängen bleibt.
- * Der Pfad ist für alle Spieler am selben Tag gleich. Dieses Modul kennt weder Bildschirm noch Speicher.
+ * Die Schatzsuche des Tages: ein Weg ohne Anfang und Ende, auf dem eine Schatzkiste nach der anderen
+ * wartet. Bis zur nächsten Kiste gibt es immer drei Aufgaben gleichzeitig (etwas sammeln, etwas
+ * Bestimmtes spielen, etwas können) – eine Runde kann an allen dreien weiterbringen. Sind alle drei
+ * erledigt, geht die Kiste auf und die nächsten drei Aufgaben führen zur nächsten Kiste.
+ * Die ersten vier Kisten des Tages werden immer besser (blau, silbern, golden, Diamant) und brauchen
+ * zusammen um die zehn Übungen; danach geht die Suche mit weiteren Kisten weiter.
+ * Je besser die Kiste, desto größer die Chance auf seltene Stücke (siehe schaetze.js). Doppelte gibt es
+ * nicht; ist alles gesammelt, gibt es Punkte.
+ * Klappt eine knifflige Aufgabe auch nach ein paar Runden nicht, hilft der Joker.
+ * Die Aufgaben sind für alle Spieler am selben Tag gleich. Dieses Modul kennt weder Bildschirm noch Speicher.
  */
 import { TREASURES } from './schaetze.js';
 
 /** Die alten Sammelstücke zum Anlegen (Ballschweif, Kopfbedeckung) – für die Sammlung im Profil. */
 export const ITEMS = TREASURES.filter((t) => t.kind);
 
-export const STATIONS = 10;
-
-/** Die Kisten auf dem Pfad: nach welcher Station, wie sie heißt, Punkte, Fundstücke, Chancen je Seltenheit. */
+/** Die vier Kisten des Tages: wie sie heißt, Punkte, Fundstücke, Chancen je Seltenheit, ungefähre Runden. */
 export const CHESTS = [
-  { at: 2, tier: 1, name: 'Blaue Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0] },
-  { at: 4, tier: 2, name: 'Silberkiste', xp: 200, items: 1, odds: [0, 45, 40, 13, 2] },
-  { at: 7, tier: 3, name: 'Goldkiste', xp: 300, items: 1, odds: [0, 20, 45, 28, 7] },
-  { at: 10, tier: 4, name: 'Diamant-Kiste', xp: 600, items: 2, odds: [0, 0, 45, 40, 15] },
+  { tier: 1, name: 'Blaue Kiste', dat: 'Blauen Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0], size: 2 },
+  { tier: 2, name: 'Silberkiste', dat: 'Silberkiste', xp: 200, items: 1, odds: [0, 45, 40, 13, 2], size: 2 },
+  { tier: 3, name: 'Goldkiste', dat: 'Goldkiste', xp: 300, items: 1, odds: [0, 20, 45, 28, 7], size: 3 },
+  { tier: 4, name: 'Diamant-Kiste', dat: 'Diamant-Kiste', xp: 600, items: 2, odds: [0, 0, 45, 40, 15], size: 3 },
 ];
 
-/** Gesamtpunkte, die die Kisten eines Tages bringen (für Tests und Ansagen). */
+/** Nach der Diamant-Kiste geht es weiter: abwechselnd blaue und silberne Kisten. */
+const EXTRA = [
+  { tier: 1, name: 'Blaue Kiste', dat: 'Blauen Kiste', xp: 100, items: 1, odds: [0, 70, 25, 5, 0], size: 3 },
+  { tier: 2, name: 'Silberkiste', dat: 'Silberkiste', xp: 150, items: 1, odds: [0, 55, 35, 9, 1], size: 3 },
+];
+
+/** Die Kiste am Ende von Etappe leg (0 = erste Kiste des Tages). */
+export const chestAt = (leg) => CHESTS[leg] ?? EXTRA[(leg - CHESTS.length) % EXTRA.length];
+
+/** Gesamtpunkte, die die vier Kisten eines Tages bringen (für Tests und Ansagen). */
 export const CHEST_XP = CHESTS.reduce((s, c) => s + c.xp, 0);
 
 /** Einfache Zufallszahlen aus einem Text (Datum), damit alle Spieler dieselben Aufgaben haben. */
@@ -41,82 +49,70 @@ export function seeded(text) {
 const num = (n) => n.toLocaleString('de-DE');
 
 /**
- * Die Aufgaben-Arten. Jede baut aus einer Zufallszahl eine Station { type, target, text, ...}.
- * hard = kann an der Leistung scheitern, dann hilft nach zwei Versuchen der Joker.
+ * Die Aufgaben-Arten in drei Gruppen. Jede baut aus einer Zufallszahl und der Etappengröße k
+ * (so viele Runden sind gedacht) eine Aufgabe { type, target, text, ...}.
+ * hard = kann an der Leistung scheitern, dann hilft nach ein paar Runden der Joker.
  */
-const TEMPLATES = {
-  any: () => ({ type: 'any', target: 1, text: 'Spiele eine Übung deiner Wahl' }),
-  rounds: () => ({ type: 'rounds', target: 2, text: 'Spiele 2 Übungen' }),
-  cat: (r, cats) => { const c = cats[Math.floor(r * cats.length)]; return { type: 'cat', cat: c.id, target: 1, text: `Spiele eine Übung aus „${c.name}“` }; },
-  game: (r, cats) => {
-    const all = cats.flatMap((c) => c.games);
-    const g = all[Math.floor(r * all.length)];
-    return { type: 'game', game: g.id, target: 1, text: `Spiele „${g.name}“` };
+const GROUPS = [
+  // 1. etwas sammeln – das gibt das Tempo vor (k Runden)
+  {
+    rounds: (r, k) => ({ type: 'rounds', target: k, text: `Spiele ${k} Übungen` }),
+    points: (r, k) => { const n = k * [400, 500, 600][Math.floor(r * 3)]; return { type: 'points', target: n, text: `Sammle ${num(n)} Punkte` }; },
+    stars: (r, k) => { const n = k + Math.floor(r * 2); return { type: 'stars', target: n, hard: true, text: `Sammle ${n} Sterne` }; },
+    touches: (r, k) => { const n = k * [20, 25, 30][Math.floor(r * 3)]; return { type: 'touches', target: n, text: `Schaffe ${n} Ballkontakte` }; },
   },
-  star: () => ({ type: 'star', target: 1, hard: true, text: 'Hole mindestens einen Stern' }),
-  two: () => ({ type: 'two', target: 1, hard: true, text: 'Hole in einer Übung zwei Sterne' }),
-  stars: (r) => { const n = 3 + Math.floor(r * 2); return { type: 'stars', target: n, text: `Sammle ${n} Sterne` }; },
-  score: (r) => { const n = [400, 600, 800][Math.floor(r * 3)]; return { type: 'score', target: n, hard: true, text: `Schaffe ${num(n)} Punkte in einer Übung` }; },
-  points: (r) => { const n = [1200, 1500, 2000][Math.floor(r * 3)]; return { type: 'points', target: n, text: `Sammle ${num(n)} Punkte` }; },
-  mult: () => ({ type: 'mult', target: 1, hard: true, text: 'Schaffe eine Serie x3' }),
-  level: () => ({ type: 'level', target: 1, text: 'Spiele eine Übung auf „Mittel“ oder „Schwer“' }),
-  fresh: () => ({ type: 'fresh', target: 1, text: 'Spiele eine Übung, die du heute noch nicht hattest' }),
-  touches: (r) => { const n = [30, 40, 50][Math.floor(r * 3)]; return { type: 'touches', target: n, text: `Schaffe ${n} Ballkontakte` }; },
-};
-
-// Der Bauplan eines Tages: was an welcher Station dran sein kann. Leicht anfangen, in der Mitte
-// abwechseln, kurz vor den großen Kisten eine kleine Herausforderung.
-const PLAN = [
-  ['any', 'cat', 'game'],
-  ['cat', 'star', 'fresh'],
-  ['game', 'touches', 'level'],
-  ['two', 'score', 'mult'],
-  ['cat', 'fresh', 'game'],
-  ['stars', 'points', 'rounds'],
-  ['score', 'two', 'mult'],
-  ['game', 'cat', 'touches'],
-  ['level', 'fresh', 'star'],
-  ['two', 'score', 'mult'],
+  // 2. etwas Bestimmtes spielen
+  {
+    cat: (r, k, cats) => { const c = cats[Math.floor(r * cats.length)]; return { type: 'cat', cat: c.id, target: 1, text: `Spiele eine Übung aus „${c.name}“` }; },
+    game: (r, k, cats) => {
+      const all = cats.flatMap((c) => c.games);
+      const g = all[Math.floor(r * all.length)];
+      return { type: 'game', game: g.id, target: 1, text: `Spiele „${g.name}“` };
+    },
+    fresh: () => ({ type: 'fresh', target: 1, text: 'Spiele eine Übung, die du heute noch nicht hattest' }),
+    level: () => ({ type: 'level', target: 1, text: 'Spiele eine Übung auf „Mittel“ oder „Schwer“' }),
+  },
+  // 3. etwas können
+  {
+    star: () => ({ type: 'star', target: 1, hard: true, text: 'Hole in einer Übung mindestens einen Stern' }),
+    two: () => ({ type: 'two', target: 1, hard: true, text: 'Hole in einer Übung zwei Sterne' }),
+    mult: () => ({ type: 'mult', target: 1, hard: true, text: 'Schaffe eine Serie x3' }),
+    score: (r) => { const n = [400, 600, 800][Math.floor(r * 3)]; return { type: 'score', target: n, hard: true, text: `Schaffe ${num(n)} Punkte in einer Übung` }; },
+  },
 ];
 
-/** Die zehn Stationen eines Tages (für alle Spieler gleich). */
-export function missionsFor(day, categories) {
-  const rnd = seeded(`schatzpfad-${day}`);
-  const list = [];
-  const usedText = new Set();
-  for (const options of PLAN) {
-    // eine Art wählen, die heute noch nicht genau so dran war
-    let m = null;
-    for (let tries = 0; tries < 6; tries++) {
-      const type = options[Math.floor(rnd() * options.length)];
-      m = TEMPLATES[type](rnd(), categories);
-      if (!usedText.has(m.text)) break;
-    }
-    usedText.add(m.text);
-    list.push({ ...m, n: 0, tries: 0 });
-  }
-  return list;
+/** Die drei Aufgaben bis zur Kiste von Etappe leg (für alle Spieler gleich). */
+export function missionsFor(day, categories, leg = 0) {
+  const rnd = seeded(`schatzsuche-${day}-${leg}`);
+  const k = chestAt(leg).size;
+  return GROUPS.map((group) => {
+    const types = Object.keys(group);
+    const type = types[Math.floor(rnd() * types.length)];
+    return { ...group[type](rnd(), k, categories), n: 0 };
+  });
 }
 
-/** Der Pfad des Spielers für heute (legt ihn an, wenn ein neuer Tag begonnen hat). */
+/** Die Schatzsuche des Spielers für heute (legt sie an, wenn ein neuer Tag begonnen hat). */
 export function todaysMissions(p, categories, day) {
   const q = p.missions;
-  if (q?.day !== day || q.v !== 2 || !Array.isArray(q.list) || q.list.length !== STATIONS) {
-    p.missions = { v: 2, day, list: missionsFor(day, categories), opened: [], played: [], chest: false };
+  if (q?.day !== day || q.v !== 3 || !Array.isArray(q.list)) {
+    p.missions = { v: 3, day, leg: 0, list: missionsFor(day, categories, 0), tries: 0, played: [], chest: false };
   }
   return p.missions;
 }
 
-/** Index der aktuellen Station (oder STATIONS, wenn alles geschafft ist). */
-export const currentStation = (quest) => quest.list.findIndex((m) => m.n < m.target) === -1 ? STATIONS : quest.list.findIndex((m) => m.n < m.target);
+/** Wie viele Aufgaben der aktuellen Etappe noch offen sind. */
+export const openTasks = (quest) => quest.list.filter((m) => m.n < m.target);
 
-/** Die nächste Kiste, die noch zu ist (oder null). */
-export const nextChest = (quest) => CHESTS.find((c) => !quest.opened.includes(c.at)) ?? null;
+/** Die Kiste, auf die der Spieler gerade zugeht. */
+export const nextChest = (quest) => chestAt(quest.leg);
 
-/** Wie viel eine Runde zu einer Station beiträgt. */
+/** Wie weit der Spieler auf dem Weg zur nächsten Kiste ist (0…1, Teilfortschritt zählt mit). */
+export const legProgress = (quest) => quest.list.reduce((s, m) => s + Math.min(1, m.n / m.target), 0) / quest.list.length;
+
+/** Wie viel eine Runde zu einer Aufgabe beiträgt. */
 function gain(m, r, categories, quest) {
   switch (m.type) {
-    case 'any': return 1;
     case 'rounds': return 1;
     case 'cat': return categories.find((c) => c.id === m.cat)?.games.some((g) => g.id === r.gameId) ? 1 : 0;
     case 'game': return r.gameId === m.game ? 1 : 0;
@@ -158,29 +154,27 @@ export function drawTreasures(p, chest, rnd = Math.random) {
 }
 
 /**
- * Verbucht eine Runde auf den Schatzpfad. Liefert { done: [Text der geschafften Station],
- * joker: bool, chest: null | { tier, name, xp, items: [Sammelstücke] }, station }.
+ * Verbucht eine Runde auf die Schatzsuche. Liefert { done: [Texte der gerade erledigten Aufgaben],
+ * joker: bool, chest: null | { tier, name, xp, items: [Sammelstücke] } }.
  * rnd = Zufall für die Fundstücke (für Tests).
  */
 export function advanceMissions(p, r, categories, day, rnd = Math.random) {
   const quest = todaysMissions(p, categories, day);
-  const i = currentStation(quest);
   const done = [];
   let joker = false;
-  if (i < STATIONS) {
-    const m = quest.list[i];
-    m.tries = (m.tries || 0) + 1;
+  quest.tries = (quest.tries || 0) + 1;
+  const k = chestAt(quest.leg).size;
+  for (const m of quest.list) {
+    if (m.n >= m.target) continue;
     m.n = Math.min(m.target, m.n + gain(m, r, categories, quest));
-    // Joker: an einer kniffligen Station nach zwei vergeblichen Versuchen geschenkt
-    if (m.n < m.target && m.hard && m.tries >= 3) { m.n = m.target; joker = true; }
+    // Joker: Klappt eine knifflige Aufgabe nach zwei Runden mehr als gedacht nicht, ist sie geschenkt
+    if (m.n < m.target && m.hard && quest.tries >= k + 2) { m.n = m.target; joker = true; }
     if (m.n >= m.target) done.push(m.text);
   }
   if (!quest.played.includes(r.gameId)) quest.played.push(r.gameId);
   let chest = null;
-  const reached = currentStation(quest);
-  const box = CHESTS.find((c) => c.at <= reached && !quest.opened.includes(c.at));
-  if (box) {
-    quest.opened.push(box.at);
+  if (!openTasks(quest).length) {
+    const box = chestAt(quest.leg);
     p.items ??= {};
     p.gear ??= { trail: null, hat: null };
     const items = drawTreasures(p, box, rnd);
@@ -190,7 +184,11 @@ export function advanceMissions(p, r, categories, day, rnd = Math.random) {
     }
     chest = { tier: box.tier, name: box.name, xp: items.length ? box.xp : box.xp * 2, items, item: items[0] ?? null };
     p.stats.chests = (p.stats.chests || 0) + 1;
-    if (reached >= STATIONS) { quest.chest = true; p.stats.paths = (p.stats.paths || 0) + 1; }
+    if (quest.leg === CHESTS.length - 1) { quest.chest = true; p.stats.paths = (p.stats.paths || 0) + 1; }
+    // weiter zur nächsten Kiste
+    quest.leg++;
+    quest.list = missionsFor(day, categories, quest.leg);
+    quest.tries = 0;
   }
-  return { done, joker, chest, station: reached };
+  return { done, joker, chest };
 }

@@ -1,10 +1,10 @@
-// Die Schatzkammer: der Schatzpfad des Tages mit seinen vier Kisten, die aktuelle Station groß,
+// Die Schatzkammer: die Schatzsuche des Tages als endloser Weg mit Kisten, die drei Aufgaben bis zur nächsten Kiste,
 // die neuesten Funde – und von hier aus die Alben aller Serien (AlbumScene) mit jedem einzelnen
 // Sammelstück (SeriesScene). Ausrüstung (Ballschweif, Mütze) lässt sich im Album an- und ablegen.
 import { DwellButton, icons, text, title, caption, star } from './ui.js';
 import { ButtonScene } from './scenebase.js';
 import { pauseLight } from './colorguard.js';
-import { todaysMissions, currentStation, nextChest, STATIONS, CHESTS } from './quests.js';
+import { todaysMissions, nextChest, openTasks, legProgress, chestAt } from './quests.js';
 import { TREASURES, TREASURE_BY_ID, SETS, RARITY, setItems } from './schaetze.js';
 import { treasureArt, drawChest, preloadTreasures } from './treasureart.js';
 import { coachFigure } from './coachfigure.js';
@@ -83,43 +83,52 @@ function albumIcon(ctx, r) {
 
 // ---------------------------------------------------------------------------
 
+/** Wo der Spieler zwischen der letzten (-1) und der nächsten Kiste (0) steht. */
+const walkerAt = (prog) => -0.7 + 0.55 * prog;
+
 export class CollectionScene extends ButtonScene {
   hideNote = true; // unten steht eine eigene Infozeile
   plain = true;
 
+  /** Wo auf dem endlosen Weg ein Punkt liegt: s = Abstand in Kisten von der nächsten Kiste (0 = die nächste Kiste). */
+  trailAt(s) {
+    const { w } = this.field;
+    const gap = Math.max(380, w * 0.3); // so weit liegen zwei Kisten auseinander
+    const x = w * 0.66 + s * gap;
+    // Wellenform: hängt am Weg (s), nicht am Bildschirm, damit die Kisten mitwandern
+    const y = 300 + Math.sin(s * 2.3 + 0.6) * 46 + Math.sin(s * 5.1) * 12;
+    return { x, y };
+  }
+
   layout() {
     const { app } = this;
     const { w } = this.field;
-    // Pfad: zehn Stationen in einer Welle quer über das Feld
-    const x0 = 120, x1 = w - 120;
-    this.path = Array.from({ length: STATIONS }, (_, i) => ({ x: x0 + ((x1 - x0) * i) / (STATIONS - 1), y: 300 + Math.sin(i * 1.15 + 0.4) * 62 }));
     // Neueste Funde: Stellen, auf die man den Ball legt, um den Namen zu hören
     const finds = newest(app.profile, w >= 1300 ? 6 : 5);
     const step = Math.min(190, (w - 420) / Math.max(1, finds.length));
-    this.spots = finds.map((item, i) => ({ item, x: w / 2 + (i - (finds.length - 1) / 2) * step, y: 770 }));
+    this.spots = finds.map((item, i) => ({ item, x: w / 2 + (i - (finds.length - 1) / 2) * step, y: 800 }));
     this.chosen = null;
     preloadTreasures(finds.map((t) => t.id));
     this.buttons = [
       new DwellButton({ x: 70, y: 930, r: 48, icon: icons.back, onActivate: this.act(() => app.menu()) }),
       new DwellButton({ x: w - 92, y: 872, r: 58, color: app.palette()[0], icon: albumIcon, label: 'Alben', onActivate: this.act(() => app.show(new AlbumScene(app))) }),
     ];
-    // Ball auf die aktuelle Station: los geht's – direkt zur passenden Übung oder zum Schwerpunkt
+    // Ball auf den Spieler-Punkt am Weg: los geht's – direkt zur passenden Übung oder zum Schwerpunkt
     const quest = todaysMissions(app.profile, app.categories, app.today());
-    const at = currentStation(quest);
-    this.goAt = quest.chest ? -1 : at;
-    if (!quest.chest) {
-      const m = quest.list[at], q = this.path[at];
-      this.buttons.push(new DwellButton({
-        x: q.x, y: q.y, r: 34, color: '#fff', icon: playIcon, label: 'Los!',
-        onActivate: this.act(() => {
-          const cat = m.type === 'cat' ? app.categories.find((c) => c.id === m.cat) : null;
-          const game = m.type === 'game' ? app.categories.flatMap((c) => c.games).find((g) => g.id === m.game) : null;
-          if (game) app.levels(game);
-          else if (cat) app.category(cat);
-          else app.menu();
-        }),
-      }));
-    }
+    const open = openTasks(quest);
+    const m = open.find((t) => t.type === 'game') ?? open.find((t) => t.type === 'cat');
+    const q = this.trailAt(walkerAt(legProgress(quest)));
+    this.walker = q;
+    this.buttons.push(new DwellButton({
+      x: q.x, y: q.y, r: 34, color: '#fff', icon: playIcon, label: 'Spielen',
+      onActivate: this.act(() => {
+        const cat = m?.type === 'cat' ? app.categories.find((c) => c.id === m.cat) : null;
+        const game = m?.type === 'game' ? app.categories.flatMap((c) => c.games).find((g) => g.id === m.game) : null;
+        if (game) app.levels(game);
+        else if (cat) app.category(cat);
+        else app.menu();
+      }),
+    }));
   }
 
   update(dt, ball) {
@@ -144,90 +153,78 @@ export class CollectionScene extends ButtonScene {
     const { w } = this.field;
     const p = app.profile;
     const quest = todaysMissions(p, app.categories, app.today());
-    const at = currentStation(quest);
     const have = owned(p, TREASURES);
     const complete = SETS.filter((s) => { const l = setItems(s.id); return owned(p, l) === l.length; }).length;
     title(ctx, 'Schatzkammer', w / 2, 66, 64, '#ffffff');
     text(ctx, `${have} von ${TREASURES.length} Schätzen gesammelt${complete ? ` · ${complete} ${complete === 1 ? 'Serie' : 'Serien'} komplett` : ''}`, w / 2, 120, 26, '#dbe6ff', 'center', 0, 500);
 
-    // ---- Schatzpfad ----
-    caption(ctx, quest.chest ? 'SCHATZPFAD GESCHAFFT!' : 'DEIN SCHATZPFAD FÜR HEUTE', w / 2, 178, 22, '#fff', 'center');
-    const pts = this.path;
-    const grow = Math.min(1, this.time / 0.8); // Pfad zeichnet sich beim Öffnen
+    // ---- der endlose Weg: hinten die geöffneten Kisten, vorn die nächsten ----
+    caption(ctx, quest.leg ? `HEUTE GEÖFFNET: ${quest.leg} ${quest.leg === 1 ? 'KISTE' : 'KISTEN'}` : 'DEINE SCHATZSUCHE HEUTE', w / 2, 150, 22, '#fff', 'center');
+    const prog = legProgress(quest), here = walkerAt(prog);
+    const fade = (x) => Math.max(0, Math.min(1, Math.min(x, w - x) / 160)); // zum Rand hin verblassen
+    // der Weg selbst, als Linie aus vielen kurzen Stücken (er läuft links und rechts aus dem Bild)
+    const from = -3, to = 2.2, steps = 260;
     ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
-    ctx.lineWidth = 16;
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.stroke();
-    const doneTo = Math.min(at, STATIONS - 1) * grow;
-    if (doneTo > 0) {
+    for (let i = 0; i < steps; i++) {
+      const s0 = from + ((to - from) * i) / steps, s1 = from + ((to - from) * (i + 1)) / steps;
+      const a = this.trailAt(s0), b = this.trailAt(s1);
+      const k = fade((a.x + b.x) / 2);
+      if (k <= 0) continue;
+      const walked = s1 <= here;
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i <= Math.ceil(doneTo); i++) {
-        const k = Math.min(1, doneTo - (i - 1));
-        ctx.lineTo(pts[i - 1].x + (pts[i].x - pts[i - 1].x) * k, pts[i - 1].y + (pts[i].y - pts[i - 1].y) * k);
-      }
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
       ctx.lineWidth = 16;
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = walked ? `rgba(255,255,255,${k})` : `rgba(255,255,255,${0.18 * k})`;
       ctx.stroke();
     }
-    pts.forEach((q, i) => {
-      const box = CHESTS.find((c) => c.at === i + 1);
-      const done = i < at, now = i === at && !quest.chest;
-      const appear = Math.min(1, Math.max(0, (this.time - i * 0.05) / 0.3));
-      if (appear <= 0) return;
-      if (box) {
-        const open = quest.opened.includes(box.at);
-        const near = !open && at >= box.at - 2;
-        ctx.save();
-        ctx.translate(q.x, q.y - 8 + (near ? -Math.abs(Math.sin(this.time * 5)) * 8 : 0));
-        ctx.scale(appear, appear);
-        if (near) ctx.rotate(Math.sin(this.time * 16) * 0.08);
-        pauseLight(() => drawChest(ctx, box.tier, box.tier === 4 ? 50 : 42, open ? 1 : 0, open ? 0.5 : 0, this.time));
-        ctx.restore();
-        text(ctx, box.name, q.x, q.y + 70, 22, open ? '#ffffff' : '#dbe6ff', 'center', 0, 600);
-        if (open) for (let k = 0; k < 3; k++) star(ctx, q.x + Math.cos(this.time * 2 + k * 2.1) * 52, q.y - 50 + Math.sin(this.time * 2 + k * 2.1) * 18, 7, '#ffffff', this.time);
-        return;
-      }
-      if (now && i === this.goAt) {
-        // die aktuelle Station ist der Los-Knopf; darüber hüpft ein Ball
-        const hop = Math.abs(Math.sin(this.time * 4)) * 30;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y - 64 - hop, 14, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = INK;
-        ctx.stroke();
-        return;
-      }
-      const r = (now ? 30 + Math.sin(this.time * 5) * 3 : 26) * appear;
+    // Trittsteine zwischen den Kisten (ohne Nummern: es ist eine Suche, kein Abzählen)
+    for (let s = Math.ceil(from * 4) / 4; s <= to; s += 0.25) {
+      if (Math.abs(s - Math.round(s)) < 0.01) continue;
+      const q = this.trailAt(s);
+      const k = fade(q.x);
+      if (k <= 0) continue;
       ctx.beginPath();
-      ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = done || now ? '#ffffff' : INK;
+      ctx.arc(q.x, q.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = s <= here ? `rgba(219,230,255,${k})` : `rgba(255,255,255,${0.35 * k})`;
       ctx.fill();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-      if (done) check(ctx, q.x, q.y, r);
-      else text(ctx, i + 1, q.x, q.y + 1, 28, now ? INK : '#ffffff', 'center', 0, 700);
-      if (now) {
-        // ein Ball hüpft auf der aktuellen Station
-        const hop = Math.abs(Math.sin(this.time * 4)) * 34;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y - r - 18 - hop, 14, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = INK;
-        ctx.stroke();
-      }
-    });
+    }
+    // Kisten: die schon geöffneten (hinten) und die nächsten (vorn)
+    for (let j = -3; j <= 2; j++) {
+      const leg = quest.leg + j;
+      if (leg < 0) continue;
+      const box = chestAt(leg);
+      const q = this.trailAt(j);
+      const k = fade(q.x);
+      if (k <= 0) continue;
+      const open = j < 0, next = j === 0;
+      ctx.save();
+      ctx.globalAlpha = k * (j > 0 ? 0.75 : 1);
+      ctx.translate(q.x, q.y - 8 + (next ? -Math.abs(Math.sin(this.time * 5)) * 8 : 0));
+      const sc = Math.min(1, Math.max(0, (this.time - (j + 3) * 0.06) / 0.3));
+      ctx.scale(sc, sc);
+      if (next && prog > 0.6) ctx.rotate(Math.sin(this.time * 16) * 0.08);
+      const size = (box.tier === 4 ? 50 : 42) * (next ? 1.15 : 1);
+      pauseLight(() => drawChest(ctx, box.tier, size, open ? 1 : 0, open ? 0.5 : 0, this.time));
+      ctx.restore();
+      ctx.globalAlpha = k;
+      text(ctx, box.name, q.x, q.y + 74, next ? 26 : 22, next ? '#ffffff' : '#dbe6ff', 'center', 0, 600);
+      if (open) for (let s = 0; s < 3; s++) star(ctx, q.x + Math.cos(this.time * 2 + s * 2.1) * 52, q.y - 50 + Math.sin(this.time * 2 + s * 2.1) * 18, 7, '#ffffff', this.time);
+      ctx.globalAlpha = 1;
+    }
+    // der Ball des Spielers hüpft über dem Spielen-Knopf
+    const me = this.walker;
+    const hop = Math.abs(Math.sin(this.time * 4)) * 12;
+    ctx.beginPath();
+    ctx.arc(me.x, me.y - 48 - hop, 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
 
-    // ---- die aktuelle Station groß ----
-    const cx0 = 150, cx1 = w - 150, cy0 = 456, ch = 128;
+    // ---- die drei Aufgaben bis zur nächsten Kiste ----
+    const cx0 = 150, cx1 = w - 150, cy0 = 440, ch = 210;
     ctx.beginPath();
     ctx.roundRect(cx0, cy0, cx1 - cx0, ch, 24);
     ctx.fillStyle = 'rgba(36,87,224,0.32)';
@@ -236,49 +233,55 @@ export class CollectionScene extends ButtonScene {
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
     const box = nextChest(quest);
-    if (quest.chest) {
-      text(ctx, 'Alle vier Kisten sind offen – super gemacht!', w / 2, cy0 + 46, 36, '#ffffff', 'center', 0, 600);
-      text(ctx, 'Morgen wartet ein neuer Schatzpfad mit neuen Schätzen.', w / 2, cy0 + 92, 26, '#dbe6ff', 'center', 0, 500);
-    } else {
-      const m = quest.list[at];
-      const right = box ? 300 : 0;
-      caption(ctx, `STATION ${at + 1} VON ${STATIONS}`, cx0 + 34, cy0 + 32, 22, '#fff', 'left');
-      text(ctx, m.text, cx0 + 34, cy0 + 76, m.text.length > 42 ? 30 : 36, '#ffffff', 'left', 0, 600);
-      if (m.target > 1) {
-        const bw = Math.min(320, cx1 - cx0 - right - 160), bx = cx0 + 34, by = cy0 + 108;
-        ctx.beginPath(); ctx.roundRect(bx, by - 8, bw, 16, 8); ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill();
+    const left = openTasks(quest).length;
+    caption(ctx, 'DREI AUFGABEN BIS ZUR NÄCHSTEN KISTE', cx0 + 34, cy0 + 34, 22, '#fff', 'left');
+    const right = 290;
+    quest.list.forEach((m, i) => {
+      const y = cy0 + 82 + i * 50;
+      const ok = m.n >= m.target;
+      // Kreis: abgehakt oder leer
+      ctx.beginPath();
+      ctx.arc(cx0 + 52, y, 17, 0, Math.PI * 2);
+      ctx.fillStyle = ok ? '#ffffff' : 'rgba(255,255,255,0.12)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      if (ok) check(ctx, cx0 + 52, y, 17);
+      const tx = cx0 + 84;
+      text(ctx, m.text, tx, y + 1, m.text.length > 44 ? 25 : 29, ok ? '#dbe6ff' : '#ffffff', 'left', 0, ok ? 500 : 600);
+      if (!ok && m.target > 1) {
+        // kleiner Balken rechts daneben
+        const bw = 150, bx = cx1 - right - bw - 30;
+        ctx.beginPath(); ctx.roundRect(bx, y - 7, bw, 14, 7); ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill();
         const k = Math.min(1, m.n / m.target);
-        if (k > 0) { ctx.beginPath(); ctx.roundRect(bx, by - 8, Math.max(16, bw * k), 16, 8); ctx.fillStyle = '#ffffff'; ctx.fill(); }
-        text(ctx, `${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')}`, bx + bw + 16, by + 1, 22, '#ffffff', 'left', 0, 500);
-      } else if (m.hard) text(ctx, 'Klappt es zweimal nicht, hilft beim dritten Mal der Joker.', cx0 + 34, cy0 + 110, 22, '#dbe6ff', 'left', 0, 500);
-      else if (m.type === 'game' || m.type === 'cat') text(ctx, 'Ball auf „Los!“ am Pfad – und schon geht es dorthin.', cx0 + 34, cy0 + 110, 22, '#dbe6ff', 'left', 0, 500);
-      if (box) {
-        const left = box.at - at;
-        ctx.save();
-        ctx.translate(cx1 - 70, cy0 + 72 + Math.sin(this.time * 3) * 3);
-        ctx.rotate(Math.sin(this.time * (left <= 1 ? 18 : 6)) * (left <= 1 ? 0.1 : 0.04));
-        pauseLight(() => drawChest(ctx, box.tier, 38, 0, 0, this.time));
-        ctx.restore();
-        text(ctx, left === 1 ? 'Nur noch diese Station' : `Noch ${left} Stationen`, cx1 - 128, cy0 + 50, 24, '#ffffff', 'right', 0, 600);
-        text(ctx, `bis zur ${box.name}`, cx1 - 128, cy0 + 84, 24, '#dbe6ff', 'right', 0, 500);
+        if (k > 0) { ctx.beginPath(); ctx.roundRect(bx, y - 7, Math.max(14, bw * k), 14, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); }
+        text(ctx, `${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')}`, bx + bw + 12, y + 1, 20, '#ffffff', 'left', 0, 500);
       }
-    }
+    });
+    // rechts: die nächste Kiste und wie viel noch fehlt
+    ctx.save();
+    ctx.translate(cx1 - 90, cy0 + 96 + Math.sin(this.time * 3) * 3);
+    ctx.rotate(Math.sin(this.time * (left <= 1 ? 18 : 6)) * (left <= 1 ? 0.1 : 0.04));
+    pauseLight(() => drawChest(ctx, box.tier, 44, 0, 0, this.time));
+    ctx.restore();
+    text(ctx, left === 1 ? 'Nur noch 1 Aufgabe' : `Noch ${left} Aufgaben`, cx1 - 90, cy0 + 170, 24, '#ffffff', 'center', 0, 600);
 
     // ---- neueste Funde ----
-    caption(ctx, 'DEINE NEUESTEN SCHÄTZE', w / 2, 650, 22, '#fff', 'center');
+    caption(ctx, 'DEINE NEUESTEN SCHÄTZE', w / 2, 700, 22, '#fff', 'center');
     if (!this.spots.length) {
-      text(ctx, 'Noch leer – nach Station 2 wartet deine erste Kiste!', w / 2, 760, 30, '#dbe6ff', 'center', 0, 500);
+      text(ctx, 'Noch leer – schaffe die drei Aufgaben, dann geht deine erste Kiste auf!', w / 2, 790, 30, '#dbe6ff', 'center', 0, 500);
     }
     this.spots.forEach((s, i) => {
       const pick = this.chosen === s;
-      const size = (pick ? 168 : 146) * Math.min(1, Math.max(0, (this.time - 0.3 - i * 0.06) / 0.3));
+      const size = (pick ? 150 : 132) * Math.min(1, Math.max(0, (this.time - 0.3 - i * 0.06) / 0.3));
       if (size <= 0) return;
       drawTreasure(ctx, s.item, s.x, s.y + Math.sin(this.time * 2 + i) * 4, size, true);
-      if (pick) text(ctx, s.item.name, s.x, s.y + 96, 24, RARITY_COLOR[s.item.rarity], 'center', 0, 600);
+      if (pick) text(ctx, s.item.name, s.x, s.y + 88, 24, RARITY_COLOR[s.item.rarity], 'center', 0, 600);
     });
     if (this.spots.length) {
       ctx.globalAlpha = this.pulse();
-      caption(ctx, 'Ball auf einen Schatz: Robin sagt, was es ist', w / 2, 930, 22, '#fff', 'center');
+      caption(ctx, 'Ball auf einen Schatz: Robin sagt, was es ist', w / 2, 940, 22, '#fff', 'center');
       ctx.globalAlpha = 1;
     }
     super.draw(ctx);

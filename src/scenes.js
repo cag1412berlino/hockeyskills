@@ -3,7 +3,7 @@ import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bub
 import { BRAND } from './config.js';
 import { tr, english } from './i18n.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
-import { todaysMissions, currentStation, nextChest, STATIONS, CHESTS } from './quests.js';
+import { todaysMissions, nextChest, openTasks, chestAt } from './quests.js';
 import { drawChest } from './treasureart.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
 import { memories, INTRO, INTRO_GO, DONATE, DONATE_SHORT } from './coach.js';
@@ -170,11 +170,10 @@ export class MenuScene extends ButtonScene {
     if (this.champion) lines.unshift([`Sieger der letzten Woche: ${this.champion.name}!`, 'klatschen']);
     if (this.news) lines.unshift(...this.news.map((n) => [n, 'neutral']));
     const quest = todaysMissions(p, app.categories, today);
-    if (quest.chest) lines.push(['Schatzpfad geschafft – morgen gibt es einen neuen!', 'daumen']);
-    else {
-      const i = currentStation(quest), m = quest.list[i], box = nextChest(quest);
-      lines.push([`Station ${i + 1}: ${m.text}${m.target > 1 && m.n ? ` (${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')})` : ''}`, 'zeigt']);
-      if (box) lines.push([box.at - i === 1 ? `Noch eine Station bis zur ${box.name}!` : `Noch ${box.at - i} Stationen bis zur ${box.name}`, 'daumen']);
+    {
+      const open = openTasks(quest), box = nextChest(quest), m = open[0];
+      if (m) lines.push([`${m.text}${m.target > 1 && m.n ? ` (${m.n.toLocaleString('de-DE')} von ${m.target.toLocaleString('de-DE')})` : ''}`, 'zeigt']);
+      lines.push([open.length === 1 ? `Nur noch eine Aufgabe bis zur ${box.dat}!` : `Noch ${open.length} Aufgaben bis zur ${box.dat}`, 'daumen']);
     }
     const leader = weekLeader(app.config.profiles, today);
     if (leader === p) lines.push(['Du trägst die Krone der Woche!', 'jubel']);
@@ -226,30 +225,33 @@ export class MenuScene extends ButtonScene {
     } else coachFigure.draw(ctx, cxR, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
     if (k > 0.5) pauseLight(() => bubbleAbove(ctx, say, w / 2, clip ? 210 : 1000 - (420 + 380 * k) * 0.95, 32, 24, w - 24));
     else bubble(ctx, say, 196 + (cxR + 120 - 196) * k, 910 - 640 * k, 26 + 6 * k);
-    // Schatzpfad unten rechts: zehn Stationen als Punkte, die Kisten dazwischen, daneben der Knopf
+    // Schatzsuche unten rechts: die drei Aufgaben als Punkte, daneben die nächste Kiste (und die schon offenen)
     const quest = todaysMissions(app.profile, app.categories, app.today());
-    const at = currentStation(quest);
-    caption(ctx, quest.chest ? 'Schatzpfad geschafft!' : `Schatzpfad ${at} von ${STATIONS}`, w - 310, 888, 22, '#fff', 'center');
-    for (let i = 0; i < STATIONS; i++) {
-      const x = w - 310 + (i - (STATIONS - 1) / 2) * 25, y = 936;
-      const done = i < at, now = i === at && !quest.chest;
-      const box = CHESTS.find((c) => c.at === i + 1);
-      if (box) {
-        // kleine Kiste: offen, wenn geschafft; die nächste wackelt
-        ctx.save();
-        ctx.translate(x, y - 4 + (now ? Math.sin(this.time * 6) * 2 : 0));
-        if (!quest.opened.includes(box.at) && at >= box.at - 2) ctx.rotate(Math.sin(this.time * 14) * 0.12);
-        pauseLight(() => drawChest(ctx, box.tier, 12, quest.opened.includes(box.at) ? 1 : 0, 0, this.time));
-        ctx.restore();
-        continue;
-      }
+    const box = nextChest(quest), open = openTasks(quest).length;
+    caption(ctx, open === 1 ? `Noch 1 Aufgabe bis zur Kiste` : `Noch ${open} Aufgaben bis zur Kiste`, w - 310, 888, 22, '#fff', 'center');
+    const qx = w - 310;
+    // offene Kisten von heute (höchstens drei, links)
+    for (let j = 1; j <= Math.min(3, quest.leg); j++) {
+      ctx.save();
+      ctx.translate(qx - 60 - j * 30, 932);
+      ctx.globalAlpha = 1 - j * 0.22;
+      pauseLight(() => drawChest(ctx, chestAt(quest.leg - j).tier, 11, 1, 0, this.time));
+      ctx.restore();
+    }
+    quest.list.forEach((m, i) => {
+      const x = qx - 30 + i * 30, y = 936, ok = m.n >= m.target;
       ctx.beginPath();
-      ctx.arc(x, y, now ? 9 + Math.sin(this.time * 5) * 2 : 7, 0, Math.PI * 2);
-      if (done || now) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
+      ctx.arc(x, y, ok ? 9 : 7, 0, Math.PI * 2);
+      if (ok) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
-    }
+    });
+    ctx.save();
+    ctx.translate(qx + 72, 932 + Math.sin(this.time * 6) * 2);
+    if (open <= 1) ctx.rotate(Math.sin(this.time * 14) * 0.12);
+    pauseLight(() => drawChest(ctx, box.tier, 15, 0, 0, this.time));
+    ctx.restore();
   }
 }
 
@@ -438,7 +440,7 @@ export function rewardLines(rewards, profile) {
   if (rewards.rankUp) lines.push(`Aufstieg: ${rankOf(profile.xp).name}!`);
   // Das Wichtigste zuerst: Im Ergebnis ist nur Platz für vier Zeilen.
   if (rewards.chest) lines.push(`${rewards.chest.name}! +${rewards.chest.xp} Punkte${rewards.chest.items?.length ? ` · neu: ${rewards.chest.items.map((t) => t.name).join(', ')}` : ''}`);
-  for (const m of rewards.missions ?? []) lines.push(`${rewards.joker ? 'Joker! ' : ''}Station geschafft: ${m}`);
+  for (const m of rewards.missions ?? []) lines.push(`${rewards.joker ? 'Joker! ' : ''}Aufgabe geschafft: ${m}`);
   for (const b of rewards.badges ?? []) lines.push(`Neues Abzeichen: ${b.name}`);
   return lines;
 }
@@ -487,7 +489,7 @@ export class ResultScene extends ButtonScene {
     // Abzeichen werden einzeln angesagt – genau dann, wenn sie groß ins Bild fliegen (siehe unten)
     const head = said.length;
     const badgeSays = this.unlock.entries.map(entrySay);
-    for (const m of (rw.missions ?? []).slice(0, 2)) said.push(`${rw.joker ? 'Joker! ' : ''}Station geschafft: ${m}.`);
+    for (const m of (rw.missions ?? []).slice(0, 2)) said.push(`${rw.joker ? 'Joker! ' : ''}Aufgabe geschafft: ${m}.`);
     // Was als Nächstes in Reichweite liegt – und fast immer noch ein Blau-Weiss-Spruch obendrauf
     const goal = rw.badges?.length || rw.chest ? '' : spokenGoal(app.profile, app.config.profiles, { score: r.score, stars: r.stars, thresholds: thresholds(r.game, r.level) }, app.today());
     if (goal) said.push(goal);

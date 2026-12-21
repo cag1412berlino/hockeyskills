@@ -128,14 +128,14 @@ async function collect() {
   const { categories, allCategories } = await import('../src/games/index.js');
   for (let d = 0; d < 500; d++) {
     const day = new Date(Date.UTC(2026, 0, 1) + d * 86400000).toISOString().slice(0, 10);
-    for (const cats of [categories, allCategories]) for (const m of missionsFor(day, cats)) addPiece(m.text);
+    for (const cats of [categories, allCategories]) for (let leg = 0; leg < 6; leg++) for (const m of missionsFor(day, cats, leg)) addPiece(m.text);
   }
-  ['Station geschafft', 'Joker!', 'Nächste Station', 'Schatzkiste geöffnet!', 'Neu'].forEach(addPiece);
+  ['Aufgabe geschafft', 'Joker!', 'Nächste Aufgabe', 'Schatzkiste geöffnet!', 'Neu'].forEach(addPiece);
   // Schatzkisten und Fundstücke (wie in unlockshow.js entrySay und goals.js)
   const { CHESTS } = await import('../src/quests.js');
   const { TREASURES } = await import('../src/schaetze.js');
   const { entrySay } = await import('../src/unlockshow.js');
-  for (const c of CHESTS) addPiece(`Nur noch eine Station bis zur ${c.name}`);
+  for (const c of CHESTS) addPiece(`Nur noch eine Aufgabe bis zur ${c.dat}`);
   for (const it of TREASURES) for (const first of [true, false]) add(entrySay({ kind: 'chest', item: it, first }));
   add(entrySay({ kind: 'chest', item: null, first: true }));
   for (const r of ['Gewöhnlich', 'Selten', 'Episch', 'Legendär']) for (const it of TREASURES) add(`${it.name}. ${r}.`);

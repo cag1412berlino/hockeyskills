@@ -45,7 +45,7 @@ export function newProfile(name) {
     history: [],       // { d: Datum, g: Übung, l: Stufe, s: Punkte, st: Sterne, n: Aktionen (Wechsel, Treffer …), t: Sekunden }
     days: { last: null, streak: 0 },
     daily: null,       // Datum, an dem der Tagesbonus zuletzt geholt wurde
-    missions: null,    // Schatzpfad des Tages: { v, day, list, opened, played, chest } (siehe quests.js)
+    missions: null,    // Schatzsuche des Tages: { v, day, leg, list, tries, played, chest } (siehe quests.js)
     items: {},         // Sammelstücke aus den Schatzkisten: id -> Datum (siehe schaetze.js)
     gear: { trail: null, hat: null }, // was davon gerade angelegt ist
     stats: { rounds: 0, stars: 0, maxMult: 0, played: {}, best: {}, hard3: false, flawless: 0, sessions: {}, dailyCount: 0, duelWins: 0, maxScore: 0, hardPlayed: {}, topSpeed: 0, hits: 0, bestHits: {}, touches: 0 },
@@ -193,7 +193,7 @@ export const BADGES = [
   { id: 'speed18', sym: '18km', name: 'Rakete', desc: 'Bring den Ball auf 18 km/h.', test: (p) => (p.stats.topSpeed || 0) >= 18 },
   { id: 'career10', sym: 'K10', name: 'Inselkönig', desc: 'Schaffe in der Karriere die ersten 10 Stationen.', test: (p) => careerDone(p) >= 10 },
   { id: 'career30', sym: 'K30', name: 'Gipfelstürmer', desc: 'Schaffe alle 30 Stationen der Karriere.', test: (p) => careerDone(p) >= 30 },
-  { id: 'chest1', sym: '▣', name: 'Schatzsucher', desc: 'Öffne deine erste Schatzkiste auf dem Schatzpfad.', test: (p) => (p.stats.chests || 0) >= 1 },
+  { id: 'chest1', sym: '▣', name: 'Schatzsucher', desc: 'Öffne deine erste Schatzkiste auf der Schatzsuche.', test: (p) => (p.stats.chests || 0) >= 1 },
   { id: 'chest10', sym: '▣10', name: 'Schatzmeister', desc: 'Öffne zehn Schatzkisten.', test: (p) => (p.stats.chests || 0) >= 10 },
   { id: 'collector', sym: '30', name: 'Sammler', desc: 'Hole 30 andere Abzeichen.', test: (p) => Object.keys(p.badges).filter((id) => id !== 'collector').length >= 30 },
 ];
@@ -331,7 +331,7 @@ export function recordRound(p, r, categories, day = dateString(), rnd = Math.ran
     p.history.push({ d: day, g: r.gameId, l: r.level, s: Math.round(r.score), x: xp, st: r.stars, n, ...(t ? { t } : {}), ...(b ? { b } : {}) });
     if (p.history.length > 400) p.history.splice(0, p.history.length - 400);
   }
-  // Schatzpfad: geschaffte Station melden, an den Kisten gibt es Fundstücke
+  // Schatzsuche: erledigte Aufgaben melden, an den Kisten gibt es Fundstücke
   const quest = r.counts !== false ? advanceMissions(p, r, categories, day, rnd) : { done: [], chest: null, joker: false };
   if (quest.chest) {
     p.xp += quest.chest.xp;
