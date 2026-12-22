@@ -170,9 +170,9 @@ async function roundFor(p, day) {
   const open = openTasks(q);
   const all = categories.flatMap((c) => c.games);
   let g = all.find((x) => !q.played.includes(x.id)) ?? all[0];
-  const m = open.find((t) => t.type === 'game' || t.type === 'cat');
+  const m = open.find((t) => t.type === 'game' || t.type === 'cat' || t.type === 'catstar');
   if (m?.type === 'game') g = all.find((x) => x.id === m.game);
-  if (m?.type === 'cat') g = categories.find((c) => c.id === m.cat).games.find((x) => !q.played.includes(x.id)) ?? categories.find((c) => c.id === m.cat).games[0];
+  if (m?.type === 'cat' || m?.type === 'catstar') g = categories.find((c) => c.id === m.cat).games.find((x) => !q.played.includes(x.id)) ?? categories.find((c) => c.id === m.cat).games[0];
   return round({ gameId: g.id, level: 2, score: 500, stars: 2, maxMult: 3, touches: 40 });
 }
 
@@ -215,7 +215,7 @@ test('Schatzsuche: jede Kiste braucht 2.000 bis 3.000 Punkte, vier Kisten, fünf
 });
 
 test('Schatzsuche: eine Runde bringt mehrere Aufgaben voran, Joker bei kniffligen Aufgaben', async () => {
-  const { todaysMissions, openTasks, chestAt } = await import('../src/quests.js');
+  const { todaysMissions, openTasks, JOKER_TRIES } = await import('../src/quests.js');
   const p = newProfile('Test');
   const day = '2026-11-27';
   const q = todaysMissions(p, categories, day);
@@ -223,13 +223,33 @@ test('Schatzsuche: eine Runde bringt mehrere Aufgaben voran, Joker bei knifflige
   assert.ok(first.missions.length >= 1);
   // eine Etappe mit kniffliger Aufgabe suchen und dort nur Nieten spielen
   while (!q.list.some((m) => m.hard && m.n < m.target)) recordRound(p, await roundFor(p, day), categories, day);
-  const k = chestAt(q.leg).size;
-  const flop = round({ gameId: 'targets', score: 0, stars: 0, maxMult: 1, level: 1, touches: 0 });
-  let joker = false;
-  for (let i = 0; i < k + 2 && !joker; i++) joker = recordRound(p, flop, categories, day).joker;
-  assert.equal(joker, true, 'nach zwei Runden mehr als gedacht hilft der Joker');
-  assert.ok(q.list.every((m) => !m.hard || m.n >= m.target) || q.tries === 0);
+  const hard = q.list.find((m) => m.hard && m.n < m.target);
+  const gameId = hard.type === 'catstar' ? categories.find((c) => c.id === hard.cat).games[0].id : 'targets';
+  const flop = round({ gameId, score: 0, stars: 0, maxMult: 1, level: 1, touches: 0 });
+  for (let i = 1; i < JOKER_TRIES; i++) assert.equal(recordRound(p, flop, categories, day).joker, false, `noch kein Joker nach ${i} Versuchen`);
+  const res = recordRound(p, flop, categories, day);
+  assert.equal(res.joker, true, 'nach sechs echten Versuchen hilft der Joker');
+  assert.deepEqual(res.jokers, [hard.text], 'nur die geschenkte Aufgabe ist ein Joker');
+  assert.equal(hard.joker, true);
+  assert.equal(q.list.filter((m) => m.joker).length, 1, 'höchstens ein Joker je Kiste');
   assert.ok(openTasks(q).length <= 3);
+});
+
+test('Schatzsuche: Geschwister bekommen verschiedene Aufgaben, jede Aufgabe hat ein Bild', async () => {
+  const { missionsFor } = await import('../src/quests.js');
+  const { taskIcon } = await import('../src/taskicons.js');
+  let same = 0;
+  for (let d = 1; d <= 20; d++) {
+    const day = `2026-11-${String(d).padStart(2, '0')}`;
+    const a = missionsFor(day, categories, 0, 'anna'), b = missionsFor(day, categories, 0, 'ben');
+    if (a.map((m) => m.text).join() === b.map((m) => m.text).join()) same++;
+    for (const m of [...a, ...b]) {
+      assert.equal(typeof taskIcon(m, categories), 'function', m.text);
+      assert.notEqual(m.type, 'score', 'keine zweite Punkteaufgabe');
+    }
+    assert.deepEqual(missionsFor(day, categories, 0, 'anna'), a, 'für denselben Spieler immer gleich');
+  }
+  assert.ok(same < 5, `${same} von 20 Tagen gleich`);
 });
 
 test('Schatzkisten: Seltenheit nach Kiste, Ausrüstung wird angelegt, alles gesammelt gibt Punkte', async () => {
@@ -260,7 +280,7 @@ test('Nächste Ziele: Stern, Aufgabe, Wochenplatz, Abzeichen, Rang', async () =>
   recordRound(a, round({ score: 100, stars: 1 }), categories, '2026-11-27');
   const goals = nextGoals(a, [a, b], { score: 460, stars: 1, thresholds: [200, 500, 900] }, categories, '2026-11-27');
   assert.equal(goals[0], 'Noch 40 Punkte bis zum zweiten Stern');
-  assert.ok(goals.some((g) => g.startsWith('Noch 3 Aufgaben bis zur') || g.startsWith('Nur noch eine Aufgabe')), goals.join(' / '));
+  assert.ok(goals.some((g) => /^Noch \d Aufgaben bis zur|^Nur noch eine Aufgabe/.test(g)), goals.join(' / '));
   assert.ok(goals.includes('Noch 3 Spiele bis Platz 1 der Woche'), goals.join(' / '));
   assert.ok(goals.includes('Abzeichen „Fleißig“: 7 von 10'), goals.join(' / '));
   assert.ok(goals.at(-1).endsWith('bis „Dribbler“'));

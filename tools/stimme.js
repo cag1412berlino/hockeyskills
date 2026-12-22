@@ -135,7 +135,7 @@ async function collect() {
   const { CHESTS } = await import('../src/quests.js');
   const { TREASURES } = await import('../src/schaetze.js');
   const { entrySay } = await import('../src/unlockshow.js');
-  for (const c of CHESTS) addPiece(`Nur noch eine Aufgabe bis zur ${c.dat}`);
+  for (const c of CHESTS) for (const head of ['Nur noch eine Aufgabe', 'Noch zwei Aufgaben', 'Drei Aufgaben']) addPiece(`${head} bis zur ${c.dat}`);
   for (const it of TREASURES) for (const first of [true, false]) add(entrySay({ kind: 'chest', item: it, first }));
   add(entrySay({ kind: 'chest', item: null, first: true }));
   for (const r of ['Gewöhnlich', 'Selten', 'Episch', 'Legendär']) for (const it of TREASURES) add(`${it.name}. ${r}.`);

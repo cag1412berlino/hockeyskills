@@ -3,7 +3,7 @@
 // entsättigt, wie bei Robin und den Malbildern), damit die Kamera nichts im Bild für den Ball hält.
 // Für noch nicht gefundene Stücke gibt es eine graue, abgedunkelte Fassung.
 import { guardPixels } from './coachfigure.js';
-import { ballKey } from './themes.js';
+import { ballKey, safeHue } from './themes.js';
 
 const DIR = 'assets/sammlung/';
 const SIZE = 256;
@@ -70,6 +70,37 @@ export const CHEST_LOOK = [
 ];
 const INK = '#0b1233';
 
+/**
+ * Die Goldkiste, wenn Gold zu nah an der Ballfarbe liegt (gelber oder oranger Ball): Der Farbschutz
+ * würde sie sonst pink oder grün färben. Dann ist sie ein warmes, mattes Gold mit wenig Sättigung –
+ * das lässt der Farbschutz, wie es ist. Erkennbar bleibt sie an der Krone vorn.
+ */
+const GOLD_SAFE = { body: 'hsl(44 17% 70%)', dark: 'hsl(40 17% 46%)', light: 'hsl(46 17% 92%)', band: '#2457e0', bandD: '#13245e', lock: '#ffffff', ray: 'hsl(46 17% 92%)' };
+
+/** Das Aussehen einer Kiste (die Goldkiste weicht bei gelbem oder orangem Ball aus, siehe GOLD_SAFE). */
+export function chestLook(tier) {
+  if (tier === 3 && Math.round(safeHue(44)) !== 44) return GOLD_SAFE;
+  return CHEST_LOOK[tier] ?? CHEST_LOOK[1];
+}
+
+/** Kleine weiße Krone (Kennzeichen der Goldkiste), Mittelpunkt (x, y), Breite ≈ 2·r. */
+function crownMark(ctx, x, y, r, lw) {
+  ctx.beginPath();
+  ctx.moveTo(x - r, y + r * 0.45);
+  ctx.lineTo(x - r * 1.05, y - r * 0.55);
+  ctx.lineTo(x - r * 0.45, y - r * 0.05);
+  ctx.lineTo(x, y - r * 0.75);
+  ctx.lineTo(x + r * 0.45, y - r * 0.05);
+  ctx.lineTo(x + r * 1.05, y - r * 0.55);
+  ctx.lineTo(x + r, y + r * 0.45);
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+}
+
 function rrect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -80,7 +111,7 @@ function rrect(ctx, x, y, w, h, r) {
  * lid: 0 = zu, 1 = ganz offen. light: 0…1, wie stark es aus der Kiste leuchtet.
  */
 export function drawChest(ctx, tier, s, lid = 0, light = 0, time = 0) {
-  const L = CHEST_LOOK[tier] ?? CHEST_LOOK[1];
+  const L = chestLook(tier);
   const lw = Math.max(2, s * 0.07);
   ctx.save();
   ctx.lineJoin = 'round';
@@ -227,6 +258,8 @@ export function drawChest(ctx, tier, s, lid = 0, light = 0, time = 0) {
     ctx.lineWidth = lw * 0.6;
     ctx.stroke();
   }
+  // Goldkiste: eine Krone vorn (geschlossen unter dem Schloss, offen mitten auf dem Kasten)
+  if (tier === 3) crownMark(ctx, 0, top + s * (lid < 0.5 ? 0.46 : 0.3), s * 0.26, lw * 0.6);
   // Diamant-Kiste: Edelsteine auf den Bändern
   if (tier === 4) {
     for (const [x, y] of [[-0.62, 0.3], [0.62, 0.3]]) {

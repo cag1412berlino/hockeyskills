@@ -332,14 +332,14 @@ export function recordRound(p, r, categories, day = dateString(), rnd = Math.ran
     if (p.history.length > 400) p.history.splice(0, p.history.length - 400);
   }
   // Schatzsuche: erledigte Aufgaben melden, an den Kisten gibt es Fundstücke
-  const quest = r.counts !== false ? advanceMissions(p, r, categories, day, rnd) : { done: [], chest: null, joker: false };
+  const quest = r.counts !== false ? advanceMissions(p, r, categories, day, rnd) : { done: [], jokers: [], chest: null, joker: false };
   if (quest.chest) {
     p.xp += quest.chest.xp;
     const last = p.history[p.history.length - 1];
     if (last) last.x = (last.x ?? last.s ?? 0) + quest.chest.xp;
   }
   return {
-    xp, dailyBonus, missions: quest.done, joker: quest.joker, chest: quest.chest,
+    xp, dailyBonus, missions: quest.done, jokers: quest.jokers, joker: quest.joker, chest: quest.chest,
     rankUp: rankOf(p.xp).index > before, badges: awardBadges(p, categories, day),
   };
 }

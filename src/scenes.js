@@ -3,8 +3,8 @@ import { DwellButton, icons, text, title, caption, star, glow, noGlow, tone, bub
 import { BRAND } from './config.js';
 import { tr, english } from './i18n.js';
 import { ButtonScene, grid, medals, scoreKey, thresholds, LEVEL_NAMES, SPEEDS, initial, jersey } from './scenebase.js';
-import { todaysMissions, nextChest, openTasks, chestAt } from './quests.js';
-import { drawChest } from './treasureart.js';
+import { todaysMissions, nextChest, openTasks } from './quests.js';
+import { taskIcon } from './taskicons.js';
 import { nextGoals, weekLeader, spokenGoal } from './goals.js';
 import { memories, INTRO, INTRO_GO, DONATE, DONATE_SHORT } from './coach.js';
 import { sentences } from './sound.js';
@@ -225,33 +225,24 @@ export class MenuScene extends ButtonScene {
     } else coachFigure.draw(ctx, cxR, 1000, 420 + 380 * k, { crop: 0.42 + 0.2 * k });
     if (k > 0.5) pauseLight(() => bubbleAbove(ctx, say, w / 2, clip ? 210 : 1000 - (420 + 380 * k) * 0.95, 32, 24, w - 24));
     else bubble(ctx, say, 196 + (cxR + 120 - 196) * k, 910 - 640 * k, 26 + 6 * k);
-    // Schatzsuche unten rechts: die drei Aufgaben als Punkte, daneben die nächste Kiste (und die schon offenen)
+    // Schatzsuche unten rechts, neben dem Kisten-Knopf: die drei Aufgaben als Bilder (erledigte mit Haken)
     const quest = todaysMissions(app.profile, app.categories, app.today());
-    const box = nextChest(quest), open = openTasks(quest).length;
-    caption(ctx, open === 1 ? `Noch 1 Aufgabe bis zur Kiste` : `Noch ${open} Aufgaben bis zur Kiste`, w - 310, 888, 22, '#fff', 'center');
-    const qx = w - 310;
-    // offene Kisten von heute (höchstens drei, links)
-    for (let j = 1; j <= Math.min(3, quest.leg); j++) {
-      ctx.save();
-      ctx.translate(qx - 60 - j * 30, 932);
-      ctx.globalAlpha = 1 - j * 0.22;
-      pauseLight(() => drawChest(ctx, chestAt(quest.leg - j).tier, 11, 1, 0, this.time));
-      ctx.restore();
-    }
+    const open = openTasks(quest).length;
+    const qx = w - 290;
+    caption(ctx, open === 1 ? 'Noch 1 Aufgabe bis zur Kiste' : `Noch ${open} Aufgaben bis zur Kiste`, qx, 880, 22, '#fff', 'center');
     quest.list.forEach((m, i) => {
-      const x = qx - 30 + i * 30, y = 936, ok = m.n >= m.target;
-      ctx.beginPath();
-      ctx.arc(x, y, ok ? 9 : 7, 0, Math.PI * 2);
-      if (ok) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
+      const x = qx + (i - 1) * 64, y = 936;
+      if (m.n >= m.target) {
+        ctx.beginPath();
+        ctx.moveTo(x - 14, y + 1); ctx.lineTo(x - 4, y + 12); ctx.lineTo(x + 15, y - 11);
+        ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        return;
+      }
+      ctx.save();
+      ctx.translate(x, y);
+      taskIcon(m, app.categories)(ctx, 34);
+      ctx.restore();
     });
-    ctx.save();
-    ctx.translate(qx + 72, 932 + Math.sin(this.time * 6) * 2);
-    if (open <= 1) ctx.rotate(Math.sin(this.time * 14) * 0.12);
-    pauseLight(() => drawChest(ctx, box.tier, 15, 0, 0, this.time));
-    ctx.restore();
   }
 }
 
@@ -440,7 +431,7 @@ export function rewardLines(rewards, profile) {
   if (rewards.rankUp) lines.push(`Aufstieg: ${rankOf(profile.xp).name}!`);
   // Das Wichtigste zuerst: Im Ergebnis ist nur Platz für vier Zeilen.
   if (rewards.chest) lines.push(`${rewards.chest.name}! +${rewards.chest.xp} Punkte${rewards.chest.items?.length ? ` · neu: ${rewards.chest.items.map((t) => t.name).join(', ')}` : ''}`);
-  for (const m of rewards.missions ?? []) lines.push(`${rewards.joker ? 'Joker! ' : ''}Aufgabe geschafft: ${m}`);
+  for (const m of rewards.missions ?? []) lines.push(`${rewards.jokers?.includes(m) ? 'Joker! ' : ''}Aufgabe geschafft: ${m}`);
   for (const b of rewards.badges ?? []) lines.push(`Neues Abzeichen: ${b.name}`);
   return lines;
 }
@@ -489,7 +480,7 @@ export class ResultScene extends ButtonScene {
     // Abzeichen werden einzeln angesagt – genau dann, wenn sie groß ins Bild fliegen (siehe unten)
     const head = said.length;
     const badgeSays = this.unlock.entries.map(entrySay);
-    for (const m of (rw.missions ?? []).slice(0, 2)) said.push(`${rw.joker ? 'Joker! ' : ''}Aufgabe geschafft: ${m}.`);
+    for (const m of (rw.missions ?? []).slice(0, 2)) said.push(`${rw.jokers?.includes(m) ? 'Joker! ' : ''}Aufgabe geschafft: ${m}.`);
     // Was als Nächstes in Reichweite liegt – und fast immer noch ein Blau-Weiss-Spruch obendrauf
     const goal = rw.badges?.length || rw.chest ? '' : spokenGoal(app.profile, app.config.profiles, { score: r.score, stars: r.stars, thresholds: thresholds(r.game, r.level) }, app.today());
     if (goal) said.push(goal);
