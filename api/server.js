@@ -87,23 +87,24 @@ function stats() {
   const totals = one(`SELECT
       SUM(event = 'game_end') AS rounds,
       SUM(event = 'game_end' AND practice = 1) AS tried,
-      COALESCE(SUM(IIF(event = 'game_end', touches, 0)), 0) AS touches,
-      COALESCE(SUM(IIF(event = 'game_end', seconds, 0)), 0) AS seconds,
+      COALESCE(SUM(IIF(event IN ('game_end', 'game_exit'), touches, 0)), 0) AS touches,
+      COALESCE(SUM(IIF(event IN ('game_end', 'game_exit'), seconds, 0)), 0) AS seconds,
       COALESCE(SUM(IIF(event = 'game_result' AND practice = 0, stars, 0)), 0) AS stars,
       SUM(event = 'badge_earned') AS badges,
       SUM(event = 'training_end') AS trainings,
       SUM(event = 'duel_start') AS duels,
       SUM(event = 'app_open') AS opens
     FROM events`);
-  const games = all(`SELECT game, COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches,
-      COALESCE(SUM(seconds), 0) AS seconds, ROUND(AVG(score)) AS avg_score, MAX(score) AS best
-    FROM events WHERE event = 'game_end' AND game IS NOT NULL
+  const games = all(`SELECT game, SUM(event = 'game_end') AS rounds, COALESCE(SUM(touches), 0) AS touches,
+      COALESCE(SUM(seconds), 0) AS seconds, ROUND(AVG(IIF(event = 'game_end', score, NULL))) AS avg_score, MAX(IIF(event = 'game_end', score, NULL)) AS best
+    FROM events WHERE event IN ('game_end', 'game_exit') AND game IS NOT NULL
     GROUP BY game ORDER BY rounds DESC`);
-  const days = all(`SELECT date(at) AS day, COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches
-    FROM events WHERE event = 'game_end' AND at >= date(${today}, '-29 days')
+  const days = all(`SELECT date(at) AS day, SUM(event = 'game_end') AS rounds, COALESCE(SUM(touches), 0) AS touches
+    FROM events WHERE event IN ('game_end', 'game_exit') AND at >= date(${today}, '-29 days')
     GROUP BY date(at) ORDER BY day`);
-  const todayRow = one(`SELECT COUNT(*) AS rounds, COALESCE(SUM(touches), 0) AS touches, COALESCE(SUM(seconds), 0) AS seconds
-    FROM events WHERE event = 'game_end' AND at >= ${today}`);
+  // Runden zählen nur fertig gespielte Übungen; Zeit und Ballkontakte auch abgebrochene und freies Spiel
+  const todayRow = one(`SELECT SUM(event = 'game_end') AS rounds, COALESCE(SUM(touches), 0) AS touches, COALESCE(SUM(seconds), 0) AS seconds
+    FROM events WHERE event IN ('game_end', 'game_exit') AND at >= ${today}`);
   const saved = one('SELECT COUNT(*) AS n FROM profiles');
   const num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? 0 : Number(v)]));
   const body = {

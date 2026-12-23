@@ -2541,4 +2541,5 @@ export default {
   "Noch zwei Aufgaben bis zur {}": "Two more tasks to the {}",
   "Noch zwei Aufgaben bis zur {}!": "Two more tasks to the {}!",
   "Nur noch eine Aufgabe bis zur {}": "Just one more task to the {}",
+  "Runden = fertig gespielte Übungen; Minuten und Ballkontakte zählen auch freies Spiel und abgebrochene Übungen.": "Rounds = finished drills; minutes and ball contacts also include free play and drills that were stopped early.",
 };
