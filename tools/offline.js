@@ -22,12 +22,15 @@ export function offlineFiles() {
     }
   };
   DIRS.forEach(walk);
-  const bytes = out.reduce((n, f) => n + statSync(join(ROOT, f)).size, 0);
-  return { files: out, bytes };
+  // Größe je Datei: So lädt „Für offline speichern“ beim nächsten Mal nur Bilder und Töne nach, die neu sind oder sich geändert haben
+  const sizes = out.map((f) => statSync(join(ROOT, f)).size);
+  const bytes = sizes.reduce((n, x) => n + x, 0);
+  return { files: out, sizes, bytes };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const list = offlineFiles();
   writeFileSync(join(ROOT, 'offline.json'), JSON.stringify(list) + '\n');
-  console.log(`${list.files.length} Dateien, ${(list.bytes / 1e6).toFixed(1)} MB`);
+  const voice = (lang) => list.files.reduce((n, f, i) => n + (f.startsWith('assets/stimme/') && (f.startsWith('assets/stimme/en/') !== (lang === 'en')) ? list.sizes[i] : 0), 0);
+  console.log(`${list.files.length} Dateien, ${(list.bytes / 1e6).toFixed(1)} MB (auf Deutsch geladen: ${((list.bytes - voice('de')) / 1e6).toFixed(0)} MB, auf Englisch: ${((list.bytes - voice('en')) / 1e6).toFixed(0)} MB)`);
 }

@@ -5,7 +5,7 @@ import { config, saveConfig, paletteFor, currentProfile } from './config.js';
 import { MenuScene, CategoryScene, PairScene, LevelScene, PlayScene, ResultScene, ProfileScene, PlayerPickScene, LeaderboardScene, bestLabel } from './scenes.js';
 import { SessionSetupScene, IntermissionScene, SessionResultScene, DuelSetupScene, DuelResultScene, makeFinale, duelTotals } from './session.js';
 import { games, categories, allCategories, allGames, SESSIONS, sessionPlan } from './games/index.js';
-import { rankOf, recordRound, recordEvent, dailyGame, dateString, addGameBadges, awardBadges } from './profile.js';
+import { rankOf, recordRound, recordFree, recordEvent, dailyGame, dateString, addGameBadges, awardBadges } from './profile.js';
 import { CollectionScene } from './collection.js';
 import { TrickMenuScene } from './trickmenu.js';
 import { CareerScene, careerRecord } from './career.js';
@@ -167,6 +167,15 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       for (const b of rewards.badges ?? []) track('badge_earned', { badge_id: b.id, badge_name: b.name });
       if (rewards.rankUp) track('rank_up', { rank: rankOf(profile.xp).name });
       return rewards;
+    },
+
+    /** Freies Spiel beendet: Trainingstag und Minuten fürs Kind (keine Runde, keine Punkte). */
+    recordFree: (seconds, touches) => {
+      if (app.practice() || !app.profile) return [];
+      const badges = recordFree(app.profile, seconds, touches, categories);
+      saveConfig();
+      for (const b of badges) track('badge_earned', { badge_id: b.id, badge_name: b.name });
+      return badges;
     },
 
     /**

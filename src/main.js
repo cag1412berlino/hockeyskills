@@ -1047,14 +1047,19 @@ function setupMore() {
   if ($('#btn-record')) $('#btn-record').onclick = toggleRecording;
   if ($('#btn-snapshot')) $('#btn-snapshot').onclick = () => { if (!source || !saveSnapshot(source)) setMessage('Für das Foto zuerst die Kamera starten.'); };
   const playNow = () => {
-    if (!source) return setMessage('Bitte zuerst die Kamera starten.');
-    if (!config.calib) return setMessage('Bitte zuerst kalibrieren.');
+    // noch nicht eingerichtet: gleich zur Einrichtung führen statt nur einen Hinweis zu zeigen
+    if (!source || !config.calib) {
+      showTab('setup');
+      $('#btn-quick')?.focus();
+      return setMessage(!source ? 'Zuerst einrichten: Kamera starten und kalibrieren.' : 'Bitte zuerst kalibrieren.');
+    }
     mode = 'camera';
     setFakeBall(false);
     startPlaying();
   };
   $('#btn-play').onclick = playNow;
   $('#btn-quick-play').onclick = playNow;
+  $('#btn-manual-quick').onclick = () => { if (!calibrating && source) calibrate('manual'); };
 }
 
 function setRotation(deg) {
@@ -1207,7 +1212,13 @@ async function quickSetup() {
   }
   say('Kalibriere …');
   const ok = await calibrate('auto');
-  if (!ok) return say('Kalibrieren hat nicht ganz geklappt – siehe Hinweis oben. Raum etwas abdunkeln, nicht durchs Bild laufen und nochmal drücken. Notfalls Taste E: Ecken von Hand anklicken.');
+  if (!ok) {
+    // sichtbarer Ausweg statt nur Taste E
+    $('#btn-manual-quick').hidden = false;
+    $('#btn-quick').textContent = tr('Nochmal versuchen');
+    return say('Hat nicht geklappt – Raum etwas abdunkeln und nochmal, oder die Ecken von Hand anklicken.');
+  }
+  $('#btn-manual-quick').hidden = true;
   say('Selbst-Check: Ball in die Mitte legen …');
   await selfCheck();
   say(config.calib ? 'Ergebnis vom Selbst-Check:' : '');
@@ -1545,7 +1556,7 @@ askName();
       }, VERSION);
       status.textContent = r.failed
         ? tr(`${r.failed} Dateien fehlen noch – bitte nochmal tippen.`)
-        : tr(`Fertig: alles gespeichert (${mb(r.bytes)} MB). Die App geht jetzt auch ohne Internet.`);
+        : tr(`Fertig: alles gespeichert (${mb(r.size)} MB). Die App geht jetzt auch ohne Internet.`);
     } catch {
       status.textContent = tr('Das hat nicht geklappt – bitte später nochmal versuchen.');
     }

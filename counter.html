@@ -91,6 +91,18 @@
       <div class="st-axis"><span id="from"></span><span>heute</span></div>
     </section>
     <section class="st-card">
+      <h2>Minuten der letzten 30 Tage</h2>
+      <div class="st-bars" id="bars-min"></div>
+      <div class="st-axis"><span id="from-min"></span><span>heute</span></div>
+    </section>
+    <section class="st-card">
+      <h2>Spielzeit nach Spielart</h2>
+      <div class="st-wrap"><table class="st-games">
+        <thead><tr><th>Spielart</th><th>Minuten</th><th>Anteil</th><th>Runden</th></tr></thead>
+        <tbody id="modes"></tbody>
+      </table></div>
+    </section>
+    <section class="st-card">
       <h2>Übungen</h2>
       <div class="st-wrap"><table class="st-games">
         <thead><tr><th>Übung</th><th>Runden</th><th>Ballkontakte</th><th>Minuten</th><th>Ø Punkte</th><th>Bestwert</th></tr></thead>
@@ -164,6 +176,17 @@
           return el('div', { title: `${x}: ${n} ${tr('Runden')}`, style: `height:${Math.max(2, (n / max) * 100)}%` });
         }));
         $('#from').textContent = days[0].split('-').reverse().join('.');
+        const maxMin = Math.max(1, ...days.map((x) => (byDay[x]?.seconds ?? 0) / 60));
+        $('#bars-min').replaceChildren(...days.map((x) => {
+          const m = Math.round((byDay[x]?.seconds ?? 0) / 60);
+          return el('div', { title: `${x}: ${m} ${tr('Minuten')}`, style: `height:${Math.max(2, (m / maxMin) * 100)}%` });
+        }));
+        $('#from-min').textContent = $('#from').textContent;
+        const MODES = { einzeln: 'Einzelne Übung', endlos: 'Endlos', karriere: 'Karriere', training: 'Training', duell: 'Duell', frei: 'Freies Spiel', trainer: 'Trainingsplan' };
+        const allSec = Math.max(1, (s.modes ?? []).reduce((n, m) => n + m.seconds, 0));
+        $('#modes').replaceChildren(...(s.modes ?? []).map((m) => el('tr', {},
+          el('td', { textContent: tr(MODES[m.mode] ?? m.mode) }), el('td', { textContent: fmt(m.seconds / 60) }),
+          el('td', { textContent: `${Math.round((100 * m.seconds) / allSec)} %` }), el('td', { textContent: fmt(m.rounds) }))));
         $('#games').replaceChildren(...s.games.map((g) => el('tr', {},
           el('td', { textContent: tr(names[g.game] ?? g.game) }), el('td', { textContent: fmt(g.rounds) }), el('td', { textContent: fmt(g.touches) }),
           el('td', { textContent: fmt(g.seconds / 60) }), el('td', { textContent: fmt(g.avg_score) }), el('td', { textContent: fmt(g.best) }))));

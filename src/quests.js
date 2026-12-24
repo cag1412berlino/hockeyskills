@@ -84,7 +84,22 @@ const GROUPS = [
  * Die drei Aufgaben bis zur Kiste von Etappe leg. who = Kennung des Spielers: Geschwister bekommen so
  * verschiedene Aufgaben, jeder Spieler aber den ganzen Tag dieselben.
  */
-export function missionsFor(day, categories, leg = 0, who = '') {
+/**
+ * Die drei Schwerpunkte, die der Spieler in den letzten 14 Tagen am wenigsten gespielt hat –
+ * daraus wählen die Aufgaben „Spiele eine Übung aus …“. So trainiert das Kind von selbst ausgewogen.
+ */
+export function neglected(p, categories, day) {
+  const from = new Date(`${day}T12:00:00`); from.setDate(from.getDate() - 13);
+  const start = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
+  const recent = (p?.history ?? []).filter((h) => h.d >= start && h.d <= day);
+  const ranked = categories
+    .filter((c) => c.id !== 'zuzweit' && c.games.some((g) => !g.pair && !g.finale))
+    .map((c, i) => ({ c, i, n: recent.filter((h) => c.games.some((g) => g.id === h.g)).length }))
+    .sort((x, y) => x.n - y.n || x.i - y.i);
+  return ranked.length > 3 ? ranked.slice(0, 3).map((x) => x.c) : null;
+}
+
+export function missionsFor(day, categories, leg = 0, who = '', focus = null) {
   const rnd = seeded(`schatzsuche-${day}-${leg}${who ? `-${who}` : ''}`);
   const { size: k, points } = chestAt(leg);
   // die Punkteaufgabe ist immer dabei – so wird für jede Kiste richtig trainiert
@@ -92,7 +107,7 @@ export function missionsFor(day, categories, leg = 0, who = '') {
   for (const group of GROUPS) {
     const types = Object.keys(group);
     const type = types[Math.floor(rnd() * types.length)];
-    list.push({ ...group[type](rnd(), k, categories), n: 0 });
+    list.push({ ...group[type](rnd(), k, focus ?? categories), n: 0 });
   }
   return list;
 }
@@ -101,7 +116,7 @@ export function missionsFor(day, categories, leg = 0, who = '') {
 export function todaysMissions(p, categories, day) {
   const q = p.missions;
   if (q?.day !== day || q.v !== 3 || !Array.isArray(q.list)) {
-    p.missions = { v: 3, day, leg: 0, list: missionsFor(day, categories, 0, p.id), tries: 0, played: [], chest: false };
+    p.missions = { v: 3, day, leg: 0, list: missionsFor(day, categories, 0, p.id, neglected(p, categories, day)), tries: 0, played: [], chest: false };
   }
   return p.missions;
 }
@@ -204,7 +219,7 @@ export function advanceMissions(p, r, categories, day, rnd = Math.random) {
     if (quest.leg === CHESTS.length - 1) { quest.chest = true; p.stats.paths = (p.stats.paths || 0) + 1; }
     // weiter zur nächsten Kiste
     quest.leg++;
-    quest.list = missionsFor(day, categories, quest.leg, p.id);
+    quest.list = missionsFor(day, categories, quest.leg, p.id, neglected(p, categories, day));
     quest.tries = 0;
   }
   return { done, jokers, joker: jokers.length > 0, chest };

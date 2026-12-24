@@ -218,7 +218,7 @@ export function addGameBadges(categories) {
 const careerDone = (p) => p.career?.done ?? 0;
 
 /** Trainierte Minuten (aus dem Verlauf). */
-const minutes = (p) => p.history.reduce((sum, h) => sum + (h.t || 0), 0) / 60;
+const minutes = (p) => (p.history.reduce((sum, h) => sum + (h.t || 0), 0) + (p.stats?.freeSeconds || 0)) / 60;
 
 const trainings = (p) => Object.values(p.stats.sessions).reduce((a, b) => a + b, 0);
 
@@ -351,6 +351,68 @@ export function recordEvent(p, kind, categories, day = dateString()) {
   return awardBadges(p, categories, day);
 }
 
+/**
+ * Freies Spiel (ohne Punkte, Herzen und Zeit): keine Runde, aber der Tag zählt als Trainingstag
+ * (Serie „Tage in Folge“) und die Zeit zählt bei den Minuten mit. p.free hält Sekunden je Tag.
+ */
+export function recordFree(p, seconds, touches, categories, day = dateString()) {
+  const t = Math.max(0, Math.round(seconds || 0));
+  if (t < 10) return [];
+  p.free ??= {};
+  p.free[day] = (p.free[day] || 0) + t;
+  // nur die letzten 120 Tage aufheben, die Summe davor bleibt in stats.freeSeconds
+  const keys = Object.keys(p.free).sort();
+  for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete p.free[k];
+  p.stats.freeSeconds = (p.stats.freeSeconds || 0) + t;
+  p.stats.touches = (p.stats.touches || 0) + Math.max(0, Math.round(touches || 0));
+  if (p.days.last !== day) {
+    p.days.streak = p.days.last === dayBefore(day) ? p.days.streak + 1 : 1;
+    p.days.last = day;
+  }
+  return awardBadges(p, categories, day);
+}
+
+/**
+ * Wie oft jeder Schwerpunkt in den letzten `days` Tagen gespielt wurde (ohne „Zu zweit“ und Finale).
+ * Liefert [{ cat, rounds }] vom am wenigsten zum am meisten gespielten.
+ */
+export function categoryUse(p, categories, today = dateString(), days = 14) {
+  const from = new Date(`${today}T12:00:00`); from.setDate(from.getDate() - (days - 1));
+  const start = dateString(from);
+  const recent = (p.history ?? []).filter((h) => h.d >= start && h.d <= today);
+  return categories
+    .filter((c) => c.id !== 'zuzweit' && c.games.some((g) => !g.pair && !g.finale))
+    .map((c, i) => ({ cat: c, i, rounds: recent.filter((h) => c.games.some((g) => g.id === h.g)).length }))
+    .sort((a, b) => a.rounds - b.rounds || a.i - b.i);
+}
+
+/**
+ * Wochenbericht für Eltern: die letzten sieben Tage gegen die sieben davor, stärkster und
+ * vernachlässigter Schwerpunkt und ein Tipp für die nächste Woche. Bleibt auf dem Gerät.
+ */
+export function weekReport(p, categories, today = dateString()) {
+  const shift = (n) => { const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate() - n); return dateString(d); };
+  const span = (from, to) => {
+    const rows = (p.history ?? []).filter((h) => h.d >= from && h.d <= to);
+    const free = Object.entries(p.free ?? {}).filter(([d]) => d >= from && d <= to);
+    const days = new Set([...rows.map((h) => h.d), ...free.map(([d]) => d)]);
+    const seconds = rows.reduce((n, h) => n + (h.t || 60), 0) + free.reduce((n, [, t]) => n + t, 0);
+    return { days: days.size, rounds: rows.length, minutes: Math.round(seconds / 60), stars: rows.reduce((n, h) => n + (h.st || 0), 0), points: rows.reduce((n, h) => n + (h.s || 0), 0) };
+  };
+  const now = span(shift(6), today), before = span(shift(13), shift(7));
+  const use = categoryUse(p, categories, today, 7);
+  const played = use.filter((u) => u.rounds > 0);
+  const strong = played.length ? played[played.length - 1].cat : null;
+  const weak = use.length ? use[0].cat : null;
+  const game = weak?.games.find((g) => !g.pair && !g.finale) ?? null;
+  let tip;
+  if (!now.days) tip = 'Diese Woche noch nicht gespielt. Schon zehn Minuten an zwei Tagen bringen viel.';
+  else if (now.days < 3) tip = 'Gut angefangen! Drei kurze Trainingstage pro Woche bringen mehr als ein langer.';
+  else if (weak && weak !== strong) tip = `Nächste Woche öfter „${weak.name}“ spielen${game ? `, zum Beispiel „${game.name}“` : ''}.`;
+  else tip = 'Super ausgewogen! Probiert als Nächstes eine schwerere Stufe.';
+  return { now, before, strong, weak: weak && weak !== strong ? weak : null, tip };
+}
+
 /** Verlauf je Übung: Runden, Bestwert, Schnitt der letzten fünf und Tendenz gegenüber den fünf davor. */
 export function summarize(p, games) {
   return games.map((game) => {
@@ -384,7 +446,12 @@ export function analyze(p, games, today = dateString()) {
     const d = (days[h.d] ??= { rounds: 0, points: 0, stars: 0, hits: 0, seconds: 0 });
     d.rounds++; d.points += h.s || 0; d.stars += h.st || 0; d.hits += h.n || 0; d.seconds += secondsOf(h);
   }
-  for (const d of Object.values(days)) { d.avg = Math.round(d.points / d.rounds); d.minutes = Math.round(d.seconds / 60); }
+  // freies Spiel: ein Trainingstag ohne Runde, nur Zeit
+  for (const [day, t] of Object.entries(p.free ?? {})) {
+    const d = (days[day] ??= { rounds: 0, points: 0, stars: 0, hits: 0, seconds: 0 });
+    d.seconds += t; d.free = (d.free || 0) + t;
+  }
+  for (const d of Object.values(days)) { d.avg = d.rounds ? Math.round(d.points / d.rounds) : 0; d.minutes = Math.round(d.seconds / 60); }
   const dates = Object.keys(days).sort();
   // Kalender: die letzten zwölf Wochen, jede Woche von Montag bis Sonntag
   const end = new Date(`${today}T12:00:00`);
@@ -427,7 +494,7 @@ export function analyze(p, games, today = dateString()) {
       stars: history.reduce((n, h) => n + (h.st || 0), 0),
       hits: history.reduce((n, h) => n + (h.n || 0), 0),
       touches: p.stats?.touches || history.reduce((n, h) => n + (h.b || 0), 0),
-      minutes: Math.round(history.reduce((n, h) => n + secondsOf(h), 0) / 60),
+      minutes: Math.round((history.reduce((n, h) => n + secondsOf(h), 0) + (p.stats?.freeSeconds || 0)) / 60),
       avgScore: history.length ? Math.round(history.reduce((n, h) => n + (h.s || 0), 0) / history.length) : 0,
       streak: p.days?.streak ?? 0,
       topSpeed: p.stats?.topSpeed ?? 0,

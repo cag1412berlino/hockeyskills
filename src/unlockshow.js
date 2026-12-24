@@ -223,14 +223,11 @@ export class UnlockShow {
       this.explode(cx, cy);
     }
     const since = lt - IMPACT; // Zeit seit dem Einschlag (negativ = noch im Anflug)
-    // Wackeln nach dem Einschlag
-    const shake = since > 0 && since < 0.5 ? 22 * (1 - since / 0.5) : 0;
     ctx.save();
-    if (shake) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     pauseLight(() => {
       ctx.save();
       ctx.globalAlpha = a;
-      ctx.fillStyle = 'rgba(3,7,20,0.86)';
+      ctx.fillStyle = 'rgb(3,7,20)'; // deckend: nichts vom Ergebnis scheint durch
       ctx.fillRect(-40, -40, w + 80, h + 80);
       this.rays(ctx, cx, cy, time, since > 0 ? 1 + Math.max(0, 0.6 - since) : 0.6, ['rgba(90,134,242,0.22)', 'rgba(255,255,255,0.10)']);
       ctx.restore();
@@ -287,14 +284,11 @@ export class UnlockShow {
     } else if (lt > 0.05) this.once(i, 'more', () => this.explode(cx, chestY - chestS * 0.3, ['#ffffff', look.ray, '#e3b54a'], 50, 900));
     if (rise > 0.75) this.once(i, 'reveal', () => this.app.sound.treasure?.(rarity));
     // Wackeln: vor dem Aufspringen immer wilder, beim Knall kurz heftig
-    let shake = 0;
-    if (since > 0 && since < 0.5) shake = 26 * (1 - since / 0.5);
     ctx.save();
-    if (shake) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     pauseLight(() => {
       ctx.save();
       ctx.globalAlpha = a;
-      ctx.fillStyle = 'rgba(3,7,20,0.9)';
+      ctx.fillStyle = 'rgb(3,7,20)';
       ctx.fillRect(-40, -40, w + 80, h + 80);
       // nach dem Aufspringen: Strahlen in der Farbe der Seltenheit hinter dem Fundstück
       if (rise > 0.6) {

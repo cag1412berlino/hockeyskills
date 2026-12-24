@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newProfile, completeProfile, rankOf, recordRound, recordEvent, dailyGame, summarize, badgeProgress, BADGES, RANKS } from '../src/profile.js';
+import { newProfile, completeProfile, rankOf, recordRound, recordEvent, dailyGame, summarize, badgeProgress, BADGES, RANKS, recordFree, weekReport, analyze } from '../src/profile.js';
 import { categories, games } from '../src/games/index.js';
+import { missionsFor, neglected } from '../src/quests.js';
 
 const round = (over = {}) => ({ gameId: 'targets', level: 1, score: 100, stars: 1, maxMult: 1, ...over });
 
@@ -17,9 +18,12 @@ test('Rang steigt mit den Punkten', () => {
 test('Runde verbuchen: Punkte, Abzeichen, Verlauf', () => {
   const p = newProfile('Test');
   const r = recordRound(p, round({ score: 3600, stars: 3, maxMult: 4 }), categories, '2026-01-10');
-  assert.equal(p.xp, 3600);
+  // die Schatzsuche hängt vom (zufälligen) Spieler ab: öffnet sich schon eine Kiste, gibt es mehr Punkte und Schatz-Abzeichen
+  assert.equal(p.xp, 3600 + (r.chest?.xp ?? 0));
   assert.ok(r.rankUp);
-  assert.deepEqual(r.badges.map((b) => b.id).sort(), ['first', 'mult2', 'mult4', 'score1500', 'score2500', 'score500', 'star1', 'star3', 'stars2']);
+  const ids = r.badges.map((b) => b.id);
+  for (const id of ['first', 'mult2', 'mult4', 'score1500', 'score2500', 'score500', 'star1', 'star3', 'stars2']) assert.ok(ids.includes(id), id);
+  if (!r.chest) assert.equal(ids.length, 9);
   assert.equal(p.history.length, 1);
   // dieselben Abzeichen gibt es nicht doppelt
   assert.equal(recordRound(p, round(), categories, '2026-01-10').badges.length, 0);
@@ -153,7 +157,7 @@ test('Rang: mit einer Million Punkten wird man Clubpräsident', () => {
 });
 
 test('Schatzsuche: drei Aufgaben je Kiste, für alle gleich, morgen andere', async () => {
-  const { missionsFor } = await import('../src/quests.js');
+
   const a = missionsFor('2026-11-27', categories), b = missionsFor('2026-11-27', categories);
   assert.equal(a.length, 3);
   assert.deepEqual(a, b, 'gleicher Tag, gleiche Aufgaben');
@@ -226,7 +230,8 @@ test('Schatzsuche: eine Runde bringt mehrere Aufgaben voran, Joker bei knifflige
   const hard = q.list.find((m) => m.hard && m.n < m.target);
   const gameId = hard.type === 'catstar' ? categories.find((c) => c.id === hard.cat).games[0].id : 'targets';
   const flop = round({ gameId, score: 0, stars: 0, maxMult: 1, level: 1, touches: 0 });
-  for (let i = 1; i < JOKER_TRIES; i++) assert.equal(recordRound(p, flop, categories, day).joker, false, `noch kein Joker nach ${i} Versuchen`);
+  // frühere Runden können schon als Versuch gezählt haben
+  for (let i = (hard.tries || 0) + 1; i < JOKER_TRIES; i++) assert.equal(recordRound(p, flop, categories, day).joker, false, `noch kein Joker nach ${i} Versuchen`);
   const res = recordRound(p, flop, categories, day);
   assert.equal(res.joker, true, 'nach sechs echten Versuchen hilft der Joker');
   assert.deepEqual(res.jokers, [hard.text], 'nur die geschenkte Aufgabe ist ein Joker');
@@ -236,7 +241,7 @@ test('Schatzsuche: eine Runde bringt mehrere Aufgaben voran, Joker bei knifflige
 });
 
 test('Schatzsuche: Geschwister bekommen verschiedene Aufgaben, jede Aufgabe hat ein Bild', async () => {
-  const { missionsFor } = await import('../src/quests.js');
+
   const { taskIcon } = await import('../src/taskicons.js');
   let same = 0;
   for (let d = 1; d <= 20; d++) {
@@ -369,7 +374,7 @@ test('Karriere: 30 Stationen, Ziel freischalten, Prüfungen brauchen drei Sterne
 });
 
 test('Auswertung: Trainingstage, Aktionen und Verbesserung je Übung', async () => {
-  const { analyze } = await import('../src/profile.js');
+
   const p = newProfile('Test');
   const games = [{ id: 'taps', name: 'Tippen' }, { id: 'cloud', name: 'Wolke' }];
   const cats = [{ id: 'x', games }];
@@ -459,4 +464,37 @@ test('Tagesansicht: Runden, Rekorde, erstes Mal und Vergleich mit den Tagen davo
   assert.equal(empty.rounds.length, 0);
   assert.equal(empty.prev, '2026-12-10');
   assert.equal(empty.next, '2026-12-12');
+});
+
+test('Freies Spiel: Trainingstag und Minuten, aber keine Runde', () => {
+  const p = newProfile('Frei');
+  recordFree(p, 600, 300, categories, '2026-12-01');
+  recordFree(p, 300, 0, categories, '2026-12-02');
+  assert.equal(p.history.length, 0, 'keine Runde');
+  assert.equal(p.days.streak, 2, 'die Serie zählt');
+  assert.equal(p.stats.touches, 300);
+  const a = analyze(p, games, '2026-12-02');
+  assert.equal(a.totals.minutes, 15);
+  assert.equal(a.totals.days, 2);
+  assert.equal(a.totals.rounds, 0);
+  assert.ok(p.badges.minutes10, 'zehn Minuten freies Spiel reichen fürs Abzeichen');
+  assert.deepEqual(recordFree(p, 5, 0, categories, '2026-12-03'), [], 'kurzes Reinschauen zählt nicht');
+  assert.equal(p.days.streak, 2);
+});
+
+test('Wochenbericht und Schatzsuche: vernachlässigte Schwerpunkte', () => {
+  const p = newProfile('Woche');
+  const solo = categories.filter((c) => c.id !== 'zuzweit');
+  const often = solo[0];
+  for (let i = 0; i < 6; i++) recordRound(p, { gameId: often.games[0].id, level: 1, score: 300, stars: 1, seconds: 60 }, categories, '2026-12-10');
+  const w = weekReport(p, categories, '2026-12-12');
+  assert.equal(w.now.rounds, 6);
+  assert.equal(w.now.days, 1);
+  assert.equal(w.strong.id, often.id);
+  assert.ok(w.weak && w.weak.id !== often.id);
+  assert.match(w.tip, /Trainingstage|öfter/);
+  const focus = neglected(p, categories, '2026-12-12');
+  assert.ok(focus.length === 3 && !focus.includes(often), 'der viel gespielte Schwerpunkt ist nicht dabei');
+  const list = missionsFor('2026-12-12', categories, 0, 'x', focus);
+  for (const m of list.filter((x) => x.cat)) assert.ok(focus.some((c) => c.id === m.cat), m.text);
 });

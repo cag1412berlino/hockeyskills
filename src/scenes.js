@@ -46,9 +46,7 @@ export function drawRank(ctx, profile, x, y, width, colors) {
   ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.beginPath(); ctx.moveTo(x, y + 36); ctx.lineTo(x + width, y + 36); ctx.stroke();
   ctx.strokeStyle = colors[1];
-  glow(ctx, colors[1], 12);
   ctx.beginPath(); ctx.moveTo(x, y + 36); ctx.lineTo(x + Math.max(1, width * rank.progress), y + 36); ctx.stroke();
-  noGlow(ctx);
   text(ctx, rank.next ? `${profile.xp} / ${rank.next}` : `${profile.xp} Punkte`, x + width, y, 24, '#fff', 'right', 0, 500);
 }
 
@@ -473,7 +471,12 @@ export class ResultScene extends ButtonScene {
     // Neue Abzeichen: groß hereinfliegen lassen, nacheinander, mit Fanfare
     this.unlock = new UnlockShow(app, r.rewards?.badges, 0.6, r.rewards?.chest ? [r.rewards.chest] : []);
     // Gesprochen wird ohne Zahlen und Namen: ein Spruch zum Ergebnis, dazu Aufstieg und Abzeichen
-    const said = [r.record ? cheer('record') : 'Geschafft!'];
+    // Karriere nicht bestanden: nicht „Geschafft!“ sagen, sondern laut, wie viele Sterne fehlen
+    this.fail = !!(r.career && !r.career.ok);
+    this.head = r.record ? 'Neuer Rekord!' : this.fail ? 'Nochmal!' : r.stars ? 'Geschafft!' : 'Fertig!';
+    const careerSay = r.career ? (r.career.ok ? (r.career.first ? 'Station geschafft! Weiter geht’s.' : 'Station wieder geschafft.') : `Du brauchst ${['einen Stern', 'zwei Sterne', 'drei Sterne'][Math.min(3, r.career.need) - 1]}. Nochmal!`) : '';
+    const said = [r.record ? cheer('record') : this.head];
+    if (careerSay) said.push(careerSay);
     said.push(cheer(r.stars ? `stars${Math.min(3, r.stars)}` : r.record ? '' : 'none'));
     const rw = r.rewards ?? {};
     if (rw.rankUp) said.push(`Du bist jetzt ${rankOf(app.profile.xp).name}!`, cheer('club'));
@@ -490,7 +493,7 @@ export class ResultScene extends ButtonScene {
     const invite = rw.badges?.length || rw.chest ? null : pickInvitation(app.matches ?? []);
     if (invite) {
       said.length = 0;
-      said.push(r.record ? 'Neuer Rekord!' : r.stars ? ['Ein Stern!', 'Zwei Sterne!', 'Drei Sterne!'][Math.min(3, r.stars) - 1] : 'Geschafft!', invite.say);
+      said.push(r.record ? 'Neuer Rekord!' : this.fail ? careerSay : r.stars ? ['Ein Stern!', 'Zwei Sterne!', 'Drei Sterne!'][Math.min(3, r.stars) - 1] : this.head, invite.say);
       this.invite = invite.match;
     } else if (donateDue(app)) {
       // ab und zu: Hinweis auf den Förderverein
@@ -601,6 +604,8 @@ export class ResultScene extends ButtonScene {
     ];
   }
   update(dt, ball) {
+    // während der Abzeichen-/Schatz-Show sind Nochmal und Menü gesperrt (sonst bricht ein ruhender Ball sie ab)
+    if (this.unlock.active(this.time)) { this.time += dt; this.party?.update(dt); return; }
     super.update(dt, ball);
     this.party?.update(dt);
     // jeder Stern, der einschlägt, klingt – jeder etwas höher
@@ -610,13 +615,7 @@ export class ResultScene extends ButtonScene {
   draw(ctx) {
     const cx = this.field.w / 2;
     const c = this.app.palette();
-    if (this.record) {
-      ctx.globalAlpha = this.pulse();
-      title(ctx, 'Neuer Rekord!', cx, 100, 75, c[0]);
-      ctx.globalAlpha = 1;
-    } else {
-      title(ctx, 'Geschafft!', cx, 100, 75, c[1]);
-    }
+    title(ctx, this.head, cx, 100, 75, this.record ? c[0] : c[1]);
     // Drei Sterne, die nacheinander aufleuchten
     for (let i = 0; i < 3; i++) {
       const on = i < this.stars && this.time > 0.3 + i * 0.35;
@@ -637,13 +636,14 @@ export class ResultScene extends ButtonScene {
     if (facts.length) caption(ctx, facts.join('  ·  '), cx, 500 + down, 22, '#fff', 'center');
 
     // Was es fürs Profil gab, erscheint Zeile für Zeile
-    this.lines.forEach((line, i) => {
+    const narrow = this.field.w < 1300; // schmales Feld: weniger Zeilen, kürzerer Rang, kleinerer Trainer
+    this.lines.slice(0, narrow ? 3 : 4).forEach((line, i) => {
       if (this.time < this.linesAt + i * 0.5) return;
       text(ctx, line, cx, 562 + down + i * 40, 28, '#fff', 'center', 0, 500);
     });
     // Der Trainer steht groß unten links, Rang und Sprechblase rechts neben ihm.
     // Er reagiert aufs Ergebnis und spricht dann die nächsten Ziele an.
-    drawRank(ctx, this.app.profile, 420, 880, 300, c);
+    drawRank(ctx, this.app.profile, narrow ? 360 : 420, 880, narrow ? Math.max(150, this.field.w - 280 - 72 - 30 - 360) : 300, c);
     if (!this.reacted) {
       coachFigure.react(this.stars >= 2 || this.record ? 'klatschen' : this.stars ? 'daumen' : 'nachdenklich', 2);
       this.reacted = true;
@@ -651,8 +651,8 @@ export class ResultScene extends ButtonScene {
     const from = Math.max(2, this.linesAt + 0.8); // die Sprechblase kommt nach den Zeilen
     const goal = this.goals.length && this.time > from ? this.goals[Math.floor((this.time - from) / 3.5) % this.goals.length] : null;
     if (goal) { if (!this.spoke) { coachFigure.sayOnce(goal); this.spoke = true; } else coachFigure.note(goal); }
-    coachFigure.draw(ctx, 205, 1000, 700, { crop: 0.56 });
-    if (goal && !this.invite) bubble(ctx, goal, 410, 760, 24); // unter den Zeilen, damit nichts verdeckt wird
+    coachFigure.draw(ctx, narrow ? 170 : 205, 1000, narrow ? 560 : 700, { crop: 0.56 });
+    if (goal && !this.invite) (narrow ? bubbleAbove(ctx, goal, 360, 772, 24, 24, this.field.w - 24) : bubble(ctx, goal, 410, 760, 24)); // unter den Zeilen, damit nichts verdeckt wird
     if (this.invite) this.drawInvite(ctx);
     super.draw(ctx);
     this.unlock.draw(ctx, this.time, this.field);

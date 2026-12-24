@@ -50,4 +50,7 @@ bash "$APP/deploy/caddy-setup.sh"
 # Die Datenbank liegt außerhalb ($DATA) und bleibt dabei unberührt.
 echo "*/10 * * * * root cd $APP && OLD=\$(git rev-parse HEAD) && git fetch -q origin claude/sharp-gauss-03x14p && git reset -q --hard FETCH_HEAD && [ \"\$OLD\" != \"\$(git rev-parse HEAD)\" ] && bash deploy/api-setup.sh >/var/log/hockey-api-setup.log 2>&1" > /etc/cron.d/skill-academy
 
-echo "Server läuft. Datenbank: $DATA/hockey.db"
+# Nächtliche Sicherung auf dem Server (14 Tage): $DATA/backup/hockey-JJJJ-MM-TT.db
+echo "17 3 * * * www-data cd $APP/api && DB_FILE=$DATA/hockey.db /usr/bin/node backup.js >/dev/null 2>>$DATA/backup.log" > /etc/cron.d/hockey-backup
+
+echo "Server läuft. Datenbank: $DATA/hockey.db (Sicherungen jede Nacht in $DATA/backup/)"

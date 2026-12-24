@@ -191,7 +191,7 @@ export class PlayScene {
         this.app.sound.select();
         // Abgebrochen (oder freies Spiel beendet): keine Runde, aber die gespielte Zeit und die Ballkontakte zählen
         if (this.free || !(this.steady && this.elapsed > 10 && !this.demo)) track('game_exit', this.trackInfo({ seconds: Math.round(this.elapsed), score: Math.round(this.score), touches: this.touches.count }));
-        if (this.free) { this.app.music.stop(); return this.opts.back ? this.opts.back() : this.app.menu(); }
+        if (this.free) { this.app.music.stop(); this.app.recordFree?.(this.elapsed, this.touches.count); return this.opts.back ? this.opts.back() : this.app.menu(); }
         if (this.steady && this.elapsed > 10 && !this.demo) return this.finish();
         this.app.music.stop();
         this.app.menu();

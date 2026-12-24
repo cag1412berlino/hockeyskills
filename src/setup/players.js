@@ -1,6 +1,6 @@
 // Reiter „Spieler“ und das eigene Training: Spielerliste, Verlauf, Spielstände sichern und laden.
 // main.js übergibt, was gebraucht wird (Einstellungen, App, Rückmeldungen).
-import { newProfile, completeProfile, rankOf, analyze, ageOf, dayReport } from '../profile.js';
+import { newProfile, completeProfile, rankOf, analyze, ageOf, dayReport, weekReport } from '../profile.js';
 import { games, categories } from '../games/index.js';
 import { createCloud, deleteCloud, formatCode, listShares, createShare, deleteShare, shareUrl, parseShare, addFriend, removeFriend, fetchFriend, friendCache, refreshFriends } from '../cloud.js';
 import { qrSvg } from '../qr.js';
@@ -349,6 +349,22 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
     // Ohne Auswahl (oder nach Spielerwechsel) zeigt die Tagesansicht den letzten Trainingstag
     if (dayFor !== p.id) { dayFor = p.id; openDay = t.lastDay; }
     $('#history-title').textContent = `${p.name}: ${rankOf(p.xp).name}, ${num(p.xp)} Punkte`;
+    // Wochenbericht: die letzten sieben Tage gegen die sieben davor
+    const w = weekReport(p, categories);
+    const trend = (x, y) => (x > y ? ' ▲' : x < y ? ' ▼' : '');
+    const report = $('#week-report') ?? $('#stat-tiles').insertAdjacentElement('beforebegin', el('div', { id: 'week-report', className: 'week-report' }));
+    report.replaceChildren(
+      el('h4', { textContent: 'Diese Woche' }),
+      el('ul', { className: 'cam-stats tiles' }, ...[
+        ['Trainingstage', w.now.days, w.before.days], ['Minuten', w.now.minutes, w.before.minutes],
+        ['Runden', w.now.rounds, w.before.rounds], ['Neue Sterne', w.now.stars, w.before.stars],
+      ].map(([k, v, before]) => el('li', { title: `Woche davor: ${num(before)}` }, el('span', { textContent: k }), el('b', { textContent: num(v) + trend(v, before) })))),
+      el('p', { className: 'note', textContent: [
+        w.strong ? `Am meisten gespielt: „${w.strong.name}“.` : '',
+        w.weak && w.now.rounds ? `Kaum gespielt: „${w.weak.name}“.` : '',
+        w.tip,
+      ].filter(Boolean).join(' ') }));
+
     $('#stat-tiles').replaceChildren(...[
       ['Trainingstage', num(t.days)],
       ['Tage in Folge', num(t.streak)],
@@ -389,10 +405,10 @@ export function initPlayersPanel({ app, config, saveConfig, refreshSetup, setMes
         const d = a.days[key];
         const future = key > todayKey;
         const rounds = d?.rounds ?? 0;
-        const level = future ? 'f' : rounds >= 6 ? 3 : rounds >= 3 ? 2 : rounds >= 1 ? 1 : 0;
+        const level = future ? 'f' : rounds >= 6 ? 3 : rounds >= 3 ? 2 : rounds >= 1 || d?.free ? 1 : 0;
         const label = future ? '' : rounds
           ? `${niceDate(key)}: ${rounds} ${rounds === 1 ? 'Runde' : 'Runden'}, ${d.minutes} Minuten, Ø ${num(d.avg)} Punkte je Runde, ${d.stars} Sterne${d.hits ? `, ${num(d.hits)} Wechsel und Treffer` : ''}`
-          : `${niceDate(key)}: nicht gespielt`;
+          : d?.free ? `${niceDate(key)}: freies Spiel, ${d.minutes} Minuten` : `${niceDate(key)}: nicht gespielt`;
         const cell = el('i', { className: `c${level}${key === todayKey ? ' today' : ''}${key === openDay ? ' sel' : ''}`, title: label, textContent: String(day) });
         if (!future) {
           cell.onmouseenter = () => { $('#calendar-info').textContent = label; };

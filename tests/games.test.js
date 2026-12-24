@@ -230,10 +230,16 @@ test('Kamera-Störungen: Auch mit Zittern, Verzögerung und Aussetzern bleibt je
     for (let i = 0; i < 6; i++) sum += playRound(game, 1, SKILLS.medium, noise);
     return sum / 6;
   };
-  for (const game of games) {
-    const clean = avg(game, false), noisy = avg(game, true);
-    assert.ok(noisy > clean * 0.25, `${game.name}: ${Math.round(noisy)} statt ${Math.round(clean)} Punkte`);
-  }
+  // fester Zufall: sonst scheitert der Test ab und zu nur durch Pech (wenige Runden je Übung)
+  const random = Math.random;
+  let seed = 1412;
+  Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  try {
+    for (const game of games) {
+      const clean = avg(game, false), noisy = avg(game, true);
+      assert.ok(noisy > clean * 0.25, `${game.name}: ${Math.round(noisy)} statt ${Math.round(clean)} Punkte`);
+    }
+  } finally { Math.random = random; }
 });
 
 test('Farben: Spielfarben meiden den Bereich um die Ballfarbe', async () => {

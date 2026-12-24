@@ -99,19 +99,23 @@ function stats() {
       COALESCE(SUM(seconds), 0) AS seconds, ROUND(AVG(IIF(event = 'game_end', score, NULL))) AS avg_score, MAX(IIF(event = 'game_end', score, NULL)) AS best
     FROM events WHERE event IN ('game_end', 'game_exit') AND game IS NOT NULL
     GROUP BY game ORDER BY rounds DESC`);
-  const days = all(`SELECT date(at) AS day, SUM(event = 'game_end') AS rounds, COALESCE(SUM(touches), 0) AS touches
+  const days = all(`SELECT date(at) AS day, SUM(event = 'game_end') AS rounds, COALESCE(SUM(touches), 0) AS touches, COALESCE(SUM(seconds), 0) AS seconds
     FROM events WHERE event IN ('game_end', 'game_exit') AND at >= date(${today}, '-29 days')
     GROUP BY date(at) ORDER BY day`);
   // Runden zählen nur fertig gespielte Übungen; Zeit und Ballkontakte auch abgebrochene und freies Spiel
   const todayRow = one(`SELECT SUM(event = 'game_end') AS rounds, COALESCE(SUM(touches), 0) AS touches, COALESCE(SUM(seconds), 0) AS seconds
     FROM events WHERE event IN ('game_end', 'game_exit') AND at >= ${today}`);
+  // Spielzeit nach Spielart: einzeln, endlos, Karriere, Training, Duell, frei
+  const modes = all(`SELECT COALESCE(mode, 'einzeln') AS mode, SUM(event = 'game_end') AS rounds, COALESCE(SUM(seconds), 0) AS seconds
+    FROM events WHERE event IN ('game_end', 'game_exit') GROUP BY COALESCE(mode, 'einzeln') ORDER BY seconds DESC`);
   const saved = one('SELECT COUNT(*) AS n FROM profiles');
   const num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? 0 : Number(v)]));
   const body = {
     totals: { ...num(totals), saved: Number(saved.n) },
     today: num(todayRow),
     games: games.map((g) => ({ ...num(g), game: g.game })),
-    days: days.map((d) => ({ day: d.day, rounds: Number(d.rounds), touches: Number(d.touches) })),
+    days: days.map((d) => ({ day: d.day, rounds: Number(d.rounds), touches: Number(d.touches), seconds: Number(d.seconds) })),
+    modes: modes.map((m) => ({ mode: m.mode, rounds: Number(m.rounds), seconds: Number(m.seconds) })),
     at: new Date().toISOString(),
   };
   statsCache = { at: Date.now(), body };

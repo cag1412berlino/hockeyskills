@@ -64,7 +64,7 @@ export function careerRecord(p, categories, i, stars) {
 /** Lage der Stationen auf der Karte: eine Schlange von unten nach oben, sechs je Reihe. */
 function spot(i, w) {
   const cols = 6, row = Math.floor(i / cols), col = i % cols;
-  const x = (row % 2 ? cols - 1 - col : col) * ((w - 160) / (cols - 1)) + 80;
+  const x = (row % 2 ? cols - 1 - col : col) * ((w - 240) / (cols - 1)) + 120; // nicht zu nah am Rand: dort erkennt die Kamera am schlechtesten
   return { x, y: 868 - row * 152 };
 }
 
@@ -109,26 +109,13 @@ export class CareerScene extends ButtonScene {
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part);
       ctx.lineWidth = 12;
-      ctx.strokeStyle = i <= current ? '#ffffff' : 'rgba(255,255,255,0.3)';
+      ctx.strokeStyle = i <= current + 1 ? '#ffffff' : 'rgba(255,255,255,0.3)'; // bis zur nächsten Station durchgezogen
       ctx.stroke();
-      // zur nächsten Station laufen kleine Punkte: da geht es weiter
-      if (i === current + 1 && part >= 1) {
-        ctx.save();
-        ctx.setLineDash([2, 22]);
-        ctx.lineDashOffset = -T * 40;
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-        ctx.restore();
-      }
     }
     // Die aktuelle Station leuchtet in Wellen
     const now = this.spots[Math.min(current, this.spots.length - 1)];
     if (!finished && T > 0.6) {
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 1; k++) { // eine Welle: nur eine Sache bewegt sich
         const ph = ((T * 0.8 + k * 0.5) % 1);
         ctx.beginPath();
         ctx.arc(now.x, now.y, 62 + ph * 46, 0, Math.PI * 2);
@@ -158,7 +145,9 @@ export class CareerScene extends ButtonScene {
         for (let k = 0; k < 3; k++) {
           const on = k < got, needed = k < s.need;
           if (!on && !needed) continue;
-          star(ctx, s.x + (k - 1) * 26, s.y + (s.i === current ? 78 : 62), 11, on ? '#ffffff' : 'rgba(255,255,255,0.32)');
+          // an den Wendestationen kommt der Weg von unten: Sterne dann darüber, sonst liegen sie auf der Linie
+          const off = s.i === current ? 78 : 62, sy = s.i % 6 === 0 && s.i > 0 ? s.y - off : s.y + off;
+          star(ctx, s.x + (k - 1) * 26, sy, 11, on ? '#ffffff' : 'rgba(255,255,255,0.32)');
         }
       }
       if (s.exam && s.i <= current) text(ctx, 'Prüfung', s.x, s.y - (s.i === current ? 76 : 62), 22, '#fff', 'center', 0, 600);
@@ -169,13 +158,16 @@ export class CareerScene extends ButtonScene {
     // (derselbe gemalte Trainer wie überall, hier als Brustbild neben der Station)
     const side = here.x > w - 200 ? -1 : 1;
     if (finished && !this.cheered) { coachFigure.react('jubel', 3); this.cheered = true; }
-    coachFigure.draw(ctx, here.x + side * 104, here.y + 56, 250, { crop: 0.45 });
+    // alles geschafft: der Trainer jubelt unten links, nicht über der letzten Station
+    if (finished) coachFigure.draw(ctx, 150, this.field.h, 520, { crop: 0.5 });
+    else coachFigure.draw(ctx, here.x + side * 104, here.y + 56, 250, { crop: 0.45 });
 
     // Kopf
     const region = REGIONS[list[Math.min(current, list.length - 1)].region];
     title(ctx, 'Karriere', w / 2, 62, 56, '#fff');
     const s = list[current];
     caption(ctx, finished ? 'Alle 30 Stationen geschafft – du bist ein Meister!'
+      : w < 1300 ? `Station ${current + 1} von ${list.length} · ${s.game.name} · ${s.need === 1 ? '1 Stern' : `${s.need} Sterne`} nötig` // schmales Feld: kurz, sonst liegt der Text unter dem Zurück-Knopf
       : `${region.name} · Station ${current + 1} von ${list.length}: ${s.game.name} auf „${LEVEL_NAMES[s.level - 1]}“ · ${s.need === 1 ? '1 Stern' : `${s.need} Sterne`} nötig`,
     w / 2, 118, 22, '#fff', 'center');
   }
