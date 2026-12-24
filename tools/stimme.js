@@ -117,7 +117,9 @@ async function collect() {
   for (const g of allGames) addPiece(g.name);
   ['Nächste Übung', 'Nächste Station', 'Neues Abzeichen', 'Wechsel!', 'Jetzt das Finale!', 'Geschafft!',
     'Training geschafft!', 'Wir haben einen Sieger!', 'Unentschieden!',
-    'Du brauchst einen Stern.', 'Du brauchst zwei Sterne.', 'Du brauchst drei Sterne.'].forEach(addPiece);
+    'Du brauchst einen Stern.', 'Du brauchst zwei Sterne.', 'Du brauchst drei Sterne.',
+    // Ergebnis (Karriere) und Trainingsplan (trainer.js)
+    'Nochmal!', 'Fertig!', 'Station geschafft! Weiter geht’s.', 'Station wieder geschafft.', 'Pause.', 'Super gemacht.'].forEach(addPiece);
   const { RANKS, BADGES, addGameBadges } = await import('../src/profile.js');
   const { allCategories: everyCat } = await import('../src/games/index.js');
   addGameBadges(everyCat); // je Übung ein Abzeichen für den ersten Stern

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="280">
+<html lang="de" data-version="281">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -98,6 +98,7 @@
       <div class="w-nav-links" id="app-tabs" aria-label="Bereiche">
         <button type="button" role="tab" data-tab="start">Spielen</button>
         <button type="button" role="tab" data-tab="setup">Einrichten</button>
+        <button type="button" role="tab" data-tab="training">Training</button>
         <button type="button" role="tab" data-tab="players">Spieler</button>
         <button type="button" role="tab" data-tab="settings">Einstellungen</button>
         <button type="button" role="tab" data-tab="help">Hilfe</button>
@@ -375,6 +376,53 @@
             <p id="cam-hint" class="note warn" hidden></p>
             <p class="caption" id="preview-legend">Türkis = erkannte Ballfarbe · Gelber Rahmen = Spielfeld · Klick = Ballfarbe lernen</p>
           </aside>
+        </div>
+      </section>
+
+      <!-- ===================== Trainingsplan ===================== -->
+      <section class="tab-panel" data-panel="training" hidden>
+        <h2 class="sr-only">Training</h2>
+        <div class="card training-card">
+          <header class="card-head"><h3>Trainingsplan</h3><span class="muted">Vorher einstellen, dann läuft alles von selbst – niemand muss auf dem Boden etwas auswählen.</span></header>
+          <div class="row plan-pick">
+            <label class="field"><span>Plan</span><select id="plan-select" aria-label="Gespeicherte Pläne"></select></label>
+            <label class="field grow"><span>Name</span><input type="text" id="plan-name" maxlength="40" aria-label="Name des Plans"></label>
+            <button type="button" id="plan-new">Neuer Plan</button>
+            <button type="button" id="plan-copy">Kopieren</button>
+            <button type="button" id="plan-delete" class="ghost">Löschen</button>
+          </div>
+
+          <h4 class="sub">1. Übungen</h4>
+          <p class="note">Nur die angehakten Übungen kommen dran. Die Stufe gilt für alle – bei einzelnen Übungen kann sie abweichen.</p>
+          <div class="row">
+            <label class="field"><span>Stufe für alle</span><select id="plan-level"><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select></label>
+            <label class="field"><span>Reihenfolge</span><select id="plan-order"><option value="reihe">der Reihe nach</option><option value="zufall">zufällig gemischt</option></select></label>
+          </div>
+          <div id="plan-games" class="plan-games"></div>
+
+          <h4 class="sub">2. Zeit</h4>
+          <div class="row">
+            <label class="field"><span>Eine Runde</span><select id="plan-seconds"></select></label>
+            <label class="field"><span>Runden je Übung</span><select id="plan-reps"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+            <label class="field"><span>Pause dazwischen</span><select id="plan-pause"></select></label>
+            <label class="field"><span>Ganzes Training</span><select id="plan-minutes"></select></label>
+          </div>
+
+          <h4 class="sub">3. Kinder</h4>
+          <p class="note">Wer mitmacht, wechselt sich automatisch ab – Robin sagt an, wer dran ist. Punkte, Sterne und Schatzsuche zählen für jedes Kind selbst. Ohne Auswahl spielt der aktuelle Spieler. Neue Kinder im Reiter „Spieler“ anlegen.</p>
+          <div id="plan-players" class="plan-players"></div>
+          <div class="row">
+            <label class="field"><span>Abwechseln</span><select id="plan-turn"><option value="uebung">alle spielen dieselbe Übung, dann die nächste</option><option value="kind">mit jedem Kind kommt die nächste Übung</option></select></label>
+          </div>
+
+          <p class="plan-summary" id="plan-summary" role="status"></p>
+          <div class="actions">
+            <button type="button" id="plan-start" class="primary big">Training starten</button>
+            <button type="button" id="plan-try" class="ghost">Mit der Maus testen</button>
+            <button type="button" id="plan-link" class="link">Link zu diesem Plan kopieren</button>
+          </div>
+          <p class="note" id="plan-msg" role="status"></p>
+          <p class="note">Während des Trainings: Ball auf „Los“ startet sofort, „Pause“ (länger halten) hält an. Beenden geht nur in der Pause – den Ball drei Sekunden auf das X legen – oder hier am Laptop mit der Taste Esc. Der Link enthält nur die Einstellungen, keine Namen.</p>
         </div>
       </section>
 

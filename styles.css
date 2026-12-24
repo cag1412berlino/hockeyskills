@@ -983,3 +983,21 @@ button.w-nav-brand:hover { background: none; border: 0; text-decoration: underli
 .week-report .cam-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
 .week-report h4 { margin: 0 0 8px; font-size: 14px; }
 .week-report .note { margin: 10px 0 0; }
+
+/* Reiter „Training“: Trainingsplan */
+.training-card label.field { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin: 0; min-width: 0; max-width: 100%; }
+.training-card label.field > span { font-size: 13px; }
+.training-card .field.grow { flex: 1 1 220px; }
+.training-card .row { flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.plan-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 10px 0 6px; }
+.plan-cat { border: 1px solid var(--line); border-radius: var(--radius-inner); padding: 10px 12px; }
+.plan-cat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.plan-cat-head .muted { font-size: 12px; }
+.plan-cat-head .link { font-size: 13px; padding: 2px 0; }
+.plan-game { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.plan-game label { display: flex; align-items: center; gap: 6px; }
+.plan-game select { font-size: 12px; min-height: 0; height: 30px; padding: 2px 26px 2px 8px; background-position: right 6px center; background-size: 12px; border-radius: 8px; }
+.plan-game select:disabled { opacity: .35; }
+.plan-players { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 12px; }
+.plan-player { display: flex; align-items: center; gap: 6px; }
+.plan-summary { font-weight: 600; margin: 16px 0 8px; }

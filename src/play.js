@@ -94,7 +94,7 @@ export class PlayScene {
     this.topSpeed = 0;       // schnellster Ball dieser Runde in km/h
     this.speeds = [];
     this.touches = new TouchCounter(); // Ballkontakte dieser Runde
-    this.mode = this.free ? 'frei' : session ? (session.kind === 'duel' ? 'duell' : 'training') : opts.career != null ? 'karriere' : this.endless ? 'endlos' : 'einzeln';
+    this.mode = this.free ? 'frei' : session ? (session.kind === 'trainer' ? 'trainer' : session.kind === 'duel' ? 'duell' : 'training') : opts.career != null ? 'karriere' : this.endless ? 'endlos' : 'einzeln';
     track('game_start', this.trackInfo());
     this.lastLives = this.lives;
 
@@ -191,6 +191,7 @@ export class PlayScene {
         this.app.sound.select();
         // Abgebrochen (oder freies Spiel beendet): keine Runde, aber die gespielte Zeit und die Ballkontakte zählen
         if (this.free || !(this.steady && this.elapsed > 10 && !this.demo)) track('game_exit', this.trackInfo({ seconds: Math.round(this.elapsed), score: Math.round(this.score), touches: this.touches.count }));
+        if (this.session?.onExit) { this.app.music.stop(); return this.session.onExit(); }
         if (this.free) { this.app.music.stop(); this.app.recordFree?.(this.elapsed, this.touches.count); return this.opts.back ? this.opts.back() : this.app.menu(); }
         if (this.steady && this.elapsed > 10 && !this.demo) return this.finish();
         this.app.music.stop();

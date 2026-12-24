@@ -14,6 +14,7 @@ import { setMascotHat, theme, randomMotif } from './ui.js';
 import { randomTheme, worldPalette, bright } from './themes.js';
 import { IdleScene } from './idle.js';
 import { StatsScene } from './stats.js';
+import { TrainingRun, TrainingBreakScene, TrainingPauseScene, TrainingEndScene } from './trainer.js';
 
 // Skin Blau-Weiss: Schwerpunkte in verschiedenen Blautönen, die Tricks in Weiß
 const CLUB_ACCENTS = { treffen: 212, fuehren: 196, wechsel: 230, stoppen: 186, bande: 220, zuzweit: 204, tricks: null };
@@ -228,6 +229,56 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       app.show(new IntermissionScene(app, app.session));
     },
 
+    // ----- Trainingsplan (hockeyakademie.com/training): vorher eingestellt, läuft dann von selbst -----
+    trainingStart: (plan) => {
+      const players = plan.players.map((id) => config.profiles.find((p) => p.id === id)).filter(Boolean);
+      app.training = new TrainingRun(plan, allGames, players.length ? players : [app.profile]);
+      app.training.started = Date.now();
+      app.freshRound?.();
+      track('training_start', { kind: 'trainer', level: plan.level, games: plan.ids.length });
+      app.trainingNext();
+    },
+    /** Nächste Runde ansagen – oder Schluss, wenn die Zeit um ist. */
+    trainingNext: (last = null) => {
+      const run = app.training;
+      const turn = run?.next();
+      if (!turn) return app.trainingEnd();
+      run.turn = turn;
+      app.show(new TrainingBreakScene(app, run, turn, last));
+    },
+    trainingPlay: () => {
+      const run = app.training, turn = run?.turn;
+      if (!turn) return app.menu();
+      const many = run.players.length > 1;
+      app.playScene(() => new PlayScene(app, turn.game, turn.level, {
+        kind: 'trainer',
+        seconds: run.plan.seconds,
+        label: `${many ? `${turn.player?.name ?? 'Gast'} · ` : ''}Runde ${turn.i + 1} von ${run.total}`,
+        onFinish: (score, stars) => {
+          const last = { who: turn.who, player: turn.player, game: turn.game, level: turn.level, score, stars, seconds: run.plan.seconds };
+          run.add(last);
+          sound.end();
+          saveConfig();
+          app.trainingNext(last);
+        },
+        // „X“ in der Runde hält nur an – beendet wird erst in der Pause (lange halten)
+        onExit: () => app.trainingPause(),
+      }, { player: turn.game.pair ? null : turn.player }));
+    },
+    trainingPause: () => app.show(new TrainingPauseScene(app)),
+    trainingResume: () => {
+      const run = app.training;
+      if (!run?.turn) return app.menu();
+      app.show(new TrainingBreakScene(app, run, run.turn, null)); // dieselbe Runde nochmal von vorn
+    },
+    trainingEnd: () => {
+      const run = app.training;
+      if (!run) return app.menu();
+      run.done = true;
+      track('training_end', { kind: 'trainer', level: run.plan.level, score: run.results.reduce((s, r) => s + Math.round(r.score), 0) });
+      app.show(new TrainingEndScene(app, run));
+    },
+
     // ----- Duell: zwei Spieler, drei Übungen, jeder spielt jede -----
     duelSetup: () => app.show(new DuelSetupScene(app)),
     /** Duell. picks: dieselben Übungen wie zuvor (Revanche); swap: der Gegner fängt an. */
@@ -251,6 +302,7 @@ export function createApp({ engine, sound, voice, music, onPlayerChange = () => 
       const { game, who } = s.plan[s.i];
       const duel = s.kind === 'duel';
       app.playScene(() => new PlayScene(app, game, s.level, {
+        kind: s.kind, // für die Statistik: Training oder Duell
         seconds: s.seconds,
         label: duel ? `${s.names[who]} · Runde ${Math.floor(s.i / 2) + 1} von 3` : `Übung ${s.i + 1} von ${s.plan.length}`,
         onFinish: (score, stars, rewards) => {

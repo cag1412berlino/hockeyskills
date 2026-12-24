@@ -24,6 +24,7 @@ import { parseMatches } from './matches.js';
 import { preloadSprites } from './sprites.js';
 import { initTabs, confetti } from './setupui.js';
 import { initPlayersPanel } from './setup/players.js';
+import { initTrainingPanel } from './setup/training.js';
 import { startHowTo } from './howto.js';
 import { Recorder, saveSnapshot, MAX_SECONDS } from './recorder.js';
 import { RecognitionTest, STILL_SECONDS, MOVE_SECONDS } from './trackingtest.js';
@@ -67,6 +68,8 @@ const fps = { frames: 0, tracked: 0, since: performance.now(), render: 0, camera
 // ---------- Die App: Navigation, Abrechnung, Training (siehe app.js) ----------
 
 const app = createApp({ engine, sound, voice, music, onPlayerChange: () => refreshSetup() });
+let startTraining = () => {};
+const trainingPanel = initTrainingPanel({ config, saveConfig, start: (plan, mouse) => startTraining(plan, mouse) });
 const playersPanel = initPlayersPanel({ app, config, saveConfig, refreshSetup: () => refreshSetup(), setMessage: (m) => setMessage(m), brand: BRAND, restorePlayer: (c, n) => restorePlayer(c, n) });
 window.hockey = app; // zum Ausprobieren in der Browser-Konsole
 
@@ -1057,6 +1060,17 @@ function setupMore() {
     setFakeBall(false);
     startPlaying();
   };
+  // Trainingsplan starten (Reiter „Training“): mit Kamera wie „Spielen“, oder zum Testen mit der Maus
+  startTraining = (plan, mouse) => {
+    if (!mouse && (!source || !config.calib)) {
+      showTab('setup');
+      $('#btn-quick')?.focus();
+      return setMessage('Für das Training zuerst einrichten: Kamera starten und kalibrieren. Oder „Mit der Maus testen“.');
+    }
+    mode = mouse ? 'mouse' : 'camera';
+    setFakeBall(false);
+    startPlaying(() => app.trainingStart(plan));
+  };
   $('#btn-play').onclick = playNow;
   $('#btn-quick-play').onclick = playNow;
   $('#btn-manual-quick').onclick = () => { if (!calibrating && source) calibrate('manual'); };
@@ -1087,7 +1101,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && setupEl.hidden) keepAwake();
 });
 
-function startPlaying() {
+function startPlaying(then = () => app.menu()) {
   // Übungsmodus verlassen: die Übungs-Abzeichen verschwinden wieder
   if (!practiceNow()) app.endPractice();
   // Ein noch laufender Erkennungstest wird abgebrochen, sonst sucht das Spiel im ganzen Kamerabild
@@ -1099,7 +1113,7 @@ function startPlaying() {
   // Spielen heißt meist: Bild auf den Beamer – dann gleich Vollbild (abschaltbar in den Einstellungen)
   if (config.autoFullscreen !== false && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   showSetup(false);
-  app.menu();
+  then();
   const aspect = stage.width / stage.height;
   if (mode === 'camera' && config.calib && Math.abs(config.calib.aspect - aspect) / aspect > 0.03) {
     engine.showToast('Fenstergröße hat sich geändert – bitte neu kalibrieren (Taste C)', 8);
@@ -1384,6 +1398,7 @@ window.addEventListener('keydown', (e) => {
     if (cancelCalibration) cancelCalibration();
     else if (calibrating || !setupEl.hidden) return;
     else if (engine.scene instanceof MenuScene) showSetup(true);
+    else if (app.training && !app.training.done) app.trainingEnd(); // Trainingsplan: Esc beendet mit Auswertung
     else app.menu();
   }
 });
@@ -1608,6 +1623,15 @@ function coachMode() { return config.coach === false ? 'aus' : ['farbe', 'kontra
 function applyCoach() { coachFigure.hidden = coachMode() === 'aus'; coachFigure.contrast = coachMode() === 'kontrast'; }
 applyCoach();
 showTab = initTabs();
+// hockeyakademie.com/training (leitet auf ?training weiter), auch mit einem geteilten Plan: #plan=…
+{
+  const shared = /[#&]plan=([\w-]+)/.exec(location.hash)?.[1];
+  if (new URLSearchParams(location.search).has('training') || shared) {
+    showTab('training');
+    if (shared) trainingPanel.openShared(shared);
+    history.replaceState(null, '', location.pathname);
+  }
+}
 sound.muted = config.muted;
 voice.enabled = config.voice;
 // Ton freischalten: Browser spielen Ton oft erst nach einem Tippen ab. Jedes Tippen schaltet frei und

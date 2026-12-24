@@ -50,6 +50,16 @@ Das Menü zeigt fünf Schwerpunkte, dazu „Training“, „Heute“ und „Duel
 
 Jede Übung dauert 30 bis 60 Sekunden. Dazwischen liegen 7 Sekunden Pause, in der die nächste Übung angekündigt wird; wer den Ball auf „Los“ legt, überspringt die Pause. Zum Schluss kommt ein **Finale**, das drei Übungen des Trainings in einer Runde mischt. Am Ende gibt es Gesamtpunkte, Sterne und eine Liste aller Übungen.
 
+### Trainingsplan für Trainer (hockeyakademie.com/training)
+
+Für das Vereinstraining oder zu Hause: Am Laptop im Reiter **„Training“** einmal festlegen, was drankommt – danach läuft alles von selbst, niemand muss auf dem Boden etwas auswählen. Die Übungen sind dieselben wie sonst.
+
+- **Übungen:** beliebige Übungen aus allen Schwerpunkten ankreuzen (auch Über Bande und Zu zweit), eine Stufe für alle oder je Übung eine eigene; der Reihe nach oder zufällig gemischt (nie zweimal dieselbe hintereinander).
+- **Zeit:** Länge einer Runde (30 Sekunden bis 5 Minuten), Runden je Übung, Pause dazwischen (5–30 Sekunden) und die Dauer des ganzen Trainings (10–90 Minuten oder „jede Übung einmal“).
+- **Kinder:** Spieler auswählen, die sich abwechseln. Robin sagt an, wer dran ist („Wechsel! Lea ist dran. Slalom.“). Entweder spielen alle dieselbe Übung und dann kommt die nächste, oder mit jedem Kind kommt die nächste Übung. Punkte, Sterne, Abzeichen und Schatzsuche zählen für jedes Kind selbst.
+- **Auf dem Boden:** zwischen den Runden eine Pause mit Countdown (wer dran ist, welche Übung, das letzte Ergebnis). Ball auf „Los“ startet sofort. „Pause“ muss man länger halten; beendet wird nur in der Pause (Ball drei Sekunden auf das X) oder am Laptop mit Esc. Am Ende eine Auswertung je Kind (Runden, Punkte, Sterne) mit „Nochmal“.
+- **Pläne speichern und teilen:** mehrere Pläne (z. B. „Dienstag U8“) bleiben auf dem Gerät. „Link zu diesem Plan kopieren“ gibt die Einstellungen an andere Trainer weiter – ohne Spieler und Namen.
+
 ### Heute und Duell
 
 - **Heute:** Jeden Tag ist eine andere Übung die Übung des Tages. Die erste Runde darin bringt doppelte Punkte fürs Profil.
