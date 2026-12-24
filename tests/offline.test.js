@@ -22,3 +22,18 @@ test('Offline: nur die Stimme der gewählten Sprache, Größe je Datei für das 
   const de = saved.files.reduce((n, f, i) => n + (forLang(f, 'de') ? saved.sizes[i] : 0), 0);
   assert.ok(de < saved.bytes * 0.85, 'deutsch braucht deutlich weniger als alles');
 });
+
+test('Malbilder: erst alle neuen, keine Wiederholung bis alle gesehen', async () => {
+  const { choosePicture } = await import('../src/malbilder.js');
+  const all = Array.from({ length: 30 }, (_, i) => `b${i}.webp`);
+  let seen = [];
+  const shown = [];
+  for (let i = 0; i < 30; i++) { const r = choosePicture(all, seen); seen = r.seen; shown.push(r.file); }
+  assert.equal(new Set(shown).size, 30);
+  // danach: die zuletzt gezeigten nicht sofort wieder
+  const next = choosePicture(all, seen).file;
+  assert.ok(!shown.slice(-10).includes(next));
+  // ein neu dazugekommenes Bild ist vor allen Wiederholungen dran
+  const more = [...all, 'neu.webp'];
+  assert.equal(choosePicture(more, seen).file, 'neu.webp');
+});

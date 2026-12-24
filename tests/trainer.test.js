@@ -59,3 +59,15 @@ test('Trainingsplan: Zusammenfassung je Kind', () => {
   assert.deepEqual(s.map((r) => [r.name, r.rounds, r.score, r.stars, r.minutes]), [['Lea', 2, 400, 2, 2], ['Mats', 2, 600, 2, 2]]);
   assert.equal(run.played, 240);
 });
+
+test('Trainingsplan: Vorlagen enthalten nur echte Übungen und ergeben gültige Pläne', async () => {
+  const { TEMPLATES, planFromTemplate } = await import('../src/trainer.js');
+  assert.ok(TEMPLATES.length >= 6);
+  for (const t of TEMPLATES) {
+    for (const id of t.ids) assert.ok(games.some((g) => g.id === id), `${t.name}: ${id}`);
+    const p = planFromTemplate(t.id, games);
+    assert.deepEqual(p.ids, t.ids);
+    assert.equal(p.minutes, t.minutes);
+    assert.ok(turnCount(p, 1) > 0);
+  }
+});

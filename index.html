@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="281">
+<html lang="de" data-version="282">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -392,6 +392,11 @@
             <button type="button" id="plan-delete" class="ghost">Löschen</button>
           </div>
 
+          <details class="plan-templates" id="plan-templates-box">
+            <summary>Fertige Vorlagen – ein Klick, dann nur noch die Kinder auswählen</summary>
+            <div id="plan-templates" class="plan-template-list"></div>
+          </details>
+
           <h4 class="sub">1. Übungen</h4>
           <p class="note">Nur die angehakten Übungen kommen dran. Die Stufe gilt für alle – bei einzelnen Übungen kann sie abweichen.</p>
           <div class="row">
@@ -510,7 +515,7 @@
 
           <div class="card" id="offline-card">
             <header class="card-head"><h3>Ohne Internet</h3></header>
-            <p class="note">Einmal alles auf diesem Gerät speichern (etwa 85 MB), dann geht jede Übung auch ohne Internet – mit Stimme und Bildern. Am besten im WLAN machen. Danach lädt die App nur noch Neues nach. Bestenliste, Freunde und Teilen brauchen weiter Internet.</p>
+            <p class="note">Einmal alles auf diesem Gerät speichern (etwa 95 MB), dann geht jede Übung auch ohne Internet – mit Stimme und Bildern. Am besten im WLAN machen. Danach lädt die App nur noch Neues nach. Bestenliste, Freunde und Teilen brauchen weiter Internet.</p>
             <div class="row"><button id="btn-offline">Für offline speichern</button><span class="muted" id="offline-status"></span></div>
             <progress id="offline-progress" max="1" value="0" hidden></progress>
           </div>

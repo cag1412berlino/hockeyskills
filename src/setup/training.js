@@ -2,7 +2,7 @@
 // Pläne liegen nur auf diesem Gerät (config.trainingPlans). Ein Link (hockeyakademie.com/training/#plan=…)
 // gibt die Einstellungen weiter – ohne Spieler und Namen.
 import { allCategories, allGames } from '../games/index.js';
-import { newPlan, cleanPlan, planToCode, planFromCode, planSummary, ROUND_SECONDS, TOTAL_MINUTES, PAUSES, LEVELS } from '../trainer.js';
+import { newPlan, cleanPlan, planToCode, planFromCode, planSummary, planFromTemplate, TEMPLATES, ROUND_SECONDS, TOTAL_MINUTES, PAUSES, LEVELS } from '../trainer.js';
 import { tr } from '../i18n.js';
 
 const $ = (s) => document.querySelector(s);
@@ -130,6 +130,21 @@ export function initTrainingPanel({ config, saveConfig, start }) {
     const url = new URL(`training/#plan=${planToCode(plan())}`, location.href.replace(/[?#].*$/, '')).href;
     try { await navigator.clipboard.writeText(url); msg('Link kopiert – er enthält nur die Einstellungen, keine Namen.'); } catch { prompt(tr('Link zum Plan:'), url); }
   };
+  // Fertige Vorlagen: legt einen neuen Plan an (die eigenen bleiben unverändert)
+  $('#plan-templates').replaceChildren(...TEMPLATES.map((t) => {
+    const p = planFromTemplate(t.id, games);
+    return el('button', { type: 'button', className: 'plan-template', onclick: () => {
+      const fresh = planFromTemplate(t.id, games);
+      fresh.name = tr(t.name);
+      // dieselben Kinder wie im bisher gewählten Plan übernehmen
+      fresh.players = [...plan().players];
+      config.trainingPlans.push(fresh);
+      config.trainingPlan = fresh.id;
+      saveConfig(); render();
+      $('#plan-templates-box').open = false;
+      msg(tr("Vorlage „{}“ übernommen – du kannst alles noch ändern.").replace("{}", tr(t.name)));
+    } }, el('b', { textContent: tr(t.name) }), el('span', { textContent: tr(t.desc) }), el('small', { textContent: planSummary(p, 1).split(' · ').map(tr).join(' · ') }));
+  }));
   document.addEventListener('tabshow', (e) => { if (e.detail === 'training') render(); });
   render();
 

@@ -7,7 +7,6 @@ import { ballKey } from './themes.js';
 
 const DIR = './assets/malbilder/';
 let files = null;      // Dateinamen aus der Liste (null = noch nicht geladen)
-let queue = [];        // gemischte Reihenfolge, damit sich Bilder erst wiederholen, wenn alle dran waren
 const images = new Map(); // Datei -> { img, ok, guarded: Map(ballKey -> canvas) }
 
 /** Liste laden (einmal). Ohne Browser oder ohne Liste bleibt sie leer. */
@@ -33,19 +32,43 @@ function load(file) {
   return e;
 }
 
-/** Das nächste Bild (Dateiname) – und das übernächste schon mal laden. Liefert null ohne Bilder. */
+const SEEN_KEY = 'hockeyskills.malbilder.gesehen';
+
+function readSeen() {
+  try { const v = JSON.parse(globalThis.localStorage?.getItem(SEEN_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+function writeSeen(list) {
+  try { globalThis.localStorage?.setItem(SEEN_KEY, JSON.stringify(list)); } catch { /* voll oder gesperrt */ }
+}
+
+/**
+ * Wählt das nächste Bild: zuerst eins, das auf diesem Gerät noch nie gezeigt wurde (auch über
+ * Neustarts hinweg). Neue Bilder sind damit automatisch als Nächstes dran. Erst wenn alle gesehen
+ * sind, geht es von vorn los – die zuletzt gezeigten kommen dabei nicht gleich wieder.
+ */
+export function choosePicture(all, seen, rnd = Math.random) {
+  if (!all.length) return { file: null, seen };
+  const known = new Set(all);
+  seen = seen.filter((f) => known.has(f));
+  const done = new Set(seen);
+  let pool = all.filter((f) => !done.has(f));
+  if (!pool.length) {
+    const recent = new Set(seen.slice(-Math.min(10, Math.floor(all.length / 2))));
+    seen = [...recent];
+    pool = all.filter((f) => !recent.has(f));
+  }
+  const file = pool[Math.floor(rnd() * pool.length)];
+  return { file, seen: [...seen, file] };
+}
+
+/** Das nächste Bild (Dateiname) – und ein weiteres schon mal laden. Liefert null ohne Bilder. */
 export function nextPicture() {
   if (!files?.length) return null;
-  if (!queue.length) {
-    queue = [...files];
-    for (let i = queue.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [queue[i], queue[j]] = [queue[j], queue[i]];
-    }
-  }
-  const file = queue.shift();
+  const { file, seen } = choosePicture(files, readSeen());
+  writeSeen(seen);
   load(file);
-  if (queue[0]) load(queue[0]);
+  const ahead = choosePicture(files, seen).file; // wahrscheinlich nicht genau das nächste, aber oft
+  if (ahead) load(ahead);
   return file;
 }
 

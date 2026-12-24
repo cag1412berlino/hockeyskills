@@ -1001,3 +1001,9 @@ button.w-nav-brand:hover { background: none; border: 0; text-decoration: underli
 .plan-players { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 12px; }
 .plan-player { display: flex; align-items: center; gap: 6px; }
 .plan-summary { font-weight: 600; margin: 16px 0 8px; }
+.plan-templates { margin: 14px 0 6px; border: 1px solid var(--line); border-radius: var(--radius-inner); padding: 10px 14px; }
+.plan-templates summary { cursor: pointer; font-weight: 600; }
+.plan-template-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.plan-template { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 10px 12px; height: auto; white-space: normal; }
+.plan-template span { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.35; }
+.plan-template small { font-size: 12px; color: var(--muted); }

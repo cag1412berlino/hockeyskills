@@ -52,6 +52,8 @@ Jede Übung dauert 30 bis 60 Sekunden. Dazwischen liegen 7 Sekunden Pause, in de
 
 ### Trainingsplan für Trainer (hockeyakademie.com/training)
 
+Fertige Vorlagen (Aufwärmen, Zirkel U10, U8, Ballführung, Schnelle Hände, Stoppen und Zielen, Fortgeschrittene, Über Bande, Zu zweit) stehen oben im Reiter „Training“: anklicken, Kinder auswählen, starten. Jede Vorlage wird ein eigener Plan und lässt sich ändern.
+
 Für das Vereinstraining oder zu Hause: Am Laptop im Reiter **„Training“** einmal festlegen, was drankommt – danach läuft alles von selbst, niemand muss auf dem Boden etwas auswählen. Die Übungen sind dieselben wie sonst.
 
 - **Übungen:** beliebige Übungen aus allen Schwerpunkten ankreuzen (auch Über Bande und Zu zweit), eine Stufe für alle oder je Übung eine eigene; der Reihe nach oder zufällig gemischt (nie zweimal dieselbe hintereinander).

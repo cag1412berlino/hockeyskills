@@ -30,6 +30,39 @@ export function newPlan(games = [], name = 'Mein Training') {
   };
 }
 
+/**
+ * Fertige Vorlagen: ein Klick, dann nur noch die Kinder auswählen. Jede Vorlage wird als eigener Plan
+ * angelegt und lässt sich danach beliebig ändern.
+ */
+export const TEMPLATES = [
+  { id: 'aufwaermen', name: 'Aufwärmen 10 Minuten', desc: 'Leichte Übungen aus allen Bereichen zum Warmwerden.',
+    ids: ['line', 'targets', 'pendulum', 'stop', 'slalom'], level: 1, seconds: 45, reps: 1, order: 'reihe', turn: 'kind', minutes: 10, pause: 5 },
+  { id: 'zirkel', name: 'Zirkel U10', desc: 'Eine Übung je Schwerpunkt, alle Kinder nacheinander – wie Stationen im Training.',
+    ids: ['targets', 'slalom', 'pendulum', 'stop', 'tricks'], level: 2, seconds: 60, reps: 1, order: 'reihe', turn: 'uebung', minutes: 30, pause: 10 },
+  { id: 'kleine', name: 'Kleine Kinder (U8)', desc: 'Leicht, kurze Runden, viel Abwechslung.',
+    ids: ['targets', 'cloud', 'line', 'malen', 'spot'], level: 1, seconds: 30, reps: 1, order: 'zufall', turn: 'kind', minutes: 15, pause: 10 },
+  { id: 'fuehren', name: 'Ballführung', desc: 'Nur Führen: Linie, Slalom, Draht, Achter und mehr.',
+    ids: ['line', 'slalom', 'wire', 'eight', 'run', 'trace'], level: 2, seconds: 60, reps: 1, order: 'reihe', turn: 'uebung', minutes: 20, pause: 10 },
+  { id: 'wechsel', name: 'Schnelle Hände', desc: 'Vorhand-Rückhand-Wechsel und Rhythmus.',
+    ids: ['pendulum', 'taps', 'rhythm', 'doppel', 'rain'], level: 2, seconds: 45, reps: 2, order: 'reihe', turn: 'uebung', minutes: 20, pause: 10 },
+  { id: 'stoppen', name: 'Stoppen und Zielen', desc: 'Ball anhalten, genau rollen, Ziele treffen.',
+    ids: ['stop', 'spot', 'roll', 'targets', 'bricks'], level: 2, seconds: 60, reps: 1, order: 'reihe', turn: 'uebung', minutes: 20, pause: 10 },
+  { id: 'profi', name: 'Für Fortgeschrittene', desc: 'Schwere Stufe, längere Runden, gemischt.',
+    ids: ['slalom', 'wire', 'rain', 'doppel', 'chase', 'tricks', 'roll'], level: 3, seconds: 90, reps: 1, order: 'zufall', turn: 'kind', minutes: 30, pause: 10 },
+  { id: 'bande', name: 'Über Bande', desc: 'Für Hallen mit Bande: Pässe gegen die Bande und annehmen.',
+    ids: ['bandtor', 'bandvr', 'bandstopp', 'bandwinkel', 'banddoppel'], level: 1, seconds: 60, reps: 1, order: 'reihe', turn: 'uebung', minutes: 20, pause: 10 },
+  { id: 'paare', name: 'Zu zweit', desc: 'Zwei Kinder spielen zusammen – zählt für niemanden, macht aber Spaß.',
+    ids: ['pairtor', 'pairrally', 'pairballons', 'pairkartoffel'], level: 1, seconds: 90, reps: 1, order: 'reihe', turn: 'kind', minutes: 15, pause: 15 },
+];
+
+/** Neuer Plan aus einer Vorlage (Kinder wählt man danach selbst). */
+export function planFromTemplate(id, games) {
+  const t = TEMPLATES.find((x) => x.id === id);
+  if (!t) return null;
+  const { desc, id: _, ...rest } = t; // eslint-disable-line no-unused-vars
+  return cleanPlan({ ...rest, id: newPlan().id, players: [] }, games);
+}
+
 const pick = (v, list, fallback) => (list.includes(v) ? v : fallback);
 
 /** Plan prüfen (aus dem Speicher oder einem Link): unbekannte Übungen fallen weg, Werte in gültige Bereiche. */
