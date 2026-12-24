@@ -161,7 +161,7 @@ export default {
   "Beim Spielen automatisch Vollbild": "Fullscreen automatically when playing",
   "Anonyme Nutzungsstatistik für den Verein (Google Analytics)": "Anonymous usage statistics for the club (Google Analytics)",
   "Ohne Internet": "Without internet",
-  "Einmal alles auf diesem Gerät speichern (etwa 95 MB), dann geht jede Übung auch ohne Internet – mit Stimme und Bildern. Am besten im WLAN machen. Danach lädt die App nur noch Neues nach. Bestenliste, Freunde und Teilen brauchen weiter Internet.": "Save everything on this device once (about 95 MB), then every exercise also works without internet – with voice and pictures. Best done on Wi-Fi. After that the app only loads what is new. Leaderboard, friends and sharing still need internet.",
+  "Einmal alles auf diesem Gerät speichern (etwa 85 MB), dann geht jede Übung auch ohne Internet – mit Stimme und Bildern. Am besten im WLAN machen. Danach lädt die App nur noch Neues nach. Bestenliste, Freunde und Teilen brauchen weiter Internet.": "Save everything on this device once (about 85 MB), then every exercise also works without internet – with voice and pictures. Best done on Wi-Fi. After that the app only loads what is new. Leaderboard, friends and sharing still need internet.",
   "Für offline speichern": "Save for offline",
   "Zuletzt gespeichert am {}": "Last saved on {}",
   "Dieser Browser kann die App nicht offline speichern.": "This browser can't save the app for offline use.",

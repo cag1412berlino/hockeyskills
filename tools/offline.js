@@ -2,7 +2,7 @@
 // (Einstellungen) lädt genau diese Dateien in den Speicher des Browsers. Nach neuen oder gelöschten
 // Dateien einmal ausführen:  node tools/offline.js   (ein Test prüft, dass die Liste aktuell ist).
 // Videos (.mp4) fehlen absichtlich: Der Browser lädt sie stückweise, das lässt sich nicht offline speichern.
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,10 @@ export function offlineFiles() {
     }
   };
   DIRS.forEach(walk);
+  // aussortierte Malbilder (nicht in der Liste) werden nie gezeigt – nicht mit herunterladen
+  let shown = null;
+  try { shown = new Set(JSON.parse(readFileSync(join(ROOT, 'assets/malbilder/liste.json'), 'utf8'))); } catch { /* keine Liste */ }
+  if (shown) out.splice(0, out.length, ...out.filter((f) => !/^assets\/malbilder\/.+\.(webp|jpe?g|png)$/.test(f) || shown.has(f.slice(17))));
   // Größe je Datei: So lädt „Für offline speichern“ beim nächsten Mal nur Bilder und Töne nach, die neu sind oder sich geändert haben
   const sizes = out.map((f) => statSync(join(ROOT, f)).size);
   const bytes = sizes.reduce((n, x) => n + x, 0);
