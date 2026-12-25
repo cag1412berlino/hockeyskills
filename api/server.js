@@ -109,6 +109,14 @@ function stats() {
   const modes = all(`SELECT COALESCE(mode, 'einzeln') AS mode, SUM(event = 'game_end') AS rounds, COALESCE(SUM(seconds), 0) AS seconds
     FROM events WHERE event IN ('game_end', 'game_exit') GROUP BY COALESCE(mode, 'einzeln') ORDER BY seconds DESC`);
   const saved = one('SELECT COUNT(*) AS n FROM profiles');
+  // Spieler (ohne Namen): angelegt bzw. aktiv in den letzten 7 und 30 Tagen, und neue je Tag
+  const players = one(`SELECT COUNT(*) AS total,
+      SUM(created_at >= date(${today}, '-6 days')) AS new7, SUM(created_at >= date(${today}, '-29 days')) AS new30,
+      SUM(updated_at >= date(${today}, '-6 days')) AS active7, SUM(updated_at >= date(${today}, '-29 days')) AS active30,
+      SUM(created_at >= ${today}) AS newToday
+    FROM profiles`);
+  const playerDays = all(`SELECT date(created_at) AS day, COUNT(*) AS n FROM profiles
+    WHERE created_at >= date(${today}, '-29 days') GROUP BY date(created_at) ORDER BY day`);
   const num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? 0 : Number(v)]));
   const body = {
     totals: { ...num(totals), saved: Number(saved.n) },
@@ -116,6 +124,8 @@ function stats() {
     games: games.map((g) => ({ ...num(g), game: g.game })),
     days: days.map((d) => ({ day: d.day, rounds: Number(d.rounds), touches: Number(d.touches), seconds: Number(d.seconds) })),
     modes: modes.map((m) => ({ mode: m.mode, rounds: Number(m.rounds), seconds: Number(m.seconds) })),
+    players: num(players),
+    playerDays: playerDays.map((d) => ({ day: d.day, n: Number(d.n) })),
     at: new Date().toISOString(),
   };
   statsCache = { at: Date.now(), body };

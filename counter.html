@@ -34,6 +34,7 @@
     .st-wrap { overflow-x: auto; }
     .st-msg { padding: 14px 18px; border-radius: 14px; background: #3a2a0a; color: #ffd27a; }
     .st-group { margin: 6px 0 0; font-size: 18px; color: #fff; }
+    .st-note { margin: -4px 0 4px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.72); max-width: 780px; }
     /* PIN-Abfrage vor den Zahlen */
     .pin { max-width: 360px; margin: 8vh auto 0; padding: 26px 24px; border-radius: 20px; background: #0e1b45; border: 1px solid var(--line); text-align: center; }
     .pin h1 { margin: 0 0 6px; color: #fff; font-size: 28px; }
@@ -83,8 +84,16 @@
     <p class="st-msg" id="msg" hidden></p>
     <h2 class="st-group">Heute</h2>
     <ul class="st-tiles" id="today"></ul>
+    <h2 class="st-group">Spieler</h2>
+    <ul class="st-tiles" id="players"></ul>
+    <p class="st-note" id="players-note">Gezählt werden die Spieler, die die App von selbst auf dem Server sichert (ohne Namen) – sobald ein Spieler einen eigenen Namen hat, eine Runde gespielt hat oder Freunde eingetragen sind. „Aktiv“ heißt: in dieser Zeit gespielt oder etwas geändert.</p>
     <h2 class="st-group">Bisher insgesamt</h2>
     <ul class="st-tiles" id="tiles"></ul>
+    <section class="st-card">
+      <h2>Neue Spieler der letzten 30 Tage</h2>
+      <div class="st-bars" id="bars-players"></div>
+      <div class="st-axis"><span id="from-players"></span><span>heute</span></div>
+    </section>
     <section class="st-card">
       <h2>Runden der letzten 30 Tage</h2>
       <div class="st-bars" id="bars"></div>
@@ -162,6 +171,11 @@
         const t = s.totals, d = s.today ?? {};
         const tile = ([n, label]) => el('li', {}, el('b', { textContent: fmt(n) }), el('span', { textContent: tr(label) }));
         $('#today').replaceChildren(...[[d.rounds, 'Runden'], [d.touches, 'Ballkontakte'], [(d.seconds ?? 0) / 60, 'Minuten']].map(tile));
+        const pl = s.players ?? {};
+        $('#players').replaceChildren(...[
+          [pl.total ?? t.saved, 'Spieler insgesamt'], [pl.newToday, 'Neu heute'], [pl.new7, 'Neu in 7 Tagen'],
+          [pl.new30, 'Neu in 30 Tagen'], [pl.active7, 'Aktiv in 7 Tagen'], [pl.active30, 'Aktiv in 30 Tagen'],
+        ].map(tile));
         $('#tiles').replaceChildren(...[
           [t.rounds, 'Runden gespielt'], [t.touches, 'Ballkontakte'], [t.seconds / 60, 'Minuten trainiert'],
           [t.stars, 'Sterne geholt'], [t.badges, 'Abzeichen verdient'], [t.trainings, 'Trainings geschafft'],
@@ -182,6 +196,13 @@
           return el('div', { title: `${x}: ${m} ${tr('Minuten')}`, style: `height:${Math.max(2, (m / maxMin) * 100)}%` });
         }));
         $('#from-min').textContent = $('#from').textContent;
+        const newBy = Object.fromEntries((s.playerDays ?? []).map((x) => [x.day, x.n]));
+        const maxNew = Math.max(1, ...days.map((x) => newBy[x] ?? 0));
+        $('#bars-players').replaceChildren(...days.map((x) => {
+          const n = newBy[x] ?? 0;
+          return el('div', { title: `${x}: ${n} ${tr('neue Spieler')}`, style: `height:${Math.max(2, (n / maxNew) * 100)}%` });
+        }));
+        $('#from-players').textContent = $('#from').textContent;
         const MODES = { einzeln: 'Einzelne Übung', endlos: 'Endlos', karriere: 'Karriere', training: 'Training', duell: 'Duell', frei: 'Freies Spiel', trainer: 'Trainingsplan' };
         const allSec = Math.max(1, (s.modes ?? []).reduce((n, m) => n + m.seconds, 0));
         $('#modes').replaceChildren(...(s.modes ?? []).map((m) => el('tr', {},

@@ -2711,4 +2711,13 @@ export default {
   "Weißer Modus: Die Kamera findet den Ball nicht gut. Raum etwas abdunkeln und im Kamerabild auf den Ball klicken.": "White mode: the camera struggles to find the ball. Darken the room a little and click the ball in the camera picture.",
   "Tipp: Im dunklen Modus erkennt die Kamera den Ball hier besser – umschalten unter Einrichten → Aussehen.": "Tip: In dark mode the camera detects the ball better here – switch under Setup → Appearance.",
   "Die Kamera hat den Ball nicht gefunden – lag er in der Mitte des Felds? Danach bitte im Kamerabild auf den Ball klicken.": "The camera did not find the ball – was it in the middle of the field? Then please click the ball in the camera picture.",
+  "Spieler insgesamt": "Players in total",
+  "Neu heute": "New today",
+  "Neu in 7 Tagen": "New in 7 days",
+  "Neu in 30 Tagen": "New in 30 days",
+  "Aktiv in 7 Tagen": "Active in 7 days",
+  "Aktiv in 30 Tagen": "Active in 30 days",
+  "neue Spieler": "new players",
+  "Neue Spieler der letzten 30 Tage": "New players in the last 30 days",
+  "Gezählt werden die Spieler, die die App von selbst auf dem Server sichert (ohne Namen) – sobald ein Spieler einen eigenen Namen hat, eine Runde gespielt hat oder Freunde eingetragen sind. „Aktiv“ heißt: in dieser Zeit gespielt oder etwas geändert.": "Counted are the players the app saves on the server by itself (without names) – as soon as a player has their own name, has played a round or has friends added. “Active” means: played or changed something in that time.",
 };
