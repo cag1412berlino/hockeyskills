@@ -98,10 +98,10 @@ test('Selbst-Check: Boden messen und daraus einen Vorschlag machen', async () =>
   const tip = floorAdvice({ dark: { v: 0.1, s: 0, h: 0 }, light: beige }, 55).notes.join(' ');
   assert.match(tip, /pinker|oranger/);
   assert.doesNotMatch(tip, /gelber Ball/);
-  // Boden-Vorliebe entscheidet, wenn beide Modi gut sind
+  // Der Modus bleibt immer weiß, egal was der Boden bevorzugt
   const good = { ball: true, noise: 0 };
   assert.equal(decide({ dark: good, light: good, floor: { prefer: 'light', notes: [] } }, { inverted: false }).inverted, true);
   assert.equal(decide({ dark: good, light: good, floor: { prefer: 'dark', notes: [] } }, { inverted: true }).inverted, true); // immer weiß
-  // aber nicht, wenn nur ein Modus den Ball findet
-  assert.equal(decide({ dark: good, light: { ball: false, noise: 0 }, floor: { prefer: 'light', notes: [] } }).inverted, false);
+  // auch wenn nur der dunkle Modus den Ball findet
+  assert.equal(decide({ dark: good, light: { ball: false, noise: 0 }, floor: { prefer: 'light', notes: [] } }).inverted, true); // immer weiß (nur ein Tipp)
 });
