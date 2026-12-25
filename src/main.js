@@ -29,6 +29,7 @@ import { startHowTo } from './howto.js';
 import { Recorder, saveSnapshot, MAX_SECONDS } from './recorder.js';
 import { RecognitionTest, STILL_SECONDS, MOVE_SECONDS } from './trackingtest.js';
 import { offlineSupported, saveOffline, lastSaved, refreshOffline } from './offline.js';
+import { browserInfo, browserWarning, isMac, isLogitech, brightness, cameraAdvice } from './hints.js';
 
 const $ = (s) => document.querySelector(s);
 const SIM = new URLSearchParams(location.search).has('sim');
@@ -70,6 +71,7 @@ const fps = { frames: 0, tracked: 0, since: performance.now(), render: 0, camera
 const app = createApp({ engine, sound, voice, music, onPlayerChange: () => refreshSetup() });
 let startTraining = () => {};
 const trainingPanel = initTrainingPanel({ config, saveConfig, start: (plan, mouse) => startTraining(plan, mouse) });
+showBrowserWarning();
 const playersPanel = initPlayersPanel({ app, config, saveConfig, refreshSetup: () => refreshSetup(), setMessage: (m) => setMessage(m), brand: BRAND, restorePlayer: (c, n) => restorePlayer(c, n) });
 window.hockey = app; // zum Ausprobieren in der Browser-Konsole
 
@@ -437,8 +439,7 @@ function showCamStats() {
   const list = $('#cam-stats');
   const w = source?.videoWidth || source?.width || 0, h = source?.videoHeight || source?.height || 0;
   list.hidden = !source;
-  $('#cam-hint').hidden = true;
-  if (!source) return;
+  if (!source) { $('#cam-hint').hidden = true; return; }
   const items = [
     ['Auflösung', `${w}×${h}`],
     ['Kamera', `${fps.camera} Bilder/s`, fps.camera < 25 ? 'bad' : 'ok'],
@@ -453,23 +454,84 @@ function showCamStats() {
     li.innerHTML = `<span>${k}</span><b>${v}</b>`;
     return li;
   }));
-  if (camera.blurred?.()) {
-    // wichtiger als alles andere: Das ganze Kamerabild ist weichgezeichnet
-    $('#cam-hint').hidden = false;
-    $('#cam-hint').textContent = 'Das Kamerabild wird vom Betriebssystem weichgezeichnet (Videoeffekt „Porträt“ bzw. Hintergrundunschärfe). Bitte ausschalten: am Mac oben in der Menüleiste auf das grüne Kamerasymbol klicken und „Porträt“ abwählen; unter Windows in den Kamera-Einstellungen die Hintergrundeffekte ausschalten.';
-    return;
+  showCamAdvice(w, h);
+}
+
+const lightCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+let adviceKey = '', adviceNext = '', adviceStable = 0;
+/** Helligkeit des Kamerabilds messen (klein verkleinert, einmal pro Sekunde). */
+function measureLight() {
+  if (!source || !lightCanvas) return null;
+  try {
+    lightCanvas.width = 64; lightCanvas.height = 36;
+    const x = lightCanvas.getContext('2d', { willReadFrequently: true });
+    x.drawImage(source, 0, 0, 64, 36);
+    return brightness(x.getImageData(0, 0, 64, 36).data, 1);
+  } catch { return null; }
+}
+
+/** Kamera-Check unter dem Kamerabild: was nicht stimmt und Schritt für Schritt, wie man es behebt. */
+function showCamAdvice(w, h) {
+  const box = $('#cam-hint');
+  const track = camera.stream?.getVideoTracks()[0];
+  const live = source === video && track;
+  const ua = navigator.userAgent;
+  const advice = !live ? [] : cameraAdvice({
+    fps: fps.camera,
+    asked: Math.round(track.getSettings?.().frameRate || 0),
+    light: measureLight(),
+    blurred: camera.blurred?.(),
+    sharpMode: (config.cameraMode || 'sharp') === 'sharp' && h > 720,
+    mac: isMac(ua, navigator.platform),
+    logi: isLogitech(track.label),
+    reminder: !config.logiChecked,
+  });
+  // erst nach 3 Sekunden mit gleichem Ergebnis umschalten – sonst flackert der Hinweis, wenn die
+  // Kamera um 25 Bilder pro Sekunde pendelt (die Zahl im Titel darf sich dabei ändern)
+  const ids = advice.map((a) => a.id).join('|');
+  if (ids !== adviceKey.split('#')[0]) {
+    adviceStable = ids === adviceNext ? adviceStable + 1 : 1;
+    adviceNext = ids;
+    if (adviceStable < 3 && live) return;
   }
-  if (fps.camera && fps.camera < 25) {
-    $('#cam-hint').hidden = false;
-    const asked = Math.round(camera.stream?.getVideoTracks()[0]?.getSettings?.().frameRate || 0);
-    const sharp = (config.cameraMode || 'sharp') === 'sharp' && h > 720;
-    $('#cam-hint').textContent = [
-      asked >= 25 ? tr(`Die Kamera liefert nur ${fps.camera} statt ${asked} Bilder pro Sekunde.`) : tr(`Die Kamera liefert nur ${fps.camera} Bilder pro Sekunde.`),
-      tr('Das liegt fast nie am Rechner, sondern an der Belichtungs-Automatik der Kamera: Kommt ihr etwas zu dunkel vor (z. B. ein Gesicht vor hellem Fenster), belichtet sie jedes Bild länger.'),
-      tr('Abhilfe: In Logi Tune bzw. Logi Options+ die Low-Light-Kompensation (RightLight) und HDR ausschalten oder die Belichtung von Hand kürzer stellen.'),
-      sharp ? tr('Außerdem hilft oben bei „Modus“ die Einstellung „Schnell (60 Bilder/s)“.') : '',
-      tr('Und die Kamera direkt an einen USB-3-Anschluss stecken, nicht über einen Hub.'),
-    ].filter(Boolean).join(' ');
+  box.hidden = !advice.length;
+  const key = ids + '#' + advice.map((a) => a.title).join('|');
+  if (key === adviceKey) return; // nicht jede Sekunde neu bauen (sonst springt die Seite)
+  adviceKey = key;
+  box.replaceChildren(...advice.map((a) => {
+    const card = document.createElement('div');
+    card.className = 'cam-advice';
+    const t = document.createElement('b');
+    t.textContent = tr(a.title);
+    const p = document.createElement('p');
+    p.textContent = tr(a.text);
+    const ol = document.createElement('ol');
+    ol.append(...a.steps.map(([k, v]) => {
+      const li = document.createElement('li');
+      const kb = document.createElement('b');
+      kb.textContent = tr(k);
+      li.append(kb, ' ', tr(v));
+      return li;
+    }));
+    card.append(t, p, ol);
+    if (a.id === 'logi') {
+      const done = document.createElement('button');
+      done.type = 'button'; done.className = 'btn small';
+      done.textContent = tr('Erledigt – nicht mehr zeigen');
+      done.onclick = () => { config.logiChecked = true; saveConfig(); adviceKey = ''; showCamStats(); };
+      card.append(done);
+    }
+    return card;
+  }));
+}
+
+/** Warnung oben auf der Seite, wenn nicht Google Chrome läuft. */
+function showBrowserWarning() {
+  const info = browserInfo(navigator.userAgent, navigator.userAgentData?.brands);
+  const text = browserWarning(info);
+  for (const el of document.querySelectorAll('.browser-warn')) {
+    el.hidden = !text;
+    if (text) el.querySelector('span').textContent = tr(text).replace('%s', info.name === 'ein anderer Browser' ? tr(info.name) : info.name);
   }
 }
 
