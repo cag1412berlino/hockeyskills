@@ -74,6 +74,17 @@ if (!config.whiteDefault) {
   config.whiteDefault = true;
 }
 
+// Einmalig (v286): Immer der weiße Modus – auch wer bisher (oft vom Selbst-Check) auf dunkel stand,
+// kommt zurück auf weiß. Die Ballfarbe für den dunklen Modus bleibt gemerkt.
+if (!config.whiteAlways) {
+  if (!config.inverted) {
+    config.ballDark = { ...config.ball };
+    if (config.ballLight) config.ball = { ...config.ballLight };
+    config.inverted = true;
+  }
+  config.whiteAlways = true;
+}
+
 // Gespeicherte Profile auf den aktuellen Stand bringen.
 config.profiles = (Array.isArray(config.profiles) ? config.profiles : []).map(completeProfile);
 

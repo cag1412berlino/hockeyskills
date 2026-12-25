@@ -92,39 +92,25 @@ export function inRect(p, r, pad = 0) {
  * Entscheidung des Selbst-Checks. Messwerte je Testbild:
  *   dark / light: { ball: Ball gefunden?, noise: Flecken in Ballfarbe je Bild, die nicht der Ball sind }
  *   robin: { farbe: Flecken auf dem farbigen Robin, kontrast: Flecken auf dem schwarz-weißen }
- * current: { inverted, coach } – die bisherige Einstellung (bleibt, wenn beides gleich gut ist).
+ * current: { coach } – die bisherige Einstellung. Der Modus ist immer weiß (inverted: true).
  * Liefert { inverted, coach, notes: [Sätze für die Anzeige] }.
  */
 export function decide({ dark, light, robin, floor }, current = {}) {
   const ok = (m) => m.ball && m.noise < 0.5;
   const notes = [];
-  let inverted = !!current.inverted;
-  if (ok(dark) && ok(light)) {
-    // beide gut: Der Boden entscheidet (falls er eine klare Vorliebe hat), sonst bleibt es
-    if (floor?.prefer) {
-      inverted = floor.prefer === 'light';
-      notes.push(`Der Ball wird in beiden Modi gut erkannt – ${inverted ? 'weißer' : 'dunkler'} Modus gewählt, weil er bei eurem Boden und Licht besser aussieht.`);
-    } else {
-      notes.push(`Der Ball wird im dunklen und im weißen Modus gut erkannt – es bleibt beim ${inverted ? 'weißen' : 'dunklen'} Modus.`);
-    }
-  } else if (ok(dark) !== ok(light)) {
-    inverted = ok(light);
-    const bad = inverted ? dark : light;
-    notes.push(`${inverted ? 'Weißer' : 'Dunkler'} Modus: Darin erkennt die Kamera den Ball am besten. ${bad.ball ? `Im ${inverted ? 'dunklen' : 'weißen'} Modus sieht sie auch woanders „Bälle“.` : `Im ${inverted ? 'dunklen' : 'weißen'} Modus findet sie den Ball nicht.`}`);
-  } else if (dark.ball !== light.ball) {
-    inverted = light.ball;
-    notes.push(`${inverted ? 'Weißer' : 'Dunkler'} Modus: Nur darin findet die Kamera den Ball – sie sieht aber auch woanders etwas in Ballfarbe. Boden und Umgebung prüfen.`);
+  // Immer der weiße Modus (Standard der App). Der dunkle Modus wird nur als Tipp genannt, wenn die
+  // Kamera den Ball darin klar besser erkennt – umschalten kann man ihn unter Einrichten → Aussehen.
+  const inverted = true;
+  const tip = 'Tipp: Im dunklen Modus erkennt die Kamera den Ball hier besser – umschalten unter Einrichten → Aussehen.';
+  if (ok(light)) {
+    notes.push('Weißer Modus: Die Kamera erkennt den Ball gut.');
+  } else if (ok(dark) || (dark.ball && !light.ball)) {
+    notes.push(light.ball ? 'Weißer Modus: Die Kamera sieht auch woanders etwas in Ballfarbe. Boden und Umgebung prüfen.' : 'Weißer Modus: Die Kamera findet den Ball nicht gut. Raum etwas abdunkeln und im Kamerabild auf den Ball klicken.');
+    notes.push(tip);
+  } else if (light.ball) {
+    notes.push('Weißer Modus: Die Kamera sieht auch woanders etwas in Ballfarbe. Boden und Umgebung prüfen.');
   } else {
-    // weniger Störungen entscheiden; sonst bleibt es, wie es ist
-    const differs = Math.abs(dark.noise - light.noise) >= 0.5;
-    if (differs) inverted = light.noise < dark.noise;
-    else if (floor?.prefer) inverted = floor.prefer === 'light';
-    const pick = differs
-      ? `${inverted ? 'Weißer' : 'Dunkler'} Modus gewählt, weil dort weniger stört.`
-      : `Es bleibt beim ${inverted ? 'weißen' : 'dunklen'} Modus.`;
-    notes.push(dark.ball
-      ? `In beiden Modi sieht die Kamera auch woanders etwas in Ballfarbe. ${pick}`
-      : `Die Kamera hat den Ball nicht gefunden – lag er in der Mitte des Felds? ${pick} Danach bitte im Kamerabild auf den Ball klicken.`);
+    notes.push('Die Kamera hat den Ball nicht gefunden – lag er in der Mitte des Felds? Danach bitte im Kamerabild auf den Ball klicken.');
   }
   let coach = 'farbe';
   if (!robin) coach = current.coach ?? 'farbe';

@@ -58,12 +58,14 @@ test('Selbst-Check: Modus und Robin werden aus den Messungen gewählt', () => {
   const good = { ball: true, noise: 0 }, noisy = { ball: true, noise: 3 }, blind = { ball: false, noise: 0 };
   // beide gut: es bleibt, wie es ist
   assert.equal(decide({ dark: good, light: good }, { inverted: true }).inverted, true);
-  assert.equal(decide({ dark: good, light: good }, { inverted: false }).inverted, false);
+  assert.equal(decide({ dark: good, light: good }, { inverted: false }).inverted, true);
   // nur weiß gut
   assert.equal(decide({ dark: noisy, light: good }).inverted, true);
   assert.equal(decide({ dark: blind, light: good }).inverted, true);
   // nur dunkel gut
-  assert.equal(decide({ dark: good, light: blind }, { inverted: true }).inverted, false);
+  const d = decide({ dark: good, light: blind }, { inverted: true });
+  assert.equal(d.inverted, true);
+  assert.ok(d.notes.some((n) => /dunklen Modus/.test(n)));
   // Ball nirgends gefunden: weniger Störungen entscheiden
   assert.equal(decide({ dark: { ball: false, noise: 2 }, light: blind }).inverted, true);
   // Robin
@@ -99,7 +101,7 @@ test('Selbst-Check: Boden messen und daraus einen Vorschlag machen', async () =>
   // Boden-Vorliebe entscheidet, wenn beide Modi gut sind
   const good = { ball: true, noise: 0 };
   assert.equal(decide({ dark: good, light: good, floor: { prefer: 'light', notes: [] } }, { inverted: false }).inverted, true);
-  assert.equal(decide({ dark: good, light: good, floor: { prefer: 'dark', notes: [] } }, { inverted: true }).inverted, false);
+  assert.equal(decide({ dark: good, light: good, floor: { prefer: 'dark', notes: [] } }, { inverted: true }).inverted, true); // immer weiß
   // aber nicht, wenn nur ein Modus den Ball findet
   assert.equal(decide({ dark: good, light: { ball: false, noise: 0 }, floor: { prefer: 'light', notes: [] } }).inverted, false);
 });
