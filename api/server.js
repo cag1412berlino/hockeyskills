@@ -113,7 +113,7 @@ function stats() {
   const players = one(`SELECT COUNT(*) AS total,
       SUM(created_at >= date(${today}, '-6 days')) AS new7, SUM(created_at >= date(${today}, '-29 days')) AS new30,
       SUM(updated_at >= date(${today}, '-6 days')) AS active7, SUM(updated_at >= date(${today}, '-29 days')) AS active30,
-      SUM(created_at >= ${today}) AS newToday
+      SUM(created_at >= ${today}) AS newToday, SUM(updated_at >= ${today}) AS activeToday
     FROM profiles`);
   const playerDays = all(`SELECT date(created_at) AS day, COUNT(*) AS n FROM profiles
     WHERE created_at >= date(${today}, '-29 days') GROUP BY date(created_at) ORDER BY day`);

@@ -170,10 +170,11 @@
         $('#msg').hidden = true;
         const t = s.totals, d = s.today ?? {};
         const tile = ([n, label]) => el('li', {}, el('b', { textContent: fmt(n) }), el('span', { textContent: tr(label) }));
-        $('#today').replaceChildren(...[[d.rounds, 'Runden'], [d.touches, 'Ballkontakte'], [(d.seconds ?? 0) / 60, 'Minuten']].map(tile));
         const pl = s.players ?? {};
+        $('#today').replaceChildren(...[[d.rounds, 'Runden'], [d.touches, 'Ballkontakte'], [(d.seconds ?? 0) / 60, 'Minuten'],
+          [pl.activeToday, 'Spieler heute aktiv'], [pl.newToday, 'Neue Spieler heute']].map(tile));
         $('#players').replaceChildren(...[
-          [pl.total ?? t.saved, 'Spieler insgesamt'], [pl.newToday, 'Neu heute'], [pl.new7, 'Neu in 7 Tagen'],
+          [pl.total ?? t.saved, 'Spieler insgesamt'], [pl.new7, 'Neu in 7 Tagen'],
           [pl.new30, 'Neu in 30 Tagen'], [pl.active7, 'Aktiv in 7 Tagen'], [pl.active30, 'Aktiv in 30 Tagen'],
         ].map(tile));
         $('#tiles').replaceChildren(...[

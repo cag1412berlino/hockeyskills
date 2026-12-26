@@ -2720,4 +2720,6 @@ export default {
   "neue Spieler": "new players",
   "Neue Spieler der letzten 30 Tage": "New players in the last 30 days",
   "Gezählt werden die Spieler, die die App von selbst auf dem Server sichert (ohne Namen) – sobald ein Spieler einen eigenen Namen hat, eine Runde gespielt hat oder Freunde eingetragen sind. „Aktiv“ heißt: in dieser Zeit gespielt oder etwas geändert.": "Counted are the players the app saves on the server by itself (without names) – as soon as a player has their own name, has played a round or has friends added. “Active” means: played or changed something in that time.",
+  "Spieler heute aktiv": "Players active today",
+  "Neue Spieler heute": "New players today",
 };
